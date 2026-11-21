@@ -23,7 +23,7 @@ Practical notes from reading the library and the installed packages:
 | `linkToGuest`, `signInAndMerge`, email link, `sendAppleCode` | `apps/mobile/src/spike/link.ts` | typechecks, not run |
 | Test screen, one button per row | `apps/mobile/src/spike/SpikeScreen.tsx` | typechecks, not run |
 | Apple code exchange function | `supabase/functions/apple-token` | passes `deno check`, not deployed |
-| iOS project | bundle id `com.betterrss.app`, Sign in with Apple entitlement | pods install, simulator build attempted |
+| iOS project | bundle id `com.masonomara.betterrss`, Sign in with Apple entitlement | pods install, simulator build attempted |
 
 Still to configure by hand once credentials exist: the Google reversed-client-ID URL scheme and `GIDClientID` in `Info.plist`, the Apple secrets for `apple-token` (`APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_ID`, `APPLE_PRIVATE_KEY`), and the real values in `apps/mobile/src/lib/config.ts`.
 

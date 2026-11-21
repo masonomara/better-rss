@@ -27,7 +27,7 @@ minimum_password_length = 8
 
 [auth.external.apple]
 enabled = true
-client_id = "com.betterrss.app"
+client_id = "com.masonomara.betterrss"
 secret = ""
 
 [auth.external.google]
