@@ -2188,7 +2188,7 @@ Each task names what it **depends on** (→) and **done when**, the check that c
 - [x] **1.10** README skeleton: what, why, three-command setup, layout.
 - [x] **1.11** AGENTS.md: map, the 9 invariants, conventions, verify commands. Add: "each new library table adds a line to `merge_guest` and a pgTAP test."
 - [ ] **1.12** `.github/workflows/ci.yml` as in §4. *Done when:* the first CI run is green, even with no tests yet (Vitest `--passWithNoTests` until 3.2). *(Status: ci.yml written; no CI run has happened since there is no remote)*
-- [ ] **1.13** Scaffold `apps/mobile` with the RN CLI (it's needed by spike C as well). Add `src/theme/tokens.ts` with V1's real values. Import `@better-rss/core/relative-age.ts` (after 3.7) in one screen to prove Metro resolves the `.ts` subpath exports. *Done when:* the app runs in the simulator and shows a relative age from core. *(Status: Metro bundles the app and resolves @better-rss/core/relative-age.ts; simulator run still pending)*
+- [x] **1.13** Scaffold `apps/mobile` with the RN CLI (it's needed by spike C as well). Add `src/theme/tokens.ts` with V1's real values. Import `@better-rss/core/relative-age.ts` (after 3.7) in one screen to prove Metro resolves the `.ts` subpath exports. *Done when:* the app runs in the simulator and shows a relative age from core. *(Status: runs in the iPhone 17 simulator (Xcode 26.3, RN 0.88.1) and bundles @better-rss/core through Metro)*
 
 ### 2. Schema as code (§5)
 
@@ -2351,7 +2351,7 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 
 ### C. Spike: guest → Apple/Google linking (§12) → P3–P5, 1.13, 2.6
 
-- [ ] **C.1** In `apps/mobile`, add `@supabase/supabase-js`, `react-native-url-polyfill`, `react-native-mmkv`, `@invertase/react-native-apple-authentication` and `@react-native-google-signin/google-signin`; run `pod install`; enable the Sign in with Apple capability in Xcode. *Done when:* the app runs on a **physical device**. *(Status: packages added, pods install, bundle id and Sign in with Apple entitlement set; a simulator build is in progress. No physical device available here)*
+- [ ] **C.1** In `apps/mobile`, add `@supabase/supabase-js`, `react-native-url-polyfill`, `react-native-mmkv`, `@invertase/react-native-apple-authentication` and `@react-native-google-signin/google-signin`; run `pod install`; enable the Sign in with Apple capability in Xcode. *Done when:* the app runs on a **physical device**. *(Status: packages added, pods install, bundle id and Sign in with Apple entitlement set, simulator build runs. Not run on a physical device (none available here))*
 - [ ] **C.2** Hosted project auth config: anonymous sign-ins on, manual linking on, Apple (bundle ID as client ID), Google (web + iOS client IDs, skip nonce check). Turn on anonymous-sign-in rate limiting, and note whether CAPTCHA is needed. *(Status: blocked: needs the hosted project and P4/P5)*
 - [x] **C.3** Write `src/lib/supabase.ts` (MMKV storage adapter, matched to the installed MMKV major version) and `ensureGuest()` on launch. Build a spike screen with one button per matrix row and a scrolling log. *(Status: written and typechecks; not run (needs a hosted project))*
 - [ ] **C.4** Ingest 2–3 feeds into the hosted catalog (`pnpm ingest` with the hosted `.env`), then add "follow 2 feeds" to the spike screen. *Done when:* matrix row 1 passes and the user id is logged. *(Status: blocked: needs the hosted project)*
