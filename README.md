@@ -5,10 +5,10 @@ A calm, chronological RSS reader with discovery. React Native (iOS first), backe
 ## Setup
 
     pnpm install
-    pnpm setup
+    pnpm env:setup
     pnpm ingest https://www.theverge.com
 
-`pnpm setup` starts local Supabase (Docker required) and writes `.env`.
+`pnpm env:setup` starts local Supabase (Docker required) and writes `.env`.
 
 ## Layout
 
