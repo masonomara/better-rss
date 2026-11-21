@@ -37,10 +37,10 @@ secret = ""
 skip_nonce_check = true
 
 [functions.worker-spike]
-verify_jwt = true
+verify_jwt = false
 
 [functions.extract-spike]
-verify_jwt = true
+verify_jwt = false
 
 [functions.apple-token]
-verify_jwt = true
+verify_jwt = false
