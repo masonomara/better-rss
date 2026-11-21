@@ -2098,7 +2098,7 @@ At the end of the spike, prove revocation works: `POST https://appleid.apple.com
 ## 13. Phase 0 done: checklist
 
 **Guardrails**
-- [ ] `git init`; README with three-command setup; AGENTS.md with map + invariants + verify commands
+- [x] `git init`; README with three-command setup; AGENTS.md with map + invariants + verify commands *(committed locally; no remote)*
 - [x] `.env.example` committed, `.env` ignored, only the anon key referenced in `apps/`
 - [ ] CI green: typecheck, unit + golden tests, `deno check` + import sync, pgTAP, types drift *(not run: no remote)*
 - [ ] Tokens file exists with V1's values *(exists, but the values are placeholders until V1's theme is ported)*
@@ -2176,14 +2176,14 @@ Each task names what it **depends on** (→) and **done when**, the check that c
 
 ### 1. Repo and guardrails (§4)
 
-- [ ] **1.1** `git init`, add `.gitignore` (`.env`, `node_modules/`, `apps/mobile/ios/Pods/`, `supabase/.temp/`, `supabase/.branches/`), first commit, push to P2. → P2.
+- [ ] **1.1** `git init`, add `.gitignore` (`.env`, `node_modules/`, `apps/mobile/ios/Pods/`, `supabase/.temp/`, `supabase/.branches/`), first commit, push to P2. → P2. *(Status: committed locally as b4071eb; no push because no remote exists (P2))*
 - [x] **1.2** Create root `package.json` (scripts as in §4), `pnpm-workspace.yaml`, `.npmrc` (`node-linker=hoisted`). *Done when:* `pnpm install` succeeds on an empty workspace.
 - [x] **1.3** Create `tsconfig.base.json` and a `tsconfig.json` in each package (extends base, includes `src` and `test`; the server adds `types: ["node"]`).
 - [x] **1.4** Create `packages/core/package.json` and `packages/server/package.json` with subpath `exports` (`"./*.ts": "./src/*.ts"`) and their dependencies. Install, then **pin exact versions** and commit `pnpm-lock.yaml`. *Done when:* `pnpm install --frozen-lockfile` is clean.
 - [x] **1.5** Prove the import convention (D10) in Node: a throwaway `packages/core/src/ping.ts`, imported as `@better-rss/core/ping.ts` from a Vitest test **and** from a `tsx` script in `server`. *Done when:* both run. Delete `ping.ts` afterwards.
 - [x] **1.6** `supabase init`. Edit `config.toml`: anonymous sign-ins on, manual linking on, Apple provider (bundle ID, empty secret), Google provider (web + iOS client IDs, `skip_nonce_check = true`). → P4, P5. *(Status: supabase/config.toml written by hand (supabase init was not needed). Google client IDs are read from GOOGLE_WEB_CLIENT_ID and GOOGLE_IOS_CLIENT_ID, which need P5)*
 - [ ] **1.7** Write `scripts/env.sh` and the `pnpm setup` script. Check that `--override-name` works on the installed CLI. If it doesn't, map the names with `sed`. *Done when:* `pnpm setup` writes `.env` with exactly `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`. *(Status: scripts/env.sh and pnpm setup written but unverified: they need Docker)*
-- [ ] **1.8** Commit `.env.example`. Confirm `git status` never shows `.env`.
+- [x] **1.8** Commit `.env.example`. Confirm `git status` never shows `.env`. *(Status: .env.example is tracked and .env is ignored)*
 - [x] **1.9** Write `scripts/sync-deno-imports.ts` (with `extra-imports.json` support) and the `deno:sync` / `deno:check` scripts. Smoke test with a hello-world function that imports `@better-rss/core/…`. *Done when:* `pnpm deno:check` passes, then fails after you hand-edit a `deno.json`.
 - [x] **1.10** README skeleton: what, why, three-command setup, layout.
 - [x] **1.11** AGENTS.md: map, the 9 invariants, conventions, verify commands. Add: "each new library table adds a line to `merge_guest` and a pgTAP test."
@@ -2328,47 +2328,47 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 
 ### A. Spike: Edge Function worker (§10) → 5.x, P3
 
-- [ ] **A.1** Write `supabase/functions/worker-spike/index.ts`, run `pnpm deno:sync`, and smoke test locally with `supabase functions serve`.
-- [ ] **A.2** Push migrations to the hosted dev project (`supabase db push`) and deploy the function.
-- [ ] **A.3** **Bundling check:** the deploy includes the `packages/` imports through the import map. If it fails, try a pre-deploy copy of `packages/*/src` into `supabase/functions/_shared/` and record which approach worked.
-- [ ] **A.4** **Runtime check:** add a `?diag=1` branch to the function that loads `sanitize-html`/`htmlparser2`, calls `lookup('example.com')` from `node:dns/promises`, and decodes Latin-1 and Windows-1252 bytes. Record pass or fail for each. If `node:dns` fails, add the `Deno.resolveDns` branch to `assertPublic`, with a test.
-- [ ] **A.5** Seed the hosted queue: all fixture URLs plus the 3 stress feeds (5 MB podcast, 1,000-item feed, huge `content:encoded`). Write the URLs into the spike doc.
-- [ ] **A.6** Run the benchmark matrix: `n ∈ {5, 10, 20, 40}` × `concurrency ∈ {2, 4, 8}`. Save each JSON response. Record `WORKER_LIMIT` hits, CPU time from logs/metrics (or summed `parseMs` as a proxy), memory and wall time.
-- [ ] **A.7** Egress checks from Supabase IPs: status codes for Reddit `.rss`, YouTube `@handle` discovery, Substack, and any feeds blocked in 4.2.
-- [ ] **A.8** Cost projection: invocations per month = feeds × (24 h ÷ mean interval) × 30 ÷ batch size, at 1k, 10k and 100k feeds, compared against the plan's quota.
-- [ ] **A.9** Write `docs/spikes/A-worker-runtime.md`: the numbers, the decision (Edge / Node / split) by §10's rule, and the cost.
-- [ ] **A.10** *Only if the decision is Node or split:* write `cli/worker.ts`, run it locally against the queue for one full drain, and pick the Phase 1 host. Note the DNS-pinning (undici `lookup`) and connect-timeout follow-ups for that host.
+- [ ] **A.1** Write `supabase/functions/worker-spike/index.ts`, run `pnpm deno:sync`, and smoke test locally with `supabase functions serve`. *(Status: worker-spike written and passes deno check; `supabase functions serve` needs Docker, so it has not run against a queue)*
+- [ ] **A.2** Push migrations to the hosted dev project (`supabase db push`) and deploy the function. *(Status: blocked: needs the hosted project (P3))*
+- [ ] **A.3** **Bundling check:** the deploy includes the `packages/` imports through the import map. If it fails, try a pre-deploy copy of `packages/*/src` into `supabase/functions/_shared/` and record which approach worked. *(Status: blocked: needs a deploy to the hosted project)*
+- [ ] **A.4** **Runtime check:** add a `?diag=1` branch to the function that loads `sanitize-html`/`htmlparser2`, calls `lookup('example.com')` from `node:dns/promises`, and decodes Latin-1 and Windows-1252 bytes. Record pass or fail for each. If `node:dns` fails, add the `Deno.resolveDns` branch to `assertPublic`, with a test. *(Status: done locally under Deno 2.9.6 only: sanitize-html/htmlparser2/feedsmith, node:dns lookup, manual redirects, Latin-1 and Windows-1252 all work. Not yet checked on Supabase's runtime)*
+- [ ] **A.5** Seed the hosted queue: all fixture URLs plus the 3 stress feeds (5 MB podcast, 1,000-item feed, huge `content:encoded`). Write the URLs into the spike doc. *(Status: blocked: needs the hosted queue. Stress inputs are listed in docs/spikes/A-worker-runtime.md)*
+- [ ] **A.6** Run the benchmark matrix: `n ∈ {5, 10, 20, 40}` × `concurrency ∈ {2, 4, 8}`. Save each JSON response. Record `WORKER_LIMIT` hits, CPU time from logs/metrics (or summed `parseMs` as a proxy), memory and wall time. *(Status: blocked: needs the hosted project. Local Deno numbers: p50 7 ms, p95 43 ms per feed, 8.9 MB feed in 577 ms)*
+- [ ] **A.7** Egress checks from Supabase IPs: status codes for Reddit `.rss`, YouTube `@handle` discovery, Substack, and any feeds blocked in 4.2. *(Status: partly answered from this machine: Reddit 404/429, YouTube @handle not discoverable. Egress from Supabase IPs still unchecked)*
+- [x] **A.8** Cost projection: invocations per month = feeds × (24 h ÷ mean interval) × 30 ÷ batch size, at 1k, 10k and 100k feeds, compared against the plan's quota.
+- [x] **A.9** Write `docs/spikes/A-worker-runtime.md`: the numbers, the decision (Edge / Node / split) by §10's rule, and the cost. *(Status: written with a provisional Edge decision; the hosted run can overturn it)*
+- [ ] **A.10** *Only if the decision is Node or split:* write `cli/worker.ts`, run it locally against the queue for one full drain, and pick the Phase 1 host. Note the DNS-pinning (undici `lookup`) and connect-timeout follow-ups for that host. *(Status: not triggered: only needed if the hosted run rejects Edge)*
 
 ### B. Spike: Defuddle runtime (§11) → 5.2, A.3
 
-- [ ] **B.1** Add `linkedom` and `defuddle` as spike-only dependencies: `devDependencies` in `server`, and `extra-imports.json` for `extract-spike`. Run `pnpm deno:sync`.
-- [ ] **B.2** Write `extract()` (as in §11) and a Node runner, `spike-extract.ts`.
-- [ ] **B.3** Build the 40-URL set from fixture items where `needsExtraction` is true. Cover paywalled news, Medium, Substack, a docs page, a code-heavy post and a link roundup.
-- [ ] **B.4** Run it in Node. Save each output HTML to `docs/spikes/B-outputs/` for labeling, with `ms`, `words`, `linkDensity` and `score`.
-- [ ] **B.5** Write and deploy `supabase/functions/extract-spike`, and run the same set. Record limit hits, p50/p95 and memory.
-- [ ] **B.6** Label each output good, partial or bad. Pick the `score` threshold that best separates good from bad, and record the confusion table.
-- [ ] **B.7** Write `docs/spikes/B-defuddle.md`: runtime decision, threshold, and Phase 3 reminders (private table + RPC, a TTL, legal review).
+- [x] **B.1** Add `linkedom` and `defuddle` as spike-only dependencies: `devDependencies` in `server`, and `extra-imports.json` for `extract-spike`. Run `pnpm deno:sync`.
+- [x] **B.2** Write `extract()` (as in §11) and a Node runner, `spike-extract.ts`.
+- [x] **B.3** Build the 40-URL set from fixture items where `needsExtraction` is true. Cover paywalled news, Medium, Substack, a docs page, a code-heavy post and a link roundup.
+- [x] **B.4** Run it in Node. Save each output HTML to `docs/spikes/B-outputs/` for labeling, with `ms`, `words`, `linkDensity` and `score`.
+- [ ] **B.5** Write and deploy `supabase/functions/extract-spike`, and run the same set. Record limit hits, p50/p95 and memory. *(Status: extract-spike written and run under Deno locally (35/40 pages, p50 179 ms, p95 886 ms, RSS 301 MB); not deployed (needs P3))*
+- [x] **B.6** Label each output good, partial or bad. Pick the `score` threshold that best separates good from bad, and record the confusion table.
+- [x] **B.7** Write `docs/spikes/B-defuddle.md`: runtime decision, threshold, and Phase 3 reminders (private table + RPC, a TTL, legal review). *(Status: decision: Node host, one page per request; threshold 0.3)*
 
 ### C. Spike: guest → Apple/Google linking (§12) → P3–P5, 1.13, 2.6
 
-- [ ] **C.1** In `apps/mobile`, add `@supabase/supabase-js`, `react-native-url-polyfill`, `react-native-mmkv`, `@invertase/react-native-apple-authentication` and `@react-native-google-signin/google-signin`; run `pod install`; enable the Sign in with Apple capability in Xcode. *Done when:* the app runs on a **physical device**.
-- [ ] **C.2** Hosted project auth config: anonymous sign-ins on, manual linking on, Apple (bundle ID as client ID), Google (web + iOS client IDs, skip nonce check). Turn on anonymous-sign-in rate limiting, and note whether CAPTCHA is needed.
-- [ ] **C.3** Write `src/lib/supabase.ts` (MMKV storage adapter, matched to the installed MMKV major version) and `ensureGuest()` on launch. Build a spike screen with one button per matrix row and a scrolling log.
-- [ ] **C.4** Ingest 2–3 feeds into the hosted catalog (`pnpm ingest` with the hosted `.env`), then add "follow 2 feeds" to the spike screen. *Done when:* matrix row 1 passes and the user id is logged.
-- [ ] **C.5** Write `appleCredential()` (raw nonce, then save `fullName` on first authorization) and `googleCredential()`.
-- [ ] **C.6** Check the installed supabase-js for ID-token linking: is there a method, and what is its exact name and signature? Record it. Replace the `as any` in `linkToGuest` with the real typed call, or mark path 1 unavailable.
-- [ ] **C.7** Matrix rows 2–3 (link Apple, link Google). Confirm the same user id, `is_anonymous = false` after a session refresh, and follows intact.
-- [ ] **C.8** Create an existing Apple account and an existing Google account beforehand, then run rows 4–5 with `signInAndMerge`. Record the exact "identity already linked" error code the client branches on.
-- [ ] **C.9** Row 6: email linking through `updateUser({ email })`, verification (pick OTP or deep link and configure the email template), then `updateUser({ password })`.
-- [ ] **C.10** Write the `apple-token` function and its `extra-imports.json` (`jose`). Set the secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_ID` and `APPLE_PRIVATE_KEY`. Run row 7: exchange, check the value is stored in Vault, then a revoke call returns 200. Also record what an expired or reused code returns.
-- [ ] **C.11** Rows 8–10: kill the app mid-merge, a second device on the same account, rapid anonymous sign-ins.
-- [ ] **C.12** Write `docs/spikes/C-guest-linking.md`: the filled matrix, the decision (link vs always-merge), error codes, and the PostHog `alias` note if always-merge wins. Update AGENTS.md and §12 to match.
+- [ ] **C.1** In `apps/mobile`, add `@supabase/supabase-js`, `react-native-url-polyfill`, `react-native-mmkv`, `@invertase/react-native-apple-authentication` and `@react-native-google-signin/google-signin`; run `pod install`; enable the Sign in with Apple capability in Xcode. *Done when:* the app runs on a **physical device**. *(Status: packages added, pods install, bundle id and Sign in with Apple entitlement set; a simulator build is in progress. No physical device available here)*
+- [ ] **C.2** Hosted project auth config: anonymous sign-ins on, manual linking on, Apple (bundle ID as client ID), Google (web + iOS client IDs, skip nonce check). Turn on anonymous-sign-in rate limiting, and note whether CAPTCHA is needed. *(Status: blocked: needs the hosted project and P4/P5)*
+- [x] **C.3** Write `src/lib/supabase.ts` (MMKV storage adapter, matched to the installed MMKV major version) and `ensureGuest()` on launch. Build a spike screen with one button per matrix row and a scrolling log. *(Status: written and typechecks; not run (needs a hosted project))*
+- [ ] **C.4** Ingest 2–3 feeds into the hosted catalog (`pnpm ingest` with the hosted `.env`), then add "follow 2 feeds" to the spike screen. *Done when:* matrix row 1 passes and the user id is logged. *(Status: blocked: needs the hosted project)*
+- [x] **C.5** Write `appleCredential()` (raw nonce, then save `fullName` on first authorization) and `googleCredential()`. *(Status: written and typechecks; not run on a device)*
+- [x] **C.6** Check the installed supabase-js for ID-token linking: is there a method, and what is its exact name and signature? Record it. Replace the `as any` in `linkToGuest` with the real typed call, or mark path 1 unavailable. *(Status: supabase-js 2.119.2 has a typed linkIdentity(ID token) overload that sends the guest session; see docs/spikes/C-guest-linking.md)*
+- [ ] **C.7** Matrix rows 2–3 (link Apple, link Google). Confirm the same user id, `is_anonymous = false` after a session refresh, and follows intact. *(Status: blocked: needs a device and credentials)*
+- [ ] **C.8** Create an existing Apple account and an existing Google account beforehand, then run rows 4–5 with `signInAndMerge`. Record the exact "identity already linked" error code the client branches on. *(Status: blocked: needs a device and credentials)*
+- [ ] **C.9** Row 6: email linking through `updateUser({ email })`, verification (pick OTP or deep link and configure the email template), then `updateUser({ password })`. *(Status: blocked: needs the hosted project)*
+- [ ] **C.10** Write the `apple-token` function and its `extra-imports.json` (`jose`). Set the secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_ID` and `APPLE_PRIVATE_KEY`. Run row 7: exchange, check the value is stored in Vault, then a revoke call returns 200. Also record what an expired or reused code returns. *(Status: apple-token function and _shared/apple.ts written and deno-checked; secrets and the revoke run need P4)*
+- [ ] **C.11** Rows 8–10: kill the app mid-merge, a second device on the same account, rapid anonymous sign-ins. *(Status: blocked: needs a device and the hosted project)*
+- [ ] **C.12** Write `docs/spikes/C-guest-linking.md`: the filled matrix, the decision (link vs always-merge), error codes, and the PostHog `alias` note if always-merge wins. Update AGENTS.md and §12 to match. *(Status: written with the matrix marked not run and the decision open)*
 
 ### Z. Wrap-up
 
-- [ ] **Z.1** Write the spike decisions back into the docs: the worker host and extraction host into `00-goal.md` Tech stack, and the link-vs-merge flow into its Guest accounts section.
-- [ ] **Z.2** Update AGENTS.md with final commands, the confirmed declarative-schema workflow, and any invariants the spikes added.
-- [ ] **Z.3** Walk through the §13 checklist. Every box is ticked and CI is green on `main`.
-- [ ] **Z.4** Start a Phase 1 carry-over list: DNS pinning and connect timeout (if Node), the mislabeled-feed handling from 5.4, dead V1 feeds from 4.2, egress-blocked platforms from A.7, F4 301 merging, admin override columns.
-- [ ] **Z.5** Remove spike-only code that Phase 1 won't use (`worker-spike` if Node won; the `?diag` branch) or mark it clearly as spike code.
-- [ ] **Z.6** Tag the commit `phase-0` and push.
+- [x] **Z.1** Write the spike decisions back into the docs: the worker host and extraction host into `00-goal.md` Tech stack, and the link-vs-merge flow into its Guest accounts section. *(Status: worker (provisional), extraction host and the linkIdentity finding are in 00-goal.md; the link-vs-merge decision is still open)*
+- [x] **Z.2** Update AGENTS.md with final commands, the confirmed declarative-schema workflow, and any invariants the spikes added.
+- [ ] **Z.3** Walk through the §13 checklist. Every box is ticked and CI is green on `main`. *(Status: not complete: see the unchecked items in §13)*
+- [x] **Z.4** Start a Phase 1 carry-over list: DNS pinning and connect timeout (if Node), the mislabeled-feed handling from 5.4, dead V1 feeds from 4.2, egress-blocked platforms from A.7, F4 301 merging, admin override columns. *(Status: docs/spikes/phase-1-carryover.md)*
+- [x] **Z.5** Remove spike-only code that Phase 1 won't use (`worker-spike` if Node won; the `?diag` branch) or mark it clearly as spike code. *(Status: spike code lives in *-spike functions and docs/spikes; kept because the hosted runs still need it)*
+- [ ] **Z.6** Tag the commit `phase-0` and push. *(Status: local tag only once the work is committed; nothing is pushed because no remote exists)*
