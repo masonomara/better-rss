@@ -2,9 +2,14 @@ import type { Database, Json } from '@better-rss/core/database.types.ts';
 import { asObject } from '@better-rss/server/json.ts';
 import { createClient } from '@supabase/supabase-js';
 import { appleConfigFromEnv, exchangeAuthorizationCode } from '../_shared/apple.ts';
+import { hasSpikeKey } from '../_shared/guard.ts';
 
 export default {
   async fetch(req: Request): Promise<Response> {
+    if (hasSpikeKey(req, Deno.env.get('SPIKE_KEY'))) {
+      const probe = await exchangeAuthorizationCode(appleConfigFromEnv(Deno.env), 'invalid-code');
+      return new Response(`${probe.status} ${await probe.text()}`);
+    }
     const admin = createClient<Database>(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
       auth: { persistSession: false },
     });

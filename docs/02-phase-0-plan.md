@@ -425,7 +425,7 @@ enable_manual_linking = true           # required to link identities to anonymou
 
 [auth.external.apple]
 enabled = true
-client_id = "com.betterrss.app"        # native: the bundle ID
+client_id = "com.masonomara.betterrss"        # native: the bundle ID
 secret = ""                            # not needed for native ID-token sign-in
 
 [auth.external.google]
@@ -2169,7 +2169,7 @@ Each task names what it **depends on** (→) and **done when**, the check that c
 - [x] **P1** Install the toolchain: Node 24, pnpm 10, Docker Desktop, the Supabase CLI, Deno 2, Xcode + CocoaPods, `psql`. Record `supabase --version`, because it decides the declarative-schema command (2.1). *Done when:* every tool prints a version. *(Status: Docker, psql and the Supabase CLI are installed on your machine)*
 - [ ] **P2** Create a **private** GitHub repo (fixtures contain publishers' content). *Done when:* the remote exists and you can push. *(Status: blocked: needs a GitHub repo created by you. No remote exists, so nothing was pushed)*
 - [x] **P3** Create a hosted Supabase **dev** project for spikes A–C. Note the plan tier, since the wall-clock limit is 150 s on free and 400 s on paid. *Done when:* URL and keys are saved in a password manager, not in the repo. *(Status: hosted project linked, Free plan (150 s Edge wall-clock limit))*
-- [ ] **P4** Apple Developer: an App ID `com.betterrss.app` with the Sign in with Apple capability; a Sign in with Apple key (`.p8`) with its **Key ID** and **Team ID**. *Done when:* the `.p8` is stored safely and all three IDs are written down. Do this early: Apple setup can take time. *(Status: blocked: needs your Apple Developer account)*
+- [x] **P4** Apple Developer: an App ID `com.masonomara.betterrss` with the Sign in with Apple capability; a Sign in with Apple key (`.p8`) with its **Key ID** and **Team ID**. *Done when:* the `.p8` is stored safely and all three IDs are written down. Do this early: Apple setup can take time. *(Status: App ID com.masonomara.betterrss, key and secrets set; verified by exchanging a bogus code with Apple, which answers invalid_grant (client auth accepted))*
 - [ ] **P5** Google Cloud: an OAuth consent screen, an **iOS** OAuth client (bundle ID) and a **Web** OAuth client. *Done when:* both client IDs are recorded. *(Status: blocked: needs your Google Cloud project)*
 - [ ] **P6** Export V1's feed URLs from Cureader's Supabase (`select url from feeds`). *Done when:* there's a plain list of ~70 URLs. *(Status: blocked: V1's feed list lives in your Cureader database. A 102-URL stand-in list is in packages/core/fixtures/feeds.txt; replace or extend it with the real export)*
 - [ ] **P7** Choose the bot contact URL for the User-Agent (`https://betterrss.com/bot`). A placeholder page is fine for now. *Done when:* the URL resolves, or is listed as a Phase 2 website item. *(Status: blocked: needs a page you host. The User-Agent already points at https://betterrss.com/bot)*
@@ -2351,7 +2351,7 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 
 ### C. Spike: guest → Apple/Google linking (§12) → P3–P5, 1.13, 2.6
 
-- [ ] **C.1** In `apps/mobile`, add `@supabase/supabase-js`, `react-native-url-polyfill`, `react-native-mmkv`, `@invertase/react-native-apple-authentication` and `@react-native-google-signin/google-signin`; run `pod install`; enable the Sign in with Apple capability in Xcode. *Done when:* the app runs on a **physical device**. *(Status: packages added, pods install, bundle id and Sign in with Apple entitlement set, simulator build runs. Not run on a physical device (none available here))*
+- [ ] **C.1** In `apps/mobile`, add `@supabase/supabase-js`, `react-native-url-polyfill`, `react-native-mmkv`, `@invertase/react-native-apple-authentication` and `@react-native-google-signin/google-signin`; run `pod install`; enable the Sign in with Apple capability in Xcode. *Done when:* the app runs on a **physical device**. *(Status: bundle id com.masonomara.betterrss, team QNDF79AF4R set in the Xcode project; simulator build runs; not yet run on a physical device)*
 - [ ] **C.2** Hosted project auth config: anonymous sign-ins on, manual linking on, Apple (bundle ID as client ID), Google (web + iOS client IDs, skip nonce check). Turn on anonymous-sign-in rate limiting, and note whether CAPTCHA is needed. *(Status: blocked: needs the hosted project and P4/P5)*
 - [x] **C.3** Write `src/lib/supabase.ts` (MMKV storage adapter, matched to the installed MMKV major version) and `ensureGuest()` on launch. Build a spike screen with one button per matrix row and a scrolling log. *(Status: written and typechecks; not run (needs a hosted project))*
 - [ ] **C.4** Ingest 2–3 feeds into the hosted catalog (`pnpm ingest` with the hosted `.env`), then add "follow 2 feeds" to the spike screen. *Done when:* matrix row 1 passes and the user id is logged. *(Status: blocked: needs the hosted project)*
@@ -2360,7 +2360,7 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 - [ ] **C.7** Matrix rows 2–3 (link Apple, link Google). Confirm the same user id, `is_anonymous = false` after a session refresh, and follows intact. *(Status: blocked: needs a device and credentials)*
 - [ ] **C.8** Create an existing Apple account and an existing Google account beforehand, then run rows 4–5 with `signInAndMerge`. Record the exact "identity already linked" error code the client branches on. *(Status: blocked: needs a device and credentials)*
 - [ ] **C.9** Row 6: email linking through `updateUser({ email })`, verification (pick OTP or deep link and configure the email template), then `updateUser({ password })`. *(Status: blocked: needs the hosted project)*
-- [ ] **C.10** Write the `apple-token` function and its `extra-imports.json` (`jose`). Set the secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_ID` and `APPLE_PRIVATE_KEY`. Run row 7: exchange, check the value is stored in Vault, then a revoke call returns 200. Also record what an expired or reused code returns. *(Status: apple-token function and _shared/apple.ts written and deno-checked; secrets and the revoke run need P4)*
+- [ ] **C.10** Write the `apple-token` function and its `extra-imports.json` (`jose`). Set the secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_ID` and `APPLE_PRIVATE_KEY`. Run row 7: exchange, check the value is stored in Vault, then a revoke call returns 200. Also record what an expired or reused code returns. *(Status: function and secrets verified against Apple (invalid_grant for a bogus code); the real code exchange and revoke run need a device sign-in)*
 - [ ] **C.11** Rows 8–10: kill the app mid-merge, a second device on the same account, rapid anonymous sign-ins. *(Status: blocked: needs a device and the hosted project)*
 - [ ] **C.12** Write `docs/spikes/C-guest-linking.md`: the filled matrix, the decision (link vs always-merge), error codes, and the PostHog `alias` note if always-merge wins. Update AGENTS.md and §12 to match. *(Status: written with the matrix marked not run and the decision open)*
 

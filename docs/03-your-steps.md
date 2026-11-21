@@ -80,14 +80,14 @@ Time estimate: about 2 to 3 hours of work, plus Apple's account approval if you 
 You need a paid Apple Developer Program account ($99 a year). If you do not have one, enroll at https://developer.apple.com/programs/enroll and wait for approval, then continue.
 
 1. Go to https://developer.apple.com/account and open **Certificates, Identifiers & Profiles**.
-2. **Identifiers, then +, then App IDs, then App.** Description: `Better RSS`. Bundle ID (Explicit): `com.betterrss.app`. Under Capabilities tick **Sign in with Apple**. Continue, then Register.
-3. **Keys, then +.** Name: `Better RSS Sign in with Apple`. Tick **Sign in with Apple**, click Configure, choose the `com.betterrss.app` App ID, Save, Continue, Register.
+2. **Identifiers, then +, then App IDs, then App.** Description: `Better RSS`. Bundle ID (Explicit): `com.masonomara.betterrss`. Under Capabilities tick **Sign in with Apple**. Continue, then Register.
+3. **Keys, then +.** Name: `Better RSS Sign in with Apple`. Tick **Sign in with Apple**, click Configure, choose the `com.masonomara.betterrss` App ID, Save, Continue, Register.
 4. Click **Download** on the key. **You can only download it once.** Save the `.p8` file somewhere safe (not in the repo).
 5. Write down the **Key ID** (shown on the key page) and your **Team ID** (top right of the account page, or Membership details).
-6. Back in the Supabase dashboard, **Authentication, then Sign In / Providers, then Apple**: enable it and set **Client IDs** to `com.betterrss.app`. Leave the secret blank (native sign-in does not need it). Save.
+6. Back in the Supabase dashboard, **Authentication, then Sign In / Providers, then Apple**: enable it and set **Client IDs** to `com.masonomara.betterrss`. Leave the secret blank (native sign-in does not need it). Save.
 7. Set the function secrets (run from the repo folder; adjust the path to your `.p8`):
    ```
-   supabase secrets set APPLE_TEAM_ID=YOURTEAMID APPLE_KEY_ID=YOURKEYID APPLE_CLIENT_ID=com.betterrss.app
+   supabase secrets set APPLE_TEAM_ID=YOURTEAMID APPLE_KEY_ID=YOURKEYID APPLE_CLIENT_ID=com.masonomara.betterrss
    supabase secrets set APPLE_PRIVATE_KEY="$(cat /path/to/AuthKey_XXXX.p8)"
    ```
 
@@ -101,7 +101,7 @@ You need a paid Apple Developer Program account ($99 a year). If you do not have
 1. Go to https://console.cloud.google.com. Create a project named `better-rss`.
 2. Open **APIs & Services, then OAuth consent screen** (now called Google Auth Platform). Set it up: app name `Better RSS`, your email as support and developer contact, user type **External**. Add yourself as a test user.
 3. **Credentials, then Create credentials, then OAuth client ID.**
-   - Type **iOS**, name `Better RSS iOS`, Bundle ID `com.betterrss.app`. Create. Note the **Client ID** (ends in `.apps.googleusercontent.com`).
+   - Type **iOS**, name `Better RSS iOS`, Bundle ID `com.masonomara.betterrss`. Create. Note the **Client ID** (ends in `.apps.googleusercontent.com`).
    - Create another, type **Web application**, name `Better RSS Web`. Create. Note the **Client ID** and **Client secret**.
 4. In Supabase, **Authentication, then Sign In / Providers, then Google**: enable it. Client IDs: the Web client ID, a comma, then the iOS client ID (no space). Client Secret: the Web client's secret. Turn on **Skip nonce checks**. Save.
 5. Put the two client IDs in `/Users/masonomara/Documents/better-rss/.env.hosted`:
@@ -120,7 +120,7 @@ You need a paid Apple Developer Program account ($99 a year). If you do not have
 1. Plug the iPhone into the Mac. Unlock it and tap **Trust**.
 2. On the iPhone: **Settings, then Privacy & Security, then Developer Mode**, turn it on and restart when asked.
 3. Open Xcode, then **Settings, then Accounts**, and add your Apple ID.
-4. Open `apps/mobile/ios/BetterRSS.xcworkspace` in Xcode. Click the **BetterRSS** project, then the **BetterRSS** target, then **Signing & Capabilities**. Choose your **Team**. Leave the bundle ID as `com.betterrss.app`. You should see "Sign in with Apple" listed under capabilities.
+4. Open `apps/mobile/ios/BetterRSS.xcworkspace` in Xcode. Click the **BetterRSS** project, then the **BetterRSS** target, then **Signing & Capabilities**. Choose your **Team**. Leave the bundle ID as `com.masonomara.betterrss`. You should see "Sign in with Apple" listed under capabilities.
 5. Choose your iPhone at the top, press Run. The first run asks you to trust the developer on the phone: **Settings, then General, then VPN & Device Management**.
 
 **Tell me:** "The app runs on my iPhone" (or the Xcode error).

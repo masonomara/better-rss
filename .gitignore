@@ -7,3 +7,5 @@ supabase/.branches/
 .build-logs/
 *.tmp
 .env.hosted
+*.p8
+*.pem
