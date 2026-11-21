@@ -1,0 +1,46 @@
+project_id = "better-rss"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+enable_signup = true
+enable_anonymous_sign_ins = true
+enable_manual_linking = true
+minimum_password_length = 8
+
+[auth.external.apple]
+enabled = true
+client_id = "com.betterrss.app"
+secret = ""
+
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_WEB_CLIENT_ID),env(GOOGLE_IOS_CLIENT_ID)"
+secret = ""
+skip_nonce_check = true
+
+[functions.worker-spike]
+verify_jwt = true
+
+[functions.extract-spike]
+verify_jwt = true
+
+[functions.apple-token]
+verify_jwt = true

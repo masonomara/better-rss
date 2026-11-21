@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>CSS-Tricks</title>
+	<atom:link href="https://css-tricks.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://css-tricks.com</link>
+	<description>A learning community for front-end designers and developers</description>
+	<lastBuildDate>Fri, 20 Nov 2026 15:03:50 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://css-tricks.com/wp-content/uploads/2021/07/star-100x100.png</url>
+	<title>CSS-Tricks</title>
+	<link>https://css-tricks.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">45537868</site>	<item>
+		<title>Andy Clarke answers six questions about Standout Designs for the Web</title>
+		<link>https://css-tricks.com/andy-clarke-standout-designs-for-the-web-interview/</link>
+					<comments>https://css-tricks.com/andy-clarke-standout-designs-for-the-web-interview/#respond</comments>
+		
+		<dc:creator><![CDATA[Geoff Graham]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 15:03:47 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397535</guid>
+
+					<description><![CDATA[<p class="wp-block-paragraph">Web designer, author, and <a href="https://stuffandnonsense.co.uk" rel="nofollow noopener">Stuff &#38; Nonsense</a> founder Andy Clarke has released <em><a href="/product/standout-web-design-for-the-web/">Standout Designs for the Web</a></em>, a new e-book that encourages designers to move beyond familiar templates and conventional layouts to create more personality-driven websites.</p>
+<p class="wp-block-paragraph">The book draws &#8230;</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/andy-clarke-standout-designs-for-the-web-interview/">Andy Clarke answers six questions about Standout Designs for the Web</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/andy-clarke-standout-designs-for-the-web-interview/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397535</post-id>	</item>
+		<item>
+		<title>scroll-state()</title>
+		<link>https://css-tricks.com/almanac/functions/s/scroll-state/</link>
+		
+		<dc:creator><![CDATA[John Rhea]]></dc:creator>
+		<pubDate>Thu, 19 Nov 2026 14:57:54 +0000</pubDate>
+				<guid isPermaLink="false">https://css-tricks.com/?page_id=397984</guid>
+
+					<description><![CDATA[<p>The CSS scroll-state() query, surprisingly, has nothing to do with whether you’re doom-scrolling in a state of existential dread. It does, however, allow you to change the CSS used based on scrolling behavior.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/almanac/functions/s/scroll-state/">scroll-state()</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397984</post-id>	</item>
+		<item>
+		<title>When Everything Has Changed, What Do We Do Next?</title>
+		<link>https://css-tricks.com/when-everything-has-changed/</link>
+					<comments>https://css-tricks.com/when-everything-has-changed/#comments</comments>
+		
+		<dc:creator><![CDATA[Andy Bell]]></dc:creator>
+		<pubDate>Wed, 18 Nov 2026 14:55:21 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[artificial intelligence]]></category>
+		<category><![CDATA[opinion]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=398054</guid>
+
+					<description><![CDATA[<p class="wp-block-paragraph">It&#8217;s been a&#8230; year, huh? I think the most common emoji I&#8217;ve seen this year is &#8220;Face with Bags Under Eyes&#8221; (&#x1fae9;) and that says a lot. One thing is for sure: the industry we make a living in is &#8230;</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/when-everything-has-changed/">When Everything Has Changed, What Do We Do Next?</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/when-everything-has-changed/feed/</wfw:commentRss>
+			<slash:comments>7</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">398054</post-id>	</item>
+		<item>
+		<title>Staggering Scroll-Driven Animations with animation-range-start</title>
+		<link>https://css-tricks.com/staggering-scroll-driven-animations-with-animation-range-start/</link>
+					<comments>https://css-tricks.com/staggering-scroll-driven-animations-with-animation-range-start/#comments</comments>
+		
+		<dc:creator><![CDATA[Lee Meyer]]></dc:creator>
+		<pubDate>Mon, 16 Nov 2026 16:47:05 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[scroll animations]]></category>
+		<category><![CDATA[Scroll Driven Animation]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=395816</guid>
+
+					<description><![CDATA[<p>Imagine a CSS karaoke machine that displays a ball bouncing on text that incrementally highlights, based on progress through via speech recognition and running that kind of animation as a single predictable, holistic effect driven by one progress value.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/staggering-scroll-driven-animations-with-animation-range-start/">Staggering Scroll-Driven Animations with animation-range-start</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/staggering-scroll-driven-animations-with-animation-range-start/feed/</wfw:commentRss>
+			<slash:comments>3</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">395816</post-id>	</item>
+		<item>
+		<title>10 Big Ol&#8217; 2027 Black Friday Deals</title>
+		<link>https://css-tricks.com/2027-front-end-black-friday-deals/</link>
+					<comments>https://css-tricks.com/2027-front-end-black-friday-deals/#comments</comments>
+		
+		<dc:creator><![CDATA[Geoff Graham]]></dc:creator>
+		<pubDate>Fri, 13 Nov 2026 14:05:24 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[education]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397800</guid>
+
+					<description><![CDATA[<p>A big ol' roundup of Black Friday deals on front-end courses from the best independent publishers and educators in the business.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/2027-front-end-black-friday-deals/">10 Big Ol&#8217; 2027 Black Friday Deals</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/2027-front-end-black-friday-deals/feed/</wfw:commentRss>
+			<slash:comments>1</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397800</post-id>	</item>
+		<item>
+		<title>Beyond 12 Columns: Designing Layouts With Personality</title>
+		<link>https://css-tricks.com/beyond-12-columns/</link>
+					<comments>https://css-tricks.com/beyond-12-columns/#respond</comments>
+		
+		<dc:creator><![CDATA[Andy Clarke]]></dc:creator>
+		<pubDate>Thu, 12 Nov 2026 16:06:55 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[book]]></category>
+		<category><![CDATA[layout]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397598</guid>
+
+					<description><![CDATA[<p>Too many websites look alike. They use familiar layouts, repeat the same patterns, and often leave little impression once you’ve moved on. Andy Clarke explores how understanding a company’s story can lead to more distinctive designs, using modular and compound grids to create layouts with character.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/beyond-12-columns/">Beyond 12 Columns: Designing Layouts With Personality</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/beyond-12-columns/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397598</post-id>	</item>
+		<item>
+		<title>CSS Optimization: Is Using Declarations Just Once (UDJO) Still Effective Today?</title>
+		<link>https://css-tricks.com/css-using-declarations-just-once/</link>
+					<comments>https://css-tricks.com/css-using-declarations-just-once/#comments</comments>
+		
+		<dc:creator><![CDATA[Jens Oliver Meiert]]></dc:creator>
+		<pubDate>Tue, 10 Nov 2026 16:42:18 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[performance]]></category>
+		<category><![CDATA[selectors]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=396572</guid>
+
+					<description><![CDATA[<p>Is the technique inspired by the DRY principle by identifying and reducing (if not eliminating) CSS declaration repetition still a relevant optimization strategy?</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/css-using-declarations-just-once/">CSS Optimization: Is Using Declarations Just Once (UDJO) Still Effective Today?</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/css-using-declarations-just-once/feed/</wfw:commentRss>
+			<slash:comments>3</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">396572</post-id>	</item>
+		<item>
+		<title>CSS-Tricks, Version 20</title>
+		<link>https://css-tricks.com/css-tricks-version-20/</link>
+					<comments>https://css-tricks.com/css-tricks-version-20/#comments</comments>
+		
+		<dc:creator><![CDATA[Geoff Graham]]></dc:creator>
+		<pubDate>Mon, 09 Nov 2026 15:49:48 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[css-tricks]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397812</guid>
+
+					<description><![CDATA[<p>Things look a little different around here? I hope so because we just pushed a site redesign! Here's everything new with the 20th(!!) version of CSS-Tricks.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/css-tricks-version-20/">CSS-Tricks, Version 20</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/css-tricks-version-20/feed/</wfw:commentRss>
+			<slash:comments>18</slash:comments>
+		
+		<enclosure url="https://css-tricks.com/wp-content/uploads/2026/11/css-tricks-20-theme-tiggle.mp4" length="7389584" type="video/mp4" />
+
+		<post-id xmlns="com-wordpress:feed-additions:1">397812</post-id>	</item>
+		<item>
+		<title>RSS Club: CSS-Tricks Redesign Preview</title>
+		<link>https://css-tricks.com/css-tricks-redesign-preview/</link>
+					<comments>https://css-tricks.com/css-tricks-redesign-preview/#comments</comments>
+		
+		<dc:creator><![CDATA[Geoff Graham]]></dc:creator>
+		<pubDate>Fri, 06 Nov 2026 18:52:59 +0000</pubDate>
+				<category><![CDATA[RSS Club]]></category>
+		<category><![CDATA[css-tricks]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397890</guid>
+
+					<description><![CDATA[<p>Hey you wonderful RSS subscribers! We just soft-pushed a site redesign and wanted to give ya'll the first heads-up. A full write-up is coming but here are the high-level details.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/css-tricks-redesign-preview/">RSS Club: CSS-Tricks Redesign Preview</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/css-tricks-redesign-preview/feed/</wfw:commentRss>
+			<slash:comments>8</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397890</post-id>	</item>
+		<item>
+		<title>Taming Typography: Building a Modern CSS Reset</title>
+		<link>https://css-tricks.com/taming-typography-modern-css-reset/</link>
+					<comments>https://css-tricks.com/taming-typography-modern-css-reset/#comments</comments>
+		
+		<dc:creator><![CDATA[Stu Robson]]></dc:creator>
+		<pubDate>Thu, 05 Nov 2026 14:55:31 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[reset]]></category>
+		<category><![CDATA[resource]]></category>
+		<category><![CDATA[typography]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=396817</guid>
+
+					<description><![CDATA[<p>Stu created tidy-typography.css: a style reset for taming typography with modern CSS features for everything from fluid typography and vertical rhythm, to hyphens and variable fonts.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/taming-typography-modern-css-reset/">Taming Typography: Building a Modern CSS Reset</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/taming-typography-modern-css-reset/feed/</wfw:commentRss>
+			<slash:comments>10</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">396817</post-id>	</item>
+		<item>
+		<title>Smashing AI Conference</title>
+		<link>https://css-tricks.com/smashing-ai-conference/</link>
+					<comments>https://css-tricks.com/smashing-ai-conference/#comments</comments>
+		
+		<dc:creator><![CDATA[Geoff Graham]]></dc:creator>
+		<pubDate>Wed, 04 Nov 2026 15:02:51 +0000</pubDate>
+				<category><![CDATA[Links]]></category>
+		<category><![CDATA[ai]]></category>
+		<category><![CDATA[event]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397777</guid>
+
+					<description><![CDATA[<p>The AI 2027 Conference is a live online day for designers and engineers on where AI stands today, what to expect in 2027, and where teams are getting it right.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/smashing-ai-conference/">Smashing AI Conference</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/smashing-ai-conference/feed/</wfw:commentRss>
+			<slash:comments>5</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397777</post-id>	</item>
+		<item>
+		<title>Re-Implementing :nth-child() With Modern CSS</title>
+		<link>https://css-tricks.com/re-implementing-nth-child-with-modern-css/</link>
+					<comments>https://css-tricks.com/re-implementing-nth-child-with-modern-css/#comments</comments>
+		
+		<dc:creator><![CDATA[Temani Afif]]></dc:creator>
+		<pubDate>Tue, 03 Nov 2026 14:50:32 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[pseudo elements]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397741</guid>
+
+					<description><![CDATA[<p>Combining <code>:nth-child</code> with style queries and <code>sibling-index()</code> to conditionally select child elements.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/re-implementing-nth-child-with-modern-css/">Re-Implementing :nth-child() With Modern CSS</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/re-implementing-nth-child-with-modern-css/feed/</wfw:commentRss>
+			<slash:comments>2</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397741</post-id>	</item>
+		<item>
+		<title>What’s !important #20: GTA 6 Scroll Effects, Scrollspies, random()</title>
+		<link>https://css-tricks.com/whats-important-20/</link>
+					<comments>https://css-tricks.com/whats-important-20/#comments</comments>
+		
+		<dc:creator><![CDATA[Daniel Schwarz]]></dc:creator>
+		<pubDate>Mon, 02 Nov 2026 15:06:07 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[news]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397698</guid>
+
+					<description><![CDATA[<p>This is the final issue of What’s !important on CSS-Tricks.com. The good news is that it’s coming back in an expanded form as the CSS-Tricks newsletter. I had ya there for a second, didn’t I? Sorry, I couldn’t decide whether to trick or treat, so I went for both. Happy Halloween</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/whats-important-20/">What’s !important #20: GTA 6 Scroll Effects, Scrollspies, random()</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/whats-important-20/feed/</wfw:commentRss>
+			<slash:comments>1</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397698</post-id>	</item>
+		<item>
+		<title>The Frankenstein Table</title>
+		<link>https://css-tricks.com/the-frankenstein-table/</link>
+					<comments>https://css-tricks.com/the-frankenstein-table/#comments</comments>
+		
+		<dc:creator><![CDATA[Preethi]]></dc:creator>
+		<pubDate>Thu, 29 Oct 2026 13:47:08 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[grid]]></category>
+		<category><![CDATA[tables]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=397546</guid>
+
+					<description><![CDATA[<p>A super scary way to go about tables using other layout techniques, like CSS Grid.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/the-frankenstein-table/">The Frankenstein Table</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/the-frankenstein-table/feed/</wfw:commentRss>
+			<slash:comments>10</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">397546</post-id>	</item>
+		<item>
+		<title>What’s !important #19: CSS Refraction Effects, Scroll State Queries, @custom-media, and More</title>
+		<link>https://css-tricks.com/whats-important-19/</link>
+					<comments>https://css-tricks.com/whats-important-19/#comments</comments>
+		
+		<dc:creator><![CDATA[Daniel Schwarz]]></dc:creator>
+		<pubDate>Tue, 27 Oct 2026 15:09:16 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<category><![CDATA[news]]></category>
+		<guid isPermaLink="false">https://css-tricks.com/?p=396840</guid>
+
+					<description><![CDATA[<p>We’re back! Don't worry, this isn’t a trick (despite what our name suggests!). However, due to the hiatus, we're also a little behind. That’s why this issue of What’s !important is absolutely stacked. All killer, no filler. Here's what you missed.</p>
+<hr />
+<p><small><a rel="nofollow" href="https://css-tricks.com/whats-important-19/">What’s !important #19: CSS Refraction Effects, Scroll State Queries, @custom-media, and More</a> originally handwritten and published with love on <a rel="nofollow" href="https://css-tricks.com">CSS-Tricks</a>. You should really <a href="https://css-tricks.com/newsletters/">get the newsletter</a> as well.</p>
+]]></description>
+		
+					<wfw:commentRss>https://css-tricks.com/whats-important-19/feed/</wfw:commentRss>
+			<slash:comments>3</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">396840</post-id>	</item>
+	</channel>
+</rss>

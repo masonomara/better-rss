@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: V1's ugly NYT title becomes publication "New York Times" with section "Most Popular". -->
+<rss version="2.0"><channel>
+  <title>newyorktimes.com | New York Times | RSS Feeds | Most Popular</title>
+  <link>https://www.newyorktimes.com</link>
+  <description>Most popular articles</description>
+  <item><title>First story</title><link>https://www.newyorktimes.com/2026/11/20/first.html</link><guid>https://www.newyorktimes.com/2026/11/20/first.html</guid><pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate><description>Summary one</description></item>
+  <item><title>Second story</title><link>https://www.newyorktimes.com/2026/11/20/second.html</link><guid>https://www.newyorktimes.com/2026/11/20/second.html</guid><pubDate>Fri, 20 Nov 2026 08:00:00 GMT</pubDate><description>Summary two</description></item>
+</channel></rss>

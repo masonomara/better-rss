@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:webfeeds="http://webfeeds.org/rss/1.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Kris Nóva</title>
+    <description>Public posts from @nova@hachyderm.io</description>
+    <link>https://hachyderm.io/@nova</link>
+    <image>
+      <url>https://media.hachyderm.io/accounts/avatars/108/203/029/417/865/834/original/610bd31427b0c87c.png</url>
+      <title>Kris Nóva</title>
+      <link>https://hachyderm.io/@nova</link>
+    </image>
+    <lastBuildDate>Sat, 29 Jul 2023 19:05:22 +0000</lastBuildDate>
+    <webfeeds:icon>https://media.hachyderm.io/accounts/avatars/108/203/029/417/865/834/original/610bd31427b0c87c.png</webfeeds:icon>
+    <generator>Mastodon v4.7.6</generator>
+    <item>
+      <guid isPermaLink="true">https://hachyderm.io/@nova/110798931368688148</guid>
+      <link>https://hachyderm.io/@nova/110798931368688148</link>
+      <pubDate>Sat, 29 Jul 2023 19:05:22 +0000</pubDate>
+      <description>&lt;p&gt;The Nova Show Is Back | Saturday Hacker Vibes | Linux Mini PC | Following the Dopamine&lt;/p&gt;&lt;p&gt;Live now on Twitch! Also link to YouTube below. &lt;/p&gt;&lt;p&gt;Twitch &lt;a href="https://twitch.tv/krisnova" target="_blank" rel="nofollow noopener" translate="no"&gt;&lt;span class="invisible"&gt;https://&lt;/span&gt;&lt;span class=""&gt;twitch.tv/krisnova&lt;/span&gt;&lt;span class="invisible"&gt;&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;p&gt;YouTube &lt;a href="https://www.youtube.com/watch?v=snGdgtodZz8" target="_blank" rel="nofollow noopener" translate="no"&gt;&lt;span class="invisible"&gt;https://www.&lt;/span&gt;&lt;span class=""&gt;youtube.com/watch?v=snGdgtodZz8&lt;/span&gt;&lt;span class="invisible"&gt;&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

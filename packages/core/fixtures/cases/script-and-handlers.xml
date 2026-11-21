@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: scripts, event handlers and javascript: URLs are stripped from content. -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+  <title>Hostile</title><link>https://hostile.example</link><description>d</description>
+  <item><title>Evil</title><link>https://hostile.example/1</link><guid>1</guid>
+    <content:encoded><![CDATA[<p onclick="steal()">Hi</p><script>alert(1)</script><a href="javascript:alert(2)">x</a><img src="https://hostile.example/a.png" onerror="steal()"><iframe src="https://evil.example/x"></iframe><style>body{display:none}</style>]]></content:encoded></item>
+</channel></rss>

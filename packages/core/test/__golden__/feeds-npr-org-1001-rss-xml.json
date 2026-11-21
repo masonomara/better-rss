@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://feeds.npr.org/1001/rss.xml",
+    "site_url": "https://www.npr.org/templates/story/story.php?storyId=1001",
+    "kind": "article",
+    "title_raw": "NPR Topics: News",
+    "title": "NPR Topics",
+    "section": "News",
+    "description": "Breaking news, top national and world stories, politics, business and culture from NPR. Catch up on demand with NPR News Now, Up First and Consider This.",
+    "image_url": "https://media.npr.org/images/podcasts/primary/npr_generic_image_300.jpg?s=200"
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:https://www.npr.org/2026/11/20/g-s1-154797/nasdaq-sp500-stock-market-ai-sink-negative",
+      "url": "https://www.npr.org/2026/11/20/g-s1-154797/nasdaq-sp500-stock-market-ai-sink-negative",
+      "title": "S&P 500 sinks 3.7% and the Nasdaq composite goes negative for the year",
+      "summary": "AI stocks have hefty market values and have a much bigger impact on the market's direction. They were responsible for Wall Street's big gains this year and are now behind the big slide for the market.",
+      "content_html": "<img src=\"https://npr.brightspotcdn.com/dims3/default/strip/false/crop/7561x5041+0+0/resize/7561x5041!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production- (706 chars)",
+      "image_url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/7561x5041+0+0/resize/7561x5041!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ffd%2F44%2Fb43d4bb943bb9b380c4b94631ed4%2Fap26321557592396.jpg",
+      "author": "The Associated Press",
+      "published_at": "2026-11-20T22:11:29.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.npr.org/2026/11/20/nx-s1-6047636/trump-presser",
+      "url": "https://www.npr.org/2026/11/20/nx-s1-6047636/trump-presser",
+      "title": "The latest from Trump's press conference",
+      "summary": "President Trump gave a wide-ranging press conference following his historic trip to Asia where he met with Chinese President Xi and Russian President Putin.",
+      "content_html": "<p>President Trump gave a wide-ranging press conference following his historic trip to Asia where he met with Chinese President Xi and Russian President Putin.< (260 chars)",
+      "image_url": "https://media.npr.org/include/images/tracking/npr-rss-pixel.png?story=nx-s1-6047636",
+      "author": "Franco Ordoñez",
+      "published_at": "2026-11-20T21:38:21.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.npr.org/2026/11/20/nx-s1-6046485/rising-seas-have-forced-this-quinault-village-to-relocate",
+      "url": "https://www.npr.org/2026/11/20/nx-s1-6046485/rising-seas-have-forced-this-quinault-village-to-relocate",
+      "title": "Rising seas have forced this Quinault village to relocate",
+      "summary": "The Quinault Indian Nation has moved its largest village away from rising seas and tsunamis",
+      "content_html": "<p>The Quinault Indian Nation has moved its largest village away from rising seas and tsunamis</p><img src=\"https://media.npr.org/include/images/tracking/npr-rs (195 chars)",
+      "image_url": "https://media.npr.org/include/images/tracking/npr-rss-pixel.png?story=nx-s1-6046485",
+      "author": "John Ryan",
+      "published_at": "2026-11-20T21:38:13.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

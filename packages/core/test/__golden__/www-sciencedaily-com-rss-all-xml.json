@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.sciencedaily.com/rss/all.xml",
+    "site_url": "https://www.sciencedaily.com/news/",
+    "kind": "article",
+    "title_raw": "Latest Science News -- ScienceDaily",
+    "title": "ScienceDaily",
+    "section": "Latest Science News",
+    "description": null,
+    "image_url": "https://www.sciencedaily.com/images/scidaily-logo-rss.png"
+  },
+  "itemCount": 60,
+  "sample": [
+    {
+      "item_key": "g:https://www.sciencedaily.com/releases/2026/11/261120070904.htm",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261120070904.htm",
+      "title": "Keto diet slashes liver fat by 67% in just 4 months",
+      "summary": "A new clinical trial found that the ketogenic diet dramatically outperformed Mediterranean and low-fat diets in reducing liver fat and improving metabolic health, even when participants lost similar amounts of weight. After just four to five months, about half of those following keto no longer met…",
+      "content_html": "A new clinical trial found that the ketogenic diet dramatically outperformed Mediterranean and low-fat diets in reducing liver fat and improving metabolic healt (380 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-20T12:44:39.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.sciencedaily.com/releases/2026/11/261119194525.htm",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261119194525.htm",
+      "title": "Scientists turn Moon dust into LEGO-like bricks for future lunar bases",
+      "summary": "Scientists have found a way to 3D-print Moon dust into LEGO-like bricks, raising the possibility of building lunar bases using materials already on the Moon. The experimental blocks still need to be strengthened, but the technology could transform how humans construct permanent settlements beyond…",
+      "content_html": "Scientists have found a way to 3D-print Moon dust into LEGO-like bricks, raising the possibility of building lunar bases using materials already on the Moon. Th (304 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-20T12:34:56.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.sciencedaily.com/releases/2026/11/261119194530.htm",
+      "url": "https://www.sciencedaily.com/releases/2026/11/261119194530.htm",
+      "title": "CERN scientists finally find evidence of a particle decay so rare it took 40 years to detect",
+      "summary": "Scientists at CERN have found the first evidence of an incredibly rare particle decay after more than 40 years of searching, detecting a process expected to occur just once in every 10 billion beauty particles. The breakthrough could help physicists explore a mysterious microscopic realm where…",
+      "content_html": "Scientists at CERN have found the first evidence of an incredibly rare particle decay after more than 40 years of searching, detecting a process expected to occ (338 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-20T12:23:23.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

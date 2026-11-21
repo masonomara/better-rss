@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" 
+    xmlns:atom="http://www.w3.org/2005/Atom" 
+    xmlns:media="http://search.yahoo.com/mrss/"
+    xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <channel>
+        <title>KDnuggets</title>
+        <link>https://www.kdnuggets.com</link>
+        <description>Data Science, Machine Learning, AI &#38; Analytics</description>
+        <atom:link href="https://www.kdnuggets.com/feed" rel="self" type="application/rss+xml" />
+            	<item>
+                	<title>Open Source vs. Proprietary LLMs: A Decision Framework for 2026</title>
+               		<description><![CDATA[A practical guide to choosing between open-weight and commercial models, built around the four questions that actually determine the right answer for your use case.]]></description>
+                	<link>https://www.kdnuggets.com/open-source-vs-proprietary-llms-a-decision-framework-for-2026</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211277</guid>
+                	<pubDate>Fri, 20 Nov 2026 15:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Vinod Chugani]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/kd-open-source-vs-proprietary-llms-a-decision-framework-for-2026-illustration-1200x600-feature.png" medium="image" />
+		</item>
+            	<item>
+                	<title>Decision AI Explained in 5 Minutes</title>
+               		<description><![CDATA[Learn how decision models work, how they turn LLMs into faster decision-making systems, and how to run open-source alternatives locally.]]></description>
+                	<link>https://www.kdnuggets.com/decision-ai-explained-in-5-minutes</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=210950</guid>
+                	<pubDate>Fri, 20 Nov 2026 13:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Abid Ali Awan]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/awan_decision_ai_explained_5_minutes_2.png" medium="image" />
+		</item>
+            	<item>
+                	<title>What I Learned From Kaggle + Google&#8217;s Free Agentic AI Course</title>
+               		<description><![CDATA[Learn to build AI agents with Gemini and Google’s ADK through this free course, covering tools, memory, evaluation, and deployment.]]></description>
+                	<link>https://www.kdnuggets.com/what-i-learned-from-kaggle-googles-free-agentic-ai-course</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211338</guid>
+                	<pubDate>Thu, 19 Nov 2026 15:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Bala Priya C]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/kdn-bala-kaggle-google-agentic-ai-course.png" medium="image" />
+		</item>
+            	<item>
+                	<title>One Table, Many Engines: Running BigQuery, Spark, and Trino on a Single Iceberg Copy</title>
+               		<description><![CDATA[Run BigQuery, Apache Spark, and Trino on one Apache Iceberg table in Google Cloud's Lakehouse runtime catalog, with no copies or sync jobs, and see how Iceberg handles concurrent commits between engines.]]></description>
+                	<link>https://www.kdnuggets.com/one-table-many-engines-running-bigquery-spark-and-trino-on-a-single-iceberg-copy</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211823</guid>
+                	<pubDate>Thu, 19 Nov 2026 13:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[KDnuggets]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/kd-one-table-many-engines-running-bigquery-spark-and-trino-on-a-single-iceberg-copy-hero-2.png" medium="image" />
+		</item>
+            	<item>
+                	<title>Introducing Gemini Decision 1: A Model That Picks Answers Instead of Writing Them</title>
+               		<description><![CDATA[Google's newest model has one job, and it never writes a word doing it. Decision 1 reads text, images, video, audio and PDFs in a single forward pass, up to 262,144 input tokens per request.]]></description>
+                	<link>https://www.kdnuggets.com/introducing-gemini-decision-1-a-model-that-picks-answers-instead-of-writing-them</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211812</guid>
+                	<pubDate>Wed, 18 Nov 2026 17:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Shittu Olumide]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/kd-introducing-gemini-decision-1-a-model-that-picks-answers-instead-of-writing-them-photo-1200x600-feature.png" medium="image" />
+		</item>
+            	<item>
+                	<title>Jagged Intelligence: Why AI Is Brilliant One Minute and Clueless the Next</title>
+               		<description><![CDATA[Why models ace Olympiad math and still fumble simple everyday tasks.]]></description>
+                	<link>https://www.kdnuggets.com/jagged-intelligence-why-ai-is-brilliant-one-minute-and-clueless-the-next</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211369</guid>
+                	<pubDate>Wed, 18 Nov 2026 15:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Nate Rosidi]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/Rosidi-Jagged-Intelligence-Why-AI-Is-Brilliant-1.png" medium="image" />
+		</item>
+            	<item>
+                	<title>AI and Data Science Salaries in 2026: What Practitioners Are Actually Earning</title>
+               		<description><![CDATA[A data-backed breakdown of compensation across roles, experience levels, industries, and geographies, so you know where you stand and where the premium opportunities are.]]></description>
+                	<link>https://www.kdnuggets.com/ai-and-data-science-salaries-in-2026-what-practitioners-are-actually-earning</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211093</guid>
+                	<pubDate>Wed, 18 Nov 2026 13:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Vinod Chugani]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/kdn-ai-and-data-science-salaries-in-2026-what-practitioners-are-actually-earning-hero.webp" medium="image" />
+		</item>
+            	<item>
+                	<title>How to Calibrate Your Classifier&#8217;s Probabilities in Scikit-learn</title>
+               		<description><![CDATA[In this tutorial, you will train two scikit-learn classifiers on a real dataset, expose their miscalibration with a reliability diagram and a Brier score, and fix it with Platt scaling and isotonic regression]]></description>
+                	<link>https://www.kdnuggets.com/how-to-calibrate-your-classifiers-probabilities-in-scikit-learn</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211088</guid>
+                	<pubDate>Tue, 17 Nov 2026 15:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Shittu Olumide]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/KDN-Shittu-How-to-Calibrate-Your-Classifiers-Probabilities-in-Scikit-learn-scaled.png" medium="image" />
+		</item>
+            	<item>
+                	<title>7 Best AI Coding Plans for $10 or Less in 2026</title>
+               		<description><![CDATA[Compare affordable AI coding agents, AI-powered IDEs, open-source tools, and multi-model subscriptions from OpenCode, Cursor, GitHub Copilot, Cline, Zed, and Xiaomi MiMo.]]></description>
+                	<link>https://www.kdnuggets.com/7-best-ai-coding-plans-for-10-or-less-in-2026</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211688</guid>
+                	<pubDate>Tue, 17 Nov 2026 13:00:00 +0000</pubDate>
+                	<dc:creator><![CDATA[Abid Ali Awan]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/kdn-7-best-ai-coding-plans-for-10-or-less-in-2026-feature.webp" medium="image" />
+		</item>
+            	<item>
+                	<title>5 Things That Break When AI Agents Start Acting on Their Own</title>
+               		<description><![CDATA[Five governance problems emerge when AI agents begin taking real-world actions, from unmanaged access and identity sprawl to approval bottlenecks and manual oversight.]]></description>
+                	<link>https://www.kdnuggets.com/2026/11/collibra/5-things-that-break-when-ai-agents-start-acting-on-their-own</link>
+                	<guid isPermaLink="false">https://www.kdnuggets.com/?p=211598</guid>
+                	<pubDate>Mon, 16 Nov 2026 18:00:47 +0000</pubDate>
+                	<dc:creator><![CDATA[KDnuggets]]></dc:creator>
+                	<media:content url="https://www.kdnuggets.com/wp-content/uploads/Collibra-Agentic-Control-Ebook-Social-1.png" medium="image" />
+		</item>
+        </channel>
+</rss>

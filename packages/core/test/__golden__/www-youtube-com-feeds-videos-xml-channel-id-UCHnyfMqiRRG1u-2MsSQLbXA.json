@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA",
+    "site_url": "https://www.youtube.com/channel/UCHnyfMqiRRG1u-2MsSQLbXA",
+    "kind": "video",
+    "title_raw": "Veritasium",
+    "title": "Veritasium",
+    "section": null,
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 15,
+  "sample": [
+    {
+      "item_key": "g:yt:video:HZjRoKgDnow",
+      "url": "https://www.youtube.com/shorts/HZjRoKgDnow",
+      "title": "Does adding helium reduce a balloon’s mass?",
+      "summary": "",
+      "content_html": null,
+      "image_url": "https://i1.ytimg.com/vi/HZjRoKgDnow/hqdefault.jpg",
+      "author": "Veritasium",
+      "published_at": "2026-11-20T14:34:58.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:yt:video:uXuQF_PPg5U",
+      "url": "https://www.youtube.com/watch?v=uXuQF_PPg5U",
+      "title": "Randomness is a lie. Let me explain",
+      "summary": "",
+      "content_html": null,
+      "image_url": "https://i2.ytimg.com/vi/uXuQF_PPg5U/hqdefault.jpg",
+      "author": "Veritasium",
+      "published_at": "2026-11-18T20:29:44.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:yt:video:LDloLvb3yno",
+      "url": "https://www.youtube.com/shorts/LDloLvb3yno",
+      "title": "This is not a thread...",
+      "summary": "",
+      "content_html": null,
+      "image_url": "https://i1.ytimg.com/vi/LDloLvb3yno/hqdefault.jpg",
+      "author": "Veritasium",
+      "published_at": "2026-11-17T14:14:54.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-17T14:14:54.000Z"
+    }
+  ]
+}

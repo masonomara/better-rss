@@ -1,0 +1,15 @@
+{
+  "name": "@better-rss/server",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*.ts": "./src/*.ts"
+  },
+  "dependencies": {
+    "@better-rss/core": "workspace:*",
+    "@supabase/supabase-js": "2.119.2",
+    "defuddle": "0.19.6",
+    "jose": "6.2.18",
+    "linkedom": "0.18.15"
+  }
+}

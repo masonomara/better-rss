@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "http://feeds.bbci.co.uk/news/rss.xml",
+    "site_url": "https://www.bbc.co.uk/news",
+    "kind": "article",
+    "title_raw": "BBC News",
+    "title": "BBC News",
+    "section": null,
+    "description": "BBC News - News Front Page",
+    "image_url": "https://news.bbcimg.co.uk/nol/shared/img/bbc_news_120x60.gif"
+  },
+  "itemCount": 32,
+  "sample": [
+    {
+      "item_key": "g:https://www.bbc.co.uk/news/articles/cqx2x9dklxnro#1",
+      "url": "https://www.bbc.co.uk/news/articles/cqx2x9dklxnro?at_medium=RSS&at_campaign=rss",
+      "title": "Russian missile hits Poland as Kyiv's allies hold military exercise, says Tusk",
+      "summary": "Nobody was hurt and no damage has been reported, but Warsaw described the incident as a \"provocation\" from Moscow.",
+      "content_html": "Nobody was hurt and no damage has been reported, but Warsaw described the incident as a \"provocation\" from Moscow. (114 chars)",
+      "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/cbb7/live/b5de9720-e4ea-11f1-99b6-a35a62fa4264.jpg",
+      "author": null,
+      "published_at": "2026-11-21T02:09:46.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.bbc.co.uk/news/articles/cqn70v1p6ymlo#4",
+      "url": "https://www.bbc.co.uk/news/articles/cqn70v1p6ymlo?at_medium=RSS&at_campaign=rss",
+      "title": "Villagers to vote on 'leaving UK' over plans to house migrants at RAF base",
+      "summary": "Barnham is proposing breaking away from the UK in protest of plans to house migrants at RAF Barnham.",
+      "content_html": "Barnham is proposing breaking away from the UK in protest of plans to house migrants at RAF Barnham. (100 chars)",
+      "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/fdcb/live/1ec7e940-e4fe-11f1-a8e4-b1e12a49db15.jpg",
+      "author": null,
+      "published_at": "2026-11-21T01:34:51.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.bbc.co.uk/news/articles/cw7829pl3xklo#2",
+      "url": "https://www.bbc.co.uk/news/articles/cw7829pl3xklo?at_medium=RSS&at_campaign=rss",
+      "title": "The Papers: 'Closest ties since Brexit' and 'Grand Theft EU'",
+      "summary": "Saturday's front pages focus on a new deal agreed between the UK and EU in Brussels.",
+      "content_html": "Saturday's front pages focus on a new deal agreed between the UK and EU in Brussels. (84 chars)",
+      "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/aa30/live/4f691040-e53c-11f1-99a1-253766e7ad8b.jpg",
+      "author": null,
+      "published_at": "2026-11-21T01:07:01.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

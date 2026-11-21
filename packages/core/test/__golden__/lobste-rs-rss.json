@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://lobste.rs/rss",
+    "site_url": "https://lobste.rs/",
+    "kind": "article",
+    "title_raw": "Lobsters",
+    "title": "Lobsters",
+    "section": null,
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 25,
+  "sample": [
+    {
+      "item_key": "g:https://lobste.rs/s/1qkbmq",
+      "url": "https://dnscrypt.info/stamps-specifications/",
+      "title": "DNS Stamps Specification",
+      "summary": "Comments",
+      "content_html": "<p><a href=\"https://lobste.rs/s/1qkbmq/dns_stamps_specification\">Comments</a></p> (81 chars)",
+      "image_url": null,
+      "author": "dnscrypt.info via zk",
+      "published_at": "2026-11-21T00:16:57.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://lobste.rs/s/4qcr3k",
+      "url": "https://antithesis.com/blog/2026/verifying-formal-models/",
+      "title": "Verifying formal models of Raft implementations",
+      "summary": "Comments",
+      "content_html": "<p><a href=\"https://lobste.rs/s/4qcr3k/verifying_formal_models_raft\">Comments</a></p> (85 chars)",
+      "image_url": null,
+      "author": "antithesis.com via a4j",
+      "published_at": "2026-11-20T21:54:45.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://lobste.rs/s/o5coeq",
+      "url": "https://cwa-union.org/news/releases/internet-archive-workers-launch-union-campaign-communications-workers-america",
+      "title": "Internet Archive Staffers Are Unionizing",
+      "summary": "Comments",
+      "content_html": "<p><a href=\"https://lobste.rs/s/o5coeq/internet_archive_staffers_are\">Comments</a></p> (86 chars)",
+      "image_url": null,
+      "author": "cwa-union.org via skalnik",
+      "published_at": "2026-11-20T18:39:29.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

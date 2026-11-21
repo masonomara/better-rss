@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: 1x1 tracking pixels are dropped and the real image is chosen for the card. -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+  <title>Pixels</title><link>https://pixel.example</link><description>d</description>
+  <item><title>With pixel</title><link>https://pixel.example/1</link><guid>1</guid>
+    <content:encoded><![CDATA[<img src="https://track.example/p.gif" width="1" height="1"><p>Text</p><img src="https://pixel.example/real.jpg"><img src="https://pixel.example/b.png" width="1">]]></content:encoded></item>
+</channel></rss>

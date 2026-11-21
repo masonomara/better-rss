@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { NotAFeedError, parseFeedBody } from '@better-rss/core/parse.ts';
+
+describe('parseFeedBody', () => {
+  it('maps RSS items including content:encoded, enclosures and media', () => {
+    const feed = parseFeedBody(`<?xml version="1.0"?>
+      <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"
+           xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+        <channel><title>T</title><link>https://e.com</link><description>D</description><ttl>30</ttl>
+          <item><title>One</title><link>https://e.com/1</link><guid isPermaLink="false">g1</guid>
+            <description>short</description><content:encoded><![CDATA[<p>long</p>]]></content:encoded>
+            <pubDate>Mon, 15 Jan 2024 12:00:00 GMT</pubDate><dc:creator>Ann</dc:creator>
+            <enclosure url="https://e.com/a.mp3" length="1" type="audio/mpeg"/>
+            <media:thumbnail url="https://e.com/t.jpg"/>
+          </item>
+        </channel></rss>`);
+    expect(feed).toMatchObject({ title: 'T', siteUrl: 'https://e.com', ttl: 30 });
+    expect(feed.items[0]).toMatchObject({
+      guid: 'g1',
+      link: 'https://e.com/1',
+      title: 'One',
+      html: '<p>long</p>',
+      summaryHtml: 'short',
+      published: 'Mon, 15 Jan 2024 12:00:00 GMT',
+      author: 'Ann',
+      enclosures: [{ url: 'https://e.com/a.mp3', type: 'audio/mpeg' }],
+      mediaThumbnail: 'https://e.com/t.jpg',
+    });
+  });
+
+  it('maps Atom entries with alternate links, html content and enclosures', () => {
+    const feed = parseFeedBody(`<?xml version="1.0"?>
+      <feed xmlns="http://www.w3.org/2005/Atom"><title>A</title>
+        <link rel="self" href="https://e.com/atom"/><link rel="alternate" href="https://e.com"/>
+        <entry><id>urn:1</id><title>E1</title><link rel="alternate" href="https://e.com/1"/>
+          <link rel="enclosure" href="https://e.com/p.png" type="image/png"/>
+          <content type="html">&lt;p&gt;body&lt;/p&gt;</content>
+          <published>2024-01-15T12:00:00Z</published><updated>2024-01-16T12:00:00Z</updated>
+          <author><name>Bob</name></author></entry></feed>`);
+    expect(feed.siteUrl).toBe('https://e.com');
+    expect(feed.items[0]).toMatchObject({
+      guid: 'urn:1',
+      link: 'https://e.com/1',
+      html: '<p>body</p>',
+      published: '2024-01-15T12:00:00Z',
+      updated: '2024-01-16T12:00:00Z',
+      author: 'Bob',
+      enclosures: [{ url: 'https://e.com/p.png', type: 'image/png' }],
+    });
+  });
+
+  it('maps JSON Feed items', () => {
+    const feed = parseFeedBody(
+      JSON.stringify({
+        version: 'https://jsonfeed.org/version/1.1',
+        title: 'J',
+        home_page_url: 'https://j.com',
+        items: [
+          {
+            id: '1',
+            url: 'https://j.com/1',
+            title: 'Item',
+            content_html: '<p>c</p>',
+            summary: 's',
+            image: 'https://j.com/i.png',
+            date_published: '2024-01-15T12:00:00Z',
+            authors: [{ name: 'Cy' }],
+            attachments: [{ url: 'https://j.com/a.mp3', mime_type: 'audio/mpeg' }],
+          },
+        ],
+      }),
+    );
+    expect(feed.siteUrl).toBe('https://j.com');
+    expect(feed.items[0]).toMatchObject({
+      guid: '1',
+      html: '<p>c</p>',
+      summaryHtml: 's',
+      mediaImage: 'https://j.com/i.png',
+      author: 'Cy',
+      enclosures: [{ url: 'https://j.com/a.mp3', type: 'audio/mpeg' }],
+    });
+  });
+
+  it('maps RDF items', () => {
+    const feed = parseFeedBody(`<?xml version="1.0"?>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/"
+               xmlns:dc="http://purl.org/dc/elements/1.1/">
+        <channel rdf:about="https://r.com"><title>R</title><link>https://r.com</link><description>d</description></channel>
+        <item rdf:about="https://r.com/1"><title>I</title><link>https://r.com/1</link><description>x</description>
+          <dc:date>2024-01-15T12:00:00Z</dc:date><dc:creator>Di</dc:creator></item></rdf:RDF>`);
+    expect(feed.items[0]).toMatchObject({ link: 'https://r.com/1', published: '2024-01-15T12:00:00Z', author: 'Di' });
+  });
+
+  it('throws NotAFeedError for HTML and garbage', () => {
+    expect(() => parseFeedBody('<html><body>hello</body></html>')).toThrow(NotAFeedError);
+    expect(() => parseFeedBody('definitely not a feed')).toThrow(NotAFeedError);
+    expect(() => parseFeedBody('')).toThrow(NotAFeedError);
+  });
+});

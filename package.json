@@ -1,0 +1,30 @@
+{
+  "name": "better-rss",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "supabase start && sh scripts/env.sh",
+    "ingest": "node --env-file=.env --import tsx packages/server/src/cli/ingest.ts",
+    "fixtures:snapshot": "node --import tsx packages/server/src/cli/snapshot-fixtures.ts",
+    "typecheck": "tsc -p packages/core && tsc -p packages/server && tsc -p scripts && pnpm --filter @better-rss/mobile exec tsc --noEmit && node --import tsx scripts/check-core-purity.ts",
+    "test": "vitest run",
+    "db:types": "supabase gen types --lang typescript --local > packages/core/src/database.types.ts",
+    "db:test": "supabase test db",
+    "deno:sync": "node --import tsx scripts/sync-deno-imports.ts",
+    "deno:check": "node --import tsx scripts/sync-deno-imports.ts --check && sh scripts/deno-check.sh",
+    "exit-test": "node --import tsx scripts/exit-test.ts",
+    "exit-test:supabase": "sh scripts/exit-test.sh"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.17",
+    "@types/node": "24.19.2",
+    "deno": "2.9.6",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

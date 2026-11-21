@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://blog.cloudflare.com/rss/",
+    "site_url": "https://blog.cloudflare.com/",
+    "kind": "article",
+    "title_raw": "Cloudflare Blog",
+    "title": "Cloudflare Blog",
+    "section": null,
+    "description": "Technical deep dives, product updates, and insights from the teams that are helping to build a better Internet.",
+    "image_url": "https://blog.cloudflare.com/favicon.ico"
+  },
+  "itemCount": 20,
+  "sample": [
+    {
+      "item_key": "g:01M7X91JJQ5CWGQ65DZBAHW4Q9",
+      "url": "https://blog.cloudflare.com/ruby2shell-waf-protection/",
+      "title": "How Cloudflare WAF protects against ruby2shell (CVE-2026-132825)",
+      "summary": "ruby2shell lets attackers corrupt memory in default Rails and Sinatra apps without logging in. Cloudflare WAF blocks it for every customer, including Free plans. Upgrade Ruby now, and use the WAF to cover the gap.",
+      "content_html": "<p>On November 19, 2026, the Ruby team disclosed ruby2shell (<a href=\"https://github.com/ruby/ruby/security/advisories/GHSA-34m4-m9fh-gqp5\"><span>CVE-2026-13282 (11432 chars)",
+      "image_url": "https://blog.cloudflare.com/_emdash/api/media/file/01M7X91CB1DQF7DRZ96WG5VETW.png",
+      "author": "Daniele Molteni",
+      "published_at": "2026-11-20T20:24:38.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:01M7X76K1JK00SF9K4YN83WANQ",
+      "url": "https://blog.cloudflare.com/phpaftershell-waf-protection/",
+      "title": "How Cloudflare WAF helps protect against phpAfterShell and other critical PHP flaws",
+      "summary": "phpAfterShell is a critical flaw in PHP's default session handler that can lead to code execution. Cloudflare WAF blocks it for all customers, including Free plans, and adds new rules for other PHP flaws fixed in the same release.",
+      "content_html": "<p>On November 19, 2026, the security research company depthfirst disclosed <a href=\"https://depthfirst.com/research/phpaftershell\"><span>phpAfterShell (CVE-202 (16442 chars)",
+      "image_url": "https://blog.cloudflare.com/_emdash/api/media/file/01M7X76DTFTZ4PHVTH5XWJ37KT.png",
+      "author": "Daniele Molteni",
+      "published_at": "2026-11-20T20:00:45.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:01M7V6MST3Z48AB8DBH1WGS8EX",
+      "url": "https://blog.cloudflare.com/nginx2root/",
+      "title": "nginx2root: Five new nginx vulnerabilities, and how Cloudflare protects origins from the worst of them",
+      "summary": "Five memory corruption bugs in nginx, called nginx2root, can let an unauthenticated attacker run code on a server. Here’s how they work, and why origins behind Cloudflare's proxy are shielded from the most serious of these bugs.",
+      "content_html": "<p>On November 18, 2026, F5 and nginx.org disclosed ten vulnerabilities in nginx. Five of them, detailed by the Xint research team and published under the name  (35373 chars)",
+      "image_url": "https://blog.cloudflare.com/_emdash/api/media/file/01M7V6N9XSHCT1GMC5KHVYE692.01M7V6NAA3FDH1YV1552W4P5P7.png",
+      "author": "Dan Jones",
+      "published_at": "2026-11-20T01:58:29.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.wired.com/feed/rss",
+    "site_url": "https://www.wired.com/",
+    "kind": "article",
+    "title_raw": "WIRED",
+    "title": "WIRED",
+    "section": null,
+    "description": "The latest from www.wired.com",
+    "image_url": null
+  },
+  "itemCount": 50,
+  "sample": [
+    {
+      "item_key": "g:6b0083c47020ceeb47169e93",
+      "url": "https://www.wired.com/story/cops-are-being-extremely-corny-about-gta-vi/",
+      "title": "Cops Are Pushing Extremely Corny ‘Grand Theft Auto 6’ Slop",
+      "summary": "The blockbuster game makes no secret of its contempt for law enforcement. Real police departments using it to recruit new members and scold the public apparently didn’t get the memo.",
+      "content_html": "The blockbuster game makes no secret of its contempt for law enforcement. Real police departments using it to recruit new members and scold the public apparentl (182 chars)",
+      "image_url": "https://media.wired.com/photos/6b008734209518b1b255d3f5/master/pass/Law-Enforcement-GTA-Recruitment-Culture-Lucia_Caminos_05.jpg",
+      "author": "Miles Klee",
+      "published_at": "2026-11-20T23:24:02.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:6b006eaa6873ef9746910ed7",
+      "url": "https://www.wired.com/story/jensen-huangs-lying-alarmed-nvidia-board-ahead-of-his-resignation/",
+      "title": "Jensen Huang’s ‘Lying’ Alarmed Nvidia Board Ahead of His Resignation",
+      "summary": "Amid allegations of multiple affairs, including with a direct report and an alleged Chinese intelligence asset, sources tell WIRED the Nvidia board’s main issue was the former CEO’s “lack of candor.”",
+      "content_html": "Amid allegations of multiple affairs, including with a direct report and an alleged Chinese intelligence asset, sources tell WIRED the Nvidia board’s main issue (199 chars)",
+      "image_url": "https://media.wired.com/photos/6b007b4f6873ef9746910ee1/master/pass/GettyImages-2298479100.jpg",
+      "author": "Lauren Goode, Paresh Dave",
+      "published_at": "2026-11-20T19:52:21.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:6afe308c564242f4569caabe",
+      "url": "https://www.wired.com/story/internet-archive-staffers-are-unionizing/",
+      "title": "Internet Archive Staffers Are Unionizing",
+      "summary": "A supermajority of eligible workers at the nonprofit digital library voted in favor of joining the Communications Workers of America.",
+      "content_html": "A supermajority of eligible workers at the nonprofit digital library voted in favor of joining the Communications Workers of America. (133 chars)",
+      "image_url": "https://media.wired.com/photos/6aff42c79dcb7a65d0403601/master/pass/Internet-Archive-Union-Business-shutterstock_1469312786.jpg",
+      "author": "Caroline Haskins",
+      "published_at": "2026-11-20T18:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

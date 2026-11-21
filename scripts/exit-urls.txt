@@ -1,0 +1,7 @@
+https://www.theverge.com
+https://daringfireball.net
+https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml
+https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA
+https://stratechery.com
+https://daringfireball.net/feeds/json
+https://example.com

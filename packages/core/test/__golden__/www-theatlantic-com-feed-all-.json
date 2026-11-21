@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.theatlantic.com/feed/all/",
+    "site_url": "https://www.theatlantic.com/",
+    "kind": "article",
+    "title_raw": "The Atlantic",
+    "title": "The Atlantic",
+    "section": null,
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 25,
+  "sample": [
+    {
+      "item_key": "g:tag:theatlantic.com,2026:50-689537",
+      "url": "https://www.theatlantic.com/ideas/2026/11/trump-putin-ukraine-collins/689537/?utm_source=feed",
+      "title": "Trump vs. America",
+      "summary": "The president finally admitted that his interests do not always align with the nation’s.",
+      "content_html": "<p>If Donald Trump has maintained one pretense continuously throughout his career in politics, it is that his entire goal is to help the United States of Americ (3592 chars)",
+      "image_url": null,
+      "author": "Jonathan Chait",
+      "published_at": "2026-11-20T21:36:56.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:tag:theatlantic.com,2026:50-689534",
+      "url": "https://www.theatlantic.com/newsletters/2026/11/karp-musk-trump-midterms/689534/?utm_source=feed",
+      "title": "Silicon Valley Is Scrambling Now",
+      "summary": "Companies’ attempts to prepare for a post-Trump moment are making them look foolish.",
+      "content_html": "<p><small><i>This is an edition of </i>The Atlantic<i> Daily, a newsletter that guides you through the biggest stories of the day, helps you discover new ideas, (14229 chars)",
+      "image_url": "https://cdn.theatlantic.com/media/img/mt/2026/11/2026_11_16_GTA_6/original.png",
+      "author": "David A. Graham",
+      "published_at": "2026-11-20T21:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:tag:theatlantic.com,2026:50-689521",
+      "url": "https://www.theatlantic.com/podcasts/2026/11/whats-so-important-about-nvidias-chips/689521/?utm_source=feed",
+      "title": "What’s So Important About Nvidia’s Chips?",
+      "summary": "The truth about chip smuggling and the AI race with China",
+      "content_html": "<p><b><i>Subscribe here: </i></b><a href=\"https://podcasts.apple.com/us/podcast/galaxy-brain/id1378618386\"><b><i>Apple Podcasts</i></b></a><b><i> | </i></b><a h (43659 chars)",
+      "image_url": null,
+      "author": "Charlie Warzel",
+      "published_at": "2026-11-20T18:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.spiegel.de/schlagzeilen/index.rss",
+    "site_url": "https://www.spiegel.de/",
+    "kind": "article",
+    "title_raw": "DER SPIEGEL - Schlagzeilen",
+    "title": "DER SPIEGEL",
+    "section": "Schlagzeilen",
+    "description": "Deutschlands führende Nachrichtenseite. Alles Wichtige aus Politik, Wirtschaft, Sport, Kultur, Wissenschaft, Technik und mehr.",
+    "image_url": "https://cdn.prod.www.spiegel.de/public/spon/images/logos/der-spiegel-h60.png"
+  },
+  "itemCount": 30,
+  "sample": [
+    {
+      "item_key": "g:a13a85a1-96cd-440c-a850-5927af4d6897",
+      "url": "https://www.spiegel.de/ausland/kalifornien-schuldspruch-im-prozess-um-palisades-feuer-in-los-angeles-a-a13a85a1-96cd-440c-a850-5927af4d6897#ref=rss",
+      "title": "Kalifornien: Schuldspruch im Prozess um Palisades-Feuer in Los Angeles",
+      "summary": "Ein Funke am Neujahrstag, aus dem eine Katastrophe wurde: Im Prozess um den mutmaßlichen Brandstifter in Los Angeles fällt ein Schuldspruch. Wie die Anklage ihren Verdacht begründet, zeigt sich im Detail.",
+      "content_html": "Ein Funke am Neujahrstag, aus dem eine Katastrophe wurde: Im Prozess um den mutmaßlichen Brandstifter in Los Angeles fällt ein Schuldspruch. Wie die Anklage ihr (204 chars)",
+      "image_url": "https://cdn.prod.www.spiegel.de/images/efc146f4-f4de-4b8b-ba4f-eddfd9e66118_w520_r2.08_fpx51_fpy51.jpg",
+      "author": null,
+      "published_at": "2026-11-21T01:26:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:8059c9a8-fb59-4254-91cd-d70b666eb42b",
+      "url": "https://www.spiegel.de/wirtschaft/verbrenner-aus-verkehrsminister-steffen-bilger-fordert-bekenntnis-zu-deutschland-a-8059c9a8-fb59-4254-91cd-d70b666eb42b#ref=rss",
+      "title": "Verbrenner-Aus: Verkehrsminister Steffen Bilger fordert Bekenntnis zu Deutschland",
+      "summary": "Die EU könnte Autobauern erlauben, auch nach 2035 neue Verbrenner und Hybride zu verkaufen. Verkehrsminister Bilger knüpft daran eine klare Erwartung an die Hersteller.",
+      "content_html": "Die EU könnte Autobauern erlauben, auch nach 2035 neue Verbrenner und Hybride zu verkaufen. Verkehrsminister Bilger knüpft daran eine klare Erwartung an die Her (168 chars)",
+      "image_url": "https://cdn.prod.www.spiegel.de/images/54b296e8-4abc-4bf9-b129-4006b92dcd7b_w520_r2.08_fpx49.69_fpy44.99.jpg",
+      "author": null,
+      "published_at": "2026-11-21T00:30:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:6cf975af-a2d9-408c-8a05-91e8e54421a0",
+      "url": "https://www.spiegel.de/sport/fussball/jamal-musiala-karl-heinz-rummenigge-bringt-moeglichen-gehaltsverzicht-ins-spiel-a-6cf975af-a2d9-408c-8a05-91e8e54421a0#ref=rss",
+      "title": "Jamal Musiala: Karl-Heinz Rummenigge bringt möglichen Gehaltsverzicht ins Spiel",
+      "summary": "Jamal Musiala hat beim FC Bayern einen Vertrag bis 2030, fällt aber oft aus. Karl-Heinz Rummenigge hat nun öffentlich bezweifelt, dass der Offensivstar sein früheres Leistungsniveau wieder erreicht.",
+      "content_html": "Jamal Musiala hat beim FC Bayern einen Vertrag bis 2030, fällt aber oft aus. Karl-Heinz Rummenigge hat nun öffentlich bezweifelt, dass der Offensivstar sein frü (198 chars)",
+      "image_url": "https://cdn.prod.www.spiegel.de/images/af39d3c8-3387-4ed7-94c4-e405a416d069_w520_r2.08_fpx47_fpy57.jpg",
+      "author": null,
+      "published_at": "2026-11-20T22:19:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

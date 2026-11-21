@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://blog.codinghorror.com/rss/",
+    "site_url": "https://blog.codinghorror.com/",
+    "kind": "article",
+    "title_raw": "Coding Horror",
+    "title": "Coding Horror",
+    "section": null,
+    "description": "programming and human factors",
+    "image_url": "https://blog.codinghorror.com/favicon.png"
+  },
+  "itemCount": 15,
+  "sample": [
+    {
+      "item_key": "g:6ae12e07d0ae55000185b135",
+      "url": "https://blog.codinghorror.com/suffering-as-a-feature/",
+      "title": "Suffering as a Feature",
+      "summary": "Have you seen this? If you haven't, you should. I think everyone needs to. Wealth inequality on a scale this extreme is almost impossible to explain. You have to experience it to understand. Go ahead. Try it out. Where is the top of this graph? Good question. Keep",
+      "content_html": "<img src=\"https://storage.ghost.io/c/eb/aa/ebaa2665-01a8-4415-8825-69d1f0e8fd19/content/images/2026/10/dreamagainusa-graph-load-1.png\" alt=\"Suffering as a Featu (7697 chars)",
+      "image_url": "https://storage.ghost.io/c/eb/aa/ebaa2665-01a8-4415-8825-69d1f0e8fd19/content/images/2026/10/dreamagainusa-graph-load-1.png",
+      "author": "Jeff Atwood",
+      "published_at": "2026-10-28T06:17:45.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-10-28T06:17:45.000Z"
+    },
+    {
+      "item_key": "g:6ab69ba5af2c9f00011a06a5",
+      "url": "https://blog.codinghorror.com/if-we-do-not-stop-to-help-each-other-what-do-we-become/",
+      "title": "If we do not stop to help each other, what do we become?",
+      "summary": "Yesterday, I received this email as a response to You Can't Vibe Code Love. It's such a remarkable and powerful statement that I asked permission to share it here, in its entirety, with personal information redacted: Hey Jeff, Hope you and your family are doing well.",
+      "content_html": "<img src=\"https://storage.ghost.io/c/eb/aa/ebaa2665-01a8-4415-8825-69d1f0e8fd19/content/images/2026/09/helping-each-other-repair.jpg\" alt=\"If we do not stop to  (4258 chars)",
+      "image_url": "https://storage.ghost.io/c/eb/aa/ebaa2665-01a8-4415-8825-69d1f0e8fd19/content/images/2026/09/helping-each-other-repair.jpg",
+      "author": "Jeff Atwood",
+      "published_at": "2026-09-25T20:54:04.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-09-25T20:54:04.000Z"
+    },
+    {
+      "item_key": "g:6a94f78688e17b0001b1b374",
+      "url": "https://blog.codinghorror.com/you-cant-vibe-code-love/",
+      "title": "You Can't \"Vibe Code\" Love",
+      "summary": "About a year ago, I was offered a presentation slot at the WeAreDevelopers World Congress in Berlin. I rarely take speaking engagements, especially international ones, but this one arrived at just the right time, the right place, and with the right person – I said yes, on the contingency that",
+      "content_html": "<img src=\"https://storage.ghost.io/c/eb/aa/ebaa2665-01a8-4415-8825-69d1f0e8fd19/content/images/2026/08/you-cant-vibe-code-love.jpg\" alt=\"You Can't &quot;Vibe Co (4877 chars)",
+      "image_url": "https://storage.ghost.io/c/eb/aa/ebaa2665-01a8-4415-8825-69d1f0e8fd19/content/images/2026/08/you-cant-vibe-code-love.jpg",
+      "author": "Jeff Atwood",
+      "published_at": "2026-08-31T04:35:57.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-08-31T04:35:57.000Z"
+    }
+  ]
+}

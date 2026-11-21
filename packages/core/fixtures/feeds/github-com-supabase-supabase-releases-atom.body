@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:https://github.com/supabase/supabase/releases</id>
+  <link type="text/html" rel="alternate" href="https://github.com/supabase/supabase/releases"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/supabase/supabase/releases.atom"/>
+  <title>Release notes from supabase</title>
+  <updated>2026-11-05T14:24:51Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/self-hosted/v0.8.4</id>
+    <updated>2026-11-05T14:24:51Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.8.4"/>
+    <title>self-hosted/v0.8.4</title>
+    <content type="html">&lt;p&gt;Self-hosted Supabase v0.8.4: Security fixes for Storage, Functions CO…&lt;/p&gt;</content>
+    <author>
+      <name>aantti</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/56412611?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/self-hosted/v0.8.3</id>
+    <updated>2026-10-16T11:43:13Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.8.3"/>
+    <title>self-hosted/v0.8.3</title>
+    <content type="html">&lt;p&gt;Self-hosted Supabase v0.8.3: Security fixes for Storage and Realtime,…&lt;/p&gt;</content>
+    <author>
+      <name>aantti</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/56412611?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/self-hosted/v0.8.2</id>
+    <updated>2026-09-23T13:17:39Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.8.2"/>
+    <title>self-hosted/v0.8.2</title>
+    <content type="html">&lt;p&gt;Self-hosted Supabase v0.8.2: Postgres init changes, setup.sh fix, OAu…&lt;/p&gt;</content>
+    <author>
+      <name>aantti</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/56412611?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/self-hosted/v0.8.1</id>
+    <updated>2026-09-09T13:49:44Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.8.1"/>
+    <title>self-hosted/v0.8.1</title>
+    <content type="html">&lt;p&gt;Self-hosted Supabase v0.8.1: PgBouncer override option and version bumps&lt;/p&gt;</content>
+    <author>
+      <name>aantti</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/56412611?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/self-hosted/v0.8.0</id>
+    <updated>2026-08-11T10:02:04Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.8.0"/>
+    <title>self-hosted/v0.8.0</title>
+    <content type="html">&lt;p&gt;Self-hosted Supabase v0.8.0: Envoy is the default API gateway (breaki…&lt;/p&gt;</content>
+    <author>
+      <name>aantti</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/56412611?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/v1.26.08</id>
+    <updated>2026-08-07T13:57:57Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/v1.26.08"/>
+    <title>Developer Update - August 2026</title>
+    <content type="html">&lt;p&gt;Here’s everything that happened with Supabase in the last month:&lt;/p&gt;
+&lt;h2&gt;Supabase Select SF 2026&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/632973591-45a7d284-e240-424f-ae78-3c5f301be89a.gif?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDUsIm5iZiI6MTc5NTIyNzg0NSwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzM1OTEtNDVhN2QyODQtZTI0MC00MjRmLWFlNzgtM2M1ZjMwMWJlODlhLmdpZj9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTViZGI4NjMyNzMxMDkxYzYwYWE1Nzg0NjgxYjAzOTdkN2JjZGU4NDcxZTM0NTQyY2RjMzRmMjdkY2UzZGFlMDcmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRmdpZiJ9.fkDCOHw1T7SY2aPqYacjxp1h-UmcP5xfCCmRyZkrASM&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;486&quot; alt=&quot;select&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/632973591-45a7d284-e240-424f-ae78-3c5f301be89a.gif?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDUsIm5iZiI6MTc5NTIyNzg0NSwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzM1OTEtNDVhN2QyODQtZTI0MC00MjRmLWFlNzgtM2M1ZjMwMWJlODlhLmdpZj9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTViZGI4NjMyNzMxMDkxYzYwYWE1Nzg0NjgxYjAzOTdkN2JjZGU4NDcxZTM0NTQyY2RjMzRmMjdkY2UzZGFlMDcmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRmdpZiJ9.fkDCOHw1T7SY2aPqYacjxp1h-UmcP5xfCCmRyZkrASM&quot; content-type-secured-asset=&quot;image/gif&quot; style=&quot;max-width: 100%; height: auto; max-height: 486px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;Supabase Select returns to San Francisco on October 2, a curated day of talks, feature deep dives, and more activations. Tickets are now available by application.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://select.supabase.com/&quot; rel=&quot;nofollow&quot;&gt;Get your ticket →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Supabase Pipelines is now in public alpha&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/632971935-58787029-7894-480a-a8ac-6c95ce84e136.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzE5MzUtNTg3ODcwMjktNzg5NC00ODBhLWE4YWMtNmM5NWNlODRlMTM2LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWI4YjU4ZWM0ODE3NGRkZmI3ZmJhNTY5NjliMDY5MWNiNWQzN2UwMjk3NmY3N2VjN2I2NjY1NTU3YzViODU2YzkmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.kdnyhbbzn8H3fUEGSXuWYqcBHrLNXdZHeNPxR7Fi6G8&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;485&quot; alt=&quot;pipelines (2)&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/632971935-58787029-7894-480a-a8ac-6c95ce84e136.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzE5MzUtNTg3ODcwMjktNzg5NC00ODBhLWE4YWMtNmM5NWNlODRlMTM2LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWI4YjU4ZWM0ODE3NGRkZmI3ZmJhNTY5NjliMDY5MWNiNWQzN2UwMjk3NmY3N2VjN2I2NjY1NTU3YzViODU2YzkmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.kdnyhbbzn8H3fUEGSXuWYqcBHrLNXdZHeNPxR7Fi6G8&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 485px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;Supabase Pipelines streams Postgres changes to BigQuery in near real time, a managed CDC service you configure in the Dashboard, now available on all paid plans.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/blog/supabase-pipelines-public-alpha&quot; rel=&quot;nofollow&quot;&gt;Read the blog →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Sign in with ChatGPT is now in beta&lt;/h2&gt;
+&lt;p&gt;!chatgpt.png&lt;/p&gt;
+&lt;p&gt;Sign in to Supabase with your ChatGPT account, or connect Supabase to ChatGPT on desktop, web, and mobile through the ChatGPT plugins directory.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/blog/sign-in-with-chatgpt-beta&quot; rel=&quot;nofollow&quot;&gt;Read the blog →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Unified Logs is now in open beta&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/632972213-f0d56e38-6aa2-49f7-99e9-4324104b52c3.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzIyMTMtZjBkNTZlMzgtNmFhMi00OWY3LTk5ZTktNDMyNDEwNGI1MmMzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWJjNjhjMmI2ZTA2ZmE3ZGE2M2UzYzA1NjhjNGY3ODA3NTVmYTMxYzA0ODk2MWQ3MWJiNjQxYzdkOTNhMzBjMmMmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.g4OAsey_1gagF5ISJUWiCn5O6nEZQwtgGihw2lgIYKQ&quot;&gt;&lt;img width=&quot;2000&quot; height=&quot;808&quot; alt=&quot;logs&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/632972213-f0d56e38-6aa2-49f7-99e9-4324104b52c3.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzIyMTMtZjBkNTZlMzgtNmFhMi00OWY3LTk5ZTktNDMyNDEwNGI1MmMzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWJjNjhjMmI2ZTA2ZmE3ZGE2M2UzYzA1NjhjNGY3ODA3NTVmYTMxYzA0ODk2MWQ3MWJiNjQxYzdkOTNhMzBjMmMmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.g4OAsey_1gagF5ISJUWiCn5O6nEZQwtgGihw2lgIYKQ&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 808px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;Unified Logs gives you one searchable view across every Supabase service, with live tail, filtering, and a timeline.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/blog/unified-logs-open-beta&quot; rel=&quot;nofollow&quot;&gt;Read the blog →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Observability for every project with Grafana Cloud&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/632972261-8b94a3dd-876c-429f-a291-519b35d20d3a.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzIyNjEtOGI5NGEzZGQtODc2Yy00MjlmLWEyOTEtNTE5YjM1ZDIwZDNhLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTc5MTg5MWY4NzJiNjkxYmVmZGMxZTMwZWJkNTU1NjJhYjQzMWQ2MzY4NjE4N2I5MWU0ZWQwYWUxMjZlNzhkZWYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9._U-PWgqhdZet8Dz6AbNFxH3X1kF3DT8GuGavP39wmcw&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;485&quot; alt=&quot;grafana&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/632972261-8b94a3dd-876c-429f-a291-519b35d20d3a.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzIyNjEtOGI5NGEzZGQtODc2Yy00MjlmLWEyOTEtNTE5YjM1ZDIwZDNhLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTc5MTg5MWY4NzJiNjkxYmVmZGMxZTMwZWJkNTU1NjJhYjQzMWQ2MzY4NjE4N2I5MWU0ZWQwYWUxMjZlNzhkZWYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9._U-PWgqhdZet8Dz6AbNFxH3X1kF3DT8GuGavP39wmcw&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 485px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;Connect any Supabase project to Grafana Cloud in one click for a pre-built dashboard, alerting, and metrics, available on every plan including Free.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/blog/observability-for-every-supabase-project-with-grafana-cloud&quot; rel=&quot;nofollow&quot;&gt;Read the blog →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Introducing Supabase Evals&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/632972317-68dcf669-0a46-42e9-814d-8e3dcb440b1c.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzIzMTctNjhkY2Y2NjktMGE0Ni00MmU5LTgxNGQtOGUzZGNiNDQwYjFjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWNkMWVlMzgwY2NjZmU0N2ExOTM0YjhhYTg2ZTFlMzZkNmUyNDc1NDdkMGMyY2NhNDFkYWQ2ZmQ4YjA2ZGNlNmYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.aJ3ZjIXi06tCCbPWuTw9oM8Bbvi3X91hK6UpLTPAEM0&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;485&quot; alt=&quot;evals&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/632972317-68dcf669-0a46-42e9-814d-8e3dcb440b1c.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzIzMTctNjhkY2Y2NjktMGE0Ni00MmU5LTgxNGQtOGUzZGNiNDQwYjFjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWNkMWVlMzgwY2NjZmU0N2ExOTM0YjhhYTg2ZTFlMzZkNmUyNDc1NDdkMGMyY2NhNDFkYWQ2ZmQ4YjA2ZGNlNmYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.aJ3ZjIXi06tCCbPWuTw9oM8Bbvi3X91hK6UpLTPAEM0&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 485px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;Supabase Evals is now open source, a benchmark that runs AI coding agents like Claude Code and Codex against real Supabase tasks and publishes the scores.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/blog/introducing-supabase-evals&quot; rel=&quot;nofollow&quot;&gt;Read the blog →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Searchable field-level encryption with CipherStash&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/632972378-df164a2e-2779-4588-b828-7e278bfa3282.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzIzNzgtZGYxNjRhMmUtMjc3OS00NTg4LWI4MjgtN2UyNzhiZmEzMjgyLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTE2MTNlM2E5M2VlNDdjZmFjZDVhMjZiZDNlNjZiYzEyMTFiZGM3ZGQwYzE5YTI5NjdkMzFhMTA2ODczNmQzYzcmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.1HM_IlL9mr6NLix6fqzLOMoQcAH1_mwIJ_ZjMjmJQnw&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;485&quot; alt=&quot;cipherstash&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/632972378-df164a2e-2779-4588-b828-7e278bfa3282.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MzI5NzIzNzgtZGYxNjRhMmUtMjc3OS00NTg4LWI4MjgtN2UyNzhiZmEzMjgyLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTE2MTNlM2E5M2VlNDdjZmFjZDVhMjZiZDNlNjZiYzEyMTFiZGM3ZGQwYzE5YTI5NjdkMzFhMTA2ODczNmQzYzcmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.1HM_IlL9mr6NLix6fqzLOMoQcAH1_mwIJ_ZjMjmJQnw&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 485px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;CipherStash adds field-level encryption to Supabase with queryable ciphertext, zero-knowledge key management, and no schema changes.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/blog/searchable-field-level-encryption-with-cipherstash&quot; rel=&quot;nofollow&quot;&gt;Read the blog →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Quick Product Announcements&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;The Edge Functions overview page now shows each function&#39;s error rates, execution time, and CPU and memory use in one place. [&lt;a href=&quot;https://x.com/supabase/status/2080669559967657995&quot; rel=&quot;nofollow&quot;&gt;Twitter&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Extension version pinning is deprecated: from August 5, an explicit version in &lt;code&gt;CREATE&lt;/code&gt; or &lt;code&gt;ALTER EXTENSION&lt;/code&gt; is ignored and the default version installs with a warning. [&lt;a href=&quot;https://supabase.com/changelog/extension-version-pinning-ignored&quot; rel=&quot;nofollow&quot;&gt;Changelog&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;The Management API &lt;code&gt;analytics/endpoints/logs.all&lt;/code&gt; endpoint is migrating to the new logs endpoint, so update any clients that query project logs. [&lt;a href=&quot;https://supabase.com/changelog/48235-migration-of-supabase-management-api-logs-all-analytics-endpoint-to-logs-endpoint&quot; rel=&quot;nofollow&quot;&gt;Changelog&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Supabase now blocks all changes to the &lt;code&gt;realtime&lt;/code&gt; schema: creating, altering, or dropping objects fails with a permission error, and RLS policies on &lt;code&gt;realtime.messages&lt;/code&gt; keep working. [&lt;a href=&quot;https://supabase.com/changelog/realtime-schema-locked-down-against-modification&quot; rel=&quot;nofollow&quot;&gt;Changelog&lt;/a&gt;]&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Made with Supabase&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;byTheLab GEO Score measures how visible your brand is across AI search engines like ChatGPT, Claude, Perplexity, and Gemini, and returns a score in about 30 seconds. [&lt;a href=&quot;https://geo.bythelab.xyz/&quot; rel=&quot;nofollow&quot;&gt;Website&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Huevsite is a profile platform where indie builders show their projects, code, and stack and earn a Builder Score to get discovered. [&lt;a href=&quot;https://huevsite.io/&quot; rel=&quot;nofollow&quot;&gt;Website&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;TripMaster keeps a group trip&#39;s flights, stays, and tickets on one shared timeline, texts the group when a gate or time changes, and connects to ChatGPT or Claude to fill in the plan. [&lt;a href=&quot;https://www.tripmaster.dev/&quot; rel=&quot;nofollow&quot;&gt;Website&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;FutureNerds is a management platform for Montessori schools that tracks each child&#39;s progress, keeps parents updated, and runs day-to-day school operations. [&lt;a href=&quot;https://www.futurenerds.dev/&quot; rel=&quot;nofollow&quot;&gt;Website&lt;/a&gt;]&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Community Highlights&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;A no-code introduction to Supabase covering how the database, auth, and free tier work for builders who are not writing backend code. [&lt;a href=&quot;https://www.whalesync.com/blog/no-coder-guide-to-supabase&quot; rel=&quot;nofollow&quot;&gt;Read&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;A production-readiness review of Supabase, covering the Row Level Security policy fix that gives more than 100x improvement on large tables. [&lt;a href=&quot;https://unicoconnect.com/blogs/is-supabase-production-ready&quot; rel=&quot;nofollow&quot;&gt;Read&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;A step-by-step Supabase starter guide covering migrations, typed clients, Row Level Security, auth, and a production-safe local workflow. [&lt;a href=&quot;https://dopebase.com/blog/getting-started-supabase-comprehensive-tutorial&quot; rel=&quot;nofollow&quot;&gt;Read&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;A production Row Level Security walkthrough covering multi-tenant isolation, role-based access patterns, policy performance, and the mistakes that silently break apps. [&lt;a href=&quot;https://designrevision.com/blog/supabase-row-level-security&quot; rel=&quot;nofollow&quot;&gt;Read&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;A founder&#39;s assessment of why Postgres-based backends are winning for small teams, including an honest list of where Supabase is not the right pick. [&lt;a href=&quot;https://blog.mean.ceo/supabase-news-july-2026/&quot; rel=&quot;nofollow&quot;&gt;Read&lt;/a&gt;]&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <author>
+      <name>ana1337x</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/30495040?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/self-hosted/v0.7.2</id>
+    <updated>2026-08-04T20:10:51Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.7.2"/>
+    <title>self-hosted/v0.7.2</title>
+    <content type="html">&lt;p&gt;Self-hosted Supabase v0.7.2: update.sh reliability and performance fixes&lt;/p&gt;</content>
+    <author>
+      <name>aantti</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/56412611?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/self-hosted/v0.7.1</id>
+    <updated>2026-08-03T16:26:51Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.7.1"/>
+    <title>self-hosted/v0.7.1</title>
+    <content type="html">&lt;p&gt;Self-hosted Supabase v0.7.1: Add update.sh for in-place updates&lt;/p&gt;</content>
+    <author>
+      <name>aantti</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/56412611?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/v1.26.07</id>
+    <updated>2026-07-09T21:13:24Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/v1.26.07"/>
+    <title>Developer Update - July 2026</title>
+    <content type="html">&lt;p&gt;Here&#39;s everything that happened with Supabase in the last month:&lt;/p&gt;
+&lt;h2&gt;OpenCode integrates with Supabase&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/619706965-4649228d-56e6-4d1b-a9bf-c84cbd2b95f2.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDY5NjUtNDY0OTIyOGQtNTZlNi00ZDFiLWE5YmYtYzg0Y2JkMmI5NWYyLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWQ5Yjc1ZmY0ZGY5ZTE1Mzc5MWM4NmExMjhhOTY1ZGEyZWM3ZTk5ZTk5M2IwNzBlMzgzNmJiNTM3MWRiZDEzMjkmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.goACiGwSz4KTOEOzZQPVQLvCSQt-Puu_m6y7QarL_Gg&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;630&quot; alt=&quot;opencode-thumb&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/619706965-4649228d-56e6-4d1b-a9bf-c84cbd2b95f2.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDY5NjUtNDY0OTIyOGQtNTZlNi00ZDFiLWE5YmYtYzg0Y2JkMmI5NWYyLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWQ5Yjc1ZmY0ZGY5ZTE1Mzc5MWM4NmExMjhhOTY1ZGEyZWM3ZTk5ZTk5M2IwNzBlMzgzNmJiNTM3MWRiZDEzMjkmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.goACiGwSz4KTOEOzZQPVQLvCSQt-Puu_m6y7QarL_Gg&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 630px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;OpenCode connects your agent to your Supabase database, Edge Functions, and logs. It configures the MCP setup for you.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/blog/agentic-coding-on-supabase-with-opencode&quot; rel=&quot;nofollow&quot;&gt;Read the blog →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;TanStack DB syncs with Supabase&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/619707054-4d2d7894-e7a7-491e-ae77-b7507207a6a2.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDcwNTQtNGQyZDc4OTQtZTdhNy00OTFlLWFlNzctYjc1MDcyMDdhNmEyLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTc5MDczZjkzOWEzYzQ1NzllOGZiZmZhODE1NmJiYTAxYmU4NGZiNjhjYzJlZGIwYzU4MDdjYjI2Nzc3NGEyNDEmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.oN2oP65rgrIdzLoS1-S7kg9atWLYPClzuXy0Il3xtFE&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;630&quot; alt=&quot;tanstack&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/619707054-4d2d7894-e7a7-491e-ae77-b7507207a6a2.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDcwNTQtNGQyZDc4OTQtZTdhNy00OTFlLWFlNzctYjc1MDcyMDdhNmEyLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTc5MDczZjkzOWEzYzQ1NzllOGZiZmZhODE1NmJiYTAxYmU4NGZiNjhjYzJlZGIwYzU4MDdjYjI2Nzc3NGEyNDEmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.oN2oP65rgrIdzLoS1-S7kg9atWLYPClzuXy0Il3xtFE&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 630px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;&lt;code&gt;@supabase-labs/tanstack-db&lt;/code&gt; syncs TanStack DB collections with your Supabase tables over PostgREST and Realtime. It&#39;s available in alpha.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://x.com/supabase/status/2069429278253498562&quot; rel=&quot;nofollow&quot;&gt;Watch the demo →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Wrappers adds a MongoDB foreign data wrapper&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/619707227-2c77a20b-85af-42cf-bbf9-137d79d6d379.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDcyMjctMmM3N2EyMGItODVhZi00MmNmLWJiZjktMTM3ZDc5ZDZkMzc5LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTUzYjJiY2JmMGI0MTY1MTlkY2U4MmQzMmVlMzM3MDY1ZDkyY2Y4YWM2ZDU2ZDU4Yzc5MTZjZTllN2I1MmY0ODYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.0AE1loz_RF9RldkPRUuSFVcwfycQi9wdHldNpn6wUXc&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;630&quot; alt=&quot;querymongodbwrapper&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/619707227-2c77a20b-85af-42cf-bbf9-137d79d6d379.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDcyMjctMmM3N2EyMGItODVhZi00MmNmLWJiZjktMTM3ZDc5ZDZkMzc5LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTUzYjJiY2JmMGI0MTY1MTlkY2U4MmQzMmVlMzM3MDY1ZDkyY2Y4YWM2ZDU2ZDU4Yzc5MTZjZTllN2I1MmY0ODYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.0AE1loz_RF9RldkPRUuSFVcwfycQi9wdHldNpn6wUXc&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 630px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;Wrappers v0.6.2 lets you query and join MongoDB collections directly from Postgres. It also fixes OpenAPI FDW pagination.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/docs/guides/database/extensions/wrappers/mongodb&quot; rel=&quot;nofollow&quot;&gt;Read the docs →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Multigres supports LISTEN/NOTIFY across pooled connections&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/619707381-29b5fbe6-4a34-481d-83bb-5c64338f3cbc.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDczODEtMjliNWZiZTYtNGEzNC00ODFkLTgzYmItNWM2NDMzOGYzY2JjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWVhNWFjMzJkMmVjNTZhNmJmNzg4MjU0NGViNjNhODNjMjM2ZWU5YWMzMWZjZTUzZTI3NWNkODVhYWFlZjI2ZTAmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.50RT-I3fM3FFhz-0cxhy-a65fyGcS6bBsLAHT7xmUd0&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;630&quot; alt=&quot;multigreslistennotify&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/619707381-29b5fbe6-4a34-481d-83bb-5c64338f3cbc.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDczODEtMjliNWZiZTYtNGEzNC00ODFkLTgzYmItNWM2NDMzOGYzY2JjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWVhNWFjMzJkMmVjNTZhNmJmNzg4MjU0NGViNjNhODNjMjM2ZWU5YWMzMWZjZTUzZTI3NWNkODVhYWFlZjI2ZTAmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.50RT-I3fM3FFhz-0cxhy-a65fyGcS6bBsLAHT7xmUd0&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 630px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;Multigres keeps Postgres LISTEN/NOTIFY working even when connections are pooled away from clients.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://multigres.com/blog/2026-05-24-listen-notify&quot; rel=&quot;nofollow&quot;&gt;Read the blog →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Realtime Broadcast supports binary payloads&lt;/h2&gt;
+&lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; href=&quot;https://private-user-images.githubusercontent.com/30495040/619707434-f61fca26-3584-4cdc-b909-cb81cf5a0c0c.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDc0MzQtZjYxZmNhMjYtMzU4NC00Y2RjLWI5MDktY2I4MWNmNWEwYzBjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWI3NTNlMmJhN2NhYTI5MGE4NGIzMWE3ZDI3YjYyNTAxMzBjMmY3NGQxOTk2MmQwNjVkNTk4YWM5NjlkMTYxZTQmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.CuHx-Jecea9831JR-pcSMefd3AhPpnPbL3EADzVdKOs&quot;&gt;&lt;img width=&quot;1200&quot; height=&quot;630&quot; alt=&quot;binarypayloads&quot; src=&quot;https://private-user-images.githubusercontent.com/30495040/619707434-f61fca26-3584-4cdc-b909-cb81cf5a0c0c.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTUyMjgxNDYsIm5iZiI6MTc5NTIyNzg0NiwicGF0aCI6Ii8zMDQ5NTA0MC82MTk3MDc0MzQtZjYxZmNhMjYtMzU4NC00Y2RjLWI5MDktY2I4MWNmNWEwYzBjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjExMjElMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYxMTIxVDAyMjQwNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWI3NTNlMmJhN2NhYTI5MGE4NGIzMWE3ZDI3YjYyNTAxMzBjMmY3NGQxOTk2MmQwNjVkNTk4YWM5NjlkMTYxZTQmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.CuHx-Jecea9831JR-pcSMefd3AhPpnPbL3EADzVdKOs&quot; content-type-secured-asset=&quot;image/png&quot; style=&quot;max-width: 100%; height: auto; max-height: 630px;&quot;&gt;&lt;/a&gt;
+&lt;p&gt;Realtime Broadcast now sends and receives binary payloads in addition to JSON. Binary payloads cut encoding overhead for cases like sensor telemetry and live screenshot streaming.&lt;/p&gt;
+&lt;p&gt;The Dart, Kotlin, and Python clients don&#39;t support binary payloads yet, and older SDK versions silently drop them. Update your client before you rely on it.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://supabase.com/docs/guides/realtime/broadcast&quot; rel=&quot;nofollow&quot;&gt;Read the docs →&lt;/a&gt;&lt;/p&gt;
+&lt;h2&gt;Quick Product Announcements&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Postgres &lt;code&gt;log_connections&lt;/code&gt; now defaults to off for new projects on all tiers as of July 9, and existing Free and Pro projects are being migrated to the new default. [&lt;a href=&quot;https://github.com/orgs/supabase/discussions/47197&quot;&gt;GitHub Discussion&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;pg_graphql&lt;/code&gt; v1.6.2 ships with GraphQL schema introspection off by default, so enable it per schema if you use GraphiQL or codegen tools. [&lt;a href=&quot;https://github.com/orgs/supabase/discussions/46320&quot;&gt;GitHub Discussion&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Audit Log Drains are available, so you can stream your project&#39;s audit logs to an external destination. [&lt;a href=&quot;https://supabase.com/docs/guides/security/platform-audit-logs#accessing-audit-log-drains&quot; rel=&quot;nofollow&quot;&gt;Docs&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Connect copies every environment variable &lt;code&gt;@supabase/server&lt;/code&gt; needs in a single click. [&lt;a href=&quot;https://x.com/softwarecuddler/status/2067649901811609655&quot; rel=&quot;nofollow&quot;&gt;Demo&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Self-hosted Docker defaults changed: &lt;code&gt;API_EXTERNAL_URL&lt;/code&gt; now includes the &lt;code&gt;/auth/v1&lt;/code&gt; prefix, and the default image moves to Postgres 17. [&lt;a href=&quot;https://github.com/orgs/supabase/discussions/47093&quot;&gt;GitHub Discussion&lt;/a&gt;]&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Meet the Supabase team&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Supabase Live:&lt;/strong&gt; Building high quality Supabase apps using TRAE. July 22 at 7 pm PT. [&lt;a href=&quot;https://supabase.com/events/supabase-trae-high-quality-apps&quot; rel=&quot;nofollow&quot;&gt;Register&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Supabase x Claude Community Meetup in Dublin. [&lt;a href=&quot;https://luma.com/dublin-8-2026-07-meetup&quot; rel=&quot;nofollow&quot;&gt;Register&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Hangout with the Supabase team during Casual Wednesdays on Discord at 10:00 am PT. [&lt;a href=&quot;https://discord.supabase.com/&quot; rel=&quot;nofollow&quot;&gt;Join&lt;/a&gt;]&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Made with Supabase&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Shapeships: A multiplayer browser game using simultaneous-turn mechanics, built on an authoritative Supabase backend. [&lt;a href=&quot;https://shapeships.juddmadden.com/&quot; rel=&quot;nofollow&quot;&gt;Website&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Blind OS: An autonomous outreach and client-management system that finds leads, qualifies them, and follows up on payments. [&lt;a href=&quot;https://blindos.co&quot; rel=&quot;nofollow&quot;&gt;Website&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;rlsautotest: Generates pgTAP tests and seed data from your Supabase RLS policies to prove, per table and identity, who can read or write which rows. [&lt;a href=&quot;https://github.com/unitautogen/rlsautotest&quot;&gt;GitHub&lt;/a&gt;] [&lt;a href=&quot;https://pypi.org/project/rlsautotest/&quot; rel=&quot;nofollow&quot;&gt;PyPI&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;Heym: An open-source visual AI workflow automation platform with a native Supabase node for querying and mutating tables through PostgREST. [&lt;a href=&quot;https://github.com/heymrun/heym&quot;&gt;GitHub&lt;/a&gt;]&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2&gt;Community Highlights&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;A practical security checklist for non-technical builders, with Row Level Security flagged as the single most important fix. [&lt;a href=&quot;https://javieroch.substack.com/p/the-vibe-coders-survival-guide-what&quot; rel=&quot;nofollow&quot;&gt;Read&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;A transparent cost breakdown for a personal life-management system built with Claude Code and Supabase, plus an honest look at the security tradeoffs of self-hosting your own data. [&lt;a href=&quot;https://jeradhill.substack.com/p/what-it-actually-costs-to-run-my&quot; rel=&quot;nofollow&quot;&gt;Read&lt;/a&gt;]&lt;/li&gt;
+&lt;li&gt;A widely-shared guide to vibecoding with Claude Code positions Supabase as the default data layer and login system in its standard setup flow. [&lt;a href=&quot;https://ruben.substack.com/p/the-claude-code-bible&quot; rel=&quot;nofollow&quot;&gt;Read&lt;/a&gt;]&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <author>
+      <name>ana1337x</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/30495040?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/214587193/self-hosted/v0.7.0</id>
+    <updated>2026-07-07T15:43:06Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.7.0"/>
+    <title>self-hosted/v0.7.0: Self-hosted Supabase v0.7.0: Breaking API gateway changes</title>
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;Data API OpenAPI spec at /rest/v1/ no longer accessible via anon/publishable key&lt;/li&gt;
+&lt;li&gt;API_EXTERNAL_URL now includes /auth/v1 (SAML SSO moves to /auth/v1/sso/saml/*)&lt;/li&gt;
+&lt;li&gt;PGRST_DB_SCHEMAS default drops the protected storage schema&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <author>
+      <name>aantti</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/56412611?s=60&amp;v=4"/>
+  </entry>
+</feed>

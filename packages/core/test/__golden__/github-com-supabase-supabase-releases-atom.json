@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://github.com/supabase/supabase/releases.atom",
+    "site_url": "https://github.com/supabase/supabase/releases",
+    "kind": "article",
+    "title_raw": "Release notes from supabase",
+    "title": "Release notes from supabase",
+    "section": null,
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:tag:github.com,2008:Repository/214587193/self-hosted/v0.8.4",
+      "url": "https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.8.4",
+      "title": "self-hosted/v0.8.4",
+      "summary": "Self-hosted Supabase v0.8.4: Security fixes for Storage, Functions CO…",
+      "content_html": "<p>Self-hosted Supabase v0.8.4: Security fixes for Storage, Functions CO…</p> (77 chars)",
+      "image_url": "https://avatars.githubusercontent.com/u/56412611?s=60&v=4",
+      "author": "aantti",
+      "published_at": "2026-11-05T14:24:51.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-05T14:24:51.000Z"
+    },
+    {
+      "item_key": "g:tag:github.com,2008:Repository/214587193/self-hosted/v0.8.3",
+      "url": "https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.8.3",
+      "title": "self-hosted/v0.8.3",
+      "summary": "Self-hosted Supabase v0.8.3: Security fixes for Storage and Realtime,…",
+      "content_html": "<p>Self-hosted Supabase v0.8.3: Security fixes for Storage and Realtime,…</p> (77 chars)",
+      "image_url": "https://avatars.githubusercontent.com/u/56412611?s=60&v=4",
+      "author": "aantti",
+      "published_at": "2026-10-16T11:43:13.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-10-16T11:43:13.000Z"
+    },
+    {
+      "item_key": "g:tag:github.com,2008:Repository/214587193/self-hosted/v0.8.2",
+      "url": "https://github.com/supabase/supabase/releases/tag/self-hosted%2Fv0.8.2",
+      "title": "self-hosted/v0.8.2",
+      "summary": "Self-hosted Supabase v0.8.2: Postgres init changes, setup.sh fix, OAu…",
+      "content_html": "<p>Self-hosted Supabase v0.8.2: Postgres init changes, setup.sh fix, OAu…</p> (77 chars)",
+      "image_url": "https://avatars.githubusercontent.com/u/56412611?s=60&v=4",
+      "author": "aantti",
+      "published_at": "2026-09-23T13:17:39.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-09-23T13:17:39.000Z"
+    }
+  ]
+}

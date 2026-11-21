@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.kalzumeus.com/feed/articles/",
+    "site_url": "https://www.kalzumeus.com/",
+    "kind": "article",
+    "title_raw": "Kalzumeus Software",
+    "title": "Kalzumeus Software",
+    "section": null,
+    "description": "Patrick McKenzie (patio11) blogs on software development, marketing, and general business topics",
+    "image_url": null
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:https://www.kalzumeus.com/2025/02/10/retraction-request-denied/",
+      "url": "https://www.kalzumeus.com/2025/02/10/retraction-request-denied/",
+      "title": "Bank CEO: Retract your debanking piece? Me: No.",
+      "summary": "One day after testifying before the Senate Banking Committee on debanking, a bank CEO asked me to retract my essay on that topic. I declined.",
+      "content_html": "One day after testifying before the Senate Banking Committee on debanking, a bank CEO asked me to retract my essay on that topic. I declined. (141 chars)",
+      "image_url": null,
+      "author": "Patrick McKenzie (patio11)",
+      "published_at": "2025-02-10T15:25:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2025-02-10T15:25:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.kalzumeus.com/2022/11/11/tether-required-recapitalization-again/",
+      "url": "https://www.kalzumeus.com/2022/11/11/tether-required-recapitalization-again/",
+      "title": "Tether's Troubles in November 2022",
+      "summary": "Tether's November 2022 attestation, even if believed, strongly suggests it blew up (again) during the recent crypto route.",
+      "content_html": "Tether's November 2022 attestation, even if believed, strongly suggests it blew up (again) during the recent crypto route. (122 chars)",
+      "image_url": null,
+      "author": "Patrick McKenzie (patio11)",
+      "published_at": "2022-11-11T16:25:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2022-11-11T16:25:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.kalzumeus.com/2022/05/20/tether-required-recapitalization/",
+      "url": "https://www.kalzumeus.com/2022/05/20/tether-required-recapitalization/",
+      "title": "Tether Required Recapitalization In May 2022",
+      "summary": "Tether's March 2022 attestation, even if believed, shows that it became insolvent during the May 2022 crypto downturn.",
+      "content_html": "Tether's March 2022 attestation, even if believed, shows that it became insolvent during the May 2022 crypto downturn. (118 chars)",
+      "image_url": null,
+      "author": "Patrick McKenzie (patio11)",
+      "published_at": "2022-05-20T11:25:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2022-05-20T11:25:00.000Z"
+    }
+  ]
+}

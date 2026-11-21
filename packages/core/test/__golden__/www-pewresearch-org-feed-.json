@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.pewresearch.org/feed/",
+    "site_url": "https://www.pewresearch.org/",
+    "kind": "article",
+    "title_raw": "Pew Research Center",
+    "title": "Pew Research Center",
+    "section": null,
+    "description": "Numbers, Facts and Trends Shaping Your World",
+    "image_url": "https://www.pewresearch.org/wp-content/images/symbol-alt.svg"
+  },
+  "itemCount": 100,
+  "sample": [
+    {
+      "item_key": "g:https://www.pewresearch.org/short-reads/%year%/%monthnum%/%day%/in-2022-midterms-nearly-all-senate-election-results-again-matched-states-presidential-votes/",
+      "url": "https://www.pewresearch.org/short-reads/2026/11/20/2024-elections-show-more-partisan-splits-between-states-presidential-and-senate-votes-than-in-recent-past/",
+      "title": "Democrats Won Senate Races in 10 States Trump Carried in 2024. How Uncommon Is That?",
+      "summary": "Voters in 10 states that voted for Republican Donald Trump in 2024 elected Democratic senators this year.",
+      "content_html": "Voters in 10 states that voted for Republican Donald Trump in 2024 elected Democratic senators this year. (105 chars)",
+      "image_url": null,
+      "author": "Drew DeSilver",
+      "published_at": "2026-11-20T16:57:09.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.pewresearch.org/?post_type=short-read&p=762473",
+      "url": "https://www.pewresearch.org/short-reads/2026/11/20/how-the-2026-midterms-played-out-on-kalshi-and-polymarket/",
+      "title": "How the 2026 Midterms Played Out on Kalshi and Polymarket",
+      "summary": "Trading volume on this year’s elections reached $2.7 billion. That was far below the $8.5 billion on 2024 elections, and less than the roughly $3 billion already spent on 2028.",
+      "content_html": "Trading volume on this year’s elections reached $2.7 billion. That was far below the $8.5 billion on 2024 elections, and less than the roughly $3 billion alread (176 chars)",
+      "image_url": null,
+      "author": "Beshay Sakla",
+      "published_at": "2026-11-20T16:10:27.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.pewresearch.org/?post_type=prc_email_campaign&p=763047",
+      "url": "https://www.pewresearch.org/newsletter/race-and-ethnicity/re-november-2026/",
+      "title": "Dating Attitudes of Single Black Americans",
+      "summary": "Race & Ethnicity A monthly digest of the Center’s latest research on race and ethnicity · Subscribe ↗ Stay tuned for post-election analysis from the Center, but in the meantime, here are a few interesting pieces from our portfolio: The U.S. Electorate’s Changing Racial and Ethnic Makeup How Latino…",
+      "content_html": "Race &amp; Ethnicity A monthly digest of the Center’s latest research on race and ethnicity · Subscribe ↗ Stay tuned for post-election analysis from the Center, (363 chars)",
+      "image_url": null,
+      "author": "Madelyn Bonkoski",
+      "published_at": "2026-11-20T15:35:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

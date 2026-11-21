@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://hnrss.org/frontpage",
+    "site_url": "https://news.ycombinator.com/",
+    "kind": "article",
+    "title_raw": "Hacker News: Front Page",
+    "title": "Hacker News",
+    "section": "Front Page",
+    "description": "Hacker News RSS",
+    "image_url": null
+  },
+  "itemCount": 20,
+  "sample": [
+    {
+      "item_key": "g:https://news.ycombinator.com/item?id=50584776",
+      "url": "https://m-slee.netlify.app/posts/integrals-galois-polynomials",
+      "title": "Integrals of Polynomials with Galois Group S_p",
+      "summary": "Article URL: https://m-slee.netlify.app/posts/integrals-galois-polynomials Comments URL: https://news.ycombinator.com/item?id=50584776 Points: 3 # Comments: 1",
+      "content_html": "<p>Article URL: <a href=\"https://m-slee.netlify.app/posts/integrals-galois-polynomials\">https://m-slee.netlify.app/posts/integrals-galois-polynomials</a></p>\n<p (322 chars)",
+      "image_url": null,
+      "author": "richard_chase",
+      "published_at": "2026-11-21T01:17:05.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://news.ycombinator.com/item?id=50583982",
+      "url": "https://borretti.me/article/re-riemann",
+      "title": "Re: Riemann",
+      "summary": "Article URL: https://borretti.me/article/re-riemann Comments URL: https://news.ycombinator.com/item?id=50583982 Points: 129 # Comments: 115",
+      "content_html": "<p>Article URL: <a href=\"https://borretti.me/article/re-riemann\">https://borretti.me/article/re-riemann</a></p>\n<p>Comments URL: <a href=\"https://news.ycombinat (280 chars)",
+      "image_url": null,
+      "author": "_dain_",
+      "published_at": "2026-11-20T23:42:44.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://news.ycombinator.com/item?id=50583856",
+      "url": "https://www.ruv.is/english/2026-11-20-serious-cyberattack-thought-backed-by-wealthy-operators-493411",
+      "title": "Serious cyberattack thought backed by wealthy operators",
+      "summary": "Article URL: https://www.ruv.is/english/2026-11-20-serious-cyberattack-thought-backed-by-wealthy-operators-493411 Comments URL: https://news.ycombinator.com/item?id=50583856 Points: 10 # Comments: 1",
+      "content_html": "<p>Article URL: <a href=\"https://www.ruv.is/english/2026-11-20-serious-cyberattack-thought-backed-by-wealthy-operators-493411\">https://www.ruv.is/english/2026-1 (401 chars)",
+      "image_url": null,
+      "author": "Bender",
+      "published_at": "2026-11-20T23:29:30.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

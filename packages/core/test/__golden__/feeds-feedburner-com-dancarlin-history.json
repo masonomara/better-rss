@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://feeds.feedburner.com/dancarlin/history",
+    "site_url": "http://www.dancarlin.com/",
+    "kind": "podcast",
+    "title_raw": "Dan Carlin's Hardcore History",
+    "title": "Dan Carlin's Hardcore History",
+    "section": null,
+    "description": "In \"Hardcore History\" journalist and broadcaster Dan Carlin takes his \"Martian\", unorthodox way of thinking and applies it to the past. Was Alexander the Great as bad a person as Adolf Hitler? What would Apaches with modern weapons be like? Will our modern civilization ever fall like civilizations from past eras? This isn't academic history (and Carlin isn't a historian) but the podcast's unique blend of high drama, masterful narration and Twilight Zone-style twists has entertained millions of listeners.",
+    "image_url": "http://www.dancarlin.com/graphics/DC_HH_iTunes.jpg"
+  },
+  "itemCount": 13,
+  "sample": [
+    {
+      "item_key": "g:http://traffic.libsyn.com/dancarlinhh/dchha74_Mania_for_Subjugation_IV.mp3",
+      "url": "http://www.dancarlin.com/product/hardcore-history-74-mania-for-subjugation-iv",
+      "title": "Show 74 - Mania for Subjugation IV",
+      "summary": "The stage is set for an in-person showdown between Alexander and Persia's Great King. The resulting Battle of Issus, although often ignored by Hollywood, is one of the most important battles in all ancient history. It gets its due here.",
+      "content_html": "The stage is set for an in-person showdown between Alexander and Persia's Great King. The resulting Battle of Issus, although often ignored by Hollywood, is one (236 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-07-31T18:02:23.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-07-31T18:02:23.000Z"
+    },
+    {
+      "item_key": "g:http://traffic.libsyn.com/dancarlinhh/dchha73_Mania_for_Subjugation_III.mp3",
+      "url": "http://www.dancarlin.com/product/hardcore-history-73-mania-for-subjugation-iii",
+      "title": "Show 73 - Mania for Subjugation III",
+      "summary": "Attacking the largest empire the world had ever seen is a huge endeavor at any age, but try doing it at 21. Alexander, fusing the qualities of a Napoleon with a gladiator, aims for immortality. The Persians are just in his way.",
+      "content_html": "Attacking the largest empire the world had ever seen is a huge endeavor at any age, but try doing it at 21. Alexander, fusing the qualities of a Napoleon with a (227 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2025-12-22T19:01:31.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2025-12-22T19:01:31.000Z"
+    },
+    {
+      "item_key": "g:http://traffic.libsyn.com/dancarlinhh/dchha72_Mania_for_Subjugation_II.mp3",
+      "url": "http://www.dancarlin.com/product/hardcore-history-72-mania-for-subjugation-ii",
+      "title": "Show 72 - Mania for Subjugation II",
+      "summary": "Is it safe to hand control of the deadliest army in the world to a 20-year old? If you are Thracian, Triballian, Illyrian or Theban, the answer is definitely no. Alexander becomes king and fights off threats to his rule in all directions.",
+      "content_html": "Is it safe to hand control of the deadliest army in the world to a 20-year old? If you are Thracian, Triballian, Illyrian or Theban, the answer is definitely no (238 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2025-01-03T06:16:05.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2025-01-03T06:16:05.000Z"
+    }
+  ]
+}

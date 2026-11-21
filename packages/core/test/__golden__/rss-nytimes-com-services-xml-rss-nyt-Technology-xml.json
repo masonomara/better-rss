@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+    "site_url": "https://www.nytimes.com/section/technology",
+    "kind": "article",
+    "title_raw": "NYT > Technology",
+    "title": "NYT",
+    "section": "Technology",
+    "description": null,
+    "image_url": "https://static01.nyt.com/images/misc/NYT_logo_rss_250x40.png"
+  },
+  "itemCount": 41,
+  "sample": [
+    {
+      "item_key": "g:https://www.nytimes.com/2026/11/20/business/nissan-reapirs-hack-technology.html",
+      "url": "https://www.nytimes.com/2026/11/20/business/nissan-reapirs-hack-technology.html",
+      "title": "Nissan Shuts Down System Used for Repairs After Hack Attempt",
+      "summary": "The outage, which began a week ago, could delay repairs involving vehicle electronics and key fobs.",
+      "content_html": "The outage, which began a week ago, could delay repairs involving vehicle electronics and key fobs. (99 chars)",
+      "image_url": "https://static01.nyt.com/images/2026/11/20/multimedia/20biz-nissan-kgtl/20biz-nissan-kgtl-mediumSquareAt3X.jpg",
+      "author": "Jack Ewing",
+      "published_at": "2026-11-20T19:39:27.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.nytimes.com/2026/11/20/us/politics/trump-data-centers-ban.html",
+      "url": "https://www.nytimes.com/2026/11/20/us/politics/trump-data-centers-ban.html",
+      "title": "Trump Threatens to Bar U.S. Tech Firms From Building Data Centers Abroad",
+      "summary": "The president suggested he would tax the same companies, though it was not clear how he would carry out the plan unveiled at a news conference.",
+      "content_html": "The president suggested he would tax the same companies, though it was not clear how he would carry out the plan unveiled at a news conference. (143 chars)",
+      "image_url": "https://static01.nyt.com/images/2026/11/20/multimedia/20biz-trump-news-data-centers-qjpt/20biz-trump-news-data-centers-qjpt-mediumSquareAt3X-v2.jpg",
+      "author": "Tony Romm and Ana Swanson",
+      "published_at": "2026-11-20T18:51:22.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.nytimes.com/2026/11/20/us/politics/nvidia-alice-huang-chips-china.html",
+      "url": "https://www.nytimes.com/2026/11/20/us/politics/nvidia-alice-huang-chips-china.html",
+      "title": "Alice Huang, Accused of Spying on Nvidia’s CEO, Is Linked to Firms With Ties to China’s Military",
+      "summary": "Companies linked to Alice Huang, the woman at the heart of the Nvidia scandal, are part of a network of Chinese tech firms and defense contractors that need advanced computing power.",
+      "content_html": "Companies linked to Alice Huang, the woman at the heart of the Nvidia scandal, are part of a network of Chinese tech firms and defense contractors that need adv (182 chars)",
+      "image_url": "https://static01.nyt.com/images/2026/11/19/multimedia/19dc-spy-chip-tbpw/19dc-spy-chip-tbpw-mediumSquareAt3X.jpg",
+      "author": "Julian E. Barnes, Paul Mozur and Ana Swanson",
+      "published_at": "2026-11-20T18:05:36.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

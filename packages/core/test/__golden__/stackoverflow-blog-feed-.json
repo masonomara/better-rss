@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://stackoverflow.blog/feed/",
+    "site_url": "https://stackoverflow.blog/",
+    "kind": "article",
+    "title_raw": "Stack Overflow Blog",
+    "title": "Stack Overflow Blog",
+    "section": null,
+    "description": "Essays, opinions, and advice on the act of computer programming from Stack Overflow.",
+    "image_url": null
+  },
+  "itemCount": 40,
+  "sample": [
+    {
+      "item_key": "g:a6ff6a3e-5185-475e-b87f-d6095b49844e",
+      "url": "https://stackoverflow.blog/2026/11/20/dispatches-from-o-reilly-inside-a-software-factory/",
+      "title": "Dispatches from O'Reilly: Inside a software factory",
+      "summary": "Go from vibe coding to generating clean, maintainable code",
+      "content_html": "Go from vibe coding to generating clean, maintainable code (58 chars)",
+      "image_url": null,
+      "author": "Paul Iusztin",
+      "published_at": "2026-11-20T17:18:38.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:37059ad0-64e8-4c05-bdc5-4641eec2720a",
+      "url": "https://stackoverflow.blog/2026/11/20/trying-to-get-our-arms-around-ai-efficiency/",
+      "title": "Trying to get our Arms around AI efficiency",
+      "summary": "Ryan sits down with Alex Spinelli, Senior Vice President of AI and Developer Platforms at Arm, for a conversation about bringing ML capabilities to edge devices, adapting software tools to meet the unique demands of autonomous agents, and the critical importance of prioritizing functional safety as…",
+      "content_html": "Ryan sits down with Alex Spinelli, Senior Vice President of AI and Developer Platforms at Arm, for a conversation about bringing ML capabilities to edge devices (372 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-20T08:40:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:e1333c10-b8f9-4ba6-a9fe-508d9f2575d7",
+      "url": "https://stackoverflow.blog/2026/11/19/chaos-then-control/",
+      "title": "Chaos, then control: the maturity model most AI rollouts skip over",
+      "summary": "Every engineering org has rolled out AI coding tools by now, but far fewer have actually seen the outcomes they were hoping for.",
+      "content_html": "Every engineering org has rolled out AI coding tools by now, but far fewer have actually seen the outcomes they were hoping for. (128 chars)",
+      "image_url": null,
+      "author": "Eira May",
+      "published_at": "2026-11-19T08:40:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

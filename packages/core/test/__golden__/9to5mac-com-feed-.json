@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://9to5mac.com/feed/",
+    "site_url": "https://9to5mac.com/",
+    "kind": "article",
+    "title_raw": "9to5Mac",
+    "title": "9to5Mac",
+    "section": null,
+    "description": "Apple News & Mac Rumors Breaking All Day",
+    "image_url": "https://9to5mac.com/wp-content/uploads/sites/6/2019/10/cropped-cropped-mac1-1.png?w=32"
+  },
+  "itemCount": 100,
+  "sample": [
+    {
+      "item_key": "g:https://9to5mac.com/?p=1078582",
+      "url": "https://9to5mac.com/2026/11/20/esr-black-friday-apple-accessories-gift-guide/",
+      "title": "ESR Black Friday gift guide: Premium accessories for iPhone Duo, iPhone 18 Pro, iPad, AirPods, and Apple Watch",
+      "summary": "If you picked up a new iPhone 18 Pro or iPhone Duo this fall, or you’re shopping for someone with an iPad, AirPods, or Apple Watch, there’s a good chance you’ve been holding out on purchasing accessories until all of the Black Friday deals started. We’ve got you covered with some great deals on…",
+      "content_html": "<div><img src=\"https://9to5mac.com/wp-content/uploads/sites/6/2026/11/00-KV.jpg?quality=82&amp;strip=all&amp;w=1600\" /></div><p>If you picked up a new iPhone 18 (925 chars)",
+      "image_url": "https://9to5mac.com/wp-content/uploads/sites/6/2026/11/00-KV.jpg?quality=82&strip=all&w=1600",
+      "author": "Sponsored Post",
+      "published_at": "2026-11-21T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://9to5mac.com/?p=1082212",
+      "url": "https://9to5mac.com/2026/11/20/daily-november-20-2026/",
+      "title": "9to5Mac Daily: November 20, 2026 – Siri AI limits, HomeView update",
+      "summary": "Listen to a recap of the top stories of the day from 9to5Mac. 9to5Mac Daily is available on iTunes and Apple’s Podcasts app, Stitcher, TuneIn, Google Play, or through our dedicated RSS feed for Overcast and other podcast players. Sponsored by Backblaze: Backup you can rely on. Save 20% with code…",
+      "content_html": "<div><img src=\"https://9to5mac.com/wp-content/uploads/sites/6/2021/12/9to5Mac-Daily-art-lead.jpg?quality=82&amp;strip=all&amp;w=1600\" /></div><p><span>Listen to (1198 chars)",
+      "image_url": "https://9to5mac.com/wp-content/uploads/sites/6/2021/12/9to5Mac-Daily-art-lead.jpg?quality=82&strip=all&w=1600",
+      "author": "Seth Kurkowski",
+      "published_at": "2026-11-20T23:43:15.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://9to5mac.com/?p=1067148",
+      "url": "https://9to5mac.com/2026/11/20/ios-27-lets-you-use-two-iphones-with-the-same-phone-number/",
+      "title": "iOS 27 lets you use two iPhones with the same phone number",
+      "summary": "9to5Mac is brought to you by Tello Mobile. Switching to Tello Mobile can bring the cost of your plan down to as little as $5 a month, or an unlimited plan for just $25 a month, all on America’s largest 5G network. See all of the available plans at tello.com. Among iOS 27’s many new features is a…",
+      "content_html": "<div><img src=\"https://9to5mac.com/wp-content/uploads/sites/6/2026/09/iPhone-18-Pro-homescreen.jpg?quality=82&amp;strip=all&amp;w=1600\" /></div><p><em>9to5Mac i (841 chars)",
+      "image_url": "https://9to5mac.com/wp-content/uploads/sites/6/2026/09/iPhone-18-Pro-homescreen.jpg?quality=82&strip=all&w=1600",
+      "author": "Ryan Christoffel",
+      "published_at": "2026-11-20T23:06:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

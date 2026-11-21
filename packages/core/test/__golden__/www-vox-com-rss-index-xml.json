@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.vox.com/rss/index.xml",
+    "site_url": "https://www.vox.com/",
+    "kind": "article",
+    "title_raw": "Vox",
+    "title": "Vox",
+    "section": null,
+    "description": "Our world has too much noise and too little context. Vox helps you understand what matters.",
+    "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2024/08/vox_logo_rss_light_mode.png?w=150&h=100&crop=1"
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:https://www.vox.com/511471/tex-site-template",
+      "url": "https://www.vox.com/today-explained-newsletter/511471/jd-vance-trump-iran-war-immigration-2028",
+      "title": "Why everyone, even the GOP, is sick of JD Vance",
+      "summary": "This story appeared in Today, Explained, a daily newsletter that helps you understand the most compelling news and stories of the day. Subscribe here. Remember two weeks ago, when Vice President JD Vance was having a bad week? It’s gotten much, much worse. Vance has spent most of the last two years…",
+      "content_html": "<figure>\n\n<img alt=\"Donald Trump (L) and JD Vance (R), both wearing navy suits with solid red ties and white shirts, salute in front of an American flag hanging (7997 chars)",
+      "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2026/11/gettyimages-2304623706.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "author": "Cameron Peters",
+      "published_at": "2026-11-20T22:30:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.vox.com/?p=511310",
+      "url": "https://www.vox.com/down-to-earth/511310/grand-theft-auto-release-birdwatching-nature",
+      "title": "America’s most visited national park right now is inside GTA VI",
+      "summary": "There are plenty of reasons to be excited for the release of Grand Theft Auto VI, which came out today. There are the heists, the incredibly realistic depictions of Florida, the surprisingly deep romance, and, you know, the car theft. It’s been 13 years since the last installment of the incredibly…",
+      "content_html": "<figure>\n\n<img alt=\"An image from Grand Theft Auto IV\" src=\"https://platform.vox.com/wp-content/uploads/sites/2/2026/11/Leonida_Keys_04_69de64.jpg?quality=90&am (6579 chars)",
+      "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2026/11/Leonida_Keys_04_69de64.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "author": "Neel Dhanesha",
+      "published_at": "2026-11-20T15:35:21.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.vox.com/?p=511380",
+      "url": "https://www.vox.com/life/511380/teachers-existential-crisis-work-identity",
+      "title": "Teachers are reeling from an existential crisis. You’re probably feeling it too.",
+      "summary": "Braxton Wimbley was crying every day. Her fifth year of elementary school teaching at a public school in Indiana was, by far, her hardest. It was 2022, the first full academic year without Covid restrictions, and her fourth-graders’ social skills were “pretty much nonexistent,” she told Vox.…",
+      "content_html": "<figure>\n\n<img alt=\"A watercolor illustration of a chalkboard with chalk and an eraser.\" src=\"https://platform.vox.com/wp-content/uploads/sites/2/2026/11/GettyI (19207 chars)",
+      "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2026/11/GettyImages-2294140314.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "author": "Allie Volpe",
+      "published_at": "2026-11-20T12:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

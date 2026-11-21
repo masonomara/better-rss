@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://waitbutwhy.com/feed",
+    "site_url": "https://waitbutwhy.com/",
+    "kind": "article",
+    "title_raw": "Wait But Why",
+    "title": "Wait But Why",
+    "section": null,
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:https://waitbutwhy.com/?p=10774",
+      "url": "https://waitbutwhy.com/2025/11/bhutan.html",
+      "title": "The sights and sounds of Bhutan",
+      "summary": "Stories from my visit to the mysterious Himalayan kingdom The post The sights and sounds of Bhutan appeared first on Wait But Why.",
+      "content_html": "<p>Ever present in my mind is The List: the countries I still haven’t gone to that I most want to visit.</p>\n\n\n\n<p>Ethiopia is on The List. So is Indonesia. And (7524 chars)",
+      "image_url": "https://waitbutwhy.com/wp-content/uploads/2025/11/Bhutan-Map-v2.png",
+      "author": "Tim Urban",
+      "published_at": "2025-11-25T17:15:10.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2025-11-25T17:15:10.000Z"
+    },
+    {
+      "item_key": "g:https://waitbutwhy.com/?p=10661",
+      "url": "https://waitbutwhy.com/2025/10/toddler.html",
+      "title": "Tales from Toddlerhood",
+      "summary": "Eight thoughts from a strange and harrowing world The post Tales from Toddlerhood appeared first on Wait But Why.",
+      "content_html": "<p>Back in 2023, I wrote a <a href=\"https://waitbutwhy.com/2023/05/baby.html\">post</a> about having my first baby and all the things that confused me about doin (14226 chars)",
+      "image_url": "https://waitbutwhy.com/wp-content/uploads/2025/10/0-birth.png",
+      "author": "Tim Urban",
+      "published_at": "2025-10-24T12:36:56.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2025-10-24T12:36:56.000Z"
+    },
+    {
+      "item_key": "g:https://waitbutwhy.com/?p=10470",
+      "url": "https://waitbutwhy.com/2024/02/vision-pro.html",
+      "title": "All My Thoughts After 40 Hours in the Vision Pro",
+      "summary": "Welcome to the 2030s. The post All My Thoughts After 40 Hours in the Vision Pro appeared first on Wait But Why.",
+      "content_html": "<p>\n  I’m writing this on a 30-foot screen on top of a 10,000-foot mountain in Hawaii, at a table in an Austin coffee shop where I’m pretty sure other people ar (38667 chars)",
+      "image_url": "https://waitbutwhy.com/wp-content/uploads/2024/02/Zuck.png",
+      "author": "Tim Urban",
+      "published_at": "2024-02-09T18:24:38.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2024-02-09T18:24:38.000Z"
+    }
+  ]
+}

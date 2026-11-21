@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: a GUID repeated by every item is not an identity, so keys fall back to the link. -->
+<rss version="2.0"><channel>
+  <title>Same GUID</title><link>https://dupes.example</link><description>d</description>
+  <item><title>One</title><link>https://dupes.example/1</link><guid>1</guid><pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate></item>
+  <item><title>Two</title><link>https://dupes.example/2</link><guid>1</guid><pubDate>Fri, 20 Nov 2026 08:00:00 GMT</pubDate></item>
+  <item><title>Three</title><link>https://dupes.example/3</link><guid>1</guid><pubDate>Fri, 20 Nov 2026 07:00:00 GMT</pubDate></item>
+</channel></rss>

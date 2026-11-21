@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://overreacted.io/rss.xml",
+    "site_url": "https://overreacted.io/",
+    "kind": "article",
+    "title_raw": "overreacted — A blog by Dan Abramov",
+    "title": "overreacted",
+    "section": "A blog by Dan Abramov",
+    "description": "A blog by Dan Abramov",
+    "image_url": "https://github.com/gaearon.png"
+  },
+  "itemCount": 59,
+  "sample": [
+    {
+      "item_key": "g:https://overreacted.io/how-i-vibed-a-proof-of-conways-conjecture/",
+      "url": "https://overreacted.io/how-i-vibed-a-proof-of-conways-conjecture/",
+      "title": "How I Vibed a Proof of Conway’s Conjecture",
+      "summary": "You can just prove things, apparently.",
+      "content_html": "You can just prove things, apparently. (38 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-09-18T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-09-18T00:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://overreacted.io/there-are-no-instances-in-atproto/",
+      "url": "https://overreacted.io/there-are-no-instances-in-atproto/",
+      "title": "There Are No Instances in atproto",
+      "summary": "Like RSS and Google Reader.",
+      "content_html": "Like RSS and Google Reader. (27 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-06-19T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-06-19T00:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://overreacted.io/a-social-filesystem/",
+      "url": "https://overreacted.io/a-social-filesystem/",
+      "title": "A Social Filesystem",
+      "summary": "Formats over apps.",
+      "content_html": "Formats over apps. (18 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-01-18T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-01-18T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "http://feeds.bbci.co.uk/news/technology/rss.xml",
+    "site_url": "https://www.bbc.co.uk/news/technology",
+    "kind": "article",
+    "title_raw": "BBC News",
+    "title": "BBC News",
+    "section": null,
+    "description": "BBC News - Technology",
+    "image_url": "https://news.bbcimg.co.uk/nol/shared/img/bbc_news_120x60.gif"
+  },
+  "itemCount": 21,
+  "sample": [
+    {
+      "item_key": "g:https://www.bbc.co.uk/iplayer/episode/m0034tjc#3",
+      "url": "https://www.bbc.co.uk/iplayer/episode/m0034tjc?at_medium=RSS&at_campaign=rss",
+      "title": "Tech Now",
+      "summary": "Alasdair Keane is in Naples exploring how tech is transforming the America's Cup race.",
+      "content_html": "Alasdair Keane is in Naples exploring how tech is transforming the America's Cup race. (86 chars)",
+      "image_url": "https://ichef.bbci.co.uk/images/ic/240x135/p0pp14ps.jpg",
+      "author": null,
+      "published_at": "2026-11-21T01:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.bbc.co.uk/news/articles/cw8dv4jmnle2o#0",
+      "url": "https://www.bbc.co.uk/news/articles/cw8dv4jmnle2o?at_medium=RSS&at_campaign=rss",
+      "title": "Can AI really help spot Black Friday deals? We put it to the test",
+      "summary": "We put four AI models to the test to see if they could save us money on a new TV.",
+      "content_html": "We put four AI models to the test to see if they could save us money on a new TV. (81 chars)",
+      "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/dcbf/live/85d51550-e435-11f1-8346-933d3547e297.jpg",
+      "author": null,
+      "published_at": "2026-11-21T00:06:11.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.bbc.co.uk/news/articles/c6pqr2g7w059o#0",
+      "url": "https://www.bbc.co.uk/news/articles/c6pqr2g7w059o?at_medium=RSS&at_campaign=rss",
+      "title": "In a year of AI solving maths problems, Anthropic may have just solved the biggest",
+      "summary": "A mathematician at Anthropic says he used an AI to prove the famed Riemann hypothesis, though verification will take some time.",
+      "content_html": "A mathematician at Anthropic says he used an AI to prove the famed Riemann hypothesis, though verification will take some time. (127 chars)",
+      "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/78a0/live/a0688a80-e531-11f1-99b6-a35a62fa4264.jpg",
+      "author": null,
+      "published_at": "2026-11-20T23:08:57.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

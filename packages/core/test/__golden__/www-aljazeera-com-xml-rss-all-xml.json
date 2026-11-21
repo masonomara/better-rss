@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.aljazeera.com/xml/rss/all.xml",
+    "site_url": "https://www.aljazeera.com/",
+    "kind": "article",
+    "title_raw": "Al Jazeera – Breaking News, World News and Video from Al Jazeera",
+    "title": "Al Jazeera",
+    "section": "Breaking News, World News and Video from Al Jazeera",
+    "description": "Breaking News, World News and Video from Al Jazeera",
+    "image_url": "https://www.aljazeera.com/images/logo_aje.png"
+  },
+  "itemCount": 25,
+  "sample": [
+    {
+      "item_key": "g:https://www.aljazeera.com/?t=1795219890",
+      "url": "https://www.aljazeera.com/news/2026/11/21/trump-calls-for-nvidia-to-reinstate-brilliant-jensen-huang?traffic_source=rss",
+      "title": "Trump calls for Nvidia to reinstate ‘brilliant’ Jensen Huang",
+      "summary": "US president calls tech giant to give former CEO 'a second chance' and urges him to 'make a big apology'.",
+      "content_html": "US president calls tech giant to give former CEO 'a second chance' and urges him to 'make a big apology'. (105 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T01:49:07.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.aljazeera.com/?t=1795225357",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/11/21/cop31-deal-stalls-as-nations-struggle-to-agree-on-climate-plan?traffic_source=rss",
+      "title": "COP31 deal stalls as nations struggle to agree on climate plan",
+      "summary": "COP31 deal stalls as nations struggle to agree on climate plan",
+      "content_html": "COP31 deal stalls as nations struggle to agree on climate plan (62 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T01:44:09.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.aljazeera.com/?t=1794828078",
+      "url": "https://www.aljazeera.com/news/2026/11/21/can-africas-new-credit-rating-agency-change-how-the-continent-is-assessed?traffic_source=rss",
+      "title": "Can Africa’s new credit rating agency change how the continent is assessed?",
+      "summary": "The new African agency aims to bring greater transparency to credit ratings.",
+      "content_html": "The new African agency aims to bring greater transparency to credit ratings. (76 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T01:36:10.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

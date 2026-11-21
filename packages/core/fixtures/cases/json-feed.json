@@ -1,0 +1,11 @@
+{
+  "_note": "Proves: JSON Feed 1.1 items, authors, images and attachments map through the parser.",
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "JSON Example",
+  "home_page_url": "https://json.example/",
+  "description": "A JSON feed",
+  "items": [
+    {"id": "1", "url": "https://json.example/1", "title": "First", "content_html": "<p>Hello JSON</p>", "summary": "Hello", "image": "https://json.example/1.png", "date_published": "2026-11-20T08:00:00Z", "authors": [{"name": "Jo"}]},
+    {"id": "2", "url": "https://json.example/2", "title": "Second", "content_text": "Plain text only", "date_published": "2026-11-19T08:00:00Z", "attachments": [{"url": "https://json.example/2.mp3", "mime_type": "audio/mpeg"}]}
+  ]
+}

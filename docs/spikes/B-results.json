@@ -1,0 +1,372 @@
+[
+  {
+    "id": "01",
+    "url": "https://9to5mac.com/2026/11/20/esr-black-friday-apple-accessories-gift-guide/",
+    "ok": true,
+    "title": "ESR Black Friday gift guide: Premium accessories for iPhone Duo, iPhone 18 Pro, iPad, AirPods, and Apple Watch",
+    "words": 2272,
+    "linkDensity": 0.086,
+    "score": 0.914,
+    "ms": 134
+  },
+  {
+    "id": "02",
+    "url": "https://aeon.co/essays/do-you-have-a-selkie-or-a-seal-in-the-family",
+    "ok": true,
+    "title": "Do you have a selkie or a seal in the family?",
+    "words": 3796,
+    "linkDensity": 0.004,
+    "score": 0.996,
+    "ms": 55
+  },
+  {
+    "id": "03",
+    "url": "https://css-tricks.com/andy-clarke-standout-designs-for-the-web-interview/",
+    "ok": true,
+    "title": "Andy Clarke answers six questions about Standout Designs for the Web",
+    "words": 817,
+    "linkDensity": 0.014,
+    "score": 0.986,
+    "ms": 57
+  },
+  {
+    "id": "04",
+    "url": "https://daringfireball.net/linked/2026/11/20/the-talk-show-457",
+    "ok": true,
+    "title": "The Talk Show: ‘A Whoopsie Treason’",
+    "words": 77,
+    "linkDensity": 0.125,
+    "score": 0.225,
+    "ms": 23
+  },
+  {
+    "url": "https://www.wsj.com/articles/palestinians-flock-back-to-northern-gaza-on-foot-after-hostage-release-breakthrough-3f60e2db",
+    "ok": false,
+    "error": "HTTP 401"
+  },
+  {
+    "id": "06",
+    "url": "https://arstechnica.com/tech-policy/2026/11/fcc-orders-california-to-stop-enforcing-phone-service-rules-against-att/",
+    "ok": true,
+    "title": "Trump FCC declares California isn't allowed to enforce phone service rules",
+    "words": 755,
+    "linkDensity": 0.036,
+    "score": 0.964,
+    "ms": 57
+  },
+  {
+    "id": "07",
+    "url": "https://www.bbc.co.uk/news/articles/cqx2x9dklxnro?at_medium=RSS&at_campaign=rss",
+    "ok": true,
+    "title": "Russian missile hits Poland as Ukraine's allies hold military exercise, says Tusk",
+    "words": 795,
+    "linkDensity": 0.009,
+    "score": 0.991,
+    "ms": 95
+  },
+  {
+    "id": "08",
+    "url": "http://www.dancarlin.com/product/hardcore-history-74-mania-for-subjugation-iv",
+    "ok": true,
+    "title": "Hardcore History 74 – Mania for Subjugation IV",
+    "words": 331,
+    "linkDensity": 0.027,
+    "score": 0.973,
+    "ms": 235
+  },
+  {
+    "url": "https://www.npr.org/2026/11/20/g-s1-154797/nasdaq-sp500-stock-market-ai-sink-negative",
+    "ok": false,
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.washingtonpost.com/national-security/2026/11/20/secret-hegseth-memo-restricts-us-canada-defense-relationship/",
+    "ok": false,
+    "error": "fetch failed"
+  },
+  {
+    "id": "11",
+    "url": "https://github.com/react/react/releases/tag/v19.3.1",
+    "ok": true,
+    "title": "Release 19.3.1 (October 14th, 2026)",
+    "words": 64,
+    "linkDensity": 0.235,
+    "score": 0.163,
+    "ms": 337
+  },
+  {
+    "id": "12",
+    "url": "https://hachyderm.io/@nova/110798931368688148",
+    "ok": true,
+    "title": "Kris Nóva (@nova@hachyderm.io)",
+    "words": 30,
+    "linkDensity": 0.318,
+    "score": 0.068,
+    "ms": 96
+  },
+  {
+    "id": "13",
+    "url": "https://m-slee.netlify.app/posts/integrals-galois-polynomials",
+    "ok": true,
+    "title": "Integrals of Polynomials with Galois Group $S_p$",
+    "words": 1913,
+    "linkDensity": 0,
+    "score": 1,
+    "ms": 39
+  },
+  {
+    "id": "14",
+    "url": "https://dnscrypt.info/stamps-specifications/",
+    "ok": true,
+    "title": "DNS Stamps Specification - DNSCrypt, DoH, DoT Format",
+    "words": 1322,
+    "linkDensity": 0.056,
+    "score": 0.944,
+    "ms": 44
+  },
+  {
+    "id": "15",
+    "url": "https://martinfowler.com/articles/data-contracts.html",
+    "ok": true,
+    "title": "Data Contracts",
+    "words": 6803,
+    "linkDensity": 0.021,
+    "score": 0.979,
+    "ms": 80
+  },
+  {
+    "id": "16",
+    "url": "https://mastodon.social/@Gargron/117650038380701319",
+    "ok": true,
+    "title": "Eugen Rochko (@Gargron@mastodon.social)",
+    "words": 0,
+    "linkDensity": 1,
+    "score": 0,
+    "ms": 96
+  },
+  {
+    "url": "https://medium.com/@dan_abramov/my-inspiration-ce454ab65f33?source=rss-a3a8af6addc1------2",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  {
+    "id": "18",
+    "url": "https://overreacted.io/how-i-vibed-a-proof-of-conways-conjecture/",
+    "ok": true,
+    "title": "How I Vibed a Proof of Conway’s Conjecture",
+    "words": 7391,
+    "linkDensity": 0.02,
+    "score": 0.98,
+    "ms": 176
+  },
+  {
+    "id": "19",
+    "url": "https://phys.org/news/2026-11-seamount-armored-tardigrades-atlantic.html",
+    "ok": true,
+    "title": "The call of the seamount: Two new armored tardigrades described in the Atlantic",
+    "words": 875,
+    "linkDensity": 0.014,
+    "score": 0.986,
+    "ms": 108
+  },
+  {
+    "url": "https://www.nytimes.com/2026/11/20/us/politics/trump-news-conference-asia-trip.html",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  {
+    "id": "21",
+    "url": "https://games.slashdot.org/story/26/11/20/2320231/gta-6-hits-massive-379-billion-in-first-day-sales?utm_source=rss1.0mainlinkanon&utm_medium=feed",
+    "ok": true,
+    "title": "GTA 6 Hits Massive $3.79 Billion In First-Day Sales",
+    "words": 178,
+    "linkDensity": 0.105,
+    "score": 0.531,
+    "ms": 231
+  },
+  {
+    "id": "22",
+    "url": "https://simonwillison.net/2026/Nov/20/ravi-vakil/",
+    "ok": true,
+    "title": "A quote from Ravi Vakil",
+    "words": 86,
+    "linkDensity": 0.02,
+    "score": 0.281,
+    "ms": 29
+  },
+  {
+    "id": "23",
+    "url": "https://stackoverflow.blog/2026/11/20/dispatches-from-o-reilly-inside-a-software-factory/",
+    "ok": true,
+    "title": "Dispatches from O'Reilly: Inside a software factory",
+    "words": 2822,
+    "linkDensity": 0.075,
+    "score": 0.925,
+    "ms": 65
+  },
+  {
+    "id": "24",
+    "url": "https://stratechery.com/2026/sharp-tech-on-video-jensens-not-coming-back-ai-shopping-the-iphone-duo/",
+    "ok": true,
+    "title": "Sharp Tech on Video: Jensen’s Not Coming Back, AI Shopping, The iPhone Duo",
+    "words": 638,
+    "linkDensity": 0.079,
+    "score": 0.921,
+    "ms": 184
+  },
+  {
+    "id": "25",
+    "url": "https://techcrunch.com/2026/11/20/experts-warn-nearly-everyone-in-ai-is-susceptible-to-a-honey-trap-scheme-right-now/",
+    "ok": true,
+    "title": "Experts warn: Nearly everyone in AI is susceptible to a honey-trap scheme right now",
+    "words": 728,
+    "linkDensity": 0.046,
+    "score": 0.954,
+    "ms": 127
+  },
+  {
+    "id": "26",
+    "url": "https://web.dev/blog/web-platform-09-2026?hl=en",
+    "ok": true,
+    "title": "New to the web platform in September  |  Blog",
+    "words": 1249,
+    "linkDensity": 0.073,
+    "score": 0.927,
+    "ms": 254
+  },
+  {
+    "id": "27",
+    "url": "https://www.aljazeera.com/news/2026/11/21/trump-calls-for-nvidia-to-reinstate-brilliant-jensen-huang?traffic_source=rss",
+    "ok": true,
+    "title": "Trump calls for Nvidia to reinstate ‘brilliant’ Jensen Huang",
+    "words": 444,
+    "linkDensity": 0.035,
+    "score": 0.965,
+    "ms": 113
+  },
+  {
+    "id": "28",
+    "url": "http://www.asahi.com/articles/ASVCP01ZTVCPUTIL02RM.html?ref=rss",
+    "ok": true,
+    "title": "愛子さま、マーライオンと記念撮影　シンガポールでの日程終え帰国へ：朝日新聞",
+    "words": 422,
+    "linkDensity": 0.129,
+    "score": 0.871,
+    "ms": 191
+  },
+  {
+    "url": "https://www.economist.com/the-world-this-week/2026/11/19/cartoon-the-meeting-of-donald-trump-xi-jinping-and-vladimir-putin",
+    "ok": false,
+    "error": "HTTP 403"
+  },
+  {
+    "id": "30",
+    "url": "https://elpais.com/sociedad/2020/02/26/actualidad/1582712658_011286.html#?ref=rss&format=simple&link=link",
+    "ok": true,
+    "title": "Casos confirmados en España y en el mundo y claves para entender el coronavirus",
+    "words": 732,
+    "linkDensity": 0.069,
+    "score": 0.931,
+    "ms": 161
+  },
+  {
+    "id": "31",
+    "url": "https://www.engadget.com/2323929/why-you-shouldnt-rely-on-gta-6-auto-save/",
+    "ok": true,
+    "title": "Why you shouldn't depend on GTA 6 to auto-save",
+    "words": 443,
+    "linkDensity": 0.029,
+    "score": 0.971,
+    "ms": 92
+  },
+  {
+    "id": "32",
+    "url": "https://www.heise.de/bestenlisten/testsieger/schall-rotation-oder-beides-die-beste-elektrische-zahnbuerste-im-grossen-test/v70fyrr?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+    "ok": true,
+    "title": "Schall, Rotation oder beides? Die beste elektrische Zahnbürste im großen Test",
+    "words": 5191,
+    "linkDensity": 0.035,
+    "score": 0.965,
+    "ms": 1623
+  },
+  {
+    "id": "33",
+    "url": "https://www.kalzumeus.com/2025/02/10/retraction-request-denied/",
+    "ok": true,
+    "title": "Bank CEO: Retract your debanking piece? Me: No.",
+    "words": 5608,
+    "linkDensity": 0.039,
+    "score": 0.961,
+    "ms": 79
+  },
+  {
+    "id": "34",
+    "url": "https://www.kdnuggets.com/open-source-vs-proprietary-llms-a-decision-framework-for-2026",
+    "ok": true,
+    "title": "Open Source vs. Proprietary LLMs: A Decision Framework for 2026",
+    "words": 2575,
+    "linkDensity": 0.012,
+    "score": 0.988,
+    "ms": 112
+  },
+  {
+    "id": "35",
+    "url": "https://www.lemonde.fr/economie/article/2026/11/21/aux-etats-unis-wall-street-en-deroute-apres-la-degringolade-des-societes-liees-a-l-intelligence-artificielle_6813811_3234.html",
+    "ok": true,
+    "title": "Aux Etats-Unis, Wall Street en déroute après la dégringolade des sociétés liées à l’intelligence artificielle",
+    "words": 231,
+    "linkDensity": 0.062,
+    "score": 0.722,
+    "ms": 741
+  },
+  {
+    "id": "36",
+    "url": "https://www.macrumors.com/2026/11/19/apple-tv-black-friday-streaming-deal/",
+    "ok": true,
+    "title": "Black Friday Deal: Apple TV Streaming Service for $6.99/Month",
+    "words": 55,
+    "linkDensity": 0,
+    "score": 0.183,
+    "ms": 377
+  },
+  {
+    "id": "37",
+    "url": "https://react.dev/learn/thinking-in-react",
+    "ok": true,
+    "title": "Thinking in React",
+    "words": 2813,
+    "linkDensity": 0.014,
+    "score": 0.986,
+    "ms": 772
+  },
+  {
+    "id": "38",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+    "ok": true,
+    "title": "Using the Fetch API",
+    "words": 3188,
+    "linkDensity": 0.061,
+    "score": 0.939,
+    "ms": 244
+  },
+  {
+    "id": "39",
+    "url": "https://www.astralcodexten.com/p/the-psychopolitics-of-trauma",
+    "ok": true,
+    "title": "The Psychopolitics Of Trauma",
+    "words": 5648,
+    "linkDensity": 0.022,
+    "score": 0.978,
+    "ms": 231
+  },
+  {
+    "id": "40",
+    "url": "https://stripe.com/blog/online-migrations",
+    "ok": true,
+    "title": "Online migrations at scale",
+    "words": 1803,
+    "linkDensity": 0.006,
+    "score": 0.994,
+    "ms": 588
+  }
+]

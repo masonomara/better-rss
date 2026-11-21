@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://news.ycombinator.com/rss",
+    "site_url": "https://news.ycombinator.com/",
+    "kind": "article",
+    "title_raw": "Hacker News",
+    "title": "Hacker News",
+    "section": null,
+    "description": "Links for the intellectually curious, ranked by readers.",
+    "image_url": null
+  },
+  "itemCount": 30,
+  "sample": [
+    {
+      "item_key": "l:https://m-slee.netlify.app/posts/integrals-galois-polynomials",
+      "url": "https://m-slee.netlify.app/posts/integrals-galois-polynomials",
+      "title": "Integrals of Polynomials with Galois Group S_p",
+      "summary": "Comments",
+      "content_html": "<a href=\"https://news.ycombinator.com/item?id=50584776\">Comments</a> (68 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T01:17:05.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "l:https://borretti.me/article/re-riemann",
+      "url": "https://borretti.me/article/re-riemann",
+      "title": "Re: Riemann",
+      "summary": "Comments",
+      "content_html": "<a href=\"https://news.ycombinator.com/item?id=50583982\">Comments</a> (68 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-20T23:42:44.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "l:https://www.ruv.is/english/2026-11-20-serious-cyberattack-thought-backed-by-wealthy-operators-493411",
+      "url": "https://www.ruv.is/english/2026-11-20-serious-cyberattack-thought-backed-by-wealthy-operators-493411",
+      "title": "Serious cyberattack thought backed by wealthy operators",
+      "summary": "Comments",
+      "content_html": "<a href=\"https://news.ycombinator.com/item?id=50583856\">Comments</a> (68 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-20T23:29:30.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}
