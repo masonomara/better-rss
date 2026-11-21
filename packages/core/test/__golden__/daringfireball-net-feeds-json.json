@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://daringfireball.net/feeds/json",
+    "site_url": "https://daringfireball.net/",
+    "kind": "article",
+    "title_raw": "Daring Fireball",
+    "title": "Daring Fireball",
+    "section": null,
+    "description": null,
+    "image_url": "https://daringfireball.net/graphics/apple-touch-icon.png"
+  },
+  "itemCount": 48,
+  "sample": [
+    {
+      "item_key": "g:https://daringfireball.net/linked/2026/11/20/the-talk-show-457",
+      "url": "https://daringfireball.net/linked/2026/11/20/the-talk-show-457",
+      "title": "The Talk Show: ‘A Whoopsie Treason’",
+      "summary": "Christina Warren returns for a jam-packed show: Jensen Huang-gate at Nvidia, the HomeView, the new iPad Mini, more on the iPhone Duo, and Robert “R-Patz” Pattinson taking the role of James Bond. Sponsored by: Uncommon Goods: Out of the ordinary gifts, great for the holidays. Save 15% off your next…",
+      "content_html": "<p>Christina Warren returns for a jam-packed show: Jensen Huang-gate at Nvidia, the HomeView, the new iPad Mini, more on the iPhone Duo, and Robert “R-Patz” Pat (906 chars)",
+      "image_url": null,
+      "author": "John Gruber",
+      "published_at": "2026-11-20T23:28:51.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://daringfireball.net/2026/11/mccormack_retires_from_apple",
+      "url": "https://daringfireball.net/2026/11/mccormack_retires_from_apple",
+      "title": "★ Jon McCormack Retires From Apple",
+      "summary": "Mark Gurman, reporting for Bloomberg today (gift link): Jon McCormack retired at the end of October after more than eight years at the company, according to people with knowledge of the matter. He oversaw the Camera and Photos apps and the underlying technology that determines how users capture,…",
+      "content_html": "<p>Mark Gurman, <a href=\"https://www.bloomberg.com/news/articles/2026-11-19/apple-s-iphone-camera-and-photos-software-chief-jon-mccormack-leaves-company?accessT (6730 chars)",
+      "image_url": null,
+      "author": "John Gruber",
+      "published_at": "2026-11-19T22:25:12.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://daringfireball.net/linked/2026/11/19/google-spark-is-now-google-tasks",
+      "url": "https://daringfireball.net/linked/2026/11/19/google-spark-is-now-google-tasks",
+      "title": "Google’s Spark AI Agent Becomes ‘Tasks’",
+      "summary": "Emma Roth, The Verge (gift link): Google is rebranding its Spark AI agent as “Tasks” and making it free to use. The feature, which is powered by Google’s new Gemini 4 Hydrogen AI model, can do things like create meal plans, manage your calendar, and dig through your emails to find recurring…",
+      "content_html": "<p>Emma Roth, The Verge (gift link):</p>\n\n<blockquote>\n  <p>Google is rebranding its Spark AI agent <a href=\"https://gemini.google/overview/productivity/\">as “T (1709 chars)",
+      "image_url": null,
+      "author": "John Gruber",
+      "published_at": "2026-11-19T20:54:10.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

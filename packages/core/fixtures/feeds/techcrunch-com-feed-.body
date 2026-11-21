@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>TechCrunch</title>
+	<atom:link href="https://techcrunch.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://techcrunch.com/</link>
+	<description>Startup and Technology News</description>
+	<lastBuildDate>Fri, 20 Nov 2026 22:51:18 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.9.12</generator>
+
+<image>
+	<url>https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=32</url>
+	<title>TechCrunch</title>
+	<link>https://techcrunch.com/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Experts warn: Nearly everyone in AI is susceptible to a honey-trap scheme right now</title>
+		<link>https://techcrunch.com/2026/11/20/experts-warn-nearly-everyone-in-ai-is-susceptible-to-a-honey-trap-scheme-right-now/</link>
+		
+		<dc:creator><![CDATA[Dominic-Madori Davis]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 20:58:29 +0000</pubDate>
+				<category><![CDATA[Security]]></category>
+		<category><![CDATA[Startups]]></category>
+		<category><![CDATA[nvidia]]></category>
+		<category><![CDATA[Politics]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190935</guid>
+
+					<description><![CDATA[Techies are building technology that can advance all aspects of the world — but can they protect their hearts? That's the vulnerability that honey pots exploit.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Daniel Ek backs AI researcher&#8217;s fusion power startup. Here&#8217;s what they&#8217;re building.</title>
+		<link>https://techcrunch.com/2026/11/20/daniel-ek-backs-ai-researchers-fusion-power-startup-heres-what-theyre-building/</link>
+		
+		<dc:creator><![CDATA[Tim De Chant]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 19:53:41 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Climate]]></category>
+		<category><![CDATA[Startups]]></category>
+		<category><![CDATA[Exclusive]]></category>
+		<category><![CDATA[fusion power]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190943</guid>
+
+					<description><![CDATA[Spotify founder Daniel Ek is backing Europa Fusion, a fusion power startup founded by an AI researcher. Here's what the startup is building.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>AI claimed a solution to the 167-year-old Riemann hypothesis — and a human did, too</title>
+		<link>https://techcrunch.com/2026/11/20/ai-claimed-a-solution-to-the-167-year-old-riemann-hypothesis-and-a-human-did-too/</link>
+		
+		<dc:creator><![CDATA[Tim Fernholz]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 19:32:08 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190908</guid>
+
+					<description><![CDATA[Mathematicians are having their minds blown by the latest AI-driven result — and there's a competing human solution, too. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Super-hot rock geothermal could end data center energy woes</title>
+		<link>https://techcrunch.com/2026/11/20/super-hot-rock-geothermal-could-end-data-center-energy-woes/</link>
+		
+		<dc:creator><![CDATA[Tim De Chant]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 18:34:00 +0000</pubDate>
+				<category><![CDATA[Climate]]></category>
+		<category><![CDATA[Analysis]]></category>
+		<category><![CDATA[geothermal energy]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190826</guid>
+
+					<description><![CDATA[New geothermal startups are betting that they can leapfrog today's leaders to deliver terawatts of electricity nearly anywhere.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Chips can survive the space environment — can their financing?</title>
+		<link>https://techcrunch.com/2026/11/20/chips-can-survive-the-space-environment-can-their-financing/</link>
+		
+		<dc:creator><![CDATA[Tim Fernholz]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 17:40:01 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Elon Musk]]></category>
+		<category><![CDATA[SpaceX]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190857</guid>
+
+					<description><![CDATA[Lenders don't want SpaceX shooting their collateral into orbit. What does that mean for space data centers writ large?]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Bending Spoons buys Mailchimp for $3.68B</title>
+		<link>https://techcrunch.com/2026/11/20/bending-spoons-buys-mailchimp-for-3-68-billion/</link>
+		
+		<dc:creator><![CDATA[Russell Brandom]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 16:16:06 +0000</pubDate>
+				<category><![CDATA[Media & Entertainment]]></category>
+		<category><![CDATA[Startups]]></category>
+		<category><![CDATA[Bending Spoons]]></category>
+		<category><![CDATA[Mailchimp]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190832</guid>
+
+					<description><![CDATA[Intuit acquired the company in 2021 for roughly $12 billion, so it looks like Bending Spoons is getting quite a bargain.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>A transcription firm used by police, prosecutors, and tech giants exposed customer data online</title>
+		<link>https://techcrunch.com/2026/11/20/a-transcription-firm-used-by-police-prosecutors-and-tech-giants-exposed-customer-data-online/</link>
+		
+		<dc:creator><![CDATA[Zack Whittaker]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 15:46:07 +0000</pubDate>
+				<category><![CDATA[Security]]></category>
+		<category><![CDATA[cybersecurity]]></category>
+		<category><![CDATA[data breach]]></category>
+		<category><![CDATA[Exclusive]]></category>
+		<category><![CDATA[transcription]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190633</guid>
+
+					<description><![CDATA[Exclusive: A simple security lapse exposed transcriptions of police interviews and bodycam footage on a cloud server without a password.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Six AI-powered gadgets that could make your home office smarter</title>
+		<link>https://techcrunch.com/2026/11/20/6-ai-powered-gadgets-that-could-make-your-home-office-smarter/</link>
+		
+		<dc:creator><![CDATA[Lauren Forristal]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Gadgets]]></category>
+		<category><![CDATA[Hardware]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3186208</guid>
+
+					<description><![CDATA[From notetakers to webcams, here are six AI-powered gadgets to upgrade your workspace.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Behind Jensen Huang’s exit, questions about a management style reportedly built on fear</title>
+		<link>https://techcrunch.com/2026/11/20/behind-jensen-huangs-exit-questions-about-a-management-style-reportedly-built-on-fear/</link>
+		
+		<dc:creator><![CDATA[Connie Loizos]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 13:25:00 +0000</pubDate>
+				<category><![CDATA[Hardware]]></category>
+		<category><![CDATA[In Brief]]></category>
+		<category><![CDATA[Jensen Huang]]></category>
+		<category><![CDATA[nvidia]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190791</guid>
+
+					<description><![CDATA[Elon Musk may have been overstating it when he said Nvidia’s employees “love” the ousted Jensen Huang.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>California AG subpoenas Nvidia over worries about Huang&#8217;s ties with China</title>
+		<link>https://techcrunch.com/2026/11/20/california-ag-subpoenas-nvidia-over-worries-about-huangs-ties-with-china/</link>
+		
+		<dc:creator><![CDATA[Ram Iyer]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 13:21:11 +0000</pubDate>
+				<category><![CDATA[Government & Policy]]></category>
+		<category><![CDATA[Hardware]]></category>
+		<category><![CDATA[california]]></category>
+		<category><![CDATA[Jensen Huang]]></category>
+		<category><![CDATA[nvidia]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190789</guid>
+
+					<description><![CDATA["The conduct of Nvidia and its former CEO raises bright red flags, including about the ways in which the company may have misled investors," California AG Rob Bonta said. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>The US national cyber director is stepping down</title>
+		<link>https://techcrunch.com/2026/11/20/the-u-s-national-cyber-director-is-stepping-down/</link>
+		
+		<dc:creator><![CDATA[Dominic-Madori Davis]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 09:14:19 +0000</pubDate>
+				<category><![CDATA[Government & Policy]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[In Brief]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190745</guid>
+
+					<description><![CDATA[The news comes as businesses across the country report a flurry of technical outages, the causes of which are still unknown. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Apple may be developing its own AI agent that runs your Mac</title>
+		<link>https://techcrunch.com/2026/11/19/apple-may-be-developing-its-own-ai-agent-that-runs-your-mac/</link>
+		
+		<dc:creator><![CDATA[Lucas Ropek]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 00:56:01 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[AI agents]]></category>
+		<category><![CDATA[Apple]]></category>
+		<category><![CDATA[Meta]]></category>
+		<category><![CDATA[muse]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190713</guid>
+
+					<description><![CDATA[The iPhone maker appears to be building agents that can compete with the likes of Meta Muse, Instinct, Claude, and OpenAI Dots. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Anthropic&#8217;s 7 founders cashed out nearly $2B in record-breaking IPO</title>
+		<link>https://techcrunch.com/2026/11/19/anthropics-7-founders-cashed-out-nearly-2b-in-record-breaking-ipo/</link>
+		
+		<dc:creator><![CDATA[Julie Bort]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 00:43:50 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[TC]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<category><![CDATA[anthropic ipo]]></category>
+		<category><![CDATA[IPO]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190498</guid>
+
+					<description><![CDATA[At the upgraded $83/share IPO price, Anthropic's seven founders each pocketed $280 million, while the company nabbed nearly $105 billion.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Anthropic rival says companies can (mostly) skip the pricey models</title>
+		<link>https://techcrunch.com/2026/11/19/anthropic-rival-says-companies-can-mostly-skip-the-pricey-models/</link>
+		
+		<dc:creator><![CDATA[Connie Loizos]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 00:26:03 +0000</pubDate>
+				<category><![CDATA[TC]]></category>
+		<category><![CDATA[Venture]]></category>
+		<category><![CDATA[Fireworks AI]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190675</guid>
+
+					<description><![CDATA[On the day Anthropic went public, Fireworks AI’s co-founder made the case for open source models as a cheaper alternative, and addressed the breaches that have cost the company some customers’ trust.
+]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Elon Musk says SpaceX has a plan to eliminate cell phone dead zones</title>
+		<link>https://techcrunch.com/2026/11/19/elon-musk-says-spacex-has-a-plan-to-eliminate-cell-phone-dead-zones/</link>
+		
+		<dc:creator><![CDATA[Kirsten Korosec]]></dc:creator>
+		<pubDate>Thu, 19 Nov 2026 23:37:56 +0000</pubDate>
+				<category><![CDATA[Space]]></category>
+		<category><![CDATA[Elon Musk]]></category>
+		<category><![CDATA[SpaceX]]></category>
+		<category><![CDATA[Starlink]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190464</guid>
+
+					<description><![CDATA[SpaceX CEO Elon Musk said the company has completed the design of a miniature rooftop cell tower that could provide better coverage to mobile phones and eliminate dead zones.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Want to see your live AI usage on your Mac&#8217;s icons? This clever new app lets you</title>
+		<link>https://techcrunch.com/2026/11/19/want-to-see-your-live-ai-usage-on-your-macs-icons-this-clever-new-app-lets-you/</link>
+		
+		<dc:creator><![CDATA[Sarah Perez]]></dc:creator>
+		<pubDate>Thu, 19 Nov 2026 22:33:26 +0000</pubDate>
+				<category><![CDATA[Apps]]></category>
+		<category><![CDATA[design]]></category>
+		<category><![CDATA[icons]]></category>
+		<category><![CDATA[mac]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190548</guid>
+
+					<description><![CDATA[IconSwapper brings your Mac's app icons to life with real-time data, animations, and playful customizations that make your desktop more fun.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Meta&#8217;s new Muse Charm device may cost $300</title>
+		<link>https://techcrunch.com/2026/11/19/metas-new-muse-charm-device-may-cost-300/</link>
+		
+		<dc:creator><![CDATA[Lucas Ropek]]></dc:creator>
+		<pubDate>Thu, 19 Nov 2026 21:58:06 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[AI wearables]]></category>
+		<category><![CDATA[hardware]]></category>
+		<category><![CDATA[In Brief]]></category>
+		<category><![CDATA[Meta]]></category>
+		<category><![CDATA[muse]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190594</guid>
+
+					<description><![CDATA[Meta hasn't denied the reporting from The Information, saying only that it will "have more to share soon" about its upcoming AI wearable.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>These tech outages are giving Y2K, AI agent style</title>
+		<link>https://techcrunch.com/2026/11/19/these-tech-outages-are-giving-y2k-ai-agent-style/</link>
+		
+		<dc:creator><![CDATA[Dominic-Madori Davis]]></dc:creator>
+		<pubDate>Thu, 19 Nov 2026 21:42:31 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[outages]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190572</guid>
+
+					<description><![CDATA[Are the recent outages in the airline booking systems, banking platforms, and productivity platforms really a coincidence? There's actually likely something deeper going on, cybersecurity experts say.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Uber tests rides for kids as young as 10, with extra pay for drivers</title>
+		<link>https://techcrunch.com/2026/11/19/uber-tests-rides-for-kids-as-young-as-10-with-extra-pay-for-drivers/</link>
+		
+		<dc:creator><![CDATA[Kirsten Korosec]]></dc:creator>
+		<pubDate>Thu, 19 Nov 2026 21:33:24 +0000</pubDate>
+				<category><![CDATA[Transportation]]></category>
+		<category><![CDATA[kids]]></category>
+		<category><![CDATA[Uber]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3190571</guid>
+
+					<description><![CDATA[Uber is testing the new program in three U.S. cities. ]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>The unfolding Jensen Huang scandal: a timeline</title>
+		<link>https://techcrunch.com/2026/11/19/nvidia-ceo-jensen-huangs-affair-with-alleged-chinese-spy-a-timeline/</link>
+		
+		<dc:creator><![CDATA[Amanda Silberling]]></dc:creator>
+		<pubDate>Thu, 19 Nov 2026 20:18:49 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[China]]></category>
+		<category><![CDATA[Donald Trump]]></category>
+		<category><![CDATA[Jensen Huang]]></category>
+		<category><![CDATA[nvidia]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3186475</guid>
+
+					<description><![CDATA[Jensen Huang has resigned from Nvidia following an affair, which could have ramifications for national security as the U.S. and China race to develop the most advanced AI infrastructure.]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>

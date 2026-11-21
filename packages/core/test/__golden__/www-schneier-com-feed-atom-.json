@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.schneier.com/feed/atom/",
+    "site_url": "https://www.schneier.com/",
+    "kind": "article",
+    "title_raw": "Schneier on Security",
+    "title": "Schneier on Security",
+    "section": null,
+    "description": null,
+    "image_url": "https://www.schneier.com/wp-content/uploads/2020/06/cropped-favicon-1-32x32.png"
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:https://www.schneier.com/?p=72970",
+      "url": "https://www.schneier.com/blog/archives/2026/11/friday-squid-blogging-the-largest-squid-ever-filmed.html",
+      "title": "Friday Squid Blogging: The Largest Squid Ever Filmed",
+      "summary": "This is the story of the largest squid ever filmed, in December 2006 near Japan’s Ogasawara Islands. As usual, you can also use this squid post to talk about the security stories in the news that I haven’t covered. Blog moderation policy.",
+      "content_html": "<p>This <a href=\"https://www.worldatlas.com/oceans/the-largest-squid-ever-filmed.html\"> is the story</a> of the largest squid ever filmed, in December 2006 near (436 chars)",
+      "image_url": null,
+      "author": "Bruce Schneier",
+      "published_at": "2026-11-20T22:04:12.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.schneier.com/?p=72961",
+      "url": "https://www.schneier.com/blog/archives/2026/11/opening-a-400-year-old-cryptex.html",
+      "title": "Opening a 400-Year-Old Cryptex",
+      "summary": "Researchers used CT scanning technology to recover the code and open a 400-year-old cryptex padlock. You can buy a USB-drive cryptex.",
+      "content_html": "<p>Researchers used CT scanning technology to recover the code and <a href=\"https://www.bbc.com/news/articles/c69qz9jzq4jro\">open</a> a 400-year-old cryptex pad (308 chars)",
+      "image_url": null,
+      "author": "Bruce Schneier",
+      "published_at": "2026-11-20T12:04:46.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.schneier.com/?p=72954",
+      "url": "https://www.schneier.com/blog/archives/2026/11/france-is-blaming-iran-for-the-fridge-cyberattack.html",
+      "title": "France Is Blaming Iran for the Fridge Cyberattack",
+      "summary": "Interesting: U.S. intelligence agencies have recently reached a “low confidence” assessment that Iran was responsible for the attacks in France, according to three U.S. officials who spoke on the condition of anonymity to discuss sensitive intelligence. A “low confidence” assessment generally means…",
+      "content_html": "<p><a href=\"https://www.nytimes.com/2026/11/09/world/europe/france-iran-refrigerators-cyberattack.html\">Interesting</a>:</p>\n<blockquote><p>U.S. intelligence ag (1002 chars)",
+      "image_url": null,
+      "author": "Bruce Schneier",
+      "published_at": "2026-11-18T12:05:35.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

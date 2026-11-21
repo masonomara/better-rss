@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.lemonde.fr/rss/une.xml",
+    "site_url": "https://www.lemonde.fr/rss/une.xml",
+    "kind": "article",
+    "title_raw": "Le Monde.fr - Actualités et Infos en France et dans le monde",
+    "title": "Le Monde.fr",
+    "section": "Actualités et Infos en France et dans le monde",
+    "description": "Le Monde.fr - 1er site d’information. Les articles du journal et toute l’actualité en continu : International, France, Société, Economie, Culture, Environnement, Blogs ...",
+    "image_url": null
+  },
+  "itemCount": 16,
+  "sample": [
+    {
+      "item_key": "g:https://www.lemonde.fr/economie/article/2026/11/21/aux-etats-unis-wall-street-en-deroute-apres-la-degringolade-des-societes-liees-a-l-intelligence-artificielle_6813811_3234.html",
+      "url": "https://www.lemonde.fr/economie/article/2026/11/21/aux-etats-unis-wall-street-en-deroute-apres-la-degringolade-des-societes-liees-a-l-intelligence-artificielle_6813811_3234.html",
+      "title": "Aux Etats-Unis, Wall Street en déroute après la dégringolade des sociétés liées à l’intelligence artificielle",
+      "summary": "Les inquiétudes sur le modèle économique des entreprises, les incertitudes sur l’avenir des data centers et les déboires du champion Nvidia ont effacé des milliards de dollars de valorisation, la Bourse américaine vivant une de ses pires semaines depuis la crise liée au Covid.",
+      "content_html": "Les inquiétudes sur le modèle économique des entreprises, les incertitudes sur l’avenir des data centers et les déboires du champion Nvidia ont effacé des milli (277 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T00:33:30.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.lemonde.fr/pixels/article/2026/11/21/gta-vi-s-offre-un-lancement-record-avec-3-79-milliards-de-dollars-de-ventes-des-le-premier-jour_6813745_4408996.html",
+      "url": "https://www.lemonde.fr/pixels/article/2026/11/21/gta-vi-s-offre-un-lancement-record-avec-3-79-milliards-de-dollars-de-ventes-des-le-premier-jour_6813745_4408996.html",
+      "title": "« GTA VI » s’offre un lancement record avec 3,79 milliards de dollars de ventes dès le premier jour",
+      "summary": "Ces revenus, équivalents à 3,5 milliards d’euros environ, sont près de cinq fois supérieurs à ceux générés en vingt-quatre heures par la version précédente de la mythique saga de « Grand Theft Auto », en 2013. Le jeu vidéo, lancé jeudi, a été salué par la critique.",
+      "content_html": "Ces revenus, équivalents à 3,5 milliards d’euros environ, sont près de cinq fois supérieurs à ceux générés en vingt-quatre heures par la version précédente de l (265 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T00:13:13.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.lemonde.fr/societe/article/2026/11/21/au-proces-de-l-interpellation-de-michel-zecler-le-caractere-raciste-des-violences-retenu-trois-policiers-condamnes-a-des-peines-de-prison-ferme-et-l-espoir-d-une-jurisprudence_6813718_3224.html",
+      "url": "https://www.lemonde.fr/societe/article/2026/11/21/au-proces-de-l-interpellation-de-michel-zecler-le-caractere-raciste-des-violences-retenu-trois-policiers-condamnes-a-des-peines-de-prison-ferme-et-l-espoir-d-une-jurisprudence_6813718_3224.html",
+      "title": "Au procès de l’interpellation de Michel Zecler, le caractère raciste des violences retenu, trois policiers condamnés à des peines de prison ferme et l’espoir d’une « jurisprudence »",
+      "summary": "Contrôlé en 2020 devant son studio de musique, le producteur avait été tabassé par les agents, qui avaient ensuite prétendu sur procès-verbal qu’il les avait agressés. Une version démentie par les images filmées par une caméra de surveillance.",
+      "content_html": "Contrôlé en 2020 devant son studio de musique, le producteur avait été tabassé par les agents, qui avaient ensuite prétendu sur procès-verbal qu’il les avait ag (243 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-20T23:46:36.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://techcrunch.com/feed/",
+    "site_url": "https://techcrunch.com/",
+    "kind": "article",
+    "title_raw": "TechCrunch",
+    "title": "TechCrunch",
+    "section": null,
+    "description": "Startup and Technology News",
+    "image_url": "https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=32"
+  },
+  "itemCount": 20,
+  "sample": [
+    {
+      "item_key": "g:https://techcrunch.com/?p=3190935",
+      "url": "https://techcrunch.com/2026/11/20/experts-warn-nearly-everyone-in-ai-is-susceptible-to-a-honey-trap-scheme-right-now/",
+      "title": "Experts warn: Nearly everyone in AI is susceptible to a honey-trap scheme right now",
+      "summary": "Techies are building technology that can advance all aspects of the world — but can they protect their hearts? That's the vulnerability that honey pots exploit.",
+      "content_html": "Techies are building technology that can advance all aspects of the world — but can they protect their hearts? That's the vulnerability that honey pots exploit. (160 chars)",
+      "image_url": null,
+      "author": "Dominic-Madori Davis",
+      "published_at": "2026-11-20T20:58:29.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://techcrunch.com/?p=3190943",
+      "url": "https://techcrunch.com/2026/11/20/daniel-ek-backs-ai-researchers-fusion-power-startup-heres-what-theyre-building/",
+      "title": "Daniel Ek backs AI researcher’s fusion power startup. Here’s what they’re building.",
+      "summary": "Spotify founder Daniel Ek is backing Europa Fusion, a fusion power startup founded by an AI researcher. Here's what the startup is building.",
+      "content_html": "Spotify founder Daniel Ek is backing Europa Fusion, a fusion power startup founded by an AI researcher. Here's what the startup is building. (140 chars)",
+      "image_url": null,
+      "author": "Tim De Chant",
+      "published_at": "2026-11-20T19:53:41.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://techcrunch.com/?p=3190908",
+      "url": "https://techcrunch.com/2026/11/20/ai-claimed-a-solution-to-the-167-year-old-riemann-hypothesis-and-a-human-did-too/",
+      "title": "AI claimed a solution to the 167-year-old Riemann hypothesis — and a human did, too",
+      "summary": "Mathematicians are having their minds blown by the latest AI-driven result — and there's a competing human solution, too.",
+      "content_html": "Mathematicians are having their minds blown by the latest AI-driven result — and there's a competing human solution, too. (121 chars)",
+      "image_url": null,
+      "author": "Tim Fernholz",
+      "published_at": "2026-11-20T19:32:08.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: a real feed served with a text/html content type is still parsed (not sent to discovery). -->
+<rss version="2.0"><channel>
+  <title>Mislabeled</title><link>https://mislabeled.example</link><description>d</description>
+  <item><title>Item</title><link>https://mislabeled.example/1</link><guid>1</guid><pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate></item>
+</channel></rss>

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://feeds.a.dj.com/rss/RSSWorldNews.xml",
+    "site_url": "http://online.wsj.com/page/2_0006.html",
+    "kind": "article",
+    "title_raw": "WSJ.com: World News",
+    "title": "WSJ.com",
+    "section": "World News",
+    "description": "World News",
+    "image_url": "http://online.wsj.com/img/wsj_sm_logo.gif"
+  },
+  "itemCount": 20,
+  "sample": [
+    {
+      "item_key": "g:WP-WSJ-0002354638",
+      "url": "https://www.wsj.com/articles/palestinians-flock-back-to-northern-gaza-on-foot-after-hostage-release-breakthrough-3f60e2db",
+      "title": "Palestinians Stream Back to Northern Gaza on Foot",
+      "summary": "Israel allowed displaced Gazans to begin crossing a military zone that bisects the enclave after a deadlock over hostage releases was broken.",
+      "content_html": "Israel allowed displaced Gazans to begin crossing a military zone that bisects the enclave after a deadlock over hostage releases was broken. (141 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2025-01-27T19:23:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2025-01-27T19:23:00.000Z"
+    },
+    {
+      "item_key": "g:WP-WSJ-0002355081",
+      "url": "https://www.wsj.com/articles/even-chinas-property-stalwart-isnt-immune-from-the-crisis-19799863",
+      "title": "Leading China Property Developer Reports Huge loss, in Sign of Widening Real-Estate Woes",
+      "summary": "Troubles at Vanke raise questions about the continued spread of the property crisis and whether the Chinese state will step in.",
+      "content_html": "Troubles at Vanke raise questions about the continued spread of the property crisis and whether the Chinese state will step in. (127 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2025-01-27T17:32:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2025-01-27T17:32:00.000Z"
+    },
+    {
+      "item_key": "g:WP-WSJ-0002355303",
+      "url": "https://www.wsj.com/articles/freed-israeli-hostages-still-had-shrapnel-in-their-bodies-from-oct-7-attack-3de8cd1e",
+      "title": "Freed Israeli Hostages Still Had Shrapnel in Their Bodies From Oct. 7 Attack",
+      "summary": "Some of the women were held alone for extended periods and spent eight months in tunnels, an Israeli medical official said.",
+      "content_html": "Some of the women were held alone for extended periods and spent eight months in tunnels, an Israeli medical official said. (123 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2025-01-27T17:12:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2025-01-27T17:12:00.000Z"
+    }
+  ]
+}

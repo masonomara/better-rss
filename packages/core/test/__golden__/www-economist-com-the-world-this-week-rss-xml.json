@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.economist.com/the-world-this-week/rss.xml",
+    "site_url": "https://www.economist.com/the-world-this-week",
+    "kind": "article",
+    "title_raw": "The world this week",
+    "title": "The world this week",
+    "section": null,
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 200,
+  "sample": [
+    {
+      "item_key": "g:5ec7edc1-e7d8-4405-b9df-ab00a033f256",
+      "url": "https://www.economist.com/the-world-this-week/2026/11/19/cartoon-the-meeting-of-donald-trump-xi-jinping-and-vladimir-putin",
+      "title": "Cartoon: The meeting of Donald Trump, Xi Jinping and Vladimir Putin",
+      "summary": "A lighter take on the news",
+      "content_html": "A lighter take on the news (26 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-19T14:03:33.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:e452727d-fe39-4398-8db0-1a106f37a8d8",
+      "url": "https://www.economist.com/the-world-this-week/2026/11/19/business",
+      "title": "Business",
+      "summary": "",
+      "content_html": null,
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-19T14:01:02.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:dd4547af-5596-4e96-95b1-69a59e67c3d4",
+      "url": "https://www.economist.com/the-world-this-week/2026/11/19/politics",
+      "title": "Politics",
+      "summary": "",
+      "content_html": null,
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-19T14:01:02.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: a title that is literally about markup keeps the escaped text (documents the known loss for decoded tags). -->
+<rss version="2.0"><channel>
+  <title>Markup Blog</title><link>https://markup.example</link><description>d</description>
+  <item><title>Using &lt;div&gt; for layout</title><guid>1</guid></item>
+</channel></rss>

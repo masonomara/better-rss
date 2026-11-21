@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: numeric, named and double-encoded entities and CDATA HTML become clean text. -->
+<rss version="2.0"><channel>
+  <title>Ben &amp;amp; Jerry&#8217;s &#169; Blog</title><link>https://entities.example</link><description>d</description>
+  <item><title>Caf&#233; &amp; Cr&#232;me &#8212; &#8220;Quoted&#8221;</title><guid>1</guid><description>&lt;p&gt;Escaped &amp;amp; encoded&lt;/p&gt;</description></item>
+  <item><title><![CDATA[Fish &amp; Chips <b>bold</b>]]></title><guid>2</guid><description><![CDATA[<p>Plain <em>HTML</em> in CDATA</p>]]></description></item>
+</channel></rss>

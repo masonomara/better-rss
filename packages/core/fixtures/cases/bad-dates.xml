@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: missing, textual, future and epoch dates never drop an item and never pin the top. -->
+<rss version="2.0"><channel>
+  <title>Bad Dates</title><link>https://dates.example</link><description>d</description>
+  <item><title>No date</title><guid>nodate</guid></item>
+  <item><title>Textual date</title><guid>text</guid><pubDate>Tuesday</pubDate></item>
+  <item><title>Future date</title><guid>future</guid><pubDate>Mon, 01 Jan 2099 00:00:00 GMT</pubDate></item>
+  <item><title>Epoch date</title><guid>epoch</guid><pubDate>Thu, 01 Jan 1970 00:00:00 GMT</pubDate></item>
+  <item><title>Old date</title><guid>old</guid><pubDate>Fri, 01 Mar 2019 00:00:00 GMT</pubDate></item>
+  <item><title>Recent date</title><guid>recent</guid><pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate></item>
+</channel></rss>

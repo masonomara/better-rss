@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsXVk37bltHxD1rDPwtNM8Q",
+    "site_url": "https://www.youtube.com/channel/UCsXVk37bltHxD1rDPwtNM8Q",
+    "kind": "video",
+    "title_raw": "Kurzgesagt – In a Nutshell",
+    "title": "Kurzgesagt",
+    "section": "In a Nutshell",
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 15,
+  "sample": [
+    {
+      "item_key": "g:yt:video:39Hc0MZtE4w",
+      "url": "https://www.youtube.com/shorts/39Hc0MZtE4w",
+      "title": "How Many People Can You Feed with a Dollar?",
+      "summary": "",
+      "content_html": null,
+      "image_url": "https://i4.ytimg.com/vi/39Hc0MZtE4w/hqdefault.jpg",
+      "author": "Kurzgesagt – In a Nutshell",
+      "published_at": "2026-11-19T15:00:34.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:yt:video:NKeZ_HRk_O8",
+      "url": "https://www.youtube.com/shorts/NKeZ_HRk_O8",
+      "title": "Cool Down Your Room... With a FRIDGE?",
+      "summary": "",
+      "content_html": null,
+      "image_url": "https://i3.ytimg.com/vi/NKeZ_HRk_O8/hqdefault.jpg",
+      "author": "Kurzgesagt – In a Nutshell",
+      "published_at": "2026-11-14T15:00:11.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-14T15:00:11.000Z"
+    },
+    {
+      "item_key": "g:yt:video:Y1vEGsnNYek",
+      "url": "https://www.youtube.com/shorts/Y1vEGsnNYek",
+      "title": "What Is Food Fortification?",
+      "summary": "",
+      "content_html": null,
+      "image_url": "https://i2.ytimg.com/vi/Y1vEGsnNYek/hqdefault.jpg",
+      "author": "Kurzgesagt – In a Nutshell",
+      "published_at": "2026-11-12T16:00:37.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-12T16:00:37.000Z"
+    }
+  ]
+}

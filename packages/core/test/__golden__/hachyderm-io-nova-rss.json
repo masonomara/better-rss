@@ -1,0 +1,27 @@
+{
+  "feed": {
+    "url": "https://hachyderm.io/@nova.rss",
+    "site_url": "https://hachyderm.io/@nova",
+    "kind": "article",
+    "title_raw": "Kris Nóva",
+    "title": "Kris Nóva",
+    "section": null,
+    "description": "Public posts from @nova@hachyderm.io",
+    "image_url": "https://media.hachyderm.io/accounts/avatars/108/203/029/417/865/834/original/610bd31427b0c87c.png"
+  },
+  "itemCount": 1,
+  "sample": [
+    {
+      "item_key": "g:https://hachyderm.io/@nova/110798931368688148",
+      "url": "https://hachyderm.io/@nova/110798931368688148",
+      "title": "",
+      "summary": "The Nova Show Is Back | Saturday Hacker Vibes | Linux Mini PC | Following the Dopamine Live now on Twitch! Also link to YouTube below. Twitch https://twitch.tv/krisnova YouTube https://www.youtube.com/watch?v=snGdgtodZz8",
+      "content_html": "<p>The Nova Show Is Back | Saturday Hacker Vibes | Linux Mini PC | Following the Dopamine</p><p>Live now on Twitch! Also link to YouTube below. </p><p>Twitch <a (423 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2023-07-29T19:05:22.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2023-07-29T19:05:22.000Z"
+    }
+  ]
+}

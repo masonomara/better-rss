@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://xkcd.com/atom.xml",
+    "site_url": "https://xkcd.com/",
+    "kind": "article",
+    "title_raw": "xkcd.com",
+    "title": "xkcd.com",
+    "section": null,
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 4,
+  "sample": [
+    {
+      "item_key": "g:https://xkcd.com/3327/",
+      "url": "https://xkcd.com/3327/",
+      "title": "Plate Maintenance",
+      "summary": "",
+      "content_html": "<img src=\"https://imgs.xkcd.com/comics/plate_maintenance.png\" title=\"First we're going to have to relieve the built-up strain, but we'll do it one hemisphere at (514 chars)",
+      "image_url": "https://imgs.xkcd.com/comics/plate_maintenance.png",
+      "author": null,
+      "published_at": "2026-11-20T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://xkcd.com/3326/",
+      "url": "https://xkcd.com/3326/",
+      "title": "Voyager Crash",
+      "summary": "",
+      "content_html": "<img src=\"https://imgs.xkcd.com/comics/voyager_crash.png\" title=\"[Several months later] Actually, it looks like what it hit a few months ago was just the START  (460 chars)",
+      "image_url": "https://imgs.xkcd.com/comics/voyager_crash.png",
+      "author": null,
+      "published_at": "2026-11-18T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-18T00:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://xkcd.com/3325/",
+      "url": "https://xkcd.com/3325/",
+      "title": "Light-Day",
+      "summary": "",
+      "content_html": "<img src=\"https://imgs.xkcd.com/comics/light_day.png\" title=\"After 49 years, NASA is considering shutting down Voyager 1's multiplayer gaming server; the 172800 (374 chars)",
+      "image_url": "https://imgs.xkcd.com/comics/light_day.png",
+      "author": null,
+      "published_at": "2026-11-16T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-16T00:00:00.000Z"
+    }
+  ]
+}

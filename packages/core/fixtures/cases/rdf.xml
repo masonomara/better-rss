@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: RSS 1.0 (RDF) items and dc:date map through the parser. -->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://rdf.example/"><title>RDF Example</title><link>https://rdf.example/</link><description>d</description></channel>
+  <item rdf:about="https://rdf.example/1"><title>RDF item</title><link>https://rdf.example/1</link><description>Body</description><dc:date>2026-11-20T08:00:00Z</dc:date><dc:creator>Rae</dc:creator></item>
+</rdf:RDF>

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://github.blog/feed/",
+    "site_url": "https://github.blog/",
+    "kind": "article",
+    "title_raw": "The GitHub Blog",
+    "title": "The GitHub Blog",
+    "section": null,
+    "description": "Updates, ideas, and inspiration from GitHub to help developers build and design software.",
+    "image_url": "https://github.blog/wp-content/uploads/2019/01/cropped-github-favicon-512.png?fit=32%2C32"
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:https://github.blog/?p=100161",
+      "url": "https://github.blog/open-source/maintainers/the-best-things-in-open-source-are-built-together/",
+      "title": "The best things in open source are built together",
+      "summary": "Introducing Replica and the Open Source Accessibility Framework, new open source projects for collaboration and inclusion. The post The best things in open source are built together appeared first on The GitHub Blog.",
+      "content_html": "<p>In 2026, public contributions on GitHub soared to <a href=\"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-de (7101 chars)",
+      "image_url": null,
+      "author": "Katie Liu",
+      "published_at": "2026-11-19T16:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://github.blog/?p=100215",
+      "url": "https://github.blog/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/",
+      "title": "Maintainers don’t need more AI bug reports. They need fixes.",
+      "summary": "In the Codename MDASH pilot, GitHub and Microsoft turned thousands of raw AI findings into 99 checked, private reports with suggested fixes for six widely used open source projects. Maintainers have already fixed more than half. The post Maintainers don’t need more AI bug reports. They need fixes.…",
+      "content_html": "<p>AI has made finding potential vulnerabilities fast and cheap. Fixing them still takes human judgment, and in open source, that work falls to maintainers. Man (29183 chars)",
+      "image_url": "https://github.blog/wp-content/uploads/2026/11/01-participating-projects.png?resize=1024%2C576",
+      "author": "Ashley Wolf",
+      "published_at": "2026-11-17T18:29:29.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-17T18:29:29.000Z"
+    },
+    {
+      "item_key": "g:https://github.blog/?p=100309",
+      "url": "https://github.blog/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/",
+      "title": "Building the Agent Host Protocol for sessions that continue across devices",
+      "summary": "Discover how we built the open Agent Host Protocol to keep your agent sessions accessible across editors, apps, phones, and the cloud. The post Building the Agent Host Protocol for sessions that continue across devices appeared first on The GitHub Blog.",
+      "content_html": "<p>Models are now good enough to work for hours or even days on their own. You don’t have to watch over every thing they do, but you still need to be able to ch (12256 chars)",
+      "image_url": "https://github.blog/wp-content/uploads/2026/11/ahp-protocol-state.png?resize=1024%2C512",
+      "author": "Connor Peet",
+      "published_at": "2026-11-17T18:20:40.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-17T18:20:40.000Z"
+    }
+  ]
+}

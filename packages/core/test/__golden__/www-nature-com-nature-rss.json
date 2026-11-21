@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.nature.com/nature.rss",
+    "site_url": "http://feeds.nature.com/nature/rss/current",
+    "kind": "article",
+    "title_raw": "Nature",
+    "title": "Nature",
+    "section": null,
+    "description": "Nature is the foremost international weekly scientific journal in the world and is the flagship journal for Nature Portfolio. It publishes the finest peer-reviewed research in all fields of science and technology on the basis of its originality, importance, interdisciplinary interest, timeliness, accessibility, elegance and surprising conclusions. Nature publishes landmark papers, award winning news, leading comment and expert opinion on important, topical scientific news and events that enable readers to share the latest discoveries in science and evolve the discussion amongst the global scientific community.",
+    "image_url": null
+  },
+  "itemCount": 75,
+  "sample": [
+    {
+      "item_key": "l:https://www.nature.com/articles/d41586-026-03680-1",
+      "url": "https://www.nature.com/articles/d41586-026-03680-1",
+      "title": "How AI is affecting science careers",
+      "summary": "",
+      "content_html": null,
+      "image_url": null,
+      "author": "David Payne",
+      "published_at": "2026-11-20T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "l:https://www.nature.com/articles/d41586-026-03751-3",
+      "url": "https://www.nature.com/articles/d41586-026-03751-3",
+      "title": "Lifting weights reduces muscle loss from obesity drugs",
+      "summary": "",
+      "content_html": null,
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-20T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "l:https://www.nature.com/articles/d41586-026-03806-5",
+      "url": "https://www.nature.com/articles/d41586-026-03806-5",
+      "title": "Briefing Chat: Voyager 1 is now one ‘light day’ from Earth — setting a cosmic record",
+      "summary": "",
+      "content_html": null,
+      "image_url": null,
+      "author": "Benjamin Thompson",
+      "published_at": "2026-11-20T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

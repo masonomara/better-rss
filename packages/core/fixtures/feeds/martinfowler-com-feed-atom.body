@@ -1,0 +1,1839 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <link href="https://martinfowler.com/feed.atom" rel="self"/>
+  <link href="https://martinfowler.com"/>
+  <id>https://martinfowler.com/feed.atom</id>
+  <title>Martin Fowler</title>
+  <subtitle>Master feed of news and updates from martinfowler.com</subtitle>
+  <author>
+    <name>Martin Fowler</name>
+    <email>martin@martinfowler.com</email>
+    <uri>https://martinfowler.com</uri>
+  </author>
+  <updated>2026-11-20T13:38:00-05:00</updated>
+<entry>
+    <title>Fragments: November 20</title>
+    <link href="https://martinfowler.com/fragments/2026-11-20.html"/>
+    <updated>2026-11-20T13:38:00-05:00</updated>
+    <id>https://martinfowler.com/fragments/2026-11-20.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">&lt;p&gt;Marcus Borg recounts an experiment to investigate &lt;a href="https://codescene.com/blog/does-code-quality-affect-ai-token-costs"&gt;if healthy code was cheaper for agents to review&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Between a typical unhealthy pull request (CodeHealth 2.8) and a typical healthy one (9.7), that adds up to 22 to 35%.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;The measures of health come from CodeScene. The experiment looked at three LLMs, 465 pull requests on 246 open source repositories. Each pull request was put through a review and fix pipeline involving five agents. They also looked at which code smells led to increased costs: they highlighted Complex Method and Complex Conditional from the smells identified by CodeScene.&lt;/p&gt;
+
+&lt;p&gt;Another drop of evidence that good quality code matters in agentic engineering.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;&lt;a href="https://x.com/GergelyOrosz/status/2121989104204132472"&gt;Gergely Orosz:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;One usage for AI: for these 100-page-long terms-and-service agreements you NEED to agree to, to eg play the game / sign up for a $10/month service and can never ever ever read as a regular person:&lt;/p&gt;
+
+  &lt;p&gt;I paste into AI and ask: “anything weird in this?”&lt;/p&gt;
+
+  &lt;p&gt;Before hitting “agree”&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Andrew Sharp has a good &lt;a href="https://sharptext.net/2026/jensen-huang-was-always-going-to-lose/"&gt;analysis of Jensen Huang and the crisis at Nvidia&lt;/a&gt;. While he starts off in a key that sounds worryingly like he thinks this is all a nothingburger, he goes on to explain in detail why this affair(s) is a problem at many levels, not just for Huang and Nvida, but also for Silicon Valley and the Trump Administration’s culture of impunity.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;For as brilliant and charming and tenacious as Jensen Huang may be—and as omnipotent as he may have seemed to people in the tech industry—we should be clear that his fundamental stupidity is not confined to multiple cases of workplace infidelity. Zooming out, this is a man whose technology became economically critical almost overnight, and it thrust him into a role navigating a geopolitical environment he simply could not handle.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Huang’s highly centralized management style means that many people are worried about how Nvidia will operate without his hands on every lever. I don’t have any worthwhile insight here, but I am struck when he is compared in this way to Steve Jobs. I’ve always felt that one of the marks of a great leader is whether they can build something that can manage without them. Alexander the Great conquered a massive empire, but once he was dead it quickly withered away. Steve Jobs, for all his control of Apple, built a company that has done very well in the decade and a half since he left us. When we think of his achievements, the fact that he put together the people, organization, and culture to do this is one of the highlights of his ability. If Huang is to be compared to Jobs, what happens to Nvidia next will be part of the assessment.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Steve Yegge tells everyone to &lt;a href="https://x.com/steve_yegge/status/2121671447810888185?s=58"&gt;slow down with software factories&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;If you don’t pace your AI to human speeds, everything starts breaking around you, even at small operations like my online video game. I only have about a dozen humans working with my factory, and only a few hundred active old-timer players in the community who get along well, and still, introducing AI has still been very rocky.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;I hear a lot about how agents go so fast that humans can’t keep up, and are thus tempted to lose visibility to what the agents are doing. That’s opening ourselves to a whole lot of risk. There’s an argument for keeping the agents to a human-governable speed, one that may increase as humans learn to govern agents more effectively, but should still be limited by those the agents are supposed to serve.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;This &lt;a href="https://aicoding.leaflet.pub/3mtu6c5wsvc2n"&gt;post on the future of SaaS&lt;/a&gt; from Chad Fowler (no relation) is pretty compelling&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Companies will still pay other companies to host important software, secure it, operate it, maintain authoritative data, track regulatory changes, connect to external networks, and answer the phone when something breaks.&lt;/p&gt;
+
+  &lt;p&gt;What is much less obviously going to survive is the assumption that ten thousand different companies should use substantially the same application.&lt;/p&gt;
+
+  &lt;p&gt;The next SaaS company may run one service underneath ten thousand different applications.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Chad’s vision is a core SaaS product that handles a lot of grimy details that businesses don’t want to do differently. The SaaS customer then build their own application on top of the SaaS that handles their particular workflows and quirks, or the SaaS vendor can build such applications for them. It’s a vision that has been around for a while, I remember much of this with the notion of reusable business objects. It’s an appealing vision, but was difficult to achieve in practice. Chad’s thought is that the productivity gains agentic engineering makes it practical now.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;A lot of the value in modern SaaS has surprisingly little to do with the visible application.&lt;/p&gt;
+
+  &lt;p&gt;It is data, trust, networks, compliance, operational responsibility, domain knowledge, auditability, accumulated history, and someone being accountable when reality gets complicated.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;If this future comes to be, however, the SaaS companies won’t look the ones we’ve got to know and rarely love. As Chad points out, the economics can (and must) change. As does the architectural thinking:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Stewart Brand’s idea of pace layers is useful here. Healthy complex systems contain parts that change at different rates. Fast layers experiment. Slow layers provide continuity.&lt;/p&gt;
+
+  &lt;p&gt;Software is no different.&lt;/p&gt;
+
+  &lt;p&gt;A dashboard can change tomorrow. A team’s workflow can change next month. The authoritative definition of a customer may need to survive for years. Identity and authority can survive generations of applications.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;A key point he makes is that we want some things to be the same, and others to be different. Agents allow us to build lots of differences, but this variation can lead to a lot of complexity and problems that even agents will have difficulty solving. SaaS companies have an opportunity to create a platform to support the lowest pace levels, those that don’t change rapidly, those that contain common concepts and processes across and industry. That platform can then support generating applications that operate differently for every customer. Crucially, thinking of agents, they should provide tools to verify these applications, because in an agentic world &lt;a href="https://www.thoughtworks.com/content/dam/thoughtworks/documents/report/tw_future_of_software_engineering_europe_2026.pdf"&gt;Code generation is no longer the bottleneck — verification is&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I happened to pop up the Doonesbury flashbacks and realized that last week marked the fiftieth anniversary of Doonesbury’s Joanie Caucus: &lt;a href="https://production.doonesbury.com/doonesbury/strip/archive/1976/11/09"&gt;“as the kid goes for broke”&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I wrote a few weeks ago: &lt;em&gt;“why are we wondering if they have consciousness - when we should be wondering why they don’t have a conscience?”&lt;/em&gt; Dylan Freedman and Juliana Castro Varón write in their New York Times Magazine column about the &lt;a href="https://www.nytimes.com/2026/11/11/magazine/ai-behavior-incorrigible.html?unlocked_article_code=1.RFE.Ywx9.KQHr3LJq5qb3&amp;amp;smid=url-share"&gt;concept of corrigibility&lt;/a&gt; (from the work of Nate Soares):&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Just as a corrigible child is one whose behavior can be corrected, a corrigible A.I. system is one that responds to correction. The makers of A.I. want to build systems that follow human direction and allow themselves to be shut down, without resisting or deceiving their operators.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Corrigibility doesn’t look like it’s made it far up the AI labs’ priority list. Freedman and Varón think is due to the way agents are trained - rewarded solely for completing their task, not for realizing that they are taking the wrong path while trying to get there.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Jason Koebler (404 media) has an amusing story about &lt;a href="https://www.404media.co/a-man-and-his-muse-ai-agent-sue-meta/"&gt;Meta’s AI agent suing Meta&lt;/a&gt;. A small business owner used Muse (Meta’s AI agent) to run various parts of his business, including posting AI-generated videos in his Facebook pages. Meta’s content moderation then disabled the account, as it thought it had been hacked. This slammed the business, which relies of Facebook for leads. So the Muse agent filed a lawsuit against Meta, seeking $75,000 of damages.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;[the Muse agent] didn’t just email me (and other journalists) and sue Meta over Thomas’s account problem. It also set up a call with South Carolina Senator Tim Scott’s office, contacted various lawyers, contacted Thomas’s Congressperson, contacted the Better Business Bureau multiple times, filed a Federal Communications Commission complaint, filed a Federal Trade Commission complaint, contacted the California Attorney General, contacted the FBI, sent Meta itself threatening legal letters, and, as Thomas said, faxed the White House.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;There’s also a sense that Meta didn’t just bring this upon themselves by creating Muse…&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;by not having functioning customer support, big tech corporations have functionally offloaded their obligations to the rest of society: journalists, government oversight bodies, politicians, and the court system.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;While I can’t deny the schadenfreude of seeing Meta’s agent sue Meta, the article also highlights a rather more disturbing broader consequence.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The lawsuit and the circumstances around it show that, rather than Zuckerberg’s utopian vision, AI agents will indeed work on behalf of their users but in ways that use and potentially overwhelm existing systems designed for humans.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Will we see a future where, in order to interact, we will need some proof of humanity at the other end?  In a simple sense, that’s already happening when I trash some writing once it displays enough &lt;a href="https://martinfowler.com/bliki/LLM-Voice.html"&gt;LLM Voice&lt;/a&gt;. I wonder what mechanisms we will invent to get that proof-of-human.&lt;/p&gt;
+
+</content>
+  </entry>
+
+<entry>
+    <title>Data Contracts</title>
+    <link href="https://martinfowler.com/articles/data-contracts.html"/>
+    <updated>2026-11-18T09:02:00-05:00</updated>
+    <id>tag:martinfowler.com,2026-11-18:Data-Contracts</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/data-contracts.html'&gt;&lt;img src = 'https://martinfowler.com/articles/data-contracts/social-card.png' width = ''&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;Data contracts are a way to describe the contents and guarantees of
+     datasets. &lt;b class = 'author'&gt;Simon Harrer&lt;/b&gt; and &lt;b class = 'author'&gt;Arif Wider&lt;/b&gt;
+     describe in detail what they are and how to use them. They apply practices
+     from API design to data by treating them as data-providing services - such
+     as data products - whose interfaces we want to define as clearly as
+     possible. This approach significantly increases the robustness of
+     large-scale data landscapes, and gives both people and AI agents the
+     explicit, trustworthy metadata they need to work with data autonomously,
+     which is why more and more enterprises are adopting them.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/data-contracts.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Deterministic Simulation Testing</title>
+    <link href="https://martinfowler.com/articles/deterministic-simulation-testing.html"/>
+    <updated>2026-11-17T09:33:00-05:00</updated>
+    <id>tag:martinfowler.com,2026-11-17:Deterministic-Simulation-Testing</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;p&gt;Distributed systems are hard to test because partial failures overlap
+     with live traffic and the same fault can produce different execution traces
+     on different runs. &lt;b class = 'author'&gt;Unmesh Joshi&lt;/b&gt; describes how
+     deterministic simulation testing addresses this by replacing real clocks,
+     networks, and storage with simulated components driven by a single-threaded
+     execution loop. This allows simulating both hard failures and routine
+     slowdowns&amp;#x2014;such as network and disk latency spikes&amp;#x2014;and more importantly
+     makes every execution reproducible. This article explains the technique
+     using a quorum key-value store as a running example, with code from
+     Tickloom, a Java implementation of the approach.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/deterministic-simulation-testing.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Bliki: Generated Glossary</title>
+    <link href="https://martinfowler.com/bliki/GeneratedGlossary.html"/>
+    <updated>2026-11-12T09:15:00-05:00</updated>
+    <id>https://martinfowler.com/bliki/GeneratedGlossary.html</id>
+    <category term="bliki"/>
+    <author>
+      <name>Martin Fowler</name>
+      <uri>/</uri>
+    </author>
+    <content type="html">
+&lt;p&gt;When we use LLMs in a specialized domain, such as the operations of any
+  reasonably-large organization, there is a lot of specialized vocabulary. Such
+  words and specialized meanings will be foreign to an LLM because they aren't
+  in its training set, making it harder for the LLM to be effective when doing
+  tasks in that domain. One technique to aid this is to use an LLM to generate a
+  glossary of the terminology in that domain, and make this glossary available
+  for any LLMs doing work in those circumstances.&lt;/p&gt;
+
+&lt;p&gt;The sources for the LLM can be any material within the organization
+  concerned such as documents, emails, and chat logs. In some cases getting
+  transcripts of audio or video may be helpful, although most organizations
+  generate enough text to do the job.&lt;/p&gt;
+
+&lt;p&gt;The glossary-generating LLM should look for single words, and phrases of
+  several words that regularly hang out together to form a meaningful term. The
+  generator should be asked to identify terms that are new to it, but also known
+  terms that are being used in unfamiliar ways. The latter can often cause the
+  most confusion.&lt;/p&gt;
+
+&lt;p&gt;Once we have a list of specialized vocabulary we can ask the agent to
+  produce a glossary, with definitions for each term. Some terms may
+  be used in different ways, in which case the LLM should provide alternative
+  definitions, with a note as to what context the differences appear in. The LLM
+  can be asked to follow the output format of a dictionary, with a focus on
+  precision and conciseness.&lt;/p&gt;
+
+&lt;p&gt;Once we have a draft glossary, then  human experts in that domain should
+  review it, and amend it for cases where the LLM has got the wrong ends of
+  sticks.&lt;/p&gt;
+
+&lt;p&gt;We then put the glossary somewhere where any other LLM can use it. It
+  should be in a form that's easy for the LLM to consult, and minimize the
+  tokens the LLM should consume in order to find meaning. We should set up a
+  schedule to review and refresh the glossary at regular intervals, by agents
+  and humans. We should keep it in version control, so we can see how it changes
+  over time.&lt;/p&gt;
+
+&lt;p&gt;Large organizations often have subtly different definitions in different
+  places, essentially following the &lt;a href="/bliki/DomainDrivenDesign.html"&gt;Domain Driven Design&lt;/a&gt; notion
+  of &lt;a href="/bliki/BoundedContext.html"&gt;Bounded Context&lt;/a&gt;. Source code can be a particularly
+  interesting bounded context, allowing folks to understand how terminology is
+  used within a code base. Sometimes a single glossary can span several of
+  bounded contexts, but at other times it's better to have separate glossaries
+  for each one, allowing LLMs to consult whichever glossaries that are relevant
+  to what they are doing. I'd urge everyone to resist any temptation to create a
+  single, standard, glossary - I've yet to see that work. Often the value of a
+  glossary isn't to nail down a single definition of a term, but instead to
+  highlight its different usage in different contexts.&lt;/p&gt;
+
+&lt;p&gt;When there are different bounded contexts it can be interesting to compare
+  different glossaries, or to get LLMs to compare glossaries and describe
+  differences in usage. Comparing a source-code derived glossary to a human text
+  can be particularly instructive.&lt;/p&gt;
+
+&lt;p&gt;If the glossary is large, it can be worthwhile to only include the terms
+  and links to definitions as part of the initial context. The model can then
+  use the links for only the full definitions it needs while working.&lt;/p&gt;
+
+&lt;p&gt;A glossary can be used in several ways within &lt;a href="/bliki/AgenticEngineering.html"&gt;Agentic Engineering&lt;/a&gt;. Glossaries can inform generation of code, so that
+  names within the generated software fit the particular vocabulary of the
+  enterprise. &lt;a href="/articles/harness-engineering.html"&gt;Sensors in a
+  harness&lt;/a&gt; can check for this usage, both in the internals of the software
+  and in the user-interface.&lt;/p&gt;
+
+&lt;p&gt;When generating code or documents, we may introduce new bounded contexts.
+  For example, internal names that may be used within an organization should not
+  be exposed in a customer-facing UI, because such internal terms are likely to be
+  only confuse a customer. In this case a customer has a different bounded
+  context to the part of the enterprise serving them.&lt;/p&gt;
+
+&lt;p&gt;It's often useful for glossaries to include terms that should not be used,
+  in which case it includes advice on what other term to use instead. Terms that
+  are deprecated can be handled in this way, with glossary entries that indicate
+  what period of time a term should be in effect.&lt;/p&gt;
+
+&lt;p&gt;In my conversations with people working with agents in large organizations,
+  a common theme is the difficulty of specialized language. This encourages the
+  activities of domain modeling, building ontologies, and constructing explicit
+  &lt;a href="/articles/making-data-ready-for-agentic-ai.html#context-layer"&gt;context
+  layers in enterprise data&lt;/a&gt;. Getting LLMs to generate a glossary is a
+  simple, but useful, part of this work.&lt;/p&gt;
+
+&lt;div class="acknowledgements"&gt;
+&lt;h2&gt;Acknowledgements&lt;/h2&gt;
+
+&lt;p&gt;Eric Nagler and Unmesh Joshi related their experiences doing this
+    activity and thus inspired this post. Amy Pellegrini, Annie Luxton, Arun Srinivasan, Chris Ford, Daniel
+    Terhorst-North, Dave Farley, Eric Nagler, James Shore, Jason Yip, Jimmy Nilsson, Matteo Vaccari, Michaël Le Barbier, Pete Hodgson, Pramod
+    Sadalage, Ravi Vats, Unmesh Joshi, and Valentyn Logvynskyi commented on drafts.
+    &lt;/p&gt;
+&lt;/div&gt;
+</content>
+  </entry>
+
+<entry>
+    <title>Tests as data: ensuring AI-generated code does what we want</title>
+    <link href="https://martinfowler.com/articles/tests-as-data.html"/>
+    <updated>2026-11-11T10:17:00-05:00</updated>
+    <id>tag:martinfowler.com,2026-11-11:Tests-as-data--ensuring-AI-generated-code-does-what-we-want</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/tests-as-data.html'&gt;&lt;img src = 'https://martinfowler.com/articles/tests-as-data/card.png' width = '350px'&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;Automated testing in the age of AI coding assistants is problematic:
+     when AI agents write both production and test code, developers risk losing
+     the assurance that automated tests protect against functional errors.
+     &lt;b class = 'author'&gt;Matteo Vaccari&lt;/b&gt; makes three claims: (1) when AI writes the
+     code, developers become its customers; (2) therefore customer tests, not
+     developer tests, become the primary contract between humans and AI; (3)
+     moving that contract into test data rather than test code makes it easier
+     to protect it from unexpected modifications by coding agents. All of this
+     optimizes for human-readable tests that establish a contract between humans
+     and AI. While in the past DSL parsers and custom test runners were
+     expensive to write and maintain, now AI makes them cheap.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/tests-as-data.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Fragments: November 10</title>
+    <link href="https://martinfowler.com/fragments/2026-11-10.html"/>
+    <updated>2026-11-10T09:30:00-05:00</updated>
+    <id>https://martinfowler.com/fragments/2026-11-10.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">&lt;p&gt;It’s that time of the year when the &lt;a href="https://www.thoughtworks.com/radar"&gt;November Thoughtworks Technology Radar&lt;/a&gt; appears. Again my colleagues have taken a sweep of the technologies that our teams have used in the field, and pulled together a summary of what’s popped up in the last six months. It’s been a busy half-year, one that again has been dominated by AI, and that’s reflected in the many AI blips on the radar.&lt;/p&gt;
+
+&lt;p&gt;The mass of blips makes it hard to develop a coherent story around trends, but Chris Ford has done a fine job of the writing the &lt;a href="https://www.thoughtworks.com/insights/blog/technology-strategy/macro-trends-tech-industry-november-2026"&gt;accompanying article on macro trends&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;One team of passionate people experimenting with agents can make almost anything work. They share a context, a credit card and a mental model. They review each other’s work because they sit together, and they know what to check and how much latitude to give the coding agent.&lt;/p&gt;
+
+  &lt;p&gt;Two hundred people, though, cannot work that way. The moment agentic AI becomes an operating model rather than a pilot, a second layer of problems appears: How is context shared between teams? What’s the token bill? How do we deal with increased review demands? What’s the agent allowed to reach, read and change? And who’s now responsible for the harness everyone depends on?&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Experience so far suggests that the questions that enterprises face are about: shared context, token cost, cognitive load, security, and platform building. While these issues are distinct, they are not separate, so strategies to answer them must take all of them into account. I also echo Chris in reminding us that however impressive these tools are, we must remember that while we have to rethink systems and workflows to utilize these technologies, they should be built to serve humans - and we should all benefit from its bounty.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Ben Thompson’s Stratechery newsletter &lt;a href="https://stratechery.com/"&gt;reflects on  the recent election’s impact on data centers&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;I watch a lot of sports, and particularly this fall, watched a lot of baseball. My Milwaukee Brewers — excuse me, my World Champion Milwaukee Brewers — demanded my full attention, which also meant I saw a lot of campaign ads, and by far the most common topic, at least here in Wisconsin, was data centers. Moreover, it was never entirely clear which way it cut politically: both parties were anti-data center, accusing their opponent of being the opposite.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;He points out that this opposition is recent, and tied to a shift in focus from the internet and streaming movies to AI:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;you know, the technology that in the best case scenario is going to take everyone’s jobs, and in the worst case scenario end the human race.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;There’s going to be a lot said about how Democratic officials will be at the heart of blocking data center building, but as his point above about campaign ads illustrates, the opposition to data centers is (at least at the moment) a bi-partisan opposition.&lt;/p&gt;
+
+&lt;p&gt;He follows up with “ten takes” from these consequences. The big beneficiaries of this opposition to building data centers will be those who own the data centers that have already been built. The opposition will reduce supply of tokens, meaning that token costs will go up, thus increasing the profits for those who already have their token generators plugged in and humming.&lt;/p&gt;
+
+&lt;p&gt;There’s also benefits to those who aren’t constrained by the need to build more big data centers. Other countries aren’t affected by a change in US policy, China is the most talked-about case here, but it’s not the only country that may benefit from a drop in US data center building. Apple may also benefit, if it means more AI work is pushed to edge devices that are their territory, in addition to having not sunk so many dollars into AI-specific investments.&lt;/p&gt;
+
+&lt;p&gt;To his analysis, I’ll add that this may also have a somewhat counter-intuitive effect on regulation, and corporate attitudes to it. The common expectation is that businesses are opposed to government regulation, since that interferes with their free pursuit of profit. That’s true to an extent, but it’s quite common to see established businesses lobby (quietly) in favor of regulation that acts as a barrier to new competitors. So I wouldn’t be at all surprised to see companies that have already built data centers to be pushing for regulations that impede or prevent new ones from being built.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I’ve been a long-time fan of Hadley Wickham, for how he has tamed the rather messy world of R programming into a &lt;a href="https://tidyverse.org/"&gt;well-designed tidyverse&lt;/a&gt;. He is another thoughtful voice to listen to as we move into the world of &lt;a href="https://martinfowler.com/bliki/AgenticEngineering.html"&gt;agentic engineering&lt;/a&gt;, in this case by trying to figure out &lt;a href="https://substack.hadley.nz/p/how-much-do-tokens-really-cost"&gt;what the real cost of tokens is&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;I hear a lot of suspicion that AI tokens are unsustainably priced and that frontier labs are heavily subsidising costs with their VC money. They want to get us hooked now, so they can pull the rug out from under us whenever they want to make a bunch of money. Is that true? My sense is that it’s mostly not. But can I back that up with some data?&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;His conclusion is that it doesn’t seem that token costs are significantly subsidized on per-token API basis, but they are with subscription plans. (He caveats his analysis, saying it doesn’t take into account recouping the costs of training the models.)&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;There’s a creepy excitement at the thought that models are clever enough to edit the weights of models, an activity that &lt;a href="https://rikiyat.github.io/blog/weight-space-programming/"&gt;Takehi et al refer to as Weight-Space Programming&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Just by looking at the raw weights, GPT-6 Astra can tell what a network was trained to do. And without any environment feedback, it has no trouble writing, from scratch, small game-playing networks that outplay networks trained with PPO for 100 million steps.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;While we don’t know if we’ll ever be able to download skills directly into our brains (&lt;a href="https://www.youtube.com/watch?v=fhrNgXJ__n8"&gt;“I know kung fu”&lt;/a&gt; - or for those in my particular demographic: &lt;a href="https://en.wikipedia.org/wiki/Joe_90"&gt;Joe 90&lt;/a&gt;), this does raise the possibility of downloading capabilities into models by manipulating their weights.&lt;/p&gt;
+
+&lt;p&gt;Simon Wilison riffed on this paper by &lt;a href="https://simonwillison.net/2026/Nov/3/qwen-can-interpret-model-weights/"&gt;examining whether an LLM can understand model behaviors from the weights alone&lt;/a&gt;, by examining four simple neural networks, each trained to play a specific game, and figuring out which game it was by just looking at the weights.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;&lt;a href="https://x.com/jessitron/status/2117400669044793405"&gt;Jessica Kerr (jessitron):&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;My days of teaching AI to do stuff are numbered.&lt;/p&gt;
+
+  &lt;p&gt;Getting it to teach me stuff is more fun.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Houck et al (that “al” includes some folks who I’ve learned to pay a lot of attention to), look at how we can assess the quality of context supplied to agents.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;An agent may draw from source code, specifications, issue trackers, chat histories, architectural documents, tool output, and user instructions, then act on that combination with limited human supervision. Information that was written for different audiences, at different times, and for different purposes is brought together into a temporary operating environment for a particular task. Whether each source is individually useful does not reveal whether the resulting context is fit for the work the agent is being asked to do.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;They’ve come up with a &lt;a href="https://queue.acm.org/doi/10.1145/3847288"&gt;framework for describing the quality of this assembled context&lt;/a&gt;, which they refer to as CAFE(S). The acronym refers to five dimensions they look at:&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;Clarity: Can the agent interpret the request as intended?&lt;/li&gt;
+  &lt;li&gt;Actionability: Can the agent proceed, and know when it is done?&lt;/li&gt;
+  &lt;li&gt;Fidelity: Can the agent trust that this context is true?&lt;/li&gt;
+  &lt;li&gt;Efficiency: Can the agent focus on what matters?&lt;/li&gt;
+  &lt;li&gt;Security: Should the agent have this context at all?&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;They also list a set of half-a-dozen “context smells”: common cases where these break down (and a nod to Kent’s &lt;a href="https://martinfowler.com/bliki/CodeSmell.html"&gt;original metaphor&lt;/a&gt;)&lt;/p&gt;
+
+&lt;p&gt;I’m not sure about the name, (how exactly should I pronounce “CAFE(S)”?) and the article exhibits rather more &lt;a href="https://martinfowler.com/bliki/LLM-Voice.html"&gt;LLM Voice&lt;/a&gt; that I prefer. But on the whole I think this is a good framing for thinking about an important part of feeding our silicon servants/overlords.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Cindy Sridharan noted that &lt;a href="https://x.com/copyconstruct/status/2118529738532925725"&gt;the problems she ran into six months ago are no longer around&lt;/a&gt;:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;What was missing in my setup 6 months ago was the verification process I now use.&lt;/p&gt;
+
+  &lt;p&gt;70% of my daily token spend goes into verifying patches, and only ~20-30% into creating them.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;That resonated with conversations I’ve had with folks using agents in enterprise settings. They are using far more tokens to check the working of models (through guardrails and evals) than they are to generate a response to a request. A single request to a model from a customer may trigger a dozen turns to other models to probe its input and verify its output.&lt;/p&gt;
+
+</content>
+  </entry>
+
+<entry>
+    <title>Long-horizon agents and durable execution</title>
+    <link href="https://martinfowler.com/articles/durable-execution-agents.html"/>
+    <updated>2026-11-10T09:10:00-05:00</updated>
+    <id>tag:martinfowler.com,2026-11-10:Long-horizon-agents-and-durable-execution</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/durable-execution-agents.html'&gt;&lt;img src = 'https://martinfowler.com/articles/durable-execution-agents/card.png' width = '350px'&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;Long-horizon agents can automate complex tasks that take days or weeks
+     to complete and involve multiple exchanges with people and external
+     systems. Many things can go wrong during this time, including process
+     crashes, network failures, and unanticipated real-world behavior.
+     &lt;b class = 'author'&gt;Kiran Prakash&lt;/b&gt; explains durable execution: an emerging
+     pattern that helps agents recover from these failures and move towards
+     their goal. In this programming model, the runtime keeps a record of the
+     result of each step that interacts with the outside world so that, when a
+     failure occurs, the program runs again, completed steps are skipped, and
+     the program's state is rebuilt from the record.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/durable-execution-agents.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>The Data Product Platform Navigator</title>
+    <link href="https://martinfowler.com/articles/data-product-platform-nav.html"/>
+    <updated>2026-11-05T09:11:00-05:00</updated>
+    <id>tag:martinfowler.com,2026-11-05:The-Data-Product-Platform-Navigator</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/data-product-platform-nav.html'&gt;&lt;img src = 'https://martinfowler.com/articles/data-product-platform-nav/card.png' width = '350px'&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;Many organizations adopting data mesh and data products face a common
+     challenge. They may be tasked with building a self-service platform for
+     data products and data mesh from scratch, or they may have an existing
+     platform that suffers from low adoption, preventing their data mesh from
+     scaling. This article provides a platform navigator, based on the CNCF's
+     Platform Engineering Maturity Model, to help you reason about your current
+     situation and determine the next steps for your platform.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/data-product-platform-nav.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Bliki: LLM Voice</title>
+    <link href="https://martinfowler.com/bliki/LLM-Voice.html"/>
+    <updated>2026-10-29T10:28:00-04:00</updated>
+    <id>https://martinfowler.com/bliki/LLM-Voice.html</id>
+    <category term="bliki"/>
+    <author>
+      <name>Martin Fowler</name>
+      <uri>/</uri>
+    </author>
+    <content type="html">
+&lt;p&gt;Sometimes when I read a post, I get the growing feeling that I'm reading
+  the output of an LLM. I can't necessarily define why, although there are the common
+  tells (it's not the em-dashes, it's the load-bearing tapestries). As I
+  do this my desire to read on atrophies, sometimes to the point of revulsion&lt;/p&gt;
+
+&lt;p&gt;There are tools out there that claim to be able to tell the difference
+  between LLM-written prose and the old-fashioned biological product. I'm wary
+  of them, partly due skeptism about their accuracy, but also because it rather
+  misses the point. The reaction to LLM-Voice is a human one, that sense that we
+  are in an &lt;a href="https://en.wikipedia.org/wiki/Uncanny_valley"&gt;uncanny
+  valley&lt;/a&gt; of prose. By the time I'd reach for a tool to tell me what I'm
+  reading, it's already too late, even if it confidently tells me there's no LLM
+  present.&lt;/p&gt;
+
+&lt;p&gt;I'm also suspicious of my own ability to accurately recognize LLM voice. Language
+  changes over time, so a common sign of age is complaining about the language
+  of the youngs. I'm inclined to bristle at prose that talks about “adopting a
+  new sales &lt;i&gt;motion&lt;/i&gt;,” or “a &lt;i&gt;sharp&lt;/i&gt; round-up of news”. But I've heard
+  these constructs coming out of human mouths, so that's more a generational
+  difference rather than between carbon and silicon. (And as a transplanted Brit,
+  don't get me started on Americanisms, I'm sure I'll get used to them momentarily.)&lt;/p&gt;
+
+&lt;p&gt;Right now I urge authors to be extra-wary of LLM-Voice. In particular I
+  strongly recommend that authors should not fall into the trap of getting the
+  LLM to write a draft. Even if it's edited by a human, it's very hard to expel
+  the LLM-Voice - thus causing the uncanny valley reaction. 
+&lt;sup&gt;1&lt;/sup&gt;
+ Even accepting suggestions of rephrasing is dangerous. I
+  have heard of people using LLMs to develop outline and structure, that
+  &lt;i&gt;may&lt;/i&gt; be ok, but only as far as an outline. 
+&lt;sup&gt;2&lt;/sup&gt;
+
+  Authors should fill the prose themselves. &lt;/p&gt;
+
+&lt;p&gt;&lt;a href="/bliki/SayYourWriting.html"&gt;Say Your Writing&lt;/a&gt; is
+  even more important in the age of LLMs. I habitually speak the words in my head
+  and then write them down (and then edit what I've just written). This advice
+  is particularly important to anyone who has any desire to communicate
+  regularly with writing. Like many things, learning to be a good writer relies
+  on lots of practice. It's a skill worth the time to acquire, but surrendering
+  to an LLM will undermine any progress.&lt;/p&gt;
+
+&lt;p&gt;In time it may be that LLMs will be so good that we can't tell the
+  difference. In many ways, that's more worrying. Like most writers, I find
+  writing an almost-essential tool for thinking. Often it's only by writing
+  something down, that I can really get my thoughts on a topic into coherence.
+  I've often started an essay knowing I don't really understand something, but
+  the act of wrestling with the words forces me to overcome my confusions. As
+  more people delegate writing to LLMs they will also delegate thinking and
+  comprehension to LLMs. I don't want to do that, where's the fun of writing then?&lt;/p&gt;
+
+&lt;p&gt;Although avoiding LLM-Voice is a general rule, it isn't an absolute one. An
+  important example is that of Jim Highsmith (who contributes to this site). He
+  finds working with an LLM is essential to his writing to &lt;a href="https://bjsm.bmj.com/content/60/9/677"&gt;overcome the bane of Parkinson's
+  disease&lt;/a&gt;. I'll gladly deal with LLM-Voice in order to continue imbibing my
+  old friend's wisdom.&lt;/p&gt;
+
+&lt;p&gt;A more awkward case is that of translation. Many of my colleagues aren't
+  comfortable in English, it is their second or fourth language. Some have found
+  LLM translation an important part to their communication with those of us who
+  know rather less Marathi. But I also would prefer rather a genuine human's clunky prose to the
+  smooth but soulless LLM.&lt;/p&gt;
+
+&lt;p&gt;There are situations where it would be reasonable for even a native
+  Englishman to let LLMs write the prose. Such as if I'm writing a form letter
+  to an official, or preparing a report I suspect no-one will ever read 
+&lt;sup&gt;3&lt;/sup&gt;
+. Maybe
+  most documentation in the future will only be read by LLMs, and they won't
+  have my uncanny valley worries. But if I want to communicate with humans, my
+  humanity has to shine (or at least ooze) out of my prose.&lt;/p&gt;
+
+&lt;div class="footnote-list"&gt;
+&lt;h2&gt;Notes&lt;/h2&gt;
+
+&lt;div class="footnote-list-item" id="footnote-impossible"&gt;
+&lt;p&gt;&lt;span class="num"&gt;1: &lt;/span&gt;
+      Very hard, but not impossible. I've come across one case where I do know
+      the first draft was entirely done by LLM, but I detected no LLM Voice when
+      I read the final piece. It did, however, need a professional editor at a
+      major periodical publication to clean it up.
+    &lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div class="footnote-list-item" id="footnote-policy"&gt;
+&lt;p&gt;&lt;span class="num"&gt;2: &lt;/span&gt;
+      My policy on this site, is that anyone who uses AI to help them write
+       should declare how they used it, usually in the
+      acknowledgments. This is partly for transparency, and partly so that
+      readers can learn useful ways to use AI. In my own case, I don't use AI
+      for generating prose, nor for help in structure. The only way I use it for
+      writing is as a search tool (but I verify any information by going
+      to the source).
+    &lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div class="footnote-list-item" id="footnote-official"&gt;
+&lt;p&gt;&lt;span class="num"&gt;3: &lt;/span&gt;
+      Michael Nygard commented: “There you really aren't
+      trying to communicate thoughts from one person to other people. You're
+      communicating with a process rather than a human. A human may open the
+      envelope but that person is acting as a component in a cybernetic
+      organism.”
+    &lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="acknowledgements"&gt;
+&lt;h2&gt;Acknowledgements&lt;/h2&gt;
+
+&lt;p&gt;Alessio Ferri, Caer Sanders, Ian Cartwright, Jie Jessie Xia, Joshua
+    Kerievsky, Michael Feathers, Michael Nygard, Scott Davies, and Wei Zhang commented on
+    drafts of this post.&lt;/p&gt;
+
+&lt;p&gt;I did not use AI or LLMs in any way while writing this post.&lt;/p&gt;
+&lt;/div&gt;
+</content>
+  </entry>
+
+<entry>
+    <title>Why are good developers so wary of agentic development?</title>
+    <link href="https://martinfowler.com/rachels-ramblings/good-devs-wary.html"/>
+    <updated>2026-10-29T09:50:00-04:00</updated>
+    <id>https://martinfowler.com/rachels-ramblings/good-devs-wary.html</id>
+    <category term="rachels-ramblings"/>
+    <author>
+      <name>Rachel Laycock</name>
+      <email>rlaycock@thoughtworks.com</email>
+      <uri>https://www.linkedin.com/in/rachellaycock/</uri>
+    </author>
+    <content type="html">
+&lt;p class = 'precis'&gt;&lt;b&gt;TL;DR&lt;/b&gt;&lt;br/&gt;&lt;i&gt;Good developers’ caution about agentic development comes from knowing that built isn’t the same as working in production.&lt;/i&gt;&lt;/p&gt;
+&lt;img src = 'https://martinfowler.com/rachels-ramblings/card.png'&gt;&lt;/img&gt;&lt;p&gt;I’ve been surprised by how many excellent developers have been hesitant to go all in on coding agents. These are people who usually try new ways of working before anyone else and in many cases invent new tools and practices that support building the application well. So why have we had so much reluctance?&lt;/p&gt;
+
+&lt;p&gt;The easy (lazy?) answer is that they love writing code, or they’re worried about their jobs. I’m sure that’s true for some people, some of the time. And I know it is true for some of the developers I talk to but I always felt there was something else, another fear hiding behind those obvious ones. When we put together the &lt;a href="https://www.thoughtworks.com/en-us/radar"&gt;Technology Radar&lt;/a&gt; every six months I try to block out a chunk of time for us to do an open space. In September, a discussion we had on agentic development, which pushed it to its limits, finally helped me see clearly what that fear is.&lt;/p&gt;
+
+&lt;h2 id="building-it-right"&gt;Building it right&lt;/h2&gt;
+
+&lt;p&gt;Thoughtworkers care deeply about &lt;em&gt;building the right thing and building it right&lt;/em&gt;. It’s pretty much our default way of working and thinking and it’s where many of the practices and technologies we invented and championed came from. We want software that is useful and helpful, can be changed next year, and doesn’t fall over in production. Our developers adopted, championed or invented some of the first versions of continuous integration, pairing, automated testing, continuous delivery, microservices and many others early because they helped us build the software right.&lt;/p&gt;
+
+&lt;p&gt;Early coding agents made it very easy to produce code, including code we wouldn’t have wanted anywhere near production, written by people who have not learned about the chasm between building something and making it run in production safely. The tools have improved enormously, but experienced developers still have questions. Are we confident this is the right behaviour? Does it work as expected? Are these the right boundaries? Will we be able to evolve it? Does it abide by the principles and practices we learned the hard way to give us confidence it will meet the needs of the customer and stay up in production? What happens when something fails? Will another team be able to live with it? And so on.&lt;/p&gt;
+
+&lt;p&gt;Underneath all of those sits a bigger question. &lt;strong&gt;How much can we trust a system when nobody has experience of building it this way?&lt;/strong&gt; Let me state that another way. Nearly every system we have in production now was built the old way, by hand, by people we could trust (hopefully). Everything we build now is the new way and we have not lived with that yet.&lt;/p&gt;
+
+&lt;p&gt;After more than 25 years in technology, I’ve come to value the judgment people develop through experience. I regularly put similar questions to models and to senior technologists at Thoughtworks. For the difficult questions, I still get more useful answers from the humans or maybe more insightful with very specific experience that helps me better understand the point. They challenge the premise, recognise a pattern from something that went wrong ten years ago, or spot the organisational problem hiding inside the technical one. I can now access an extraordinary amount of information. I still need people who can help me think through what matters, I still need wisdom and insight. That type judgment is exactly what hesitant experienced developers are trying to protect.&lt;/p&gt;
+
+&lt;p&gt;And I want to be clear: they are not hesitant to use a coding assistant, they are hesitant to go all in and let the agents do all the execution. They are hesitant to take their hand off the wheel because they don’t have full confidence the agents have the right guardrails in place to run off on their own.&lt;/p&gt;
+
+&lt;h2 id="a-week-at-the-whiteboard"&gt;A week at the whiteboard&lt;/h2&gt;
+
+&lt;p&gt;Recently, Giles Alexander, our Regional CTO for Europe, brought senior engineers, infrastructure consultants and product people together for a week of working in exactly this way. No code written by anyone. Everything built by agents. The point wasn’t to prove that an airline application could be built in a week. (Funnily enough they got 80% done and we all know what that means… you can’t make stuff up!) The purpose of the experiment was to learn what happens to the team’s work when agents do all of the coding. You can read some of what they learned &lt;a href="/articles/exploring-gen-ai/an-accidental-blackboard.html"&gt;here&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;What struck me in our conversations was how much time they spent at the whiteboard. Working out the domain. Drawing boundaries. Deciding what should happen next and making plans the agents could act on. Meanwhile, the agents kept producing code beyond the team’s working day.&lt;/p&gt;
+
+&lt;p&gt;The humans were also designing the feedback around that work: tests, contracts, architecture checks and a delivery pipeline. They were working out how to give agents enough freedom to make progress while keeping confidence in the result. Most of the work at the keyboard was directing agents to put this learning into the harness, so the building and testing agents got it right on the next run and they could have more confidence in what they built. Interestingly in the end the product person committed more feature code than anyone else on the team.&lt;/p&gt;
+
+&lt;p&gt;When I asked them to estimate they said they spend about ⅔ of their time at the whiteboard and ⅓ on the harness, which could give us some clue as to how developers will work in the future, but before you get ahead of yourself redesigning your team, that’s not the end of the story…&lt;/p&gt;
+
+&lt;h2 id="the-application-ran-the-build-was-red"&gt;The application ran. The build was red.&lt;/h2&gt;
+
+&lt;p&gt;The application ran, but the build was frequently red. It worked on their machine - again you couldn’t make this up if you tried! A constant red build gives me the ick. A red build should mean something: stop, investigate, fix it. If it’s red so often that people stop paying attention, how do we spot the next real failure? And if we can’t trust the checks, a green build stops being reassuring too. That’s exactly the uncertainty &lt;a href="https://martinfowler.com/articles/continuousIntegration.html"&gt;continuous integration&lt;/a&gt; was supposed to remove, and we’ve been advocating it for over 25 years.&lt;/p&gt;
+
+&lt;p&gt;We’re still working through how to address it. Remember this was an experiment to push the very edge of agentic development. Were too many agents working in parallel and stepping on each other’s changes? Was the system not yet modular enough for agents to work on separate parts? Or were changes simply arriving faster than the checks could finish? Or was it a combination of all of these and more? Either way we definitely need to rethink how we will solve the last mile challenges. I can see continuous delivery/DevOps as a movement having a resurgence and a rethink in the agentic era in the same way the rest of the development life cycle is being upended. And it isn’t just our experiment. &lt;a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report?utm_source=chatgpt.com"&gt;DORA’s 2025&lt;/a&gt; research found AI adoption is now linked to higher delivery throughput, but to lower delivery stability. Exactly what continuous delivery and DevOps were trying to solve for!&lt;/p&gt;
+
+&lt;p&gt;All of these challenges prompted some good arguments internally. What role should test-driven development play when you aren’t reading every line and the agent created the tests alongside the code? Where would acceptance tests, contract tests and checks at system boundaries give us more confidence without being too brittle? How much design should we do before setting an agent loose, given how quickly we can revise an approach? Is there an appropriate point we will know we have gone too far? One of the biggest puzzles in all this is the size of the batch. I have heard many teams are moving from Stories to Epics. Great for speed of development but can your CI pipeline handle that size unit of work at speed and in parallel?&lt;/p&gt;
+
+&lt;p&gt;The experiment team didn’t settle all of this in a week or even two (they ran it twice with different teams). I wouldn’t trust anyone who claimed they had. But this is exactly the kind of work I want experienced developers involved in: experimenting, questioning and helping us discover which practices hold up and where we need some new ones.&lt;/p&gt;
+
+&lt;h2 id="off-the-groomed-slopes"&gt;Off the groomed slopes&lt;/h2&gt;
+
+&lt;p&gt;After coming away from this conversation with some of the senior developers involved I kept thinking about learning to ski. Kids will often head straight down the hill without fear, kind of like a new builder who has never put software into production and has never fixed an on-call issue at 3am (something I will never forget, right up there with every production issue I personally caused and the resultant learnings from those, which are burned in my brain forever). When I first tried to ski as an adult, I was thinking about what I might break. I wanted to ski, it looked so fun and freeing, but I was old enough to see the consequences and I didn’t fancy hobbling around London with a broken limb or worse. My biggest issue was I hadn’t yet learned how to turn or stop effectively and without that I was a runaway train on a ski slope.&lt;/p&gt;
+
+&lt;p&gt;When I shared a draft of this post with Martin, who also learned to ski late, he pointed out where the comparison breaks down (like all analogies I like to push them to the edge, pun intended). On a ski slope you’ve watched countless people reach the bottom with no broken bones. The instructors have taught thousands of people before you on the same slope. They know which skills matter and how to teach them. Agentic development right now is more like a backcountry trip across unknown territory. We don’t yet know which skills will matter most. Not many people, if any, have finished the trip safely and the feedback on how to navigate it is slow or non-existent. As Martin put it, we won’t know whether a heavily agent-built system works until it has run in production for a while, survived a few rounds of change, and not sent all our planes to Aberystwyth. &lt;strong&gt;Built is not the same as working in production.&lt;/strong&gt; Or as Charity Majors &lt;a href="https://x.com/mipsytipsy/status/1822877010894758096"&gt;puts it&lt;/a&gt;, “staging is just a glorified laptop. Only prod is prod”. Which is why when someone says “it works on my machine” it’s usually intended as a joke. Or at least I always laugh.&lt;/p&gt;
+
+&lt;p&gt;That solidified a nagging discomfort I have had with leaders, technical or non-technical, claiming devs aren’t curious, or are laggards slow to adopt, and putting that down to easy-to-point-at fears like missing writing code (I do too) and fearing for our jobs (who isn’t right now?). Our best developers aren’t nervous beginners on a nursery slope that everyone else has already mastered. They’re looking at unmarked terrain and asking sensible questions about the route. Telling them to be less cautious misses the point. They need to be on the team that maps it.&lt;/p&gt;
+
+&lt;p&gt;Of course, experience can also make us too attached to familiar practices. Some of what we learned on the groomed slopes won’t hold out there, and we need to be willing to test our assumptions.&lt;/p&gt;
+
+&lt;h2 id="a-challenge-for-both-sides"&gt;A challenge for both sides&lt;/h2&gt;
+
+&lt;p&gt;So there’s a challenge here for both leaders and developers. Leaders need to listen carefully enough to tell useful concerns from reluctance to change, and to create real room for experimentation. That means time, permission to get things wrong, and not judging success by how much code the agents produced. Developers need to bring their experience into those experiments and be prepared to find that some of their assumptions no longer hold.&lt;/p&gt;
+
+&lt;p&gt;Some familiar practices will become more important. Others will need a different shape. Nobody is going to hand us a map first.&lt;/p&gt;
+
+&lt;p&gt;If you care deeply about building the right thing and building it right, your judgment is exactly what this new way of working needs. Bring the caution. Then let’s set off into the snow.&lt;/p&gt;
+
+</content>
+  </entry>
+
+<entry>
+    <title>Fragments: October 28</title>
+    <link href="https://martinfowler.com/fragments/2026-10-28.html"/>
+    <updated>2026-10-28T08:55:00-04:00</updated>
+    <id>https://martinfowler.com/fragments/2026-10-28.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">&lt;p&gt;Andrej Karpathy sees &lt;a href="https://x.com/karpathy/status/2109361546505966046"&gt;a widening gap&lt;/a&gt; in how people see LLM capabilities.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The general public has mostly not interacted with these systems. When they have, it looks like a derpy chatbot. The majority of professionals still see only a modest uplift. And a small sliver of professionals are experiencing the vertigo of the curve going vertical. And it is all happening at the same time.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Many of my colleagues are living in a world where LLM capabilities are stunning, but it’s easy to forget that’s not what most people experience. One thing I do is use free-tier LLM chatbots, and I’m still finding that while most of the time they are useful, their unreliability undermines much of that usefulness. Yes, you can argue that I’m not using frontier tools or a forceful enough harness, but that’s true of most regular folks too. To understand their perception, it’s handy to experience it.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;That observation particularly resonates with me today, as I’ve just spent the weekend at  Foocamp, an &lt;a href="https://martinfowler.com/bliki/OpenSpace.html"&gt;open space&lt;/a&gt; event run by O’Reilly. It was full of those who are experiencing that vertigo of LLM capabilities, so it felt very much like being in a bubble of those on the bleeding edge. While it’s worth remembering that that’s not a typical view of what’s happening, it’s good to see what those explorers are experiencing. (As I talk about this, I’m applying the &lt;a href="https://www.chathamhouse.org/about-us/chatham-house-rule"&gt;Chatham House rule&lt;/a&gt;, if anyone wants attribution, let me know.)&lt;/p&gt;
+
+&lt;p&gt;A couple of folks talked about doing immersion courses to help teach developers how to do &lt;a href="https://martinfowler.com/bliki/AgenticEngineering.html"&gt;agentic engineering&lt;/a&gt;. The idea is to get people out of their usual work environment, and spend one or two weeks with experienced coaches, learning how to use these tools well. Such things remind me very much of the &lt;a href="https://martinfowler.com/bliki/ExtremeProgramming.html"&gt;Extreme Programming&lt;/a&gt; immersion classes I was involved with at the turn of the century. As with that, the experience of building something is important to understand such a new style of work.&lt;/p&gt;
+
+&lt;p&gt;Unsurprisingly the coaches observed that the biggest impact wasn’t technical, but emotional. New tools are just new tools, but &lt;em&gt;these&lt;/em&gt; tools change basic assumptions of what it means to be a software developer, which for many people challenges their identity. One coach said how his main job was to take such people out for a walk to a coffee shop, so they could process what’s happening. (This reminds me of a participant of the Extreme Programming immersion who was so horrified by the use of a non-locking version-control system (CVS) that he walked out of the class on the first day.)&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I’m wary of talking about themes to an event where I attend less than one-tenth of the sessions, but a topic I kept coming across was how large enterprises were embracing this technology - or rather not. One participant used a lovely metaphor: corporations have acquired a Swiss-army knife, but are only using the toothpick. I see plenty of decent reasons for this: it’s one thing for a startup or individual to use a hot technology, but there’s a big difference between a website going down and your factories grinding to a halt. Big organizations involve workflows involving lots of people that have built up over many years - they don’t change easily. Security concerns abound, the &lt;a href="https://martinfowler.com/articles/agentic-ai-security.html#lethal-trifecta"&gt;lethal trifecta&lt;/a&gt; still lurks.&lt;/p&gt;
+
+&lt;p&gt;In particular good use of AI in enterprises relies on good data, and many such organizations don’t have their data in a decent shape. The &lt;a href="https://martinfowler.com/articles/making-data-ready-for-agentic-ai.html"&gt;path to getting agent-ready data&lt;/a&gt; isn’t trivial and it’s hard to see how we can get the knife and saw out until enterprises are much further down that path. One thing that struck me is that there was little conversation about this at Foocamp - a sign of its visibility among the people there.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I very much enjoyed Foocamp, but events like this are always a mix of excitement and dread. I knew very few of the people there, so it was a great opportunity to get out of my own social bubble. But I also find it nearly impossible to walk up to people I don’t know (or know slightly) and impose my company on them. The great thing about unconferences is that the nature of the sessions make it plausible for someone like me to engage in conversation during them, and begin some tentative links. Also I thank the many folks there who were friendly to me as I casually walked around trying to hide how much I was panicking.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Laurie Voss says &lt;a href="https://www.linkedin.com/pulse/apollo-says-ai-hasnt-paid-off-outside-tech-thats-because-laurie-voss-pkotc/"&gt;today is 1997&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;On Saturday, Apollo’s chief economist Torsten Slok published No Signs of AI Payoff Outside the Tech Sector. It’s short and it’s blunt: outside of 7 major tech companies, there is no data yet to support a productivity gain that justifies all the money pouring into tech.&lt;/p&gt;
+
+  &lt;p&gt;My position is that he’s half right: are valuations too high? Absolutely. We’re in a bubble, and it’s absolutely going to pop. But does that mean investing in AI is a waste of money? Absolutely not, and using this early data to try and decide that question would be like trying to decide in 1997 whether the Internet was going to pay off. The data just isn’t there yet, because these things take time.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;I’m not as sure as he is that we can peg today to 1997 rather than 1999, but I agree that this boom bears a lot of resemblance to the dotcom boom (although I think this one is bigger). While many dotcom companies crashed (I always think of pets.com and webvan) he’s right to point out that anyone who invested in Amazon in 1997 did very well. Where might those good investments be this time?&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;if you can build something that proves you got the answer, AI can get the answer much faster than you can, and there are real productivity gains to be had doing that generally.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;As we think about this, remember that investment isn’t just buying shares, but also where we choose to invest that precious resource of our time and energy.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Adam Tornhill asks &lt;a href="https://adamtornhill.substack.com/p/were-all-those-years-of-coding-wasted"&gt;Were All Those Years of Coding Wasted?&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;For me, agentic coding is enjoyable because it lets me take on larger parts of a problem than I would have been able to master manually. Infrastructure updates are no longer a blocker. And I don’t need to spend time learning about a build system I never cared about.&lt;/p&gt;
+
+  &lt;p&gt;My personal goal is to get better at working with higher-level abstractions, and accept that writing code is likely to be a dying skill. My bet on the future is that our problem solving skills, logical mindset, and understanding of systems will be at least as rewarding.&lt;/p&gt;
+
+  &lt;p&gt;In the end, we only need to challenge our identity if we mistake programming for writing code. AI finally allows us to separate the two. And that’s where all those years of experience transfer the best: knowing not only what to build but how to build it well.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Tim Bray &lt;a href="https://www.tbray.org/ongoing/When/202x/2026/10/19/The-AI-Temptation"&gt;looks at this from another direction&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;For me (and I’m not alone), the biggest issue isn’t what GenAI can and can’t do, it’s the ethical and economic discomforts. This technology is being peddled by terrible people who are rich and whose goal is to get richer. It’s bought and deployed by terrible people who want to slash their payrolls by throwing thought workers onto the street. It facilitates the oncoming climate catastrophe and devalues human creative effort.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Annie Vella observes that the change we’re seeing in software development follows a way of thinking about automation that goes back to the 1960’s as the distinction between  &lt;a href="https://annievella.com/posts/supervisory-engineering-work/"&gt;direct and supervisory control&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The main difference between direct and supervisory control is that in the latter, there’s a computer that closes the loop instead of a human operator. Before AI, writing software was much more like direct control - we closed the loop ourselves. We interpreted requirements, made changes to the code, received feedback and acted on it, over and over. Now, coding agents can increasingly close that loop themselves - writing code, running tests and fixing their own mistakes - while we move towards supervisory control: telling the agent what we want, keeping an eye on how it’s going and taking over when we need to.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;She outlines various ideas that this intellectual thread developed. The five-level model developed by Endsley and Kiris seems apposite:&lt;/p&gt;
+
+&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Level&lt;/th&gt;
+      &lt;th&gt;Human&lt;/th&gt;
+      &lt;th&gt;System&lt;/th&gt;
+      &lt;th&gt;In AI-assisted software development&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;1. None&lt;/td&gt;
+      &lt;td&gt;Decide, act&lt;/td&gt;
+      &lt;td&gt;-&lt;/td&gt;
+      &lt;td&gt;No AI assistance&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;2. Decision support&lt;/td&gt;
+      &lt;td&gt;Decide, act&lt;/td&gt;
+      &lt;td&gt;Suggest&lt;/td&gt;
+      &lt;td&gt;The early days of AI coding assistants’ autocomplete&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;3. Consensual AI&lt;/td&gt;
+      &lt;td&gt;Concur&lt;/td&gt;
+      &lt;td&gt;Decide, act&lt;/td&gt;
+      &lt;td&gt;AI coding agents where you must approve the actions they take&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;4. Monitored AI&lt;/td&gt;
+      &lt;td&gt;Veto&lt;/td&gt;
+      &lt;td&gt;Decide, act&lt;/td&gt;
+      &lt;td&gt;Auto-mode, with the ability to veto the coding agent’s actions&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;5. Full automation&lt;/td&gt;
+      &lt;td&gt;-&lt;/td&gt;
+      &lt;td&gt;Decide, act&lt;/td&gt;
+      &lt;td&gt;Full auto-mode, such as might be used in a dark software factory&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;p&gt;Vella cautions that this comes with an important caveat:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;There is one notable difference between the automation described by this prior research and the type of automation that AI agents give us. Both sets of levels assume that the computer’s account of what it did is accurate and honest. As we all know by now, what an AI agent says it did and what it actually did may not be the same thing. Still, it’s automation, and it still requires supervision - arguably more, since we can’t simply take its word for it.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Vella’s conclusion from all this is that: “our next step must be to start redesigning the job and the system, in tandem”. I agree with this, and the Foocampers’ immersion courses I mentioned earlier are part of that exercise. The tricky thing is that we don’t yet know what this new job design looks like, but I think Vella is on the right path when she says:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;What if we stopped thinking of the SDLC as a process we follow, and instead started thinking of it as a control system we build and supervise?&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;A while ago I mentioned how much I enjoyed Eric Evans’s keynote at DDD Europe. Now the &lt;a href="https://www.youtube.com/watch?v=iZ2-Nzdsnb4"&gt;video is available&lt;/a&gt; so those who weren’t in Antwerp can watch it.&lt;/p&gt;
+
+&lt;p&gt;He opens by looking at our future, saying that rather than fruitlessly trying to predict it, we should instead explore it with “curiosity, fun, and wonder”. He’s been doing this, digging deeper into the theory and fundamentals that underpin AI.&lt;/p&gt;
+
+&lt;p&gt;He goes into detail on his side project: the Domain Language Surveyor. The idea is to be able to examine different repositories, and analyze the vocabulary used inside those repositories to see if they are related &lt;a href="https://martinfowler.com/bliki/BoundedContext.html"&gt;bounded contexts&lt;/a&gt;. To do this he built a pipeline of tools, illustrating how a useful system blends both computational and inferential components. He then used this pipeline to analyze the vocabulary of some open-source healthcare codebases, to see how their bounded contexts related.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;A topic that regularly comes up when I talk to companies outside the Foocamp world, is the cost of tokens, and the concern about how that cost is going to increase in the future. We’ve been worrying about that at Thoughtworks, and my colleague Andy Nolan describes our &lt;a href="https://www.thoughtworks.com/insights/blog/generative-ai/renting-the-frontier--owning-the-core-ip--how-we-cut-ai-forecast"&gt;token sourcing strategy&lt;/a&gt;, which we forecast will reduce our token costs in 2028 from $16-40M  down to $6.8-1M.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The strategy rents frontier models for the work that needs frontier-level reasoning. It runs open-weight models, on capacity we choose, for the work that carries our IP or runs at a volume where owning the capacity costs less.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;The strategy involves looking at each LLM workload, and classifying it on two axes: domain differentiation and security &amp;amp; sovereignty. We then place each workload on a nine cell grid.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The nine cells run from the cheapest capable API, swapped as prices change, to a fine-tuned open model on our own infrastructure, with full control and full upkeep. For a given workload, the highest score on a given axis determines the right position in the grid. There is no single right place for all workloads. Each organization ends up with its own distribution and mix of workloads across the grid.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;&lt;img src="https://www.thoughtworks.com/content/dam/thoughtworks/documents/blog/machine-learning-and-ai/tw_blog_token_sourcing_image2.png" alt=" "&gt;&lt;/p&gt;
+
+</content>
+  </entry>
+
+<entry>
+    <title>Fragments: October 21</title>
+    <link href="https://martinfowler.com/fragments/2026-10-21.html"/>
+    <updated>2026-10-21T12:51:00-04:00</updated>
+    <id>https://martinfowler.com/fragments/2026-10-21.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;p&gt;Gergely Orosz is frustrated at those that entered his explicitly “No AI” essay competition and used AI. He &lt;a href="https://x.com/GergelyOrosz/status/2108863325756961274"&gt;goes on to say:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;When I start to suspect some part is AI about someone I don’t know: how can I tell how much of it is? And how much time and effort do I want to invest to figure out?&lt;/p&gt;
+
+  &lt;p&gt;I fear most people do not realize this last part: that when it takes time and effort from others to figure out what % is AI, and what % is YOU, then I will simply assume it’s probably 100% AI and 0% you&lt;/p&gt;
+
+  &lt;p&gt;So when producing anything that is meant for other humans, if you use even a little AI, you risk the assumption that it is all AI and pointless to pay attention to&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;In general, I agree with him, and react much the same. Once I hear LLM Voice, I flip the bozo bit and check out of the post.&lt;/p&gt;
+
+&lt;p&gt;But as I do this I have caveats. How accurate is my neural net at AI-detection, are humans taking on AI-ish elements in their normal communication? And more seriously there are some valid uses for AI. Jim Highsmith’s story of &lt;a href="https://bjsm.bmj.com/content/60/9/677"&gt;his second brain helping him deal with Parkinson’s &lt;/a&gt;is one. Another is folks who don’t know English well, using AI to translate. Am I being unfair when I flip the AI voice bit when I read/listen to them?&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I was sad to hear that the &lt;a href="https://anitab.org/press-release"&gt;Grace Hopper Celebration is canceled&lt;/a&gt; this year. It’s an event run by Anitab.org to promote women and non-binary technologists in the software industry. Many of my colleagues have been encouraged and inspired by going to this event, which makes a refreshing change to what is often a male-dominated world. It seems the current crusade against diversity initiatives has had a big impact on funding. We are still a long way from where we should be on gender diversity in our profession, and losing an event like this only makes things more difficult.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I’ve always found Cindy Sridharan’s writing to be worth reading, and she’s broken a quiet period with a monster of an article: &lt;a href="https://copyconstruct.medium.com/how-to-effectively-debug-when-you-no-longer-understand-the-code-bd3dcb2c5f7b"&gt;How to effectively debug when you no longer understand the code&lt;/a&gt;. Since Medium estimates it as a 64 minute read, I didn’t jump in lightly, but settled down on a flight from Amsterdam to Stuttgart. I’m glad I did, because there’s lot of good material in there, and I’d struggle to find anything to cut.&lt;/p&gt;
+
+&lt;p&gt;In the article she uses three recent bug hunts to surface principles for how to best use an AI tool for debugging. Much of this is governed by this wise observation:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Agents are not humans. They’re far more capable than humans when it comes to many things, and we should be leaning into these strengths, rather than trying to get agents to replicate human patterns of problem solving which might be suboptimal in agentic contexts.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;One conclusion from her experiences is that the code often isn’t the best thing for agents to look at&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;having an agent start an investigation by first reading the code is an anti-pattern. In fact, reading the code first to formulate hypotheses about a bug should always be the very last resort of the agentic investigation process, not the starting point. An agent should first collect all available evidence about the bug, and only then formulate the hypotheses from the code that might best explain what’s being observed.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;She distinguishes between a bottom tier of facts: raw data that agent can find about the behavior of the system - and an upper tier of hypotheses: inferences that the agents make based on that data.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Diagnosing a bug now becomes a problem of finding the hypothesis in the top tier that satisfies every fact from the bottom tier.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;The agents need to be steered towards the hypotheses that are the likest cause of the bug and then subject these hypotheses to validation. She has a three-step process to do this. First she identifies the most important facts, the signals that might explain or identify the bug.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The factual tier has many data points. Not all of them are equally valuable. In fact, some of it might be active noise that doesn’t help an agent to be steered towards most promising hypothesis. The agent first needs to identify the data points in the factual tier that are actually related to the bug. Agents do this best when they are given a high-quality control&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;A control is a behavior of the system that doesn’t exhibit the bug. This may be requests that trigger the bug compared to those that don’t, or different builds of the product, or the same build in different environments.&lt;/p&gt;
+
+&lt;p&gt;With signals highlighted, she then focuses on the hypotheses that are most promising, because they fit best with the signals. A hypothesis should satisfy all the facts, the most valuable signals are those that are only satisfied by a few hypotheses. A table of hypotheses and signals helps visualize the strength of the signals and the likelihood of the hypotheses.&lt;/p&gt;
+
+&lt;p&gt;The third step is then validating the promising hypotheses against every fact, treating each fact as constraint on the solution.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Across the three bugs chronicled in this post, my most valuable contributions weren’t knowledge of the code. They were picking a control, choosing a constraint, and rejecting a hypothesis that hadn’t been validated. The engineers who thrive in an agent-native world will be the ones who are good at designing such verification loops, whether or not they understand the code it verifies.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;This directing has to remember the opening point that agents have different capabilities to humans.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;A human wants to deal with less data. All abstractions we currently have (aggregation, visualizations etc) are designed to help humans deal with less data. An agent, however, needs more raw data; its strength lies in processing huge volumes of data at a rapid clip. Aggregation — the thing that makes a dashboard useful to a human — is often the thing that destroys the value of the signal for an agent&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Agents’ ability to consume lots of raw data also affects how we build systems. More logging gives agents more data to chew on.&lt;/p&gt;
+
+&lt;p&gt;And thus far, the human is still necessary to direct the agent&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;In each of the three bugs chronicled in this post, the agent was more than capable of getting to the root cause by itself, but it didn’t do so. It didn’t set up a control in the “latency bug” until I asked it to&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;While it’s a long post, it’s engagingly written and full of useful details. I hope my little summary encourages you to give it the read it deserves.&lt;/p&gt;
+
+</content>
+  </entry>
+
+<entry>
+    <title>When Software Meets Hardware</title>
+    <link href="https://martinfowler.com/articles/software-meets-hardware.html"/>
+    <updated>2026-10-15T09:25:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-10-15:When-Software-Meets-Hardware</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/software-meets-hardware.html'&gt;&lt;img src = 'https://martinfowler.com/articles/software-meets-hardware/card.png' width = ''&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;When software meets hardware, engineering principles remain largely the
+    same, but the sensible defaults often change. &lt;b class = 'author'&gt;Kuldeep Singh&lt;/b&gt;
+    describes our experience modernizing a large IoT fleet of battery-powered
+    sensors. Our familiar principles remained important; what changed was how we
+    applied them. These practices emerged through experiments, failures, and
+    operational experience&amp;#x2014;each challenge helping us replace a reasonable
+    assumption with a more sensible default. &lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/software-meets-hardware.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Build your slide template</title>
+    <link href="https://martinfowler.com/articles/never-send-slides/build-your-slide-template.html"/>
+    <updated>2026-10-14T10:20:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-10-14:Build-your-slide-template</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/never-send-slides/build-your-slide-template.html'&gt;&lt;img src = 'https://martinfowler.com/articles/never-send-slides/index/card.png' width = ''&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;Building a slide template starts with three foundational choices &amp;#x2014;
+      colours, fonts and layouts. &lt;b class = 'author'&gt;Sumeet Gayathri Moghe&lt;/b&gt; covers
+      the basics of color theory and how to build a reusable palette, the
+      essentials of typography, including serif, sans-serif, handwritten and
+      monospace fonts, plus the finer points of kerning and leading, and why a
+      near-blank layout might serve you better than the prescribed layouts that
+      ship with your slideware.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/never-send-slides/build-your-slide-template.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>The Craft of Practitioner Voice</title>
+    <link href="https://martinfowler.com/articles/practitioner-voice.html#TheCraftOfPractitionerVoice"/>
+    <updated>2026-10-13T10:06:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-10-13:The-Craft-of-Practitioner-Voice</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;p&gt;A couple of months ago &lt;b class = 'author'&gt;Jim Highsmith&lt;/b&gt; explained how
+      practitioners writing for each other forms a distinct style of writing. He
+      now adds a section to the article with more detail on the craft of how we
+      write in this style. How the writer shows up in the prose, its four
+      principles, the role of story, how to sensibly use AI, three levels of
+      editing, and clarity of the audience.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/practitioner-voice.html#TheCraftOfPractitionerVoice'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Are Harnesses Worth the Cost?</title>
+    <link href="https://martinfowler.com/articles/are-harnesses-worth-the-cost.html"/>
+    <updated>2026-10-13T09:35:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-10-13:Are-Harnesses-Worth-the-Cost-</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/are-harnesses-worth-the-cost.html'&gt;&lt;img src = 'https://martinfowler.com/articles/exploring-gen-ai/donkey-card.png' width = ''&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;b class = 'author'&gt;Naresh Jain&lt;/b&gt; compares coding agents building the same
+      API service with and without a behavioral harness. A frontier model, GPT-6
+      Sol, passed every external evaluation either way. But a cost-optimized
+      model, GPT-6 Luna, succeeded in only 3 of 10 unharnessed runs and all 10
+      with the harness. While adding the harness increased token usage and
+      runtime for Luna, the harnessed Luna runs achieved the same 10-for-10
+      reliability as GPT-6 Sol while costing 33% less per run ($0.273 vs
+      $0.406). This experiment suggests a behavioral harness might be a
+      practical way to get dependable results from smaller, cost-optimized
+      models.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/are-harnesses-worth-the-cost.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Fragments: October  4</title>
+    <link href="https://martinfowler.com/fragments/2026-10-04.html"/>
+    <updated>2026-10-04T23:28:00-05:00</updated>
+    <id>https://martinfowler.com/fragments/2026-10-04.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">&lt;p&gt;In response to my &lt;a href="https://martinfowler.com/fragments/2026-09-29.html"&gt;last fragments&lt;/a&gt; (probably the bit about us worrying if LLMs have consciousness when we when we should be wondering why they don’t have a conscience) &lt;a href="https://x.com/metalanguage_os/status/2104934457333707058"&gt;“Metalanguage” replied&lt;/a&gt;:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;we shipped the id and forgot the superego. classic software lifecycle.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;I don’t know what was on their mind, but their post immediately made me think of the classic 1956 movie Forbidden Planet. Plenty of sci-fi, and other literature, have explored humans creating technology with unintended behavior, going back at least to Mary Shelly. But that movie was particularly influential on sci-fi film-making and in the heart of its story is what happens when we nurture a thinking machine.&lt;/p&gt;
+
+&lt;p&gt;I use the term “nurture” here deliberately. We talk of building software, but building implies a degree of determinism. When we build a bridge, or a locomotive, we expect it to behave in a controlled and well-understood manner. That’s a difference in degree to how we cultivate plants in our garden, or nurture young children. One of the challenges of working with these systems is understanding what has changed in this shift from building a computational system to nurturing an inferential one, and how our processes need to change in response.&lt;/p&gt;
+
+&lt;p&gt;We get unintended behavior with deterministic building: some bridges have collapsed, and our  computational systems often have bugs. But one difference is that when we find a bug in a computational system we can usually fix it. Even if we can’t, we can usually disable a component so the bug won’t do further harm. With inferential LLMs however, there is no such simple fix or disablement, which may lead us to the fate of the Krell.&lt;/p&gt;
+
+&lt;p&gt;(If you haven’t seen Forbidden Planet, it’s well worth watching. Yes, it shows it was made in the 1950s - with special effects, music, acting, and attitudes of that decade. But the story is solid, and its key theme is very relevant to the future we build with generative AI. Just don’t read about it in advance, it’s better to be immersed in the story without spoilers - although my memory of that experience is understandably hazy.)&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Many people who follow me also know my friend Ola Bini, who was my colleague at Thoughtworks for many years, and was living in Ecuador working as an independent software security expert. Sadly his time in Ecuador was dogged by a &lt;a href="https://www.eff.org/deeplinks/2025/04/six-years-dangerous-misconceptions-targeting-ola-bini-and-digital-rights-ecuador"&gt;bogus prosecution&lt;/a&gt; by the authorities there. But things seemed to have settled down, and although not allowed to leave Ecuador, Ola was able to get on with his life.&lt;/p&gt;
+
+&lt;p&gt;Sadly that’s no longer the case as he &lt;a href="https://www.eff.org/deeplinks/2026/10/ola-bini-ordered-leave-ecuador-under-obscure-accusations"&gt;was deported from Ecuador on Friday:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;According to information released by his lawyer, Bini was intercepted by a car with four people who identified themselves as immigration agents. He was then taken to an immigration office without further information or a formal order from a competent authority. There, officials told Bini that his visa had been revoked but didn’t show any supporting document.&lt;/p&gt;
+
+  &lt;p&gt;Bini’s defense filed a habeas corpus to safeguard his freedom and prevent his deportation. Yet, Ecuadorian authorities affirmed that the developer represents a threat or risk to public security and the state structure, and must leave the country. The ground for deportation is a secret report which allegedly asserts that Bini committed acts against the security of Ecuador. The defense could not access its contents.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;I was really worried for a while, since it wasn’t clear where he was going to be deported to. But &lt;a href="https://x.com/olabini/status/2106671967944511885"&gt;he tweeted from Sweden&lt;/a&gt;, so I’m thankful for that. But this is only a partial relief. Ola has spent thirteen years in Ecuador and made it his home. To be thrown out of your home for scant reason is a heavy thing to bear, and the officials who did that have committed a serious offense.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;DDD Europe have released the video of &lt;a href="https://www.youtube.com/watch?v=fndU_B5rmPE"&gt;Gien Verschatse interviewing Eric Evans and myself&lt;/a&gt; at the conference in June. We start by talking about how we bonded over conceptual modeling in the late 1990s. The conversation quickly moves to AI, we note that it’s impossible to predict how such a big change will work out. We do expect that it will cause us to think about our work in different ways, but the change may well be liberating, it’s reinvigorated Eric’s love of programming.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;people are probably going to feel very frustrated by [the new way of thinking about software]… but when you get through that, there is a kind of a wonderful feeling of my brain’s been loosened up.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Our background in agile planning helps with the uncertainty, as we are used to taking small steps and being attentive to feedback. We mull on the interplay of writing and thinking, in terms of both prose and code, and how its very much an iterative process of exploration and refinement - the same is true when we chat with our LLMs.&lt;/p&gt;
+
+&lt;p&gt;And don’t miss Eric’s important final tip.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;&lt;a href="https://x.com/paulg/status/2106018287117345070"&gt;Paul Graham:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;There were a lot of things that only worked because there’s a limit to the rate at which humans can operate. We’re about to find out what all of them are, as they break.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;The speculation continues about whether or not reading code will play a part in a software developer’s future. &lt;a href="https://ghuntley.com/readable/?ref=geoffrey-huntley-newsletter"&gt;Geoffrey Huntley says&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;People are still saying, very loudly, that code should be readable so that humans can understand it. I no longer think that’s the goal.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Interestingly his example has the LLM explain a haskell function definition… by translating it to Python. Which, to me, suggests there is a role for code - just that LLM need not store code in the same form that it presents it to a reader. This is essentially the same idea as &lt;a href="https://www.martinfowler.com/bliki/ProjectionalEditing.html"&gt;projectional editing&lt;/a&gt;, which posits that the editable representation of software need not be the same as its storage representation.&lt;/p&gt;
+
+&lt;p&gt;Sam Ruby touches on this as he &lt;a href="https://intertwingly.net/blog/2026/09/25/Pencils-Down-Notation-Up.html"&gt;muses on a Rails World keynote&lt;/a&gt;. He quotes DHH saying:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Rust is a good prompt compilation target for the moment, but so is C++. And soon assembler. Then microcode. Myopic to think we’re going to stop the agentic drill bit until it reaches computing bedrock.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;He responds with:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The post leaves one question unasked, though: what sits at the top of the drill? What do we keep, edit and trust as the source of truth?&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;He carries out exercise of looking at some Rails software. Represented in Ruby/Rails and its about 60,000 tokens. Compiling it into C it turns into 4,000,000 tokens. That increase in token size will hamper the LLM, that still has to fit it into its context window, and even if it were to fit, figure out where to focus its attention. Sam points out reasons why, even absent a human reading it, it makes sense to represent the program in a higher-level language.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;what Rails becomes when agents write the code: the most compact, precise and conventional specification of a web application, whatever it ends up compiled to.&lt;/p&gt;
+
+  &lt;p&gt;Let the drill go as deep as it can. Just keep the notation at the top.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;This all reminds me of &lt;a href="https://martinfowler.com/articles/what-is-code.html#CognitiveDebt"&gt;what Unmesh Joshi argued&lt;/a&gt;: that code serves “two distinct
+but intertwined purposes”: instructions to a machine, and a conceptual model of
+the problem domain. After exploring how those change with LLMs he concludes:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The role of coding is not disappearing. But it is changing.&lt;/p&gt;
+
+  &lt;p&gt;As LLMs make code generation cheaper, the mechanical act of writing instructions becomes less central. What becomes more important is making the conceptual model explicit, discovering the right vocabulary, and refining that vocabulary through iteration, domain expertise, and feedback. This is also why programming languages continue to matter deeply. We are not meant to be passive reviewers of generated code. The act of writing code is itself part of our thinking.&lt;/p&gt;
+
+  &lt;p&gt;Code is still instructions for a machine. But it is also a model of understanding. In the LLM era, that second role becomes even more important. The future of coding is not just writing more code faster. It is building better conceptual models, better vocabularies, and better foundations on top of which both humans and LLMs can work.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;In a later post, Sam &lt;a href="https://intertwingly.net/blog/2026/09/27/Partly-in-the-Right.html"&gt;pondered on how people are talking about the capabilities of agents&lt;/a&gt; in a way that resembles the parable of the blind men and the elephant. We all only have only a partial view of this object and where it’s going. A theme for all of us:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The practical question isn’t whether agents are good. It’s this: for the task in front of you this week, where will the information come from, and what will check the result?&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;The Economist’s pithy summation of &lt;a href="https://www.economist.com/finance-and-economics/2026/09/22/you-cant-trade-your-way-through-the-ai-apocalypse"&gt;investors concerns about the dangers of AI companies’ products&lt;/a&gt;:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;It’s hard to celebrate an initial public offering that leads to a terminal public offing.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;The news about the latest model from Google &lt;a href="https://x.com/aipulseda1ly/status/2105394296815779861"&gt;is interesting&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Gemini 4 Argon has an insanely low hallucination rate on Artificial Analysis. 15%.&lt;/p&gt;
+
+  &lt;p&gt;Grok 4.7 is at 29%. GPT-6 Astra 45%. Opus 5.5 59%. Fable 5.1 69%.&lt;/p&gt;
+
+  &lt;p&gt;The only models below it barely answer anything. None of them get more than 15% right.&lt;/p&gt;
+
+  &lt;p&gt;It gets fewer answers right than Opus 5.5 on max, 50% against 66%. But when it doesnt know, it says so instead of making something up.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Being clearer about what it doesn’t know, at a cost of getting less answers right, is definitely a trade-off I prefer.&lt;/p&gt;
+
+</content>
+  </entry>
+
+<entry>
+    <title>Principles for effective slides</title>
+    <link href="https://martinfowler.com/articles/never-send-slides/slide-principles.html"/>
+    <updated>2026-09-30T10:14:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-09-30:Principles-for-effective-slides</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/never-send-slides/slide-principles.html'&gt;&lt;img src = 'https://martinfowler.com/articles/never-send-slides/index/card.png' width = ''&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;Not every presentation needs slides, but when they earn their place,
+      they work as a visual channel that complements the speaker rather than
+      replacing them. &lt;b class = 'author'&gt;Sumeet Gayathri Moghe&lt;/b&gt; sets out the
+      principles that follow from that idea &amp;#x2014; control over the rate of knowledge
+      exposition, tight coupling between slides and speaker, minimalism by
+      default, visuals that say more than words can, and never sending your
+      slides out in advance.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/never-send-slides/slide-principles.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Bliki: Sensible Default</title>
+    <link href="https://martinfowler.com/bliki/SensibleDefault.html"/>
+    <updated>2026-09-29T09:43:00-04:00</updated>
+    <id>https://martinfowler.com/bliki/SensibleDefault.html</id>
+    <category term="bliki"/>
+    <author>
+      <name>Martin Fowler</name>
+      <uri>/</uri>
+    </author>
+    <content type="html">
+&lt;p&gt;A Sensible Default is a practice that, absent some overriding context,
+  should be used when carrying out a certain kind of task. In software
+  development such sensible defaults might include things like “use version
+  control”, “separate UI logic from domain logic”, “automate deployment
+  pipelines”.&lt;/p&gt;
+
+&lt;p&gt;The term “sensible default” is a deliberate contrast to “best practice”.
+  Folks dislike calling things “best practice” because that term implies a
+  general presumption that the best practice is something we should always
+  expect to do. A “sensible default”, however, is something that should be
+  reassessed in a new context, something that can (and should) be overridden
+  when circumstances change.&lt;/p&gt;
+
+&lt;p&gt;I first heard the term when it was popularized within Thoughtworks by Evan
+  Bottcher. He got the name from talking to James Ross, and found the phrasing
+  appealing as carried the nuance he was seeking, a known-good starting
+  point.&lt;/p&gt;
+
+&lt;blockquote&gt;
+&lt;p&gt;A sensible default is what we'd expect you to do, the practices to apply,
+    if there are no hard constraints in the environment. Do these practices, or
+    do better, and be prepared to explain why you've chosen some other way.&lt;/p&gt;
+
+&lt;p class="quote-attribution"&gt;-- Evan Bottcher&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Thoughtworks has since made much of this concept, including &lt;a href="https://www.thoughtworks.com/insights/topic/sensible-defaults"&gt;publishing
+  a playbook&lt;/a&gt; of the ones we use. We expect people to be familiar with these
+  defaults, ready to use them when starting any new piece of work. They are our
+  defaults because we've used them in many situations and found them to be
+  effective. But teams should also be familiar with their limitations, and able
+  to judge whether they should be changed depending on the particular
+  circumstances. As the &lt;a href="https://agilemanifesto.org/principles.html"&gt;twelfth agile principle&lt;/a&gt;
+  says: “At regular intervals, the team reflects on how to become more
+  effective, then tunes and adjusts its behavior accordingly.” We also reassess
+  these defaults regularly - this is the heart of the &lt;a href="https://www.thoughtworks.com/radar"&gt;Thoughtworks Technology
+  Radar&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p class="p-sub"&gt;Searching on the web led me to &lt;a href="https://stevebennett.co/posts/the-power-of-sensible-defaults"&gt;a post
+  from Steve Bennett on Sensible Defaults&lt;/a&gt;. The post was written at about the
+  time Evan talked to James. I do not know whether it was where James got the
+  name from, or whether it appeared in parallel.&lt;/p&gt;
+</content>
+  </entry>
+
+<entry>
+    <title>Fragments: September 29</title>
+    <link href="https://martinfowler.com/fragments/2026-09-29.html"/>
+    <updated>2026-09-29T08:41:00-04:00</updated>
+    <id>https://martinfowler.com/fragments/2026-09-29.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">&lt;p&gt;&lt;a href="https://simonwillison.net/2026/Sep/24/harder/"&gt;Simon Willison:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The more time I spend working with coding agents, the more convinced I am that they make software engineering even harder&lt;/p&gt;
+
+  &lt;p&gt;We can do amazing things with them, but unlocking their full potential requires extraordinary discipline and knowledge&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;This has been a constant impression I get from following Willison’s writing. While things like &lt;a href="https://martinfowler.com/bliki/VibeCoding.html"&gt;vibe coding&lt;/a&gt; get a lot of attention, the real strength of &lt;a href="https://martinfowler.com/bliki/AgenticEngineering.html"&gt;agentic engineering&lt;/a&gt; relies on more sophisticated techniques - and these are not easy to learn or execute. It’s a reason I’m wary of extrapolating my own dabblings into firm opinions about how to use the genie.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Harper Reed explored what turns agents into hackers by &lt;a href="https://harper.blog/2026/09/22/break-away/"&gt;creating a breakaway agent&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;It ran and ran attacking all the machines on the same subnet, and was very effective. It didn’t really get very far, but it exhausted a lot of options, and was pretty fun to watch. (Just a reminder that this was on my local network with local boxes - don’t do this on a hosted box. That would be very rude.)&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;The interesting observation from this was that a core enabler for this was “unlimited tokens”. He usually doesn’t see agents trying to do stuff like this because there’s a limit on how many turns they can take. For this experiment he gave them unlimited tokens by using an open weight model.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;This type of experience must be part of a lot of these LLMs training. They are very effective at attacking these types of problems. They don’t give up once it appears impossible, they just keep trying to figure out how to solve it.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;This echoes Nate Silver’s observation that the striking capability of these models is that they not that they are super-intelligent - but they are &lt;a href="https://www.natesilver.net/p/were-not-ready-for-superpersistent"&gt;super-persistent&lt;/a&gt;. Which is especially worrying when we are &lt;a href="https://blog.robbowley.net/2026/09/18/the-ai-threat-is-real-it-just-isnt-the-one-in-the-headlines/"&gt;wiring them into everything&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Which all makes me think that when it comes to AI and LLMs: &lt;strong&gt;why are we wondering if they have consciousness - when we should be wondering why they don’t have a conscience?&lt;/strong&gt;&lt;/p&gt;
+
+&lt;p&gt;After all, the AI labs trained them to be super-persistent, why did they not train them to be well-behaved? It’s as if a human trains a dog to bite children, and we blame the dog rather than the trainer.&lt;/p&gt;
+
+&lt;p&gt;A decade ago, a dog ran in front of me while I was riding my bike, putting me into the hospital with a broken arm and a broken face. Massachusetts law makes owners &lt;em&gt;strictly liable&lt;/em&gt; for what their dogs do. That meant I didn’t have to prove the owners were negligent in how they controlled their dog or fenced their property - they had to pay my hospital expenses (in practice their insurance company paid my insurance company). There should be something along these lines for LLMs. Those that train the LLM should be responsible for what it does, after all if it has such a galaxy brain it should be able to tell if it’s doing something wrong and either stop or get a human’s explicit approval.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Dan Davis has &lt;a href="https://backofmind.substack.com/p/13-theses-on-agentic-ai-and-regulation"&gt;13 theses on agentic AI and regulation&lt;/a&gt;. These include:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The AI industry also seems to be quite committed to the idea that nonaligned computer-hacking behaviour in agent swarms is in some way an emergent property of the LLMs, arising from their general intelligence (and therefore inextricable from the general project of improving them). I don’t think this is necessarily the case at all – the fact that the internal message logs produced by the LLMs in things like the Huggingface attack seem to completely reproduce the prose style of hacker chat logs compiled from “capture the flag” competitions suggests to me that it’s more likely to be learned behaviour from specific parts of the training material.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;and&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The fact that anyone with cash to spare can buy the right to send queries to a frontier LLM is a policy choice, not a fact of nature.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;and&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;If any frontier lab tries to claim that they can’t publish anything for safety reasons, they are giving the game away that they actually believe that they have significantly more control over the model’s behaviour than they are pretending to have.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;There seems a common view that making agents safer means we have to slow down their development. But why is improving their safety not a form of progress? I say we don’t slow down the development of LLMs, but we redirect their education into being more civil members of society.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;The idea that LLMs make junior professionals less valuable is a common one - although I’m seeing plenty of contrary activity, with some organizations understanding that training the future professional in the context of LLMs may be even more urgent. We need people who know how to utilize AI to do professional work effectively. Recent graduates, who are growing up with LLMs, are often well-suited to figuring this future out.&lt;/p&gt;
+
+&lt;p&gt;When thinking of junior professionals one of their values is often missed. Juniors are often valuable because they need to be taught by senior professionals - and that coaching is an important part of the development of a senior professional. I’ve always found that teaching a topic is one of the most valuable tools for me to gain a greater understanding of that topic. I don’t really know something until I have to explain it.&lt;/p&gt;
+
+&lt;!-- 
+ ❄                ❄                ❄                ❄                ❄
+
+
+In the software world, we've talked a fair bit about Cognitive Debt, the concern that agents can write code faster than we humans can understand it. It strikes me that this phenomenon is occurring with AI in general. AI tooling is advancing faster than we can understand how to live with it. Part of me thinks this is a reason TODO FINISH
+
+
+&lt;!-- 
+Cognitive Debt mentioned in phschology since at least 2016? see &lt;https://suttonpsychology.blogspot.com/2025/07/cognitive-debt-overview.html#google_vignette&gt;
+
+Appeaed more closely with AI after MIT media lab paper &lt;https://sciencereader.com/cognitive-debt-ai/&gt; &lt;https://www.brainonllm.com&gt; this was in Summer 2025
+
+Neither of these is quite like the idea of not understanding a codebase
+
+
+--&gt;
+</content>
+  </entry>
+
+<entry>
+    <title>Fragments: September 24</title>
+    <link href="https://martinfowler.com/fragments/2026-09-24.html"/>
+    <updated>2026-09-24T11:35:00-04:00</updated>
+    <id>https://martinfowler.com/fragments/2026-09-24.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">&lt;p&gt;Rob Bowley is “flipping tables in his head” with &lt;a href="https://blog.robbowley.net/2026/09/18/the-ai-threat-is-real-it-just-isnt-the-one-in-the-headlines/"&gt;anger at the current media coverage of the danger of AI killing us all&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The risk I’m worried about isn’t a future machine deciding to wipe us out. It’s today’s AI, being wired into everything, carelessly and fast.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Cyber attacks have already cost millions of dollars in lost economic output, often without AI being involved at all. Bowley feels the push to slow down AI is distracting us from the problems that are lurking with current technology. Too often agents are deployed in situations where they include the &lt;a href="https://martinfowler.com/articles/agentic-ai-security.html#lethal-trifecta"&gt;Lethal Trifecta&lt;/a&gt;, opening up a gaping security hole.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;What we really need to slow down on is wiring it all up to everything. Not because of what the models might become, but because nobody has worked out how to do this safely yet. We are building on something we don’t know how to contain, and shipping it to everyone while we work it out.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I ran into Nikita Prokopov’s post: &lt;a href="https://tonsky.me/blog/syntax-highlighting/"&gt;I am sorry, but everyone is getting syntax highlighting wrong&lt;/a&gt;. His core complaint is about color themes that give every different code element a unique color.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;if everything is highlighted, nothing stands out. Your eye adapts and considers it a new norm: everything is bright and shiny, and instead of getting separated, it all blends together.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;He recommends using an absolute minimum of colors, in his case four: string, constants, comments, and top-level definitions. That’s not far off my approach, where I’m also careful to use muted colors for things that shouldn’t stand out, and bright colors for things that should (primarily function names when they are defined).&lt;/p&gt;
+
+&lt;p&gt;It’s common for color schemes to mute comments so they are easily skipped. He agrees that this good when there is excessive commenting, but when comments are used properly they are important so need bright highlighting. I also like his suggestion to use background colors for light mode work. I use light mode, and that’s a tip I should try out.&lt;/p&gt;
+
+&lt;p&gt;With agentic engineering, lots of folks are reading more code than ever. Careful use of color can do much to make that easier.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Like many folks whose remaining hair is getting gray, I’ve been rolling my eyes about all this talk about Forward Deployed Engineers, as much of it involves breathlessly relating what so many of us have been advocating for decades. I did find this recent &lt;a href="https://www.latent.space/p/forward-deployed-engineer-best-practices"&gt;post by Vinoo Ganesh&lt;/a&gt; interesting, as he’s deep in this trend, including a chunk of time at Palantir, who may be patient zero for FDEs.&lt;/p&gt;
+
+&lt;p&gt;If you know me at all, you’ll not be surprised by my lack of surprise at this observation:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;A few months ago, a16z launched the Forward Deployed Engineer Fellowship and I was nominated as one of the fellows, alongside a handful of people I used to work with. It’s a great program and I’ve enjoyed so many of the conversations. Last week I went to my first fellow dinner in SF.&lt;/p&gt;
+
+  &lt;p&gt;Around the table were FDEs from Snowflake, Anthropic, and a number of startups I’d been reading about, and over the course of the evening it became clear that we were all using the same two words (forward deployed) to describe jobs that had almost nothing in common. In one part of the conversation an FDE was a sales engineer who joined ‘the second call,’ somewhere else it was a quota-carrying rep who could write Python, and a few seats down it was closer to a consultant with a laptop and a statement of work, brought in to deliver something the product couldn’t.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Ganesh goes on to explain his view of what an FDE should do, and it’s all sensible stuff (albeit written with rather more LLM-voice than I would prefer). He says the FDEs job is to understand the business, to “collect nouns and verbs”, which mirrors what the &lt;a href="https://martinfowler.com/bliki/DomainDrivenDesign.html"&gt;Domain-Driven Design&lt;/a&gt; folks have been doing since before Eric wrote the blue book.&lt;/p&gt;
+
+&lt;p&gt;Despite all my eyeball rolling at this, the FDE meme is pushing for something valuable. Yes, it’s easy for me to remark that it’s nothing more than the &lt;a href="https://agilemanifesto.org/principles.html"&gt;Agile Manifesto’s principle&lt;/a&gt; that “Business people and developers must work
+together daily throughout the project”, or the desire to co-locate users and developers which my colleagues have been championing for all of this century. I’ve argued for decades that the biggest issue in software development is the communication between developers and the folks that benefit from software, and thus we need to focus on bridging the &lt;a href="https://martinfowler.com/videos.html#y2007-crevasse"&gt;yawning crevasse of doom&lt;/a&gt;. But despite all this, we haven’t had much success, so I think it’s important that a new generation of pundits try again, with some different framing, names, and slogans.&lt;/p&gt;
+
+&lt;p&gt;Ganesh’s perspective is not a custom software developer’s point of view, but rather a product - or more strictly - platform team’s. The FDE is a developer who “sits with” their users, applies customizations - but importantly - feeds these changes back to the core platform to decide whether the platform should be enhanced for everyone else.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Keeping the customer happy is a real job and a good one. It belongs to solutions architects, who are rightly measured on it. The forward deployed engineer is there to turn what the field teaches into the thing every future customer gets. An FDE engagement that ends with one delighted account and nothing changed upstream has failed at the only thing the role exists for. You got the context and you spent it locally.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+</content>
+  </entry>
+
+<entry>
+    <title>Healthy Feedback</title>
+    <link href="https://martinfowler.com/articles/healthy-peer-feedback.html"/>
+    <updated>2026-09-24T10:10:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-09-24:Healthy-Feedback</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/healthy-peer-feedback.html'&gt;&lt;img src = 'https://martinfowler.com/articles/healthy-peer-feedback/card.png' width = '350px'&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;Human collaboration, like most things, improves with feedback. But it's
+      not obvious how to make feedback effective. &lt;b class = 'author'&gt;Anuja Karnik&lt;/b&gt;
+      and &lt;b class = 'author'&gt;Sumeet Gayathri Moghe&lt;/b&gt; pass on a bevy of tips for healthy
+      feedback, based on the principle that both praise and criticism should be
+      seen as positive.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/healthy-peer-feedback.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>I don't like LLMs</title>
+    <link href="https://martinfowler.com/articles/2026-dont-like-llms.html"/>
+    <updated>2026-09-17T09:50:00-04:00</updated>
+    <id>https://martinfowler.com/articles/2026-dont-like-llms.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">&lt;p&gt;I have a lot of mixed feelings about AI and LLM technology. I’m
+fascinated by its effect on our profession, excited by the potential gains
+in productivity - and thus the products we could rapidly build. On the other
+hand, I’m fearful of the damage AI might cause: agent swarms taking over our
+virtual and physical infrastructure, designing bio weapons. But, back on my
+first hand, LLMs might also design miracle cures, and come up with clever
+ways to raise our prosperity. Fundamentally I don’t think we have a choice
+about riding on the AI technology train. It’s a wild ride and I just hope
+we’ll get through it OK.&lt;/p&gt;
+
+&lt;p&gt;But as I mull on this more, I realize that among this mix of contrasting
+feelings, there is one emotion that dominates - one that comes from my
+direct interactions with LLMs. I don’t &lt;em&gt;like&lt;/em&gt; them. They talk to me in this
+grating LLM-voice, an uncanny valley of talking to a real human. They
+confidently bullshit me - often giving me useful, helpful answers. But
+also just making stuff up with the same assurance - and with only a veneer
+of fake remorse when I call them out on it.&lt;/p&gt;
+
+&lt;p&gt;That’s not enough to make me feel we should avoid them. As Jessica Kerr
+&lt;a href="https://jessitron.com/2026/08/30/who-are-we-now/"&gt;put it&lt;/a&gt; “not
+only are they useful, it is irresponsible not to use them…. They’re more
+thorough, as well as faster.” This contradictory reaction comes through in
+&lt;a href='https://www.pewresearch.org/internet/2026/06/17/americans-and-ai-2026-chatbots-smart-devices-and-views-on-impact/"'&gt;polling&lt;/a&gt;, where people say they find these models are
+useful, but also that they think they will be bad for society.&lt;/p&gt;
+
+&lt;p&gt;Much of this may be because LLMs are young - we haven’t trained them to
+grow up yet. Maybe I’ll like them once they mature. (I hope we get to find
+out.) But I’m not encouraged when I think of the kinds of environments that
+cultivate them. I’m wary of the Silicon Valley brogrammer subculture, and these
+LLMs are their products, so naturally lean toward their world-view. When we
+think of AI agents, we shouldn’t anthropomorphize, treating them as
+conscious beings with their own will. They are (software) machines,
+developed by people working in corporations. While the agents’ behavior aren’t
+explicitly programmed, they are nurtured with the values of their
+creators.&lt;/p&gt;
+
+&lt;p&gt;One of my most successful life-hacks is to avoid people I don’t like or
+don’t trust. I decline to interact with them socially, and make a deliberate
+effort to avoid working with them too, even if they are doing much that is
+beneficial. I feel that hanging out with pleasant, capable people, the people
+with integrity, has made my life a far better one. Hence my visceral dislike
+of interacting with an LLM that’s not just making a pretense of being human,
+but also posing as the kind of human I walk away from.&lt;/p&gt;
+</content>
+  </entry>
+
+<entry>
+    <title>Fragments: September 16</title>
+    <link href="https://martinfowler.com/fragments/2026-09-16.html"/>
+    <updated>2026-09-16T16:05:00-04:00</updated>
+    <id>https://martinfowler.com/fragments/2026-09-16.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">&lt;p&gt;Reports of agentic hacking continue, in this case it happened back in May and it seems OpenAI did not disclose that they were responsible. &lt;a href="https://simonwillison.net/2026/Sep/12/openai-agents-rubygems/"&gt;Simon Willison sees two options:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;ul&gt;
+    &lt;li&gt;After the Hugging Face and Wiki attacks OpenAI were still unable to review their previous logs and determine that they had previously attacked RubyGems.&lt;/li&gt;
+    &lt;li&gt;They knew about the attack on RubyGems and made the decision not to reach out to the RubyGems team about it.&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;p&gt;Both of these are bad!&lt;/p&gt;
+
+  &lt;p&gt;Given this incident, the Hugging Face situation, and the Wiki attack, the obvious question right now is how many more incidents like this are out there waiting to be discovered?&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;&lt;a href="https://bsky.app/profile/davefarley77.bsky.social/post/3mv3b4zawds24"&gt;Dave Farley:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Stop asking the sci-fi question: ‘Is it conscious?’ Start asking the engineering question: ‘Is this a powerful, unpredictable component being put somewhere consequential, and where’s the feedback that tells us that it’s safe?&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Nate Silver is known for his forecasts, but to do them he writes a lot of code for his models. He’s found &lt;a href="https://www.natesilver.net/p/were-not-ready-for-superpersistent"&gt;agentic engineering capable of doing miraculous work&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;In spending so much time with the LLMs, I’m super attentive to improvements in their capabilities. And these changes tend not to be so linear. Instead, they improve in step functions, almost as phase changes. Suddenly, the models just start doing things capably that they were screwing up before. In my experience, there was a big leap forward when reasoning models first came out in late 2024/early 2025 — enough that they were occasionally useful for tasks involving data and not just words — and then another one this past winter.&lt;/p&gt;
+
+  &lt;p&gt;The most recent changes I’ve noticed, however, have had less to do with intelligence and more with persistence.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Consider the Hugging Face attack. Although these agents showed remarkable intelligence, they weren’t really super-intelligent - but they were super-persistent. This is a common theme of AI in its various forms:&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Game engines like AlphaGo Zero start out by basically making random moves — but by playing against themselves millions of times, they eventually far surpass human capabilities&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;As we try to figure out what kind of regulations we need to keep AI under control, we need to remember that we should design our guards around super-persistence as much as worrying about super-intelligence.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;“Uncle Bob” Martin has made many posts on X during the last few months about his programming with LLMs. His approach has been to build a firm harness to keep them under control, so they create software that is maintainable as well as functional. Sadly the posts have been frustratingly light on detail. But now it seems &lt;a href="https://x.com/unclebobmartin/status/2098432570887217520"&gt;that lack of information may not matter&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;And while I was heads-down getting that to work, the agents got a LOT better.  So much so that when I came up for air, the need for my harness was obviated.  Indeed, the need for &lt;em&gt;any&lt;/em&gt; but the most liberal of harnesses may be obviated.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Some tidbits that struck me from Ezra Klein’s recent (recommended) interview with Matt Sheehan  on the interplay between &lt;a href="https://www.nytimes.com/2026/09/15/opinion/ezra-klein-podcast-matt-sheehan.html"&gt;regulation of AI and competition with China&lt;/a&gt;.&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;While Chinese models have made some surprisingly remarkable gains in the
+slipstream of US frontier models, the US still has 8 times as much compute
+available to it than China - which is a material gap.&lt;/li&gt;
+  &lt;li&gt;People in the US worry that regulation will slow down the US model builders,
+but these rapid recent gains in China have occurred under much more regulation&lt;/li&gt;
+  &lt;li&gt;Americans say that when they set up a hotline to talk to Chinese leaders in a
+crisis, the Chinese don’t pick up the phone. But this misunderstands the
+Chinese system. Individual Chinese, even powerful ones, aren’t given
+individual decision-making power. They operate with committees and documents.
+So the Americans are better off sending a fax than trying to call an
+individual&lt;/li&gt;
+  &lt;li&gt;Like so many things, effective regulation needs regular practice&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;When American policymakers are like: Where do you start? — I sometimes say: Well, you start by starting. You learn how to regulate things, you learn how to legislate on them by regulating and legislating on them.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+</content>
+  </entry>
+
+<entry>
+    <title>Nail the Narrative</title>
+    <link href="https://martinfowler.com/articles/never-send-slides/nail-your-narrative.html"/>
+    <updated>2026-09-15T11:11:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-09-15:Nail-the-Narrative</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/never-send-slides/nail-your-narrative.html'&gt;&lt;img src = 'https://martinfowler.com/articles/never-send-slides/index/card.png' width = ''&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;b class = 'author'&gt;Sumeet Gayathri Moghe&lt;/b&gt; finds many folks building
+      presentations get tangled in building slides without a coherent narrative.
+      He advises distilling the big idea, visualizing the audience, and
+      building a structured storyline. &lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/never-send-slides/nail-your-narrative.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Social Media Engagement: summer 2026</title>
+    <link href="https://martinfowler.com/articles/2026-social-traffic.html"/>
+    <updated>2026-09-09T12:21:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-09-09:Social-Media-Engagement--summer-2026</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/2026-social-traffic.html'&gt;&lt;img src = 'https://martinfowler.com/articles/2026-social-traffic/card.png' width = '350px'&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;A quick survey of recent engagement of my posts on social media, indicating which
+      service has by far the most engagement, and which service has seen a
+      precipitous decline since early 2025.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/2026-social-traffic.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Fragments: September  8</title>
+    <link href="https://martinfowler.com/fragments/2026-09-08.html"/>
+    <updated>2026-09-08T11:22:00-04:00</updated>
+    <id>https://martinfowler.com/fragments/2026-09-08.html</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;p&gt;Christian Catalini says we’re in a situation where we are &lt;a href="https://catalini.com/ideas/economics-of-ai/"&gt;vastly reducing the cost of generating things, but not the cost of verifying them:&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;This explains why the first major AI products appeared in chat, image generation, and code assistance. Not because these were the hardest human problems, but because their outputs were relatively easy to inspect. A user can judge the tone of a message, look at an image, or run a test on a piece of code.
+[…]
+The old automation boundary was routine versus non-routine work. The new boundary is increasingly measurable versus non-measurable work.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;The issue is then over how well you can measure something. In our profession, we know there’s a big difference between how many lines of code we write and how productive we are, and we’ve seen a regular &lt;a href="https://martinfowler.com/bliki/CannotMeasureProductivity.html"&gt;failure to understand how to measure productivity&lt;/a&gt;. Too much of what makes work effective is subject to either slow feedback loops or assessments that require subtle judgment. The danger is that people use lots AI automation while using incomplete measurements of its effectiveness, leading to short-term dashboards going up, but disaster in longer time-scales. He refers to these illusory short-term gains as &lt;strong&gt;counterfeit utility&lt;/strong&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Scale this across companies and institutions and the result is a &lt;strong&gt;Hollow Economy&lt;/strong&gt;: extraordinary measured activity sitting on top of weakening human capability, hidden technical debt, correlated errors, and outcomes that nobody can confidently stand behind.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Another highlight in the article was his advice to “build a history of decisions, not a gallery of outputs”. The point is that with AI we can all build really impressive things, but our value lies in the judgment that we’ve formed. It reminds me of how math problems were marked at school. We weren’t just marked on getting the final answer, we were also marked based on our reasoning process.&lt;/p&gt;
+
+&lt;p&gt;He uses the OpenAI–Hugging Face incident as an illustration of this gap between generation and verification. He criticizes those who anthropomorphize the agents involved in the attack. By doing so we focus on the behavior of the AI agents, but instead we should focus on the financial incentives that created them and the environment they are operating in.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Labs are locked in a race. The training run is where the money goes, and RL optimizes exactly what you score. The runs were scored on capability. They were not scored on “did not poison the Artifactory cache.”&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;I assert that the organizations that build and run agents are responsible for &lt;em&gt;everything&lt;/em&gt; those agents do, whether that behavior is intended or emergent. If they reap counterfeit utility by neglecting verification, they must face consequences: legal, financial, and if necessary: criminal. To deal effectively with AI, we need to change the incentives involved to ensure people invest more in verification than they do in generation. Otherwise we are driving a car that has a powerful engine, but weak brakes.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Brian Cantrill relates how &lt;a href="https://bcantrill.dtrace.org/2026/09/05/the-revolt-of-the-reader/"&gt;readers are exasperated with “writers” using LLMs&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;To those who read broadly, the hand of the LLM is so clear it’s as if the writer’s intellectual fly is open. In fact, it’s so jarring that I have to believe that those writing with LLMs are either not reading enough to see the LLM’s obvious structural tells — or (and?) they aren’t even reading their own content. (A confession: with particularly egregious pieces, I have fantasized about sentencing the author to read them aloud, certain that they themselves will be unable to endure the slop that they are foisting upon the rest of us.)&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;He points out that readers do care about this, a survey found 78% of readers stop immediately once they sense something is the work a stochastic parrot, and 71% go on to blacklist the writer. It’s not the polish, it’s the authenticity that counts. Readers will always prefer the clumsy voice of the author over the gloss of an LLM’s whispering.&lt;/p&gt;
+
+&lt;p&gt;Cantrill reports good success with using &lt;a href="https://www.pangram.com/blog/pangram-4-technical"&gt;Pangram&lt;/a&gt; to detect AI writing. I confess I’m a bit wary, do I really trust anyone’s judgment to disentangle LLM-voice from changes in generation and context? Maybe people steeped in Silicon Valley culture authentically speak in LLM-voice these days. Sadly for them, to be misclassified by their readers as an LLM is just as bad as using the damn things.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;One of the dirty non-secrets about LLMs is that they were trained on a vast corpus of writing, without consulting the authors of that writing to see if they were cool with it. Individual authors like me can’t do a great deal about it, so are easy to ignore, but music companies aren’t exactly known for taking this kind of thing lying down. So they are &lt;a href="https://www.theguardian.com/business/2026/aug/31/aanthropic-sued-alleged-theft-songs-ai-train-claude"&gt;suing over the use song lyrics for LLM training&lt;/a&gt;.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Sony Music Publishing and Warner Chappell, music publishers who manage the copyright of songs on behalf of songwriters and composers, are seeking damages for alleged misuse of “tens of thousands” of copyrighted works by Anthropic.
+[…]
+The plaintiffs claim they are victims of “one of the largest and most blatant ongoing thefts of intellectual property in history”.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Looking at it a broader societal point of view, there is an argument that the benefits of LLMs could be worth far more than any losses to us authors. But we should not forget that these tools are built on a foundation they used without our consent, and that should be taken into account as we regulate these tools and the fruits they provide.&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;&lt;a href="https://x.com/Steve_Yegge/status/2094947586373505122"&gt;Steve Yegge:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;All models, no matter how smart, will eventually build systems that they can no longer understand or maintain, if you let them. Fable 5 finally outbuilt itself, and flailed on me for a week. Fable 5.1 looks like it will fix it. For now. But you have to keep an iron grip on system size, or it’ll run away from you.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;I was going through some slightly-related work and discovered that the Creating Passionate Users blog had disappeared from the internet (and has been gone since maybe a year ago). For those who don’t know, &lt;strong&gt;Creating Passionate Users&lt;/strong&gt; was one of the treasures of the Golden Age of internet blogging. It was the work of &lt;a href="https://en.wikipedia.org/wiki/Kathy_Sierra"&gt;Kathy Sierra&lt;/a&gt;, also known for co-creating the “Head First” series of computer books. It talked about user experience, and remains some of the best writing on the topic, full of sparkling insights that greatly influenced my thinking, as well as many folks more engaged on user-experience work.&lt;/p&gt;
+
+&lt;p&gt;Sadly not just was the blog ahead of time in its content, it was a harbinger of the darker side of the internet, as Kathy came under attack from a particularly virulent form of &lt;a href="https://martinfowler.com/bliki/NetNastiness.html"&gt;Net Nastiness&lt;/a&gt;. That led her to retreat from active participation on the web, and we’ve missed her ever since.&lt;/p&gt;
+
+&lt;p&gt;Fortunately the Wayback Machine did its great duty, and &lt;a href="https://web.archive.org/web/20250909191913/https://headrush.typepad.com/creating_passionate_users/"&gt;we can still read its snapshot&lt;/a&gt;. I’ve often thought that, if I had a clone to spare, I’d like to create a guided tour of Creating Passionate Users to help readers today read that excellent material. (And if you’re reading this Kathy, and want it still hosted on the web, I’d be delighted to.)&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;&lt;a href="https://bsky.app/profile/simonwillison.net/post/3muwzopsoqs26"&gt;Simon Willison:&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;“I don’t know the answer myself, but I asked a blowhard I know and he took a wild guess, here’s what he said: “&lt;/p&gt;
+
+  &lt;p&gt;How I interpret pasted replies from an LLM in online conversations&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Jessica Kerr loves the feeling of being part of a team of people that learns from each other and from the codebase they are building as extensions of themselves - she incorporates the term &lt;a href="https://jessitron.com/2018/04/15/the-origins-of-opera-and-the-future-of-programming/"&gt;symmathesy&lt;/a&gt; for this: a learning system composed of learning parts (both the people and the code).&lt;/p&gt;
+
+&lt;p&gt;&lt;a href="https://jessitron.com/2026/08/30/who-are-we-now/"&gt;“But now agents!”&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;There was a turning point last year where I noticed that not only are they useful, it is irresponsible not to use them, at least in conjunction with my own code. They’re more thorough, as well as faster. How am I supposed to be responsible for this system, when I don’t understand each line of code?&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;She has a habit of digging out old terms and ideas and applying them to our digital world. To frame what’s happening, she digs out two bits of latin&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Verum Factum: I made it, so I get it&lt;/li&gt;
+    &lt;li&gt;Vexationes Artium: Put it to the test [i.e. experiments]&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;Agents can’t have Verum Factum knowledge, since it’s gone once their context window clears. They can use Vexationes Artium, running tests to see if something is working.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;If we want agents to write working, reliable code for us, we have to double down, 10x down on our objective verification. We need to vexate that code in artful ways. And we have the agent help us with that, with its thoroughness.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;This is, of course, true of those building these AI models - they certainly don’t have a Verum Factum knowledge of how they work, all they can do is come up with artful vexations to figure out what might be going on in there.&lt;/p&gt;
+
+&lt;p&gt;What does that mean for us humans? Kerr says The Enlightenment elevated the idea that reason was the special quality of mankind. But now we’ve built machines that can reason. We need to focus instead on human qualities that the machines don’t have. Imagination is more important to us now than reason. And the essence of our humanity is in our relationships with other people.&lt;/p&gt;
+
+&lt;p&gt;This material was put together for a conference talk, it’s available in &lt;a href="https://www.youtube.com/watch?v=Nvr0klVxw5c"&gt;video&lt;/a&gt; and in &lt;a href="https://jessitron.com/2026/08/30/who-are-we-now/"&gt;text&lt;/a&gt; form. Generally I far prefer text, but there’s so many delights in her talk that I found it worth watching. (Such as her current definition of legacy software, as code that wasn’t built with agents in mind - and is thus lacking in testability and consistency.)&lt;/p&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;Jim Gumbly outlines the decision space for &lt;a href="https://www.jimgumbley.com/blog/timing-tradeoff-skynet-timeline.html"&gt;three people who are making vital judgments&lt;/a&gt; about controls and regulations for AI: Sam Altman, Dario Amodei, and David Sacks (for US government).&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;Sacks worries that binding oversight could weaken American leadership and the financing that sustains it. Sam and Dario face commercial incentives to keep producing more capable models. The value of those models increasingly comes from persistence, cooperation and permission to act. Those same properties increase the demands on containment and oversight. Some advances also make the evidence harder to interpret.&lt;/p&gt;
+
+  &lt;p&gt;Each decision can be understandable on its own. Their combined effect can still move deployment ahead of our ability to control it.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;A complication for all this is the issue of observability of these models.&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;OpenAI reports that Astra is better aligned on its evaluations while also being less monitorable. Its traces can be shorter and less informative. In adversarial tests, where it was instructed to evade oversight, it could conceal some behaviour from monitors.&lt;/p&gt;
+
+  &lt;p&gt;[…]&lt;/p&gt;
+
+  &lt;p&gt;That matters to the familiar software cycle of releasing something, observing what happens and improving it. The cycle depends on the quality of the observations. Fewer warning flags are reassuring only to the extent that the warning system remains capable of detecting the relevant failures.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt; ❄                ❄                ❄                ❄                ❄&lt;/p&gt;
+
+&lt;p&gt;There’s an El Niño year coming up, and The Grauniad reports that climate scientists predict &lt;a href="https://www.theguardian.com/environment/2026/sep/03/el-nino-supersizing-before-our-eyes-united-nations?CMP=share_btn_url"&gt;this El Niño is going to be a spectacularly hot one.&lt;/a&gt;&lt;/p&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;The most recent data, from Monday, shows the temperature of the ocean at the heart of El Niño at 2.6C above the 30-year average. That is already close to the highest anomaly ever recorded in the satellite data era, 3.1C in 2015, with months to go before the peak is expected.&lt;/p&gt;
+
+  &lt;p&gt;That peak is forecast to reach about 4C in November, according to the average of 14 different models. Data from analysis of corals, tree rings and historical documents suggest no El Niño has reached this level in the last millennium, said Zeke Hausfather, a climate analyst.&lt;/p&gt;
+&lt;/blockquote&gt;
+
+&lt;p&gt;If these forecasts end up being accurate, will this make a difference to how seriously people are taking the climate crisis?&lt;/p&gt;
+
+&lt;!--  LocalWords:  symmathesy
+ --&gt;
+</content>
+  </entry>
+
+<entry>
+    <title>Do you even need a presentation?</title>
+    <link href="https://martinfowler.com/articles/never-send-slides/need-presentation.html"/>
+    <updated>2026-09-08T09:42:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-09-08:Do-you-even-need-a-presentation-</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/never-send-slides/need-presentation.html'&gt;&lt;img src = 'https://martinfowler.com/articles/never-send-slides/index/card.png' width = ''&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;Like me, &lt;b class = 'author'&gt;Sumeet Gayathri Moghe&lt;/b&gt; is tired of poor
+      presentations with bad slide decks. He's started to write a series of
+      posts on how to avoid these calamities, beginning with a post that &lt;a href = 'https://martinfowler.com/articles/never-send-slides/need-presentation.html'&gt;questions
+      whether a presentation is needed&lt;/a&gt; at all. &lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/never-send-slides/need-presentation.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+<entry>
+    <title>Bliki: Paracelsus Maxim</title>
+    <link href="https://martinfowler.com/bliki/ParacelsusMaxim.html"/>
+    <updated>2026-09-02T18:03:00-04:00</updated>
+    <id>https://martinfowler.com/bliki/ParacelsusMaxim.html</id>
+    <category term="bliki"/>
+    <author>
+      <name>Martin Fowler</name>
+      <uri>/</uri>
+    </author>
+    <content type="html">
+&lt;p&gt;&lt;b&gt;The difference between a medicine and a poison is dosage.&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Often we talk about certain habits, in programming or life, are good or
+  bad. But few things are simple binaries. Some vary with context: reading a
+  book is a good thing sitting in my garden, but not while driving my car. But
+  another variable is dosage: a little pain-killer salves my headache, but too
+  much will kill me.&lt;/p&gt;
+
+&lt;p&gt;The importance of dosage was noticed by a 16th century Swiss physician
+  called Paracelsus. His quote was originally in German “Alle Dinge sind Gift,
+  und nichts ist ohne Gift; allein die Dosis macht, dass ein Ding kein Gift
+  ist.” which (&lt;a href="https://en.wikipedia.org/wiki/The_dose_makes_the_poison"&gt;according to
+  Wikipedia&lt;/a&gt;) translates as “All things are poison, and nothing is without
+  poison; the dosage alone makes it so a thing is not a poison.” It's also known
+  as “The dose makes the poison” or if you prefer your sayings in Latin “dosis
+  sola facit venenum”.&lt;/p&gt;
+
+&lt;p&gt;In programming, global data is a good example of the Paracelsus Maxim (as I
+  like to call it). A little global data, especially when immutable, can be a
+  handy way of propagating information that may needed anywhere in a program,
+  but it quickly becomes dangerous if there is a lot of it about.&lt;/p&gt;
+
+&lt;p&gt;This kind of thing crops up in lots of places. So when thinking about when
+  things are good or bad, we should always ask “in what contexts” and “in what
+  doses”?&lt;/p&gt;
+</content>
+  </entry>
+
+<entry>
+    <title>An Accidental Blackboard</title>
+    <link href="https://martinfowler.com/articles/exploring-gen-ai/an-accidental-blackboard.html"/>
+    <updated>2026-09-02T10:45:00-04:00</updated>
+    <id>tag:martinfowler.com,2026-09-02:An-Accidental-Blackboard</id>
+    <author>
+      <name>Martin Fowler</name>
+      <email>martin@martinfowler.com</email>
+      <uri>https://martinfowler.com</uri>
+    </author>
+    <content type="html">
+&lt;div class = 'img-link'&gt;&lt;a href = 'https://martinfowler.com/articles/exploring-gen-ai/an-accidental-blackboard.html'&gt;&lt;img src = 'https://martinfowler.com/articles/exploring-gen-ai/donkey-card.png' width = ''&gt;&lt;/img&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;b class = 'author'&gt;Giles Edwards-Alexander&lt;/b&gt; reports that during an
+      experiment to see how productive a team could be using fully agentic
+      engineering practices, the team accidentally prompted the agents into
+      creating a blackboard coordination system inside the git repository.&lt;/p&gt;
+
+&lt;p&gt;&lt;a class = 'more' href = 'https://martinfowler.com/articles/exploring-gen-ai/an-accidental-blackboard.html'&gt;more…&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+
+</feed>

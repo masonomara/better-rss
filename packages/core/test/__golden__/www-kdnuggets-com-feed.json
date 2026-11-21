@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.kdnuggets.com/feed",
+    "site_url": "https://www.kdnuggets.com/",
+    "kind": "article",
+    "title_raw": "KDnuggets",
+    "title": "KDnuggets",
+    "section": null,
+    "description": "Data Science, Machine Learning, AI & Analytics",
+    "image_url": null
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:https://www.kdnuggets.com/?p=211277",
+      "url": "https://www.kdnuggets.com/open-source-vs-proprietary-llms-a-decision-framework-for-2026",
+      "title": "Open Source vs. Proprietary LLMs: A Decision Framework for 2026",
+      "summary": "A practical guide to choosing between open-weight and commercial models, built around the four questions that actually determine the right answer for your use case.",
+      "content_html": "A practical guide to choosing between open-weight and commercial models, built around the four questions that actually determine the right answer for your use c (164 chars)",
+      "image_url": "https://www.kdnuggets.com/wp-content/uploads/kd-open-source-vs-proprietary-llms-a-decision-framework-for-2026-illustration-1200x600-feature.png",
+      "author": "Vinod Chugani",
+      "published_at": "2026-11-20T15:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.kdnuggets.com/?p=210950",
+      "url": "https://www.kdnuggets.com/decision-ai-explained-in-5-minutes",
+      "title": "Decision AI Explained in 5 Minutes",
+      "summary": "Learn how decision models work, how they turn LLMs into faster decision-making systems, and how to run open-source alternatives locally.",
+      "content_html": "Learn how decision models work, how they turn LLMs into faster decision-making systems, and how to run open-source alternatives locally. (136 chars)",
+      "image_url": "https://www.kdnuggets.com/wp-content/uploads/awan_decision_ai_explained_5_minutes_2.png",
+      "author": "Abid Ali Awan",
+      "published_at": "2026-11-20T13:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.kdnuggets.com/?p=211338",
+      "url": "https://www.kdnuggets.com/what-i-learned-from-kaggle-googles-free-agentic-ai-course",
+      "title": "What I Learned From Kaggle + Google’s Free Agentic AI Course",
+      "summary": "Learn to build AI agents with Gemini and Google’s ADK through this free course, covering tools, memory, evaluation, and deployment.",
+      "content_html": "Learn to build AI agents with Gemini and Google’s ADK through this free course, covering tools, memory, evaluation, and deployment. (131 chars)",
+      "image_url": "https://www.kdnuggets.com/wp-content/uploads/kdn-bala-kaggle-google-agentic-ai-course.png",
+      "author": "Bala Priya C",
+      "published_at": "2026-11-19T15:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

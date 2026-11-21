@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.troyhunt.com/rss/",
+    "site_url": "https://www.troyhunt.com/",
+    "kind": "article",
+    "title_raw": "Troy Hunt",
+    "title": "Troy Hunt",
+    "section": null,
+    "description": "Hi, I'm Troy Hunt, I write this blog, run \"Have I Been Pwned\" and am a Microsoft Regional Director who travels the world speaking at events and training technology professionals",
+    "image_url": "https://www.troyhunt.com/favicon.png"
+  },
+  "itemCount": 15,
+  "sample": [
+    {
+      "item_key": "g:6afa7877c2b1da0001367769",
+      "url": "https://www.troyhunt.com/weekly-update-530/",
+      "title": "Weekly Update 530: Email Dependencies & Apps",
+      "summary": "Email is just one of those utilities like power or water where you always expect it to just, well, to just be there. You sign up with a provider and use as much of it as you need, when you need it, and the idea of it being unavailable for",
+      "content_html": "<img src=\"https://storage.ghost.io/c/fb/33/fb3391dc-723d-4e74-b95a-d641b5feb38e/content/images/2026/11/maxresdefault.jpg\" alt=\"Weekly Update 530: Email Dependen (2248 chars)",
+      "image_url": "https://storage.ghost.io/c/fb/33/fb3391dc-723d-4e74-b95a-d641b5feb38e/content/images/2026/11/maxresdefault.jpg",
+      "author": "Troy Hunt",
+      "published_at": "2026-11-16T07:09:38.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-16T07:09:38.000Z"
+    },
+    {
+      "item_key": "g:6af2692fff45f200010d229b",
+      "url": "https://www.troyhunt.com/finally-payment-by-bank-transfer-comes-to-have-i-been-pwned/",
+      "title": "Finally, Payment by Bank Transfer Comes to Have I Been Pwned",
+      "summary": "This is simultaneously the most boring yet exciting blog title I've written in a long time. How you pay for services isn't exactly a sexy topic, but it solves a problem that's been a massive bugbear for a long time. Here's a",
+      "content_html": "<img src=\"https://storage.ghost.io/c/fb/33/fb3391dc-723d-4e74-b95a-d641b5feb38e/content/images/2026/11/image.jpg\" alt=\"Finally, Payment by Bank Transfer Comes t (7081 chars)",
+      "image_url": "https://storage.ghost.io/c/fb/33/fb3391dc-723d-4e74-b95a-d641b5feb38e/content/images/2026/11/image.jpg",
+      "author": "Troy Hunt",
+      "published_at": "2026-11-10T20:26:15.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-10T20:26:15.000Z"
+    },
+    {
+      "item_key": "g:6af2638bff45f200010d21ee",
+      "url": "https://www.troyhunt.com/weekly-update-529/",
+      "title": "Weekly Update 529: Kids Social Media Bans (and Everything Else)",
+      "summary": "The kids-and-social-media discussion is just dumb. It's not the premise of delaying their access until 16, but the inability of those who should know better to grasp where the responsibility for enforcement lies. Here's our PM's explainer after the laws passed",
+      "content_html": "<img src=\"https://storage.ghost.io/c/fb/33/fb3391dc-723d-4e74-b95a-d641b5feb38e/content/images/2026/11/download--1-.jpg\" alt=\"Weekly Update 529: Kids Social Med (2743 chars)",
+      "image_url": "https://storage.ghost.io/c/fb/33/fb3391dc-723d-4e74-b95a-d641b5feb38e/content/images/2026/11/download--1-.jpg",
+      "author": "Troy Hunt",
+      "published_at": "2026-11-10T00:42:35.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-10T00:42:35.000Z"
+    }
+  ]
+}

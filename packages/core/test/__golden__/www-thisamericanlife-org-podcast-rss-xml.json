@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.thisamericanlife.org/podcast/rss.xml",
+    "site_url": "https://www.thisamericanlife.org/podcast/rss.xml",
+    "kind": "podcast",
+    "title_raw": "This American Life",
+    "title": "This American Life",
+    "section": null,
+    "description": "Each week we choose a theme. Then anything can happen. This American Life is true stories that unfold like little movies for radio. Personal stories with funny moments, big feelings, and surprising plot twists. Newsy stories that try to capture what it’s like to be alive right now. It’s the most popular weekly podcast in the world, and winner of the first ever Pulitzer Prize for a radio show or podcast. Hosted by Ira Glass and produced in collaboration with WBEZ Chicago.",
+    "image_url": "https://thisamericanlife.org/sites/all/themes/thislife/img/tal-logo-3000x3000.png"
+  },
+  "itemCount": 16,
+  "sample": [
+    {
+      "item_key": "g:46259 at https://www.thisamericanlife.org",
+      "url": "https://www.thisamericanlife.org/902/the-missing-minutes",
+      "title": "902: The Missing Minutes",
+      "summary": "A woman secretly records a conversation at a hotel bar, hoping to fill a gap in her memory that has bothered her for nearly 15 years. The CBC first told this story in their podcast Personally: Agent Layla. Become a This American Life Partner to listen ad-free and receive regular bonus episodes.…",
+      "content_html": "<p>A woman secretly records a conversation at a hotel bar, hoping to fill a gap in her memory that has bothered her for nearly 15 years.\n\n</p><p></p><p>The CBC  (1573 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-16T01:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-16T01:00:00.000Z"
+    },
+    {
+      "item_key": "g:46253 at https://www.thisamericanlife.org",
+      "url": "https://www.thisamericanlife.org/901/is-your-blue-my-blue",
+      "title": "901: Is Your Blue My Blue?",
+      "summary": "The doomed project of trying to translate what’s in your head into someone else’s head. Become a This American Life Partner to listen ad-free and receive regular bonus episodes. (00:00:00) Prologue: A while back, Ira woke up with double vision and learned that he had cataracts. After his cataract…",
+      "content_html": "<p>The doomed project of trying to translate what’s in your head into someone else’s head.\n\n</p><p>Become a <a href=\"https://thisamericanlife.supercast.com/?&am (1983 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-09T01:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-09T01:00:00.000Z"
+    },
+    {
+      "item_key": "g:46252 at https://www.thisamericanlife.org",
+      "url": "https://www.thisamericanlife.org/900/talk-me-into-it",
+      "title": "900: Talk Me Into It",
+      "summary": "It’s the midterms! This week’s show is about people changing their minds and not changing their minds — and the people trying to do the persuading. Become a This American Life Partner to listen ad-free and receive regular bonus episodes. (00:00:00) Prologue: In Detroit, Rose Johnson tries to…",
+      "content_html": "<p>It’s the midterms! This week’s show is about people changing their minds and not changing their minds — and the people trying to do the persuading.\n\n</p><p>B (1940 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-02T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-02T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+import { parseDate, sortAt } from './dates.ts';
+import { pickItemImage } from './images.ts';
+import { assignItemKeys } from './item-key.ts';
+import { sanitizeContent } from './sanitize.ts';
+import { plainText, truncate } from './text.ts';
+import { cleanFeedTitle } from './title.ts';
+import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from './types.ts';
+import { absoluteUrl } from './url.ts';
+
+export const MAX_ITEMS_PER_INGEST = 200;
+export const MAX_SUMMARY_CHARS = 300;
+
+export type NormalizeContext = {
+  feedUrl: string;
+  fetchedAt: Date;
+  site?: { url?: string; title?: string | null; ogImage?: string | null };
+};
+
+function detectKind(feedUrl: string, items: RawItem[]): FeedKind {
+  if (/youtube\.com\/feeds\/videos\.xml/.test(feedUrl)) return 'video';
+  const audio = items.filter((item) => item.enclosures.some((e) => e.type?.startsWith('audio/'))).length;
+  return items.length > 0 && audio / items.length >= 0.5 ? 'podcast' : 'article';
+}
+
+const publishedTime = (item: RawItem): number => parseDate(item.published ?? item.updated)?.getTime() ?? 0;
+
+export async function normalizeFeed(
+  raw: RawFeed,
+  context: NormalizeContext,
+): Promise<{ feed: FeedRow; items: ItemRow[] }> {
+  const siteUrl = absoluteUrl(raw.siteUrl, context.feedUrl) ?? context.site?.url ?? new URL(context.feedUrl).origin;
+  const titleRaw = plainText(raw.title) || context.site?.title || '';
+  const { publication, section } = cleanFeedTitle(titleRaw, siteUrl);
+
+  const recent = [...raw.items].sort((a, b) => publishedTime(b) - publishedTime(a)).slice(0, MAX_ITEMS_PER_INGEST);
+  const keys = await assignItemKeys(recent, siteUrl);
+
+  const seen = new Set<string>();
+  const items: ItemRow[] = [];
+  recent.forEach((item, index) => {
+    const key = keys[index];
+    if (key === undefined || seen.has(key)) return;
+    seen.add(key);
+
+    const link = absoluteUrl(item.link, siteUrl);
+    const base = link ?? siteUrl;
+    const content = item.html ? sanitizeContent(item.html, base) : null;
+    const published = parseDate(item.published) ?? parseDate(item.updated);
+
+    items.push({
+      item_key: key,
+      url: link,
+      title: plainText(item.title),
+      summary: truncate(plainText(item.summaryHtml ?? item.html), MAX_SUMMARY_CHARS),
+      content_html: content?.html || null,
+      image_url: pickItemImage({
+        mediaImage: absoluteUrl(item.mediaImage, base),
+        mediaThumbnail: absoluteUrl(item.mediaThumbnail, base),
+        enclosureImage: absoluteUrl(item.enclosures.find((e) => e.type?.startsWith('image/'))?.url, base),
+        firstContentImage: content?.firstImage,
+      }),
+      author: item.author ? plainText(item.author) || null : null,
+      published_at: published?.toISOString() ?? null,
+      first_seen_at: context.fetchedAt.toISOString(),
+      sort_at: sortAt(published, context.fetchedAt).toISOString(),
+    });
+  });
+
+  return {
+    feed: {
+      url: context.feedUrl,
+      site_url: siteUrl,
+      kind: detectKind(context.feedUrl, raw.items),
+      title_raw: titleRaw,
+      title: publication,
+      section,
+      description: plainText(raw.description) || null,
+      image_url: absoluteUrl(raw.image, siteUrl) ?? context.site?.ogImage ?? null,
+    },
+    items,
+  };
+}

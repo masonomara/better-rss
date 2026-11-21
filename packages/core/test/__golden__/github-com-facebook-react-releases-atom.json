@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://github.com/react/react/releases.atom",
+    "site_url": "https://github.com/react/react/releases",
+    "kind": "article",
+    "title_raw": "Release notes from react",
+    "title": "Release notes from react",
+    "section": null,
+    "description": null,
+    "image_url": null
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:tag:github.com,2008:Repository/10270250/v19.3.1",
+      "url": "https://github.com/react/react/releases/tag/v19.3.1",
+      "title": "19.3.1 (October 14th, 2026)",
+      "summary": "React Server Components Improve transport protocol (#37845 by @unstubbable and @eps1lon)",
+      "content_html": "<h2>React Server Components</h2>\n<ul>\n<li>Improve transport protocol (<a href=\"https://github.com/facebook/react/pull/37845\">#37845</a> by <a href=\"https://gith (262 chars)",
+      "image_url": "https://avatars.githubusercontent.com/u/12292047?s=60&v=4",
+      "author": "eps1lon",
+      "published_at": "2026-10-14T17:06:15.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-10-14T17:06:15.000Z"
+    },
+    {
+      "item_key": "g:tag:github.com,2008:Repository/10270250/v19.2.9",
+      "url": "https://github.com/react/react/releases/tag/v19.2.9",
+      "title": "19.2.9 (October 14th, 2026)",
+      "summary": "React Server Components Improve transport protocol (#37844 by @unstubbable and @eps1lon)",
+      "content_html": "<h2>React Server Components</h2>\n<ul>\n<li>Improve transport protocol (<a href=\"https://github.com/facebook/react/pull/37844\">#37844</a> by <a href=\"https://gith (262 chars)",
+      "image_url": "https://avatars.githubusercontent.com/u/12292047?s=60&v=4",
+      "author": "eps1lon",
+      "published_at": "2026-10-14T17:06:10.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-10-14T17:06:10.000Z"
+    },
+    {
+      "item_key": "g:tag:github.com,2008:Repository/10270250/v19.1.10",
+      "url": "https://github.com/react/react/releases/tag/v19.1.10",
+      "title": "19.1.10 (October 14th, 2026)",
+      "summary": "React Server Components Improve transport protocol (#37843 by @unstubbable and @eps1lon)",
+      "content_html": "<h2>React Server Components</h2>\n<ul>\n<li>Improve transport protocol (<a href=\"https://github.com/facebook/react/pull/37843\">#37843</a> by <a href=\"https://gith (262 chars)",
+      "image_url": "https://avatars.githubusercontent.com/u/12292047?s=60&v=4",
+      "author": "eps1lon",
+      "published_at": "2026-10-14T17:06:06.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-10-14T17:06:06.000Z"
+    }
+  ]
+}

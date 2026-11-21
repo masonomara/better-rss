@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Lobsters</title>
+    <link>https://lobste.rs/</link>
+    <atom:link href="https://lobste.rs/rss?token=8pgvc4qaaved4di0e7i6zd7aelk3njtrwlqe0siwrikrvnye4fljpnezqlke" rel="self"/>
+    <description></description>
+    <pubDate>Fri, 20 Nov 2026 08:46:49 -0600</pubDate>
+    <ttl>120</ttl>
+    <item>
+      <title>Levent Alpoge Claims Proof of Riemann Hypothesis</title>
+      <link>https://alpo.ge/remark.pdf</link>
+      <guid>https://lobste.rs/s/cmifpg</guid>
+      <author>alpo.ge via mitsuhiko</author>
+      <pubDate>Fri, 20 Nov 2026 08:46:49 -0600</pubDate>
+      <comments>https://lobste.rs/s/cmifpg/levent_alpoge_claims_proof_riemann</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/cmifpg/levent_alpoge_claims_proof_riemann"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>pdf</category>
+      <category>math</category>
+    </item>
+    <item>
+      <title>Vim Classic 8.3.1 released</title>
+      <link>https://vim-classic.org/news/vim-8.3.1-released.html</link>
+      <guid>https://lobste.rs/s/kkglbw</guid>
+      <author>vim-classic.org via FedericoSchonborn</author>
+      <pubDate>Fri, 20 Nov 2026 04:02:03 -0600</pubDate>
+      <comments>https://lobste.rs/s/kkglbw/vim_classic_8_3_1_released</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/kkglbw/vim_classic_8_3_1_released"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>release</category>
+      <category>editors</category>
+    </item>
+    <item>
+      <title>Removing binder.c</title>
+      <link>https://lwn.net/Articles/1102982/</link>
+      <guid>https://lobste.rs/s/vo5jve</guid>
+      <author>lwn.net via fanf</author>
+      <pubDate>Fri, 20 Nov 2026 04:33:36 -0600</pubDate>
+      <comments>https://lobste.rs/s/vo5jve/removing_binder_c</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/vo5jve/removing_binder_c"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>linux</category>
+      <category>android</category>
+      <category>rust</category>
+    </item>
+    <item>
+      <title>Announcing jj-musubi: live sync for Jujutsu</title>
+      <link>https://www.serpentine.com/posts/2026/announcing-jj-musubi/</link>
+      <guid>https://lobste.rs/s/tj1j4b</guid>
+      <author>serpentine.com via Picnoir</author>
+      <pubDate>Fri, 20 Nov 2026 03:39:11 -0600</pubDate>
+      <comments>https://lobste.rs/s/tj1j4b/announcing_jj_musubi_live_sync_for</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/tj1j4b/announcing_jj_musubi_live_sync_for"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>release</category>
+      <category>vcs</category>
+    </item>
+    <item>
+      <title>Internet Archive Staffers Are Unionizing</title>
+      <link>https://cwa-union.org/news/releases/internet-archive-workers-launch-union-campaign-communications-workers-america</link>
+      <guid>https://lobste.rs/s/o5coeq</guid>
+      <author>cwa-union.org via skalnik</author>
+      <pubDate>Fri, 20 Nov 2026 12:39:29 -0600</pubDate>
+      <comments>https://lobste.rs/s/o5coeq/internet_archive_staffers_are</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/o5coeq/internet_archive_staffers_are"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>culture</category>
+    </item>
+    <item>
+      <title>Alice v0.6.0</title>
+      <link>https://www.alicecaml.org/blog/alice-v0-6-0/</link>
+      <guid>https://lobste.rs/s/18c0lq</guid>
+      <author>alicecaml.org via olex</author>
+      <pubDate>Fri, 20 Nov 2026 10:44:09 -0600</pubDate>
+      <comments>https://lobste.rs/s/18c0lq/alice_v0_6_0</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/18c0lq/alice_v0_6_0"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>release</category>
+      <category>ml</category>
+    </item>
+    <item>
+      <title>Visited links are purple</title>
+      <link>https://dbushell.com/2026/11/16/visited-links/</link>
+      <guid>https://lobste.rs/s/hcahbx</guid>
+      <author>dbushell.com via eaj</author>
+      <pubDate>Fri, 20 Nov 2026 03:58:05 -0600</pubDate>
+      <comments>https://lobste.rs/s/hcahbx/visited_links_are_purple</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/hcahbx/visited_links_are_purple"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>web</category>
+      <category>a11y</category>
+    </item>
+    <item>
+      <title>Garage Door Spam</title>
+      <link>https://blog.harrison.page/garage-door-spam/</link>
+      <guid>https://lobste.rs/s/tr5ghf</guid>
+      <author>blog.harrison.page via zk</author>
+      <pubDate>Thu, 19 Nov 2026 20:41:39 -0600</pubDate>
+      <comments>https://lobste.rs/s/tr5ghf/garage_door_spam</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/tr5ghf/garage_door_spam"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>hardware</category>
+    </item>
+    <item>
+      <title>DreamCoder: coding harness and IDE from the author of Mastering Emacs</title>
+      <link>https://www.masteringemacs.org/article/announcing-dreamcoder</link>
+      <guid>https://lobste.rs/s/ocdhli</guid>
+      <author>masteringemacs.org via facundoolano</author>
+      <pubDate>Fri, 20 Nov 2026 05:14:06 -0600</pubDate>
+      <comments>https://lobste.rs/s/ocdhli/dreamcoder_coding_harness_ide_from</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/ocdhli/dreamcoder_coding_harness_ide_from"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>emacs</category>
+      <category>historical</category>
+      <category>building-ai-tooling</category>
+    </item>
+    <item>
+      <title>What are you doing this weekend?</title>
+      <link>https://lobste.rs/s/hneb5m/what_are_you_doing_this_weekend</link>
+      <guid>https://lobste.rs/s/hneb5m</guid>
+      <author> by caius</author>
+      <pubDate>Fri, 20 Nov 2026 04:05:29 -0600</pubDate>
+      <comments>https://lobste.rs/s/hneb5m/what_are_you_doing_this_weekend</comments>
+      <description>&lt;p&gt;Feel free to tell what you plan on doing this weekend and even ask for help or feedback.&lt;/p&gt;
+&lt;p&gt;Please keep in mind it’s more than OK to do nothing at all too!&lt;/p&gt;
+</description>
+      <category>programming</category>
+      <category>ask</category>
+    </item>
+    <item>
+      <title>Jujutsu Primer</title>
+      <link>https://ethanlowman.com/posts/jj-primer/</link>
+      <guid>https://lobste.rs/s/i6dn7g</guid>
+      <author>ethanlowman.com via Jrmurr</author>
+      <pubDate>Thu, 19 Nov 2026 21:34:36 -0600</pubDate>
+      <comments>https://lobste.rs/s/i6dn7g/jujutsu_primer</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/i6dn7g/jujutsu_primer"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>vcs</category>
+    </item>
+    <item>
+      <title>Design for Understandability</title>
+      <link>https://jschuster.org/blog/2026/11/19/design-for-understandability/</link>
+      <guid>https://lobste.rs/s/qsrnot</guid>
+      <author>jschuster.org by jschuster</author>
+      <pubDate>Thu, 19 Nov 2026 07:07:34 -0600</pubDate>
+      <comments>https://lobste.rs/s/qsrnot/design_for_understandability</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/qsrnot/design_for_understandability"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>api</category>
+      <category>practices</category>
+      <category>slides</category>
+      <category>plt</category>
+    </item>
+    <item>
+      <title>Lisp Game Jam devlog: Polydraw</title>
+      <link>https://spritely.institute/news/lisp-game-jam-devlog-polydraw.html</link>
+      <guid>https://lobste.rs/s/irqtic</guid>
+      <author>spritely.institute via FedericoSchonborn</author>
+      <pubDate>Fri, 20 Nov 2026 05:18:47 -0600</pubDate>
+      <comments>https://lobste.rs/s/irqtic/lisp_game_jam_devlog_polydraw</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/irqtic/lisp_game_jam_devlog_polydraw"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>lisp</category>
+      <category>games</category>
+    </item>
+    <item>
+      <title>PostgreSQL 19 Released</title>
+      <link>https://www.postgresql.org/about/news/postgresql-19-released-3449/</link>
+      <guid>https://lobste.rs/s/pqyuhk</guid>
+      <author>postgresql.org via bio</author>
+      <pubDate>Thu, 19 Nov 2026 09:12:08 -0600</pubDate>
+      <comments>https://lobste.rs/s/pqyuhk/postgresql_19_released</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/pqyuhk/postgresql_19_released"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>release</category>
+      <category>databases</category>
+    </item>
+    <item>
+      <title>Verifying formal models of Raft implementations</title>
+      <link>https://antithesis.com/blog/2026/verifying-formal-models/</link>
+      <guid>https://lobste.rs/s/4qcr3k</guid>
+      <author>antithesis.com via a4j</author>
+      <pubDate>Fri, 20 Nov 2026 15:54:45 -0600</pubDate>
+      <comments>https://lobste.rs/s/4qcr3k/verifying_formal_models_raft</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/4qcr3k/verifying_formal_models_raft"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>formalmethods</category>
+    </item>
+    <item>
+      <title>We Need Smart People Who Give a Shit</title>
+      <link>https://violetpixel.com/blog/2026-11-17-we-need-smart-people-who-give-a-shit/</link>
+      <guid>https://lobste.rs/s/rzuasm</guid>
+      <author>violetpixel.com via Jackevansevo</author>
+      <pubDate>Thu, 19 Nov 2026 07:28:49 -0600</pubDate>
+      <comments>https://lobste.rs/s/rzuasm/we_need_smart_people_who_give_shit</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/rzuasm/we_need_smart_people_who_give_shit"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>culture</category>
+    </item>
+    <item>
+      <title>DNS Stamps Specification</title>
+      <link>https://dnscrypt.info/stamps-specifications/</link>
+      <guid>https://lobste.rs/s/1qkbmq</guid>
+      <author>dnscrypt.info via zk</author>
+      <pubDate>Fri, 20 Nov 2026 18:16:57 -0600</pubDate>
+      <comments>https://lobste.rs/s/1qkbmq/dns_stamps_specification</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/1qkbmq/dns_stamps_specification"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>networking</category>
+    </item>
+    <item>
+      <title>Farcall, a terminal-ready Rust PC+DOS emulator</title>
+      <link>https://www.dialup.net/farcall/</link>
+      <guid>https://lobste.rs/s/lq9xuw</guid>
+      <author>dialup.net via classichasclass</author>
+      <pubDate>Thu, 19 Nov 2026 20:12:07 -0600</pubDate>
+      <comments>https://lobste.rs/s/lq9xuw/farcall_terminal_ready_rust_pc_dos</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/lq9xuw/farcall_terminal_ready_rust_pc_dos"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>virtualization</category>
+      <category>retrocomputing</category>
+    </item>
+    <item>
+      <title>Mutex poisoning is not for everyone</title>
+      <link>https://bertptrs.nl/2026/11/16/mutex-poisoning-is-not-for-everyone.html</link>
+      <guid>https://lobste.rs/s/uzn2t6</guid>
+      <author>bertptrs.nl via polywolf</author>
+      <pubDate>Thu, 19 Nov 2026 07:01:49 -0600</pubDate>
+      <comments>https://lobste.rs/s/uzn2t6/mutex_poisoning_is_not_for_everyone</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/uzn2t6/mutex_poisoning_is_not_for_everyone"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>rust</category>
+    </item>
+    <item>
+      <title>15 million web servers on one VM - smoltcp, DPDK, AF_XDP</title>
+      <link>https://kapteko.com/15-million-webservers/</link>
+      <guid>https://lobste.rs/s/elmy67</guid>
+      <author>kapteko.com via rrampage</author>
+      <pubDate>Thu, 19 Nov 2026 07:38:19 -0600</pubDate>
+      <comments>https://lobste.rs/s/elmy67/15_million_web_servers_on_one_vm_smoltcp</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/elmy67/15_million_web_servers_on_one_vm_smoltcp"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>networking</category>
+      <category>rust</category>
+    </item>
+    <item>
+      <title>Persistent incrementality in Rust</title>
+      <link>https://rust-glancer.github.io/blog/persistent-incrementality-in-rust/</link>
+      <guid>https://lobste.rs/s/9bvpac</guid>
+      <author>rust-glancer.github.io via vi_mi</author>
+      <pubDate>Thu, 19 Nov 2026 22:16:34 -0600</pubDate>
+      <comments>https://lobste.rs/s/9bvpac/persistent_incrementality_rust</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/9bvpac/persistent_incrementality_rust"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>rust</category>
+    </item>
+    <item>
+      <title>Rebuilding my local voice assistant pipeline</title>
+      <link>https://blog.platypush.tech/article/Rewriting-my-voice-assistant-pipeline</link>
+      <guid>https://lobste.rs/s/gn5qb1</guid>
+      <author>blog.platypush.tech by blacklight</author>
+      <pubDate>Thu, 19 Nov 2026 13:50:25 -0600</pubDate>
+      <comments>https://lobste.rs/s/gn5qb1/rebuilding_my_local_voice_assistant</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/gn5qb1/rebuilding_my_local_voice_assistant"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>python</category>
+      <category>ai</category>
+    </item>
+    <item>
+      <title>Supporting FOSS projects to transition to memory safe tech</title>
+      <link>https://tweedegolf.nl/en/blog/243/supporting-foss-projects-to-transition-to-memory-safe-tech/</link>
+      <guid>https://lobste.rs/s/naiy6x</guid>
+      <author>tweedegolf.nl via wofo</author>
+      <pubDate>Thu, 19 Nov 2026 12:39:29 -0600</pubDate>
+      <comments>https://lobste.rs/s/naiy6x/supporting_foss_projects_transition</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/naiy6x/supporting_foss_projects_transition"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>programming</category>
+      <category>rust</category>
+    </item>
+    <item>
+      <title>Hiring a Systems Programmer for Boxem</title>
+      <link>https://lobste.rs/s/pnfs5p/hiring_systems_programmer_for_boxem</link>
+      <guid>https://lobste.rs/s/pnfs5p</guid>
+      <author> by abnercoimbre</author>
+      <pubDate>Thu, 19 Nov 2026 10:45:34 -0600</pubDate>
+      <comments>https://lobste.rs/s/pnfs5p/hiring_systems_programmer_for_boxem</comments>
+      <description>&lt;p&gt;Handmade Cities &lt;a href="https://guide.handmadecities.com/docs/support/employment/" rel="ugc"&gt;has&lt;/a&gt; a job referral program, where engineers and employers reach out about open roles. (It's a free community service, so I'm &lt;a href="https://guide.handmadecities.com/docs/contributing/funding/#free-community-services" rel="ugc"&gt;not getting paid&lt;/a&gt;.)&lt;/p&gt;
+&lt;p&gt;I'm cross-posting an unusually good opportunity from &lt;a href="https://www.boxem.com/" rel="ugc"&gt;Boxem&lt;/a&gt;, who are writing fast shipping software and are very keen to hire a veteran C programmer:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;"You will program in C and compile to linux and WASM. Linux nonblocking socket servers and WASM UI apps with modern graphics drivers. Custom versioned databases written to fit exactly the task. Write from scratch to reduce volume of code and complexity."&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;Few more notes:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Boxem's remote for now, but will open a Miami office Q2 2027, after which they'll pay for your relocation.&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://boxem.com/jobapp" rel="ugc"&gt;You may apply&lt;/a&gt; online already. Application includes salary bands and rest of the info you need&lt;/li&gt;
+&lt;li&gt;I know the CEO so I've invited them to Lobsters. Ask any questions for the next number of days and they'll respond here!&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+      <category>c</category>
+      <category>job</category>
+    </item>
+    <item>
+      <title>Ruby2Shell (GHSA-34m4-m9fh-gqp5)</title>
+      <link>https://verialabs.com/ruby2shell/</link>
+      <guid>https://lobste.rs/s/usdf7t</guid>
+      <author>verialabs.com via bezdomni</author>
+      <pubDate>Thu, 19 Nov 2026 04:50:28 -0600</pubDate>
+      <comments>https://lobste.rs/s/usdf7t/ruby2shell_ghsa_34m4_m9fh_gqp5</comments>
+      <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/usdf7t/ruby2shell_ghsa_34m4_m9fh_gqp5"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+      <category>ruby</category>
+      <category>security</category>
+    </item>
+  </channel>
+</rss>

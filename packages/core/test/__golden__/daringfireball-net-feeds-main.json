@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://daringfireball.net/feeds/main",
+    "site_url": "https://daringfireball.net/",
+    "kind": "article",
+    "title_raw": "Daring Fireball",
+    "title": "Daring Fireball",
+    "section": null,
+    "description": "By John Gruber",
+    "image_url": null
+  },
+  "itemCount": 48,
+  "sample": [
+    {
+      "item_key": "g:tag:daringfireball.net,2026:/linked//6.43756",
+      "url": "https://daringfireball.net/thetalkshow/2026/11/20/ep-457",
+      "title": "The Talk Show: ‘A Whoopsie Treason’",
+      "summary": "Christina Warren returns for a jam-packed show: Jensen Huang-gate at Nvidia, the HomeView, the new iPad Mini, more on the iPhone Duo, and Robert “R-Patz” Pattinson taking the role of James Bond. Sponsored by: Uncommon Goods: Out of the ordinary gifts, great for the holidays. Save 15% off your next…",
+      "content_html": "<p>Christina Warren returns for a jam-packed show: Jensen Huang-gate at Nvidia, the HomeView, the new iPad Mini, more on the iPhone Duo, and Robert “R-Patz” Pat (905 chars)",
+      "image_url": null,
+      "author": "John Gruber",
+      "published_at": "2026-11-20T23:28:51.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:tag:daringfireball.net,2026://1.43755",
+      "url": "https://daringfireball.net/2026/11/mccormack_retires_from_apple",
+      "title": "★ Jon McCormack Retires From Apple",
+      "summary": "McCormack was the perfect guy for an essential job, and he leaves big shoes to fill.",
+      "content_html": "<p>Mark Gurman, <a href=\"https://www.bloomberg.com/news/articles/2026-11-19/apple-s-iphone-camera-and-photos-software-chief-jon-mccormack-leaves-company?accessT (6730 chars)",
+      "image_url": null,
+      "author": "John Gruber",
+      "published_at": "2026-11-19T22:25:12.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:tag:daringfireball.net,2026:/linked//6.43754",
+      "url": "https://www.theverge.com/tech/1035756/google-spark-ai-tasks-free?view_token=eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IksyWGFvWkdyWVIiLCJwIjoiL3RlY2gvMTAzNTc1Ni9nb29nbGUtc3BhcmstYWktdGFza3MtZnJlZSIsImV4cCI6MTc5NTU1MzQxMiwiaWF0IjoxNzk1MTIxNDEyfQ.GdsUKdRXeGBskw7-FDgCXEmIYhdLPPexImzdWhJqA-c&utm_medium=gift-link",
+      "title": "Google’s Spark AI Agent Becomes ‘Tasks’",
+      "summary": "Emma Roth, The Verge (gift link): Google is rebranding its Spark AI agent as “Tasks” and making it free to use. The feature, which is powered by Google’s new Gemini 4 Hydrogen AI model, can do things like create meal plans, manage your calendar, and dig through your emails to find recurring…",
+      "content_html": "<p>Emma Roth, The Verge (gift link):</p>\n\n<blockquote>\n  <p>Google is rebranding its Spark AI agent <a href=\"https://gemini.google/overview/productivity/\">as “T (1473 chars)",
+      "image_url": null,
+      "author": "John Gruber",
+      "published_at": "2026-11-19T20:54:10.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

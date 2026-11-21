@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://www.asahi.com/rss/asahi/newsheadlines.rdf",
+    "site_url": "http://www.asahi.com/",
+    "kind": "article",
+    "title_raw": "朝日新聞",
+    "title": "朝日新聞",
+    "section": null,
+    "description": "朝日新聞のデジタル版全ジャンルの最新ニュースです。",
+    "image_url": null
+  },
+  "itemCount": 40,
+  "sample": [
+    {
+      "item_key": "l:http://www.asahi.com/articles/ASVCP01ZTVCPUTIL02RM.html?ref=rss",
+      "url": "http://www.asahi.com/articles/ASVCP01ZTVCPUTIL02RM.html?ref=rss",
+      "title": "愛子さま、マーライオンと記念撮影 シンガポールでの日程終え帰国へ",
+      "summary": "",
+      "content_html": null,
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T02:00:14.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "l:http://www.asahi.com/articles/ASVCM3D7MVCMULFA001M.html?ref=rss",
+      "url": "http://www.asahi.com/articles/ASVCM3D7MVCMULFA001M.html?ref=rss",
+      "title": "「有事の円買い」は消えた？ 企業に残る強烈な記憶、識者の注目点は",
+      "summary": "",
+      "content_html": null,
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T02:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "l:http://www.asahi.com/articles/ASVCN01WJVCNIIPE003M.html?ref=rss",
+      "url": "http://www.asahi.com/articles/ASVCN01WJVCNIIPE003M.html?ref=rss",
+      "title": "創業101年、雪印メグミルクの挑戦 原点の札幌でバター専門カフェ",
+      "summary": "",
+      "content_html": null,
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-21T02:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

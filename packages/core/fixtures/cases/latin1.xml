@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Proves: the declared ISO-8859-1 charset is honored when decoding bytes (café, naïve, über). -->
+<rss version="2.0"><channel>
+  <title>Café Latin</title><link>https://latin.example</link><description>naïve</description>
+  <item><title>Über café</title><guid>1</guid><description>crème brûlée</description></item>
+</channel></rss>

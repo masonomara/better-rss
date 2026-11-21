@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+    "site_url": "https://www.nytimes.com/",
+    "kind": "article",
+    "title_raw": "NYT > Top Stories",
+    "title": "NYT",
+    "section": "Top Stories",
+    "description": null,
+    "image_url": "https://static01.nyt.com/images/misc/NYT_logo_rss_250x40.png"
+  },
+  "itemCount": 22,
+  "sample": [
+    {
+      "item_key": "g:https://www.nytimes.com/2026/11/20/us/politics/trump-news-conference-asia-trip.html",
+      "url": "https://www.nytimes.com/2026/11/20/us/politics/trump-news-conference-asia-trip.html",
+      "title": "Takeaways From Trump’s Post-Trip News Conference",
+      "summary": "President Trump called the trilateral meeting with Xi Jinping and Vladimir Putin in China an “amazing event.” He also said he would work with Democrats in Congress on key issues.",
+      "content_html": "President Trump called the trilateral meeting with Xi Jinping and Vladimir Putin in China an “amazing event.” He also said he would work with Democrats in Congr (178 chars)",
+      "image_url": "https://static01.nyt.com/images/2026/11/20/multimedia/20dc-trump-takeaways-zphf/20dc-trump-takeaways-zphf-mediumSquareAt3X.jpg",
+      "author": "Erica L. Green",
+      "published_at": "2026-11-21T02:15:29.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.nytimes.com/2026/11/20/us/fiona-hippo-internet-justice.html",
+      "url": "https://www.nytimes.com/2026/11/20/us/fiona-hippo-internet-justice.html",
+      "title": "Fiona the Hippo Died After Eating a Hat. Some Want Justice.",
+      "summary": "Social media commenters have called for investigations, the release of zoo video footage and punishment for the parents of a child whose hat Fiona ingested.",
+      "content_html": "Social media commenters have called for investigations, the release of zoo video footage and punishment for the parents of a child whose hat Fiona ingested. (156 chars)",
+      "image_url": "https://static01.nyt.com/images/2026/11/20/multimedia/20nat-fiona-fallout-1-02-zqjm/20nat-fiona-fallout-1-02-zqjm-mediumSquareAt3X.jpg",
+      "author": "Jessica Contrera, Remy Tumin and Kevin Williams",
+      "published_at": "2026-11-21T02:06:07.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.nytimes.com/2026/11/20/us/politics/training-ice-immigration-inspector-general.html",
+      "url": "https://www.nytimes.com/2026/11/20/us/politics/training-ice-immigration-inspector-general.html",
+      "title": "Officials Find Cascade of Problems With ICE Training in Trump’s Immigration Crackdown",
+      "summary": "In a draft report, officials found widespread training gaps as the Department of Homeland Security sought to rapidly hire and deploy 10,000 new officers.",
+      "content_html": "In a draft report, officials found widespread training gaps as the Department of Homeland Security sought to rapidly hire and deploy 10,000 new officers. (153 chars)",
+      "image_url": "https://static01.nyt.com/images/2026/11/20/multimedia/20dc-ICE-training-jtmb/20dc-ICE-training-jtmb-mediumSquareAt3X.jpg",
+      "author": "Hamed Aleaziz",
+      "published_at": "2026-11-21T01:43:40.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://elpais.com/rss/elpais/portada.xml",
+    "site_url": "https://elpais.com/rss/elpais/portada.xml",
+    "kind": "article",
+    "title_raw": "Portada de EL PAÍS",
+    "title": "Portada de EL PAÍS",
+    "section": null,
+    "description": "Portada de EL PAÍS",
+    "image_url": "https://ep00.epimg.net/iconos/v1.x/v1.0/logos/cabecera_portada.png"
+  },
+  "itemCount": 21,
+  "sample": [
+    {
+      "item_key": "g:https://elpais.com/sociedad/2020/02/26/actualidad/1582712658_011286.html#?ref=rss&format=simple&link=guid",
+      "url": "https://elpais.com/sociedad/2020/02/26/actualidad/1582712658_011286.html#?ref=rss&format=simple&link=link",
+      "title": "Mapa de la expansión y claves para entender el coronavirus de Wuhan",
+      "summary": "Qué es, cómo se transmite, cuál es la población más vulnerable y dimensiones del contagio en el mundo",
+      "content_html": "<p>El nuevo coronavirus <span>SARS-CoV-2</span>, surgido en la ciudad china de Wuhan a finales de 2019, ha causado una de las mayores crisis sanitarias de los ú (1325 chars)",
+      "image_url": "https://ep00.epimg.net/sociedad/imagenes/2020/02/26/actualidad/1582712658_011286_1582742390_miniatura_normal.png",
+      "author": null,
+      "published_at": "2020-03-01T13:16:43.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2020-03-01T13:16:43.000Z"
+    },
+    {
+      "item_key": "g:https://elpais.com/cultura/2020/02/27/actualidad/1582789321_585769.html#?ref=rss&format=simple&link=guid",
+      "url": "https://elpais.com/cultura/2020/02/27/actualidad/1582789321_585769.html#?ref=rss&format=simple&link=link",
+      "title": "Plácido Domingo anula sus representaciones en el Real antes de que el teatro las cancelara",
+      "summary": "El festival de Úbeda tampoco recibirá al tenor y el Palau de les Arts quita su nombre a un centro",
+      "content_html": "<p>El tenor <strong><a href=\"https://elpais.com/tag/placido_domingo/a/\">Plácido Domingo</a></strong> ha decidido cancelar sus próximas representaciones de <em>L (1149 chars)",
+      "image_url": "https://ep00.epimg.net/cultura/imagenes/2020/02/27/actualidad/1582789321_585769_1582794632_miniatura_normal.jpg",
+      "author": "Jesús Ruiz Mantilla, Ferran Bono",
+      "published_at": "2020-02-28T07:33:16.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2020-02-28T07:33:16.000Z"
+    },
+    {
+      "item_key": "g:https://elpais.com/politica/2020/02/27/actualidad/1582790343_062149.html#?ref=rss&format=simple&link=guid",
+      "url": "https://elpais.com/politica/2020/02/27/actualidad/1582790343_062149.html#?ref=rss&format=simple&link=link",
+      "title": "El Gobierno salva el primer escollo de los Presupuestos gracias a ERC",
+      "summary": "El voto en contra de Junts per Catalunya indigna a los republicanos",
+      "content_html": "<p>Sin la senda de déficit no podía haber Presupuestos ni —probablemente— legislatura. Su aprobación ayer en el Congreso abre la posibilidad de que las cuentas  (783 chars)",
+      "image_url": "https://ep00.epimg.net/politica/imagenes/2020/02/27/actualidad/1582790343_062149_1582797637_miniatura_normal.jpg",
+      "author": "Anabel Díez",
+      "published_at": "2020-02-28T06:19:36.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2020-02-28T06:19:36.000Z"
+    }
+  ]
+}

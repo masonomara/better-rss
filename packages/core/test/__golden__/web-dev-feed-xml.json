@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://web.dev/static/blog/feed.xml",
+    "site_url": "https://web.dev/blog/",
+    "kind": "article",
+    "title_raw": "web.dev: Blog",
+    "title": "web.dev",
+    "section": "Blog",
+    "description": "All of web.dev's blog posts.",
+    "image_url": null
+  },
+  "itemCount": 10,
+  "sample": [
+    {
+      "item_key": "g:https://web.dev/blog/web-platform-09-2026?hl=en",
+      "url": "https://web.dev/blog/web-platform-09-2026?hl=en",
+      "title": "New to the web platform in September",
+      "summary": "Discover some of the interesting features that have landed in stable and beta web browsers during September 2026.",
+      "content_html": "Discover some of the interesting features that have landed in stable and beta web browsers during September 2026. (113 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-10-02T07:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-10-02T07:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://web.dev/blog/baseline-digest-aug-2026?hl=en",
+      "url": "https://web.dev/blog/baseline-digest-aug-2026?hl=en",
+      "title": "August 2026 Baseline monthly digest",
+      "summary": "Read about various happenings with Baseline during August 2026.",
+      "content_html": "Read about various happenings with Baseline during August 2026. (63 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-09-28T07:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-09-28T07:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://web.dev/blog/coding-agents-interop-proposals?hl=en",
+      "url": "https://web.dev/blog/coding-agents-interop-proposals?hl=en",
+      "title": "Find features to support for Interop 2027 with your coding agent",
+      "summary": "Learn how you can use your coding agent to find Interop 2027 proposals to upvote, or find features to propose.",
+      "content_html": "Learn how you can use your coding agent to find Interop 2027 proposals to upvote, or find features to propose. (110 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-09-18T07:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-09-18T07:00:00.000Z"
+    }
+  ]
+}

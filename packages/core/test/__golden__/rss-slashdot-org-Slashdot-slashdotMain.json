@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://rss.slashdot.org/Slashdot/slashdotMain",
+    "site_url": "https://slashdot.org/",
+    "kind": "article",
+    "title_raw": "Slashdot",
+    "title": "Slashdot",
+    "section": null,
+    "description": "News for nerds, stuff that matters",
+    "image_url": null
+  },
+  "itemCount": 15,
+  "sample": [
+    {
+      "item_key": "l:https://games.slashdot.org/story/26/11/20/2320231/gta-6-hits-massive-379-billion-in-first-day-sales",
+      "url": "https://games.slashdot.org/story/26/11/20/2320231/gta-6-hits-massive-379-billion-in-first-day-sales?utm_source=rss1.0mainlinkanon&utm_medium=feed",
+      "title": "GTA 6 Hits Massive $3.79 Billion In First-Day Sales",
+      "summary": "Rockstar Games' Grand Theft Auto VI generated a record-breaking $3.79 billion in preorders and first-day sales, making it the biggest entertainment launch in history, according to parent company Take-Two Interactive. The figure surpasses the lifetime global box-office earnings of Avengers: Endgame…",
+      "content_html": "Rockstar Games' Grand Theft Auto VI generated a record-breaking $3.79 billion in preorders and first-day sales, making it the biggest entertainment launch in hi (1658 chars)",
+      "image_url": "https://a.fsdn.com/sd/twitter_icon_large.png",
+      "author": "BeauHD",
+      "published_at": "2026-11-21T00:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "l:https://yro.slashdot.org/story/26/11/20/2231247/signal-restricts-screenshots-to-block-ai-agents-from-reading-messages",
+      "url": "https://yro.slashdot.org/story/26/11/20/2231247/signal-restricts-screenshots-to-block-ai-agents-from-reading-messages?utm_source=rss1.0mainlinkanon&utm_medium=feed",
+      "title": "Signal Restricts Screenshots to Block AI Agents From Reading Messages",
+      "summary": "Signal is introducing default-on screenshot restrictions to prevent AI agents from reading private conversations, warning that increasingly powerful assistants integrated into operating systems pose an \"existential threat\" to its privacy guarantees. \"Right now, these agentic AI integrations are…",
+      "content_html": "Signal is introducing default-on screenshot restrictions to prevent AI agents from reading private conversations, warning that increasingly powerful assistants  (2213 chars)",
+      "image_url": "https://a.fsdn.com/sd/twitter_icon_large.png",
+      "author": "BeauHD",
+      "published_at": "2026-11-20T23:00:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "l:https://news.slashdot.org/story/26/11/20/2223202/trump-vows-to-stop-us-companies-from-building-data-centers-abroad",
+      "url": "https://news.slashdot.org/story/26/11/20/2223202/trump-vows-to-stop-us-companies-from-building-data-centers-abroad?utm_source=rss1.0mainlinkanon&utm_medium=feed",
+      "title": "Trump Vows To Stop US Companies From Building Data Centers Abroad",
+      "summary": "Longtime Slashdot reader fahrbot-bot shares a report from CNBC: President Donald Trump on Friday said U.S. companies will be banned from building data centers in other countries and will face a \"tremendous tax\" penalty if they do so. \"We're going to fight very hard for the data centers,\" Trump said…",
+      "content_html": "Longtime Slashdot reader fahrbot-bot shares a report from CNBC: President Donald Trump on Friday said U.S. companies will be banned from building data centers i (1923 chars)",
+      "image_url": "https://a.fsdn.com/sd/twitter_icon_large.png",
+      "author": "BeauHD",
+      "published_at": "2026-11-20T22:25:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://mastodon.social/@Gargron.rss",
+    "site_url": "https://mastodon.social/@Gargron",
+    "kind": "article",
+    "title_raw": "Eugen Rochko",
+    "title": "Eugen Rochko",
+    "section": null,
+    "description": "Public posts from @Gargron@mastodon.social",
+    "image_url": "https://files.mastodon.social/accounts/avatars/000/000/001/original/6b2384b33799a0dd.png"
+  },
+  "itemCount": 20,
+  "sample": [
+    {
+      "item_key": "g:https://mastodon.social/@Gargron/117650038380701319",
+      "url": "https://mastodon.social/@Gargron/117650038380701319",
+      "title": "",
+      "summary": "Birches. 📷️️️️️️️ Pentax KX 🎞️ Kodak Portra 400 🔭 Pentax M 50mm/1.7 ⚗️ Come Through Lab #BelieveInFilm #FilmPhotography #AnalogPhotography #35mm",
+      "content_html": "<p>Birches.</p><p>📷️️️️️️️ Pentax KX<br />🎞️ Kodak Portra 400<br />🔭 Pentax M 50mm/1.7<br />⚗️ Come Through Lab</p><p><a href=\"https://mastodon.social/tags/B (458 chars)",
+      "image_url": "https://files.mastodon.social/media_attachments/files/117/650/033/460/228/658/original/cff825a6deac2cc7.jpg",
+      "author": null,
+      "published_at": "2026-11-20T17:51:58.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://mastodon.social/@Gargron/117640641180279422",
+      "url": "https://mastodon.social/@Gargron/117640641180279422",
+      "title": "",
+      "summary": "A portrait. 📷️️️️️️ Pentax KX 🎞️ Ilford HP5+ 🔭 Pentax M 50mm/1.7 👤 @Ameboid ⚗️ Come Through Lab #BelieveInFilm #FilmPhotography #AnalogPhotography #35mm",
+      "content_html": "<p>A portrait.</p><p>📷️️️️️️ Pentax KX<br />🎞️ Ilford HP5+<br />🔭 Pentax M 50mm/1.7<br />👤 <span><a href=\"https://mastodon.social/@Ameboid\">@<span>Ameboid</ (546 chars)",
+      "image_url": "https://files.mastodon.social/media_attachments/files/117/640/632/272/655/014/original/20c8c7c30f6441d5.jpg",
+      "author": null,
+      "published_at": "2026-11-19T02:02:08.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://mastodon.social/@Gargron/117640079247128922",
+      "url": "https://mastodon.social/@Gargron/117640079247128922",
+      "title": "",
+      "summary": "#Dota2 has been my favourite game for 14 years.",
+      "content_html": "<p><a href=\"https://mastodon.social/tags/Dota2\">#<span>Dota2</span></a> has been my favourite game for 14 years.</p> (116 chars)",
+      "image_url": null,
+      "author": null,
+      "published_at": "2026-11-18T23:39:14.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

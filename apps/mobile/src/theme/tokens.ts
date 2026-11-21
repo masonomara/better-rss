@@ -1,0 +1,23 @@
+export const themes = {
+  white: { background: '#FFFFFF', surfaceOne: '#F4F4F5', textHigh: '#18181B', textMedium: '#52525B', textLow: '#A1A1AA', border: '#E4E4E7' },
+  paper: { background: '#F8F3E8', surfaceOne: '#EFE8D8', textHigh: '#2B2620', textMedium: '#5C5346', textLow: '#9A8F7E', border: '#E2D9C6' },
+  grey: { background: '#E9E9EB', surfaceOne: '#DEDEE1', textHigh: '#1C1C1F', textMedium: '#4E4E55', textLow: '#8D8D95', border: '#CFCFD4' },
+  night: { background: '#111113', surfaceOne: '#1C1C1F', textHigh: '#F4F4F5', textMedium: '#B4B4BB', textLow: '#71717A', border: '#2A2A2E' },
+} as const;
+
+export type ThemeName = keyof typeof themes;
+
+export const accent = '#D9480F';
+
+export const radii = { card: 18, sheet: 20 } as const;
+
+export const tapTarget = 44;
+
+export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
+
+export const type = { letterSpacingSerif: -0.2, baseSize: 17, step: 1 } as const;
+
+export const fonts = {
+  serif: ['Serif One', 'Serif Two', 'Serif Three'],
+  sans: ['Sans One', 'Sans Two', 'Sans Three'],
+} as const;

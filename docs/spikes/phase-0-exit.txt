@@ -1,0 +1,36 @@
+── first pass
+✔ discovered The Verge  https://www.theverge.com/rss/index.xml
+  10 new · 10 total   (fetch 177ms, parse 9ms, db 11ms)
+✔ discovered Daring Fireball  https://daringfireball.net/feeds/main
+  48 new · 48 total   (fetch 205ms, parse 16ms, db 8ms)
+✔ discovered NYT  https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml
+  22 new · 22 total   (fetch 82ms, parse 1ms, db 2ms)
+✔ discovered Veritasium  https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA
+  15 new · 15 total   (fetch 73ms, parse 1ms, db 2ms)
+✔ discovered Stratechery by Ben Thompson  https://stratechery.com/feed/
+  10 new · 10 total   (fetch 168ms, parse 9ms, db 6ms)
+✔ discovered Daring Fireball  https://daringfireball.net/feeds/json
+  48 new · 48 total   (fetch 69ms, parse 13ms, db 7ms)
+✖ example.com doesn't publish a feed
+── second pass (expect 0 new everywhere)
+✔ found      The Verge  https://www.theverge.com/rss/index.xml
+  0 new · 10 total   (fetch 23ms, parse 0ms, db 0ms)
+✔ found      Daring Fireball  https://daringfireball.net/feeds/main
+  0 new · 48 total   (fetch 95ms, parse 0ms, db 0ms)
+✔ found      NYT  https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml
+  0 new · 22 total   (fetch 28ms, parse 0ms, db 0ms)
+✔ found      Veritasium  https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA
+  0 new · 15 total   (fetch 25ms, parse 0ms, db 0ms)
+✔ found      Stratechery by Ben Thompson  https://stratechery.com/feed/
+  0 new · 10 total   (fetch 19ms, parse 0ms, db 0ms)
+✔ found      Daring Fireball  https://daringfireball.net/feeds/json
+  0 new · 48 total   (fetch 49ms, parse 0ms, db 0ms)
+✖ example.com doesn't publish a feed
+── invariants
+Daring Fireball  (48 items)
+Daring Fireball  (48 items)
+NYT · Top Stories  (22 items)
+Stratechery by Ben Thompson  (10 items)
+The Verge  (10 items)
+Veritasium  (15 items)
+PASS

@@ -1,0 +1,51 @@
+{
+  "feed": {
+    "url": "https://feeds.washingtonpost.com/rss/world",
+    "site_url": "https://www.washingtonpost.com/",
+    "kind": "article",
+    "title_raw": "World",
+    "title": "World",
+    "section": null,
+    "description": "The Washington Post World section provides information and analysis of breaking world news stories. In addition to our world news and video, Post World News offers discussions and blogs on major international news and economic issues.",
+    "image_url": null
+  },
+  "itemCount": 15,
+  "sample": [
+    {
+      "item_key": "g:https://www.washingtonpost.com/national-security/2026/11/20/secret-hegseth-memo-restricts-us-canada-defense-relationship/",
+      "url": "https://www.washingtonpost.com/national-security/2026/11/20/secret-hegseth-memo-restricts-us-canada-defense-relationship/",
+      "title": "In secret memo, Hegseth restricts U.S.-Canada defense relationship",
+      "summary": "The classified directive is another provocation in the Trump administration’s feud with Ottawa. One U.S. official said it’s sure to be seen as a “slap in the face.”",
+      "content_html": "The classified directive is another provocation in the Trump administration’s feud with Ottawa. One U.S. official said it’s sure to be seen as a “slap in the fa (164 chars)",
+      "image_url": null,
+      "author": "Dan Lamothe",
+      "published_at": "2026-11-20T22:57:39.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.washingtonpost.com/world/2026/11/20/el-salvadors-bukele-seeks-third-term-that-could-keep-him-power-until-2033/",
+      "url": "https://www.washingtonpost.com/world/2026/11/20/el-salvadors-bukele-seeks-third-term-that-could-keep-him-power-until-2033/",
+      "title": "El Salvador’s Bukele seeks third term that could keep him in power until 2033",
+      "summary": "After Salvadoran President Nayib Bukele’s allies changed his country’s constitution to allow him to remain in office, he has formalized plans to do so.",
+      "content_html": "After Salvadoran President Nayib Bukele’s allies changed his country’s constitution to allow him to remain in office, he has formalized plans to do so. (151 chars)",
+      "image_url": null,
+      "author": "Samantha Schmidt",
+      "published_at": "2026-11-20T22:15:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    },
+    {
+      "item_key": "g:https://www.washingtonpost.com/the-seven/2026/11/20/four-men-guilty-assaulting-joanne-young-who-was-drugged-by-her-husband/",
+      "url": "https://www.washingtonpost.com/the-seven/2026/11/20/four-men-guilty-assaulting-joanne-young-who-was-drugged-by-her-husband/",
+      "title": "Four men guilty of assaulting woman drugged and advertised for sex by husband",
+      "summary": "Joanne Young said then-husband “betrayed” her “in the most horrific way.”",
+      "content_html": "Joanne Young said then-husband “betrayed” her “in the most horrific way.” (73 chars)",
+      "image_url": null,
+      "author": "Dhruti Shah",
+      "published_at": "2026-11-20T15:15:00.000Z",
+      "first_seen_at": "2026-11-20T12:00:00.000Z",
+      "sort_at": "2026-11-20T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Proves: items with neither GUID nor link get hash keys, and byte-identical items collapse to one. -->
+<rss version="2.0"><channel>
+  <title>No Identity</title><link>https://noid.example</link><description>d</description>
+  <item><title>Alpha</title><description>first</description><pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate></item>
+  <item><title>Beta</title><description>second</description><pubDate>Fri, 20 Nov 2026 08:00:00 GMT</pubDate></item>
+  <item><title>Beta</title><description>second</description><pubDate>Fri, 20 Nov 2026 08:00:00 GMT</pubDate></item>
+</channel></rss>

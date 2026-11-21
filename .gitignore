@@ -1,0 +1,6 @@
+.env
+node_modules/
+apps/mobile/ios/Pods/
+supabase/.temp/
+supabase/.branches/
+.DS_Store
