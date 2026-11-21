@@ -279,9 +279,9 @@ Keep article titles and URLs out of analytics, so it never becomes a reading his
 | Server state | TanStack Query with a persisted cache (MMKV) |  |
 | UI state | Zustand (theme, font, chips on/off) |  |
 | Backend | Supabase: Postgres, Auth, Queues (pgmq), Cron, Edge Functions, pgvector |  |
-| Feed worker | Edge Function consuming a pgmq queue, triggered by pg\_cron. Phase 0: the whole pipeline runs under Deno with p95 parse time of 43 ms; hosted limits still to confirm (`docs/spikes/A-worker-runtime.md`) | Always-on Node container; Supabase Compute; Cloudflare |
+| Feed worker | Edge Function consuming a pgmq queue, triggered by pg\_cron. Measured on the Free plan: 40 feeds per invocation at concurrency 8 in 8 s, largest parse 203 ms (`docs/spikes/A-worker-runtime.md`) | Always-on Node container; Supabase Compute; Cloudflare |
 | Parser | feedsmith | react-native-rss-parser (V1), rss-parser, node-feedparser |
-| Article extraction | Defuddle, on a Node host, one page per request. Warm p95 is 0.8 s and cold p95 reached 2 s, at the Edge CPU limit (`docs/spikes/B-defuddle.md`) |  |
+| Article extraction | Defuddle in an Edge Function, one page per request (p95 765 ms; a batch of 40 hit the resource limit) (`docs/spikes/B-defuddle.md`) |  |
 | Analytics | PostHog |  |
 | AI | Embeddings and a small LLM for tagging, called from the worker | Cloudflare |
 

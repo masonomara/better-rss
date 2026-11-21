@@ -23,6 +23,9 @@
 
 ## Conventions
 
+- Grant privileges explicitly in migrations. Supabase's CLI creates tables as its own login role, so default privileges do not apply on the hosted project.
+- Edge Functions use the new `sb_` API keys, so `verify_jwt` is off and each function authenticates callers itself.
+
 - Imports: `@better-rss/core/<file>.ts`. No barrels. Explicit `.ts` extensions.
 - Database row shapes are snake_case end to end. No mapping layer.
 - No `any` or `unknown` in source. Parse JSON through `server/json.ts`.

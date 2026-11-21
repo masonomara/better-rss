@@ -4,9 +4,11 @@ import { extract } from '@better-rss/server/extract.ts';
 import { asObject, numberOr, stringsOf } from '@better-rss/server/json.ts';
 import { mapPool } from '@better-rss/server/pool.ts';
 import { safeFetch } from '@better-rss/server/safe-fetch.ts';
+import { hasSpikeKey } from '../_shared/guard.ts';
 
 export default {
   async fetch(req: Request): Promise<Response> {
+    if (!hasSpikeKey(req, Deno.env.get('SPIKE_KEY'))) return new Response('unauthorized', { status: 401 });
     const body: Json = await req.json().catch(() => null);
     const options = asObject(body);
     const urls = stringsOf(options?.urls);

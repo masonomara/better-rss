@@ -4,6 +4,7 @@ import { asObject, numberOr } from '@better-rss/server/json.ts';
 import { mapPool } from '@better-rss/server/pool.ts';
 import { supabaseStore } from '@better-rss/server/store.ts';
 import { createClient } from '@supabase/supabase-js';
+import { hasSpikeKey } from '../_shared/guard.ts';
 
 const urlOf = (message: Json): string | null => {
   const url = asObject(message)?.url;
@@ -12,6 +13,7 @@ const urlOf = (message: Json): string | null => {
 
 export default {
   async fetch(req: Request): Promise<Response> {
+    if (!hasSpikeKey(req, Deno.env.get('SPIKE_KEY'))) return new Response('unauthorized', { status: 401 });
     const body: Json = await req.json().catch(() => null);
     const options = asObject(body);
     const n = numberOr(options?.n, 10);
@@ -30,6 +32,7 @@ export default {
       const url = urlOf(job.message);
       if (!url) return { url: null, result: 'invalid_job' };
       const outcome = await ingestUrl(url, { store });
+      if (outcome.result === 'error') return { url, result: outcome.result, reason: outcome.reason };
       await db.rpc('complete_fetch_job', { p_msg_id: job.msg_id });
       return { url, result: outcome.result, ...('timings' in outcome ? outcome.timings : {}) };
     });

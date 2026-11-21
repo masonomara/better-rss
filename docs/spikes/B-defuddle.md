@@ -1,6 +1,6 @@
 # Spike B: where does Defuddle run?
 
-Status: **done locally**. Node and Deno were both exercised; the hosted Edge run is blocked on the dev project (P3).
+Status: **done.** Node, local Deno and the hosted Edge Function (Free plan) were all exercised.
 
 Setup: 40 article URLs, 36 picked from the snapshotted feeds (one per host, items whose feed content is under 150 words) and 4 hand-picked docs and Substack-style pages (`docs/spikes/B-urls.txt`). `extract()` in `packages/server/src/extract.ts` runs linkedom + Defuddle (`0.19.6`), sanitizes the result, and scores it as `min(1, words/300) × (1 − linkDensity)`.
 
@@ -17,6 +17,12 @@ Setup: 40 article URLs, 36 picked from the snapshotted feeds (one per host, item
 | Deno 2.9.6, cold process | 179 ms | 886 ms | 1169 ms | concurrency 2; process RSS reached **301 MB** |
 
 The memory figure is the one to respect: 301 MB is over the 256 MB Edge Function cap, even though that is a whole-process number for 40 pages.
+
+## Hosted Edge Function
+
+`extract-spike` on Supabase, one page per request, all 40 URLs (`docs/spikes/B-edge/`): every request returned HTTP 200, 34 pages extracted and the same 6 failed (WSJ 401, Medium, NYT and The Economist 403, NPR and the Washington Post reset the HTTP/2 connection). Extraction time was **p50 163 ms, p95 765 ms, max 928 ms**, and peak heap was 43 MB.
+
+Sending all 40 URLs in **one** request at concurrency 2 failed with `WORKER_RESOURCE_LIMIT` (HTTP 546). So the limit is per invocation: one page per request works, batches do not.
 
 ## Quality labels
 
@@ -79,7 +85,7 @@ Finding fixed along the way: `wordCount` counted Japanese text as 19 words for a
 
 ## Decision
 
-**Run extraction on a Node host, one page per request.** Reasons: cold-start p95 reached 2 s in Node, which equals the 2 s Edge CPU limit; memory in Deno reached 301 MB across the batch, above the 256 MB cap; and extraction is on-demand and low volume, so a small container is enough. If the hosted Edge test shows one page per invocation fits comfortably, this can move back to an Edge Function because the code runs under Deno unchanged.
+**Run extraction as an Edge Function, one page per request.** Single-page requests are comfortably inside the limits (p95 765 ms, 43 MB heap) and the batch failure shows the boundary, so the function must never take more than one URL. This replaces the earlier Node-host recommendation, which was based on a cold Node p95 of 2 s and a 301 MB Deno process that had run 40 pages in one go. Keep the Node option only if real traffic shows pages that exceed the limits.
 
 ## Phase 3 reminders
 

@@ -96,7 +96,7 @@ export async function ingestUrl(input: string, deps: IngestDeps): Promise<Ingest
       timings: { fetchMs, parseMs, dbMs: performance.now() - dbStarted },
     };
   } catch (error) {
-    if (error instanceof FetchError) return { result: 'error', reason: error.reason };
+    if (error instanceof FetchError) return { result: 'error', reason: error.status ? `${error.reason} ${error.status}` : error.reason };
     return { result: 'error', reason: error instanceof Error ? error.message : String(error) };
   }
 }

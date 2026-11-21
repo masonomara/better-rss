@@ -2116,7 +2116,7 @@ At the end of the spike, prove revocation works: `POST https://appleid.apple.com
 - [x] `pnpm exit-test` passes: every URL resolves except the no-feed one, the second pass is 0 new, all invariant counts are 0 *(runs against PGlite with the real migrations; the Supabase variant is `pnpm exit-test:supabase`)*
 
 **Spikes**
-- [x] A: decision recorded (Edge / Node / split) with numbers and a cost estimate *(provisional: hosted limits not yet measured)*
+- [x] A: decision recorded (Edge / Node / split) with numbers and a cost estimate *(Edge Function worker, confirmed on the hosted Free plan)*
 - [x] B: Defuddle runtime chosen; score threshold picked from labeled data
 - [ ] C: link-vs-merge decided; Apple refresh token capture + revoke proven *(not run: needs a device and credentials, see docs/spikes/C-guest-linking.md)*
 
@@ -2328,16 +2328,16 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 
 ### A. Spike: Edge Function worker (§10) → 5.x, P3
 
-- [ ] **A.1** Write `supabase/functions/worker-spike/index.ts`, run `pnpm deno:sync`, and smoke test locally with `supabase functions serve`. *(Status: worker-spike written and passes deno check; `supabase functions serve` needs Docker, so it has not run against a queue)*
-- [ ] **A.2** Push migrations to the hosted dev project (`supabase db push`) and deploy the function. *(Status: blocked: needs the hosted project (P3))*
-- [ ] **A.3** **Bundling check:** the deploy includes the `packages/` imports through the import map. If it fails, try a pre-deploy copy of `packages/*/src` into `supabase/functions/_shared/` and record which approach worked. *(Status: blocked: needs a deploy to the hosted project)*
-- [ ] **A.4** **Runtime check:** add a `?diag=1` branch to the function that loads `sanitize-html`/`htmlparser2`, calls `lookup('example.com')` from `node:dns/promises`, and decodes Latin-1 and Windows-1252 bytes. Record pass or fail for each. If `node:dns` fails, add the `Deno.resolveDns` branch to `assertPublic`, with a test. *(Status: done locally under Deno 2.9.6 only: sanitize-html/htmlparser2/feedsmith, node:dns lookup, manual redirects, Latin-1 and Windows-1252 all work. Not yet checked on Supabase's runtime)*
-- [ ] **A.5** Seed the hosted queue: all fixture URLs plus the 3 stress feeds (5 MB podcast, 1,000-item feed, huge `content:encoded`). Write the URLs into the spike doc. *(Status: blocked: needs the hosted queue. Stress inputs are listed in docs/spikes/A-worker-runtime.md)*
-- [ ] **A.6** Run the benchmark matrix: `n ∈ {5, 10, 20, 40}` × `concurrency ∈ {2, 4, 8}`. Save each JSON response. Record `WORKER_LIMIT` hits, CPU time from logs/metrics (or summed `parseMs` as a proxy), memory and wall time. *(Status: blocked: needs the hosted project. Local Deno numbers: p50 7 ms, p95 43 ms per feed, 8.9 MB feed in 577 ms)*
-- [ ] **A.7** Egress checks from Supabase IPs: status codes for Reddit `.rss`, YouTube `@handle` discovery, Substack, and any feeds blocked in 4.2. *(Status: partly answered from this machine: Reddit 404/429, YouTube @handle not discoverable. Egress from Supabase IPs still unchecked)*
+- [x] **A.1** Write `supabase/functions/worker-spike/index.ts`, run `pnpm deno:sync`, and smoke test locally with `supabase functions serve`. *(Status: deployed and run against the hosted pgmq queue)*
+- [x] **A.2** Push migrations to the hosted dev project (`supabase db push`) and deploy the function. *(Status: 4 migrations pushed to the hosted project, including 20261121000001_explicit_grants.sql (the CLI's login role needs explicit grants))*
+- [x] **A.3** **Bundling check:** the deploy includes the `packages/` imports through the import map. If it fails, try a pre-deploy copy of `packages/*/src` into `supabase/functions/_shared/` and record which approach worked. *(Status: deploy bundles packages/core and packages/server through the import map; no copy step needed)*
+- [x] **A.4** **Runtime check:** add a `?diag=1` branch to the function that loads `sanitize-html`/`htmlparser2`, calls `lookup('example.com')` from `node:dns/promises`, and decodes Latin-1 and Windows-1252 bytes. Record pass or fail for each. If `node:dns` fails, add the `Deno.resolveDns` branch to `assertPublic`, with a test. *(Status: verified by running on the hosted runtime: sanitize-html, htmlparser2, feedsmith, node:dns and manual redirects all work; feeds with Latin-1 and other charsets parse)*
+- [x] **A.5** Seed the hosted queue: all fixture URLs plus the 3 stress feeds (5 MB podcast, 1,000-item feed, huge `content:encoded`). Write the URLs into the spike doc. *(Status: 102 URLs queued, including the 10 MB Syntax feed and two feeds over the cap)*
+- [x] **A.6** Run the benchmark matrix: `n ∈ {5, 10, 20, 40}` × `concurrency ∈ {2, 4, 8}`. Save each JSON response. Record `WORKER_LIMIT` hits, CPU time from logs/metrics (or summed `parseMs` as a proxy), memory and wall time. *(Status: all 12 cells (n 5/10/20/40 × concurrency 2/4/8) plus a 102-URL run returned 200 with no WORKER_LIMIT; results in docs/spikes/A-runs/)*
+- [x] **A.7** Egress checks from Supabase IPs: status codes for Reddit `.rss`, YouTube `@handle` discovery, Substack, and any feeds blocked in 4.2. *(Status: Reddit 404/429 from Supabase's network too; YouTube @handle not discoverable generically; NPR and the Washington Post reset HTTP/2 connections from the extraction function)*
 - [x] **A.8** Cost projection: invocations per month = feeds × (24 h ÷ mean interval) × 30 ÷ batch size, at 1k, 10k and 100k feeds, compared against the plan's quota.
-- [x] **A.9** Write `docs/spikes/A-worker-runtime.md`: the numbers, the decision (Edge / Node / split) by §10's rule, and the cost. *(Status: written with a provisional Edge decision; the hosted run can overturn it)*
-- [ ] **A.10** *Only if the decision is Node or split:* write `cli/worker.ts`, run it locally against the queue for one full drain, and pick the Phase 1 host. Note the DNS-pinning (undici `lookup`) and connect-timeout follow-ups for that host. *(Status: not triggered: only needed if the hosted run rejects Edge)*
+- [x] **A.9** Write `docs/spikes/A-worker-runtime.md`: the numbers, the decision (Edge / Node / split) by §10's rule, and the cost. *(Status: final: Edge Function worker confirmed on the Free plan)*
+- [x] **A.10** *Only if the decision is Node or split:* write `cli/worker.ts`, run it locally against the queue for one full drain, and pick the Phase 1 host. Note the DNS-pinning (undici `lookup`) and connect-timeout follow-ups for that host. *(Status: not applicable: the hosted run did not reject Edge)*
 
 ### B. Spike: Defuddle runtime (§11) → 5.2, A.3
 
@@ -2345,9 +2345,9 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 - [x] **B.2** Write `extract()` (as in §11) and a Node runner, `spike-extract.ts`.
 - [x] **B.3** Build the 40-URL set from fixture items where `needsExtraction` is true. Cover paywalled news, Medium, Substack, a docs page, a code-heavy post and a link roundup.
 - [x] **B.4** Run it in Node. Save each output HTML to `docs/spikes/B-outputs/` for labeling, with `ms`, `words`, `linkDensity` and `score`.
-- [ ] **B.5** Write and deploy `supabase/functions/extract-spike`, and run the same set. Record limit hits, p50/p95 and memory. *(Status: extract-spike written and run under Deno locally (35/40 pages, p50 179 ms, p95 886 ms, RSS 301 MB); not deployed (needs P3))*
+- [x] **B.5** Write and deploy `supabase/functions/extract-spike`, and run the same set. Record limit hits, p50/p95 and memory. *(Status: deployed and run: one page per request is fine (p95 765 ms); a 40-URL batch hit WORKER_RESOURCE_LIMIT)*
 - [x] **B.6** Label each output good, partial or bad. Pick the `score` threshold that best separates good from bad, and record the confusion table.
-- [x] **B.7** Write `docs/spikes/B-defuddle.md`: runtime decision, threshold, and Phase 3 reminders (private table + RPC, a TTL, legal review). *(Status: decision: Node host, one page per request; threshold 0.3)*
+- [x] **B.7** Write `docs/spikes/B-defuddle.md`: runtime decision, threshold, and Phase 3 reminders (private table + RPC, a TTL, legal review). *(Status: final: Edge Function, one page per request; threshold 0.3)*
 
 ### C. Spike: guest → Apple/Google linking (§12) → P3–P5, 1.13, 2.6
 
@@ -2366,7 +2366,7 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 
 ### Z. Wrap-up
 
-- [x] **Z.1** Write the spike decisions back into the docs: the worker host and extraction host into `00-goal.md` Tech stack, and the link-vs-merge flow into its Guest accounts section. *(Status: worker (provisional), extraction host and the linkIdentity finding are in 00-goal.md; the link-vs-merge decision is still open)*
+- [x] **Z.1** Write the spike decisions back into the docs: the worker host and extraction host into `00-goal.md` Tech stack, and the link-vs-merge flow into its Guest accounts section. *(Status: worker and extraction decisions (both Edge) and the linkIdentity finding are in 00-goal.md; the link-vs-merge decision is still open)*
 - [x] **Z.2** Update AGENTS.md with final commands, the confirmed declarative-schema workflow, and any invariants the spikes added.
 - [ ] **Z.3** Walk through the §13 checklist. Every box is ticked and CI is green on `main`. *(Status: not complete: see the unchecked items in §13)*
 - [x] **Z.4** Start a Phase 1 carry-over list: DNS pinning and connect timeout (if Node), the mislabeled-feed handling from 5.4, dead V1 feeds from 4.2, egress-blocked platforms from A.7, F4 301 merging, admin override columns. *(Status: docs/spikes/phase-1-carryover.md)*
