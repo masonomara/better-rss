@@ -278,8 +278,8 @@ Keep article titles and URLs out of analytics, so it never becomes a reading his
 | App framework | Bare React Native CLI |  |
 | Server state | TanStack Query with a persisted cache (MMKV) |  |
 | UI state | Zustand (theme, font, chips on/off) |  |
-| Backend | Supabase: Postgres, Auth, Queues (pgmq), Cron, Edge Functions, pgvector |  |
-| Feed worker | Edge Function consuming a pgmq queue, triggered by pg\_cron. Measured on the Free plan: 40 feeds per invocation at concurrency 8 in 8 s, largest parse 203 ms (`docs/spikes/A-worker-runtime.md`) | Always-on Node container; Supabase Compute; Cloudflare |
+| Backend | Supabase: Postgres, Auth, Cron, Edge Functions, pgvector |  |
+| Feed worker | Edge Function that claims due feeds with a lease on `feeds.next_fetch_at`, triggered every minute by pg\_cron. Measured on the Free plan: 40 feeds per invocation at concurrency 8 in 8 s, largest parse 203 ms (`docs/spikes/A-worker-runtime.md`) | Always-on Node container; Supabase Compute; Cloudflare |
 | Parser | feedsmith | react-native-rss-parser (V1), rss-parser, node-feedparser |
 | Article extraction | Defuddle in an Edge Function, one page per request (p95 765 ms; a batch of 40 hit the resource limit) (`docs/spikes/B-defuddle.md`) |  |
 | Analytics | PostHog |  |
@@ -397,7 +397,7 @@ Exit test: one command turns any URL into clean, deduplicated items in Postgres.
 ## Phase 1: Internal alpha, “It reads” (TestFlight: you and a few friends)
 
 - Feed worker. Discovery, scheduling (conditional GET, adaptive intervals, jitter, per-host caps, timeouts) and health states. Start with the YouTube, Reddit and Substack rules; the others can wait.  
-- Seed catalog. V1’s feeds plus a hand-picked OPML file, so the guest Feed is never empty. Add the admin override columns now.  
+- Seed catalog. A hand-picked starter OPML plus a broad stand-in list (V1's own feeds were lost with its Supabase project), so the guest Feed is never empty. Add the admin override columns now.  
 - Guest session. An anonymous Supabase user on first launch. No accounts yet.  
 - Follow by URL. The search box only accepts URLs for now: paste one, see a preview card, tap Follow.  
 - Timeline. Chronological, drawn from the local cache first, with pull to refresh. The card has two buttons, bookmark and favorite.  

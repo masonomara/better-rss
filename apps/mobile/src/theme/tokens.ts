@@ -6,6 +6,7 @@ export const themes = {
 } as const;
 
 export type ThemeName = keyof typeof themes;
+export type Theme = (typeof themes)[ThemeName];
 
 export const accent = '#D9480F';
 
@@ -17,7 +18,6 @@ export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 
 export const type = { letterSpacingSerif: -0.2, baseSize: 17, step: 1 } as const;
 
-export const fonts = {
-  serif: ['Serif One', 'Serif Two', 'Serif Three'],
-  sans: ['Sans One', 'Sans Two', 'Sans Three'],
-} as const;
+export const fonts = { title: 'Georgia', body: undefined } as const;
+
+export const themeFor = (dark: boolean): Theme => (dark ? themes.night : themes.white);
