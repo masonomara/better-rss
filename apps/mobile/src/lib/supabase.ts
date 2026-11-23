@@ -21,11 +21,3 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, 
     detectSessionInUrl: false,
   },
 });
-
-export async function ensureGuest(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) return data.session.user.id;
-  const created = await supabase.auth.signInAnonymously();
-  if (created.error || !created.data.user) throw created.error ?? new Error('anonymous sign-in returned no user');
-  return created.data.user.id;
-}

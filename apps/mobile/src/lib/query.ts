@@ -1,0 +1,40 @@
+import NetInfo from '@react-native-community/netinfo';
+import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
+import { QueryClient, focusManager, onlineManager } from '@tanstack/react-query';
+import type { PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
+import { AppState } from 'react-native';
+import { createMMKV } from 'react-native-mmkv';
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const storage = createMMKV({ id: 'query' });
+
+onlineManager.setEventListener((setOnline) =>
+  NetInfo.addEventListener((state) => setOnline(state.isConnected !== false)),
+);
+
+focusManager.setEventListener((setFocused) => {
+  const subscription = AppState.addEventListener('change', (state) => setFocused(state === 'active'));
+  return () => subscription.remove();
+});
+
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { gcTime: WEEK_MS, staleTime: 30_000 } },
+});
+
+export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
+  persister: createSyncStoragePersister({
+    storage: {
+      getItem: (key) => storage.getString(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => {
+        storage.remove(key);
+      },
+    },
+    throttleTime: 1000,
+  }),
+  maxAge: WEEK_MS,
+  buster: 'phase-1',
+  dehydrateOptions: {
+    shouldDehydrateQuery: (query) => query.state.status === 'success' && query.queryKey[0] !== 'reader',
+  },
+};

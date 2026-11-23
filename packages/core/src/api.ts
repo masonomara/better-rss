@@ -1,4 +1,5 @@
 import type { Database } from './database.types.ts';
+import type { FeedHealth } from './schedule.ts';
 import type { FeedKind } from './types.ts';
 
 type Fn = Database['public']['Functions'];
@@ -21,6 +22,30 @@ export type SavedCard = ItemCard & { saved_at: string };
 
 export const asItemCards = (rows: Fn['get_timeline']['Returns']): ItemCard[] => rows;
 export const asSavedCards = (rows: Fn['get_saved']['Returns']): SavedCard[] => rows;
+
+export type ReaderItem = {
+  id: number;
+  url: string | null;
+  title: string;
+  author: string | null;
+  published_at: string | null;
+  content_html: string | null;
+  feed_title: string;
+};
+
+export const asReaderItem = (row: Fn['get_reader']['Returns'][number]): ReaderItem => row;
+
+export type FollowedFeed = {
+  id: string;
+  title: string;
+  section: string | null;
+  image_url: string | null;
+  kind: FeedKind;
+  health: FeedHealth;
+  followed_at: string;
+};
+
+export const asFollowedFeeds = (rows: Fn['get_follows']['Returns']): FollowedFeed[] => rows;
 
 export type FeedCard = {
   id: string;

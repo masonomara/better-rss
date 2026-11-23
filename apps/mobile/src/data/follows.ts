@@ -1,0 +1,45 @@
+import { asFollowedFeeds, type FeedCard, type FollowedFeed } from '@better-rss/core/api.ts';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { track } from '../lib/analytics.ts';
+import { supabase } from '../lib/supabase.ts';
+
+export type FollowVars = { feed: FeedCard; on: boolean; at: string };
+export type FollowContext = { previous: FollowedFeed[] | undefined };
+
+export const followsKey = ['library', 'follows'] as const;
+
+export async function fetchFollows(): Promise<FollowedFeed[]> {
+  const { data, error } = await supabase.rpc('get_follows');
+  if (error) throw error;
+  return asFollowedFeeds(data);
+}
+
+export async function setFollow({ feed, on, at }: FollowVars): Promise<void> {
+  const { error } = on
+    ? await supabase.from('follows').upsert({ feed_id: feed.id, created_at: at }, { onConflict: 'user_id,feed_id', ignoreDuplicates: true })
+    : await supabase.from('follows').delete().eq('feed_id', feed.id);
+  if (error) throw error;
+}
+
+const idsOf = (rows: FollowedFeed[]) => new Set(rows.map((row) => row.id));
+
+export function useFollows() {
+  return useQuery({ queryKey: followsKey, queryFn: fetchFollows });
+}
+
+export function useIsFollowing(feedId: string): boolean {
+  const { data } = useQuery({ queryKey: followsKey, queryFn: fetchFollows, select: idsOf });
+  return data?.has(feedId) ?? false;
+}
+
+export function useFollowToggle(feed: FeedCard) {
+  const mutation = useMutation<void, Error, FollowVars, FollowContext>({
+    mutationKey: ['follow'],
+    scope: { id: `follow:${feed.id}` },
+  });
+  return (on: boolean) => {
+    if (on) track('follow', { source: 'url' });
+    else track('unfollow', { source: 'library' });
+    mutation.mutate({ feed, on, at: new Date().toISOString() });
+  };
+}
