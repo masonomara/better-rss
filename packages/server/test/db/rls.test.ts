@@ -97,6 +97,7 @@ describe('function surface', () => {
     `select public.claim_fetch_jobs(1)`,
     `select public.complete_fetch_job(1)`,
     `select public.store_apple_refresh_token('${GUEST}', 't')`,
+    `select public.read_apple_refresh_token('${GUEST}')`,
   ];
 
   it.each(calls)('is service-role only: %s', async (sql) => {

@@ -128,31 +128,7 @@ You need a paid Apple Developer Program account ($99 a year). If you do not have
 
 ---
 
-## Step 7. Your V1 feed list (task P6)
-
-1. Open Cureader's Supabase project, then **SQL Editor**.
-2. Run `select url from feeds;` (if the table or column has another name, tell me and I'll adjust). 
-3. Click **Download CSV**.
-4. Save it as `/Users/masonomara/Documents/better-rss/packages/core/fixtures/v1-feeds.csv`.
-
-**Tell me:** "V1 list saved".
-**Why:** task P6, 4.1, 4.2. I will turn it into `feeds.txt`, re-snapshot, and review the new goldens. It replaces my stand-in list.
-
----
-
-## Step 8. Bot contact page (task P7)
-
-Every fetch sends `BetterRSS/0.1 (+https://betterrss.com/bot)`. Publishers look that URL up.
-
-1. Create a page at that address saying who runs it, what it does (fetches RSS feeds on behalf of readers), that it respects `robots.txt`-style requests, and a contact email.
-2. If you do not own `betterrss.com` yet, pick any URL you control and tell me.
-
-**Tell me:** the final URL (or "keep the placeholder").
-**Why:** task P7. I will change `USER_AGENT` in `packages/server/src/safe-fetch.ts` if it differs.
-
----
-
-## Step 9. Two decisions
+## Step 7. Two decisions
 
 Answer these in chat when you can; I proceeded with the defaults.
 
@@ -163,7 +139,7 @@ Answer these in chat when you can; I proceeded with the defaults.
 
 ## Order of operations once you finish
 
-Send me the "Tell me" messages from Steps 1 to 8. Then I will, in this order:
+Send me the "Tell me" messages from Steps 1 to 6. Then I will, in this order:
 
 1. Regenerate the migration and `database.types.ts` with the CLI, run the REST surface checks, and run `pnpm exit-test:supabase`. (Needs Step 1.)
 2. Push migrations, deploy the three functions and run spike A's benchmark matrix. (Step 3.)

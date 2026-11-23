@@ -23,6 +23,7 @@ grant execute on all functions in schema auth to anon, authenticated, service_ro
 
 create schema vault;
 create table vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, secret text not null);
+create view vault.decrypted_secrets as select id, name, secret as decrypted_secret from vault.secrets;
 create function vault.create_secret(secret text, name text default null, description text default '')
 returns uuid language sql as
   $$ insert into vault.secrets (name, secret) values (name, secret) returning id $$;

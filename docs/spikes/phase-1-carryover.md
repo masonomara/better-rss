@@ -33,4 +33,3 @@ From the Phase 0 build. Items marked "blocked" were not finished because they ne
 - Spike A on the hosted project: bundle by import map, real CPU and memory, Reddit and YouTube egress, the three feeds over 10 MB.
 - Spike B on Edge: one page per invocation.
 - Confirm `scripts/env.sh` writes `.env` with the installed CLI.
-- Real V1 feed export to replace the stand-in `packages/core/fixtures/feeds.txt`.

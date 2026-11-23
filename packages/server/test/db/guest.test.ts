@@ -117,4 +117,14 @@ describe('store_apple_refresh_token', () => {
     const rows = await db.query<{ secret: string }>('select secret from vault.secrets');
     expect(rows.rows).toEqual([{ secret: 'two' }]);
   });
+
+  it('reads the stored secret back, or null', async () => {
+    await as(db, { role: 'service_role' }, async () => {
+      await db.query(`select public.store_apple_refresh_token($1, 'one')`, [ACCOUNT]);
+      const hit = await db.query<{ t: string | null }>(`select public.read_apple_refresh_token($1) as t`, [ACCOUNT]);
+      const miss = await db.query<{ t: string | null }>(`select public.read_apple_refresh_token($1) as t`, [GUEST]);
+      expect(hit.rows[0]?.t).toBe('one');
+      expect(miss.rows[0]?.t).toBeNull();
+    });
+  });
 });
