@@ -33,7 +33,7 @@ Still to configure by hand once credentials exist: the Google reversed-client-ID
 |---|---|---|---|
 | 1 | Launch, `ensureGuest()`, follow 2 feeds | `is_anonymous = true`, 2 follows | **pass.** Guest `5a20929e…`, `anonymous=true`, 2 follows |
 | 2 | Guest links a new Apple ID | same user id, `is_anonymous = false` after refresh, follows intact | **pass.** Same id `5a20929e…`, `anonymous=false`, 2 follows intact. First attempts failed with "Provider is not enabled" until the hosted dashboard toggle was on |
-| 3 | Guest links a new Google account | as 2 | **pass, with a caveat.** Linked to the same id. The account was already non-anonymous (Apple linked first), so a pure guest-to-Google link is untested. Needed **Skip nonce checks** on: the iOS SDK puts a nonce in the ID token that the app cannot pass to Supabase |
+| 3 | Guest links a new Google account | as 2 | **pass.** Linked to the same id on a fresh guest (`5a5528c9…`, `anonymous=false` after) and, earlier, on an account that already had Apple. Needed **Skip nonce checks** on: the iOS SDK puts a nonce in the ID token that the app cannot pass to Supabase |
 | 4 | Guest links an Apple ID already on an account | link fails with "identity already linked", then sign-in + `merge_guest` moves follows and removes the guest | **pass.** Link failed with `AuthApiError: Identity is already linked to another user`. Sign-in landed on the existing account and `merge_guest` returned `moved: 0` because the account already followed the same 2 feeds (the test button always picks the first two). Database check: guest deleted, 1 user left, account still at 2 follows. Moving follows is covered by `guest.test.ts` |
 | 5 | Same for Google | as 4 | **pass.** Same error text and outcome as row 4 |
 | 6 | Guest links email, verifies, sets a password | same user id | not run |
@@ -48,4 +48,3 @@ Still to configure by hand once credentials exist: the Google reversed-client-ID
 
 The client branches on the "Identity is already linked to another user" auth error message; the error `code` was not captured. Capture it when Phase 2 builds the real flow.
 
-Open: a fresh guest linking straight to Google (row 3 ran on an account that already had Apple). It uses the same `linkIdentity` code path as Apple, which is proven.
