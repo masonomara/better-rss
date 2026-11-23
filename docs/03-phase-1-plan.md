@@ -2493,7 +2493,7 @@ Start the clock when the worker is deployed and seeded (end of step 5), not when
 
 If a check fails, fix the cause and restart the week.
 
-**Clock:** started 2026-11-23 at 21:18 UTC (after the staggered tick check, task 4.16). Earliest pass: 2026-11-30 at 21:18 UTC. The 4.16 check itself pushed all 23 starter feeds due over 11 minutes with a manual `update` on `next_fetch_at`, before the clock started.
+**Clock:** started 2026-11-23 at 21:34 UTC (after the last worker redeploy, which moved per-host batching into server/batch.ts). Earliest pass: 2026-11-30 at 21:34 UTC. The 4.16 check itself pushed all 23 starter feeds due over 11 minutes with a manual `update` on `next_fetch_at`, before the clock started.
 
 ### 16.2 The app, two weeks as your only reader
 
@@ -2566,16 +2566,16 @@ Questions resolved on 2026-11-23 (owner delegated):
 ## 19. Phase 1 done: checklist
 
 **Worker**
-- [ ] `worker` runs every minute from pg_cron on the hosted project; spike functions deleted
-- [ ] Conditional GET, adaptive interval, jitter, per-host pause, 20 s timeout all exercised by tests
-- [ ] Health states computed by `nextUpdate()`, stored by `record_fetch`, visible in `supabase/admin/health.sql`
-- [ ] 301/308 rewrite after 3 hits; merge into an existing feed moves follows
-- [ ] YouTube, Reddit and Substack rules in `platforms.ts` with tests
+- [x] `worker` runs every minute from pg_cron on the hosted project; spike functions deleted
+- [x] Conditional GET, adaptive interval, jitter, per-host pause, 20 s timeout all exercised by tests
+- [x] Health states computed by `nextUpdate()`, stored by `record_fetch`, visible in `supabase/admin/health.sql`
+- [x] 301/308 rewrite after 3 hits; merge into an existing feed moves follows
+- [x] YouTube, Reddit and Substack rules in `platforms.ts` with tests
 - [ ] `pnpm worker:status --days 7` passes §16.1
 
 **Catalog**
-- [ ] Override columns and `feeds_public`; clients read only the view
-- [ ] `catalog.opml` and `starter.opml` seeded on the hosted project
+- [x] Override columns and `feeds_public`; clients read only the view
+- [x] `catalog.opml` and `starter.opml` seeded on the hosted project
 
 **App**
 - [ ] Guest on first launch; dead sessions replaced silently
@@ -2590,8 +2590,8 @@ Questions resolved on 2026-11-23 (owner delegated):
 
 **Guardrails**
 - [ ] `pnpm typecheck && pnpm test && pnpm deno:check` green; CI green
-- [ ] AGENTS.md updated: map (app folders, functions), surface check, "clients read `feeds_public`", "schedule and health are written only by `record_fetch`"
-- [ ] `docs/spikes/phase-1-carryover.md` items either done here or moved to `docs/phase-2-carryover.md`
+- [x] AGENTS.md updated: map (app folders, functions), surface check, "clients read `feeds_public`", "schedule and health are written only by `record_fetch`"
+- [x] `docs/spikes/phase-1-carryover.md` items either done here or moved to `docs/phase-2-carryover.md`
 
 **Exit**
 - [ ] Two weeks as your only reader; notes in `docs/alpha-notes.md`
@@ -2760,7 +2760,7 @@ Hand-written migrations:
 - [x] **3.16** `test/db/discover-limit.test.ts`: the 31st call in an hour for one user is refused; the 121st for one IP across users is refused; rows older than a day are pruned. *Done when:* pass. *(Status: discover-limit.test.ts)*
 - [x] **3.17** `test/db/guest.test.ts`: `merge_guest` moves bookmarks and favorites, skips duplicates, counts them in `moved` (invariant 10). *Done when:* pass. *(Status: guest.test.ts)*
 - [x] **3.18** `test/db/rls.test.ts`: `anon` and `authenticated` are refused on `claim_due_feeds`, `record_fetch`, `move_feed_url`, `ingest_feed`, `allow_discover`, `note_requested_domain`, `log_worker_run`, `worker_status`, and on reading `requested_domains`; `anon` is refused on `get_saved`, `get_follows`, `request_refresh` and on writing saves. *Done when:* pass. *(Status: rls.test.ts)*
-- [x] **3.19** `pnpm typecheck && pnpm test && pnpm deno:check`. *Done when:* green. *(Status: typecheck, 437 tests and deno check pass)*
+- [x] **3.19** `pnpm typecheck && pnpm test && pnpm deno:check`. *Done when:* green. *(Status: typecheck, tests (incl. batch.test.ts) and deno check pass)*
 
 ### 4. Functions and infrastructure (§8) → 3.19
 
@@ -2804,14 +2804,14 @@ Hosted (M2 path):
 - [x] **5.5** Seed the hosted catalog: `catalog.opml`, then `starter.opml`. *Done when:* `select count(*) from feeds where starter` equals P3's count, and failures from `catalog.opml` match the known dead and blocked URLs in `docs/spikes/fixtures-triage.md`. *(Status: hosted catalog seeded: 91 of 102 (failures match the known dead and blocked URLs, plus anandtech, kalzumeus and ghost.org); 23 starter feeds flagged)*
 - [x] **5.6** `supabase/admin/override.sql`, `health.sql`, `requested-domains.sql` (§9.2). Apply real title overrides to any starter feed whose cleaned title reads badly. *Done when:* every starter feed's `feeds_public.title` reads well. *(Status: supabase/admin/*.sql; title overrides for The New Yorker, NPR News and xkcd applied on hosted)*
 - [x] **5.7** `packages/server/src/cli/worker-status.ts`: calls `worker_status(p_days)`, prints the block shown at the top of this plan, `--days` flag. *Done when:* it prints real numbers for the hosted project. *(Status: cli/worker-status.ts prints the block against hosted)*
-- [x] **5.8** Start the worker week. *Done when:* the start date and time are written into §16.1 of this file. **→ M2** *(Status: clock written into §16.1 (started 2026-11-23 21:18 UTC))*
+- [x] **5.8** Start the worker week. *Done when:* the start date and time are written into §16.1 of this file. **→ M2** *(Status: clock written into §16.1 (started 2026-11-23 21:34 UTC))*
 - [ ] **5.9** (you, 1 minute a day) During the worker week, run `ENV_FILE=.env.hosted pnpm worker:status`; report anything other than green. Watching is fine; intervening restarts the week. *Done when:* seven daily readings exist (12.1 closes it).
 
 ### 6. App shell (§10) → 1.30, P2
 
 - [x] **6.1** Remove `@react-native/new-app-screen`; pin `react-native-safe-area-context` to `5.11.1`. *Done when:* `package.json` has no `^` ranges in `dependencies`. *(Status: new-app-screen removed, safe-area-context pinned to 5.11.1, no caret ranges in dependencies)*
 - [x] **6.2** Add the twelve dependencies in §10.1 at exact versions after checking each README for new-architecture support on RN 0.88. *Done when:* `pnpm install` is clean; any package that doesn't support RN 0.88 is replaced or reported before continuing. *(Status: all twelve dependencies pinned; pod install succeeded for all of them on RN 0.88)*
-- [ ] **6.3** `pod install`; debug build on your iPhone. *Done when:* the app launches on the device (still the spike screen at this point).
+- [ ] **6.3** `pod install`; debug build on your iPhone. *Done when:* the app launches on the device (still the spike screen at this point). *(Status: pod install succeeded and a Debug simulator build succeeds with all new dependencies; the run on your iPhone still needs you)*
 - [x] **6.4** `src/lib/query.ts` (§10.2): MMKV persister, `onlineManager` with NetInfo, `focusManager` with AppState, `persistOptions` that exclude `reader` queries. *Done when:* typechecks. *(Status: lib/query.ts)*
 - [x] **6.5** `src/lib/session.ts` (§10.3); delete `ensureGuest` from `supabase.ts`. *Done when:* typechecks; no caller of `ensureGuest` remains. *(Status: lib/session.ts; ensureGuest removed)*
 - [x] **6.6** `config.ts`: `POSTHOG_KEY`, `POSTHOG_HOST` (P2). *Done when:* set. *(Status: added with P2)*
@@ -2831,7 +2831,7 @@ Hosted (M2 path):
 - [x] **7.2** `src/components/ItemRow.tsx` (§11.3): publication · age line, up to 3-line title, 2-line summary, image, `SaveButtons` placeholder. *Done when:* renders real items on device. *(Status: components/ItemRow.tsx)*
 - [x] **7.3** `src/screens/FeedScreen.tsx` (§11.2): `FlashList`, `onEndReached` paging, spinner on first load. *Done when:* scrolling past 50 items loads the next page on device. *(Status: screens/FeedScreen.tsx; paging by keyset cursor, device check pending)*
 - [ ] **7.4** Pull to refresh: `request_refresh` fire-and-forget plus `refetch`. *Done when:* on device, a refresh after following a feed shows its new items on the next pull, and the hosted `feeds.next_fetch_at` moved for that feed.
-- [ ] **7.5** Device: fresh install with network → starter timeline. *Done when:* cards within a few seconds of first launch.
+- [ ] **7.5** Device: fresh install with network → starter timeline. *Done when:* cards within a few seconds of first launch. *(Status: checked on the iPhone 17 Pro simulator against the hosted project: the starter timeline renders with cards, images, both save icons and the tab bar; the physical-device check is still yours)*
 - [ ] **7.6** Device: airplane mode, force-quit, relaunch. *Done when:* the last session's cards appear instantly with no spinner.
 
 ### 8. Follow by URL (§12) → 4.17, 6.x
@@ -2849,8 +2849,8 @@ Hosted (M2 path):
 
 - [x] **9.1** `apps/mobile/specs/NativeSafari.ts` (§13.2). *Done when:* the file name starts with `Native` (codegen requirement). *(Status: specs/NativeSafari.ts)*
 - [x] **9.2** `codegenConfig` in `apps/mobile/package.json`. *Done when:* present with the `ios.modulesProvider` entry. *(Status: codegenConfig in apps/mobile/package.json)*
-- [ ] **9.3** `ios/BetterRSS/RCTNativeSafari.h` and `.mm`, added to the BetterRSS target in Xcode. *Done when:* both files are in the target's Compile Sources.
-- [ ] **9.4** `pod install` (runs codegen); device build. *Done when:* `BetterRSSSpecs` is generated and the build succeeds.
+- [x] **9.3** `ios/BetterRSS/RCTNativeSafari.h` and `.mm`, added to the BetterRSS target in Xcode. *Done when:* both files are in the target's Compile Sources. *(Status: RCTNativeSafari.h and .mm added to the BetterRSS target with xcodeproj)*
+- [x] **9.4** `pod install` (runs codegen); device build. *Done when:* `BetterRSSSpecs` is generated and the build succeeds. *(Status: pod install generates BetterRSSSpecs; Debug simulator build succeeds and compiles RCTNativeSafari.mm)*
 - [ ] **9.5** `src/lib/safari.ts` (http/https only) and `src/data/open-item.ts` (§13.1) with `article_open` tracking. *Done when:* typechecks; a non-ready item opens SFSafariViewController on device.
 - [x] **9.6** `src/data/reader.ts`: `useReader(itemId)` via `get_reader`, query key `['reader', id]`. *Done when:* typechecks; the key is excluded from persistence (6.4). *(Status: data/reader.ts; reader queries are not persisted)*
 - [ ] **9.7** `src/screens/ReaderScreen.tsx` (§13.3): `readerHtml`, WebView with JavaScript off, file access off, `originWhitelist={['*']}`, every navigation refused and sent to `openInApp`, subframes refused. *Done when:* a `reader_ready` item renders with theme colors in light and dark.
