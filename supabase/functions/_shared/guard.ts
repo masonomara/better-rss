@@ -1,4 +1,3 @@
-export function hasSpikeKey(req: Request, secret: string | undefined): boolean {
-  const sent = req.headers.get('x-spike-key');
-  return Boolean(secret) && sent === secret;
+export function hasSecret(req: Request, header: string, secret: string | undefined): boolean {
+  return Boolean(secret) && req.headers.get(header) === secret;
 }

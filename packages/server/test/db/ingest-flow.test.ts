@@ -23,21 +23,23 @@ describe('ingestUrl against the real schema', () => {
     };
 
     const first = await ingestUrl('blog.test', { store, fetcher: fixtureFetcher(routes), now });
-    expect(first).toMatchObject({ result: 'discovered', title: 'New York Times', inserted: 2 });
+    expect(first).toMatchObject({ result: 'discovered', inputKind: 'page', inserted: 2 });
 
     const second = await ingestUrl('https://blog.test/?utm_source=x', { store, fetcher: fixtureFetcher(routes), now });
-    expect(second).toMatchObject({ result: 'found', inserted: 0, total: 2 });
+    expect(second).toMatchObject({ result: 'found', inserted: 0 });
 
+    const later = () => new Date(Date.now() + 3600_000);
     const revalidated = fixtureFetcher(routes);
-    const third = await ingestUrl('https://blog.test/feed/', { store, fetcher: revalidated, now });
-    expect(third).toMatchObject({ result: 'found', inserted: 0, total: 2 });
+    const third = await ingestUrl('https://blog.test/feed/', { store, fetcher: revalidated, now: later });
+    expect(third).toMatchObject({ result: 'found', inserted: 0 });
     expect(revalidated.validators[0]).toMatchObject({ etag: '"v1"' });
 
-    const rows = await db.query<{ title: string; section: string; items: number; status: number }>(
+    const rows = await db.query<{ title: string; section: string; items: number; status: number; next: string }>(
       `select f.title, f.section, (select count(*)::int from public.items i where i.feed_id = f.id) as items,
-              f.last_status as status from public.feeds f`,
+              f.last_status as status, f.next_fetch_at::text as next from public.feeds f`,
     );
-    expect(rows.rows).toEqual([{ title: 'New York Times', section: 'Most Popular', items: 2, status: 304 }]);
+    expect(rows.rows).toHaveLength(1);
+    expect(rows.rows[0]).toMatchObject({ title: 'New York Times', section: 'Most Popular', items: 2, status: 304 });
   });
 
   it('stores every hand-written case without violating a constraint', async () => {

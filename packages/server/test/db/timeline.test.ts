@@ -1,0 +1,167 @@
+import type { PGlite } from '@electric-sql/pglite';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { as, createDb, resetData, type Actor } from './harness.ts';
+
+const GUEST = '11111111-1111-1111-1111-111111111111';
+const OTHER = '22222222-2222-2222-2222-222222222222';
+const feedId = (n: number) => `00000000-0000-0000-0000-00000000000${n}`;
+
+const guest: Actor = { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } };
+const other: Actor = { role: 'authenticated', claims: { sub: OTHER, is_anonymous: true } };
+
+type Row = { id: number; feed_id: string; sort_at: string; feed_title: string };
+
+let db: PGlite;
+
+const timeline = (actor: Actor, before?: Row, limit = 50) =>
+  as(db, actor, () =>
+    db.query<Row>('select id, feed_id, sort_at::text, feed_title from public.get_timeline($1, $2, $3)', [
+      before?.sort_at ?? null,
+      before?.id ?? null,
+      limit,
+    ]),
+  );
+
+const addItems = async (feed: number, count: number, startHour = 0) => {
+  for (let i = 0; i < count; i++) {
+    const at = `2026-11-20T${String(startHour + i).padStart(2, '0')}:00:00Z`;
+    await db.query(
+      `insert into public.items (feed_id, item_key, title, first_seen_at, sort_at) values ($1, $2, $3, $4, $4)`,
+      [feedId(feed), `f${feed}-${i}`, `Item ${feed}-${i}`, at],
+    );
+  }
+};
+
+beforeAll(async () => {
+  db = await createDb();
+});
+
+beforeEach(async () => {
+  await resetData(db);
+  await db.exec(`
+    insert into auth.users (id, is_anonymous) values ('${GUEST}', true), ('${OTHER}', true);
+    insert into public.feeds (id, url, title, starter) values
+      ('${feedId(1)}', 'https://one.test/feed', 'One', true),
+      ('${feedId(2)}', 'https://two.test/feed', 'Two', true),
+      ('${feedId(3)}', 'https://three.test/feed', 'Three', false),
+      ('${feedId(4)}', 'https://four.test/feed', 'Four', false),
+      ('${feedId(5)}', 'https://five.test/feed', 'Five', false);
+  `);
+});
+
+const follow = (user: string, ...feeds: number[]) =>
+  db.exec(feeds.map((n) => `insert into public.follows (user_id, feed_id) values ('${user}', '${feedId(n)}');`).join('\n'));
+
+describe('get_timeline order', () => {
+  it('sorts by sort_at then id, newest first, across feeds', async () => {
+    await follow(GUEST, 3, 4, 5);
+    await addItems(3, 3, 0);
+    await addItems(4, 3, 1);
+    const result = await timeline(guest);
+    const keys = result.rows.map((row) => [row.sort_at, row.id]);
+    const sorted = [...keys].sort((a, b) => String(b[0]).localeCompare(String(a[0])) || Number(b[1]) - Number(a[1]));
+    expect(keys).toEqual(sorted);
+    expect(result.rows).toHaveLength(6);
+  });
+
+  it('breaks sort_at ties by id descending', async () => {
+    await follow(GUEST, 3, 4, 5);
+    await db.exec(`
+      insert into public.items (feed_id, item_key, first_seen_at, sort_at) values
+        ('${feedId(3)}', 'a', '2026-11-20T10:00:00Z', '2026-11-20T10:00:00Z'),
+        ('${feedId(4)}', 'b', '2026-11-20T10:00:00Z', '2026-11-20T10:00:00Z'),
+        ('${feedId(5)}', 'c', '2026-11-20T10:00:00Z', '2026-11-20T10:00:00Z');
+    `);
+    const ids = (await timeline(guest)).rows.map((row) => row.id);
+    expect(ids).toEqual([...ids].sort((a, b) => b - a));
+  });
+
+  it('pages with a keyset cursor and yields every item exactly once', async () => {
+    await follow(GUEST, 3, 4, 5);
+    await addItems(3, 7, 0);
+    await addItems(4, 7, 2);
+    await db.exec(`
+      insert into public.items (feed_id, item_key, first_seen_at, sort_at)
+      select '${feedId(5)}', 'tie-' || n, '2026-11-20T12:00:00Z', '2026-11-20T12:00:00Z' from generate_series(1, 5) n;
+    `);
+    const seen: number[] = [];
+    let cursor: Row | undefined;
+    for (let page = 0; page < 20; page++) {
+      const rows = (await timeline(guest, cursor, 4)).rows;
+      if (rows.length === 0) break;
+      seen.push(...rows.map((row) => row.id));
+      cursor = rows.at(-1);
+    }
+    expect(seen).toHaveLength(19);
+    expect(new Set(seen).size).toBe(19);
+  });
+
+  it('caps a page at 100 rows', async () => {
+    await follow(GUEST, 3);
+    await db.exec(`
+      insert into public.items (feed_id, item_key, first_seen_at, sort_at)
+      select '${feedId(3)}', 'k' || n, now(), now() - make_interval(secs => n) from generate_series(1, 130) n;
+    `);
+    expect((await timeline(guest, undefined, 1000)).rows).toHaveLength(100);
+  });
+});
+
+describe('get_timeline sources', () => {
+  beforeEach(async () => {
+    await addItems(1, 2, 0);
+    await addItems(2, 2, 3);
+    await addItems(3, 2, 6);
+    await addItems(4, 2, 9);
+    await addItems(5, 2, 12);
+  });
+
+  const feeds = async (actor: Actor) => [...new Set((await timeline(actor)).rows.map((row) => row.feed_id))].sort();
+
+  it('shows starter feeds to anon', async () => {
+    expect(await feeds({ role: 'anon' })).toEqual([feedId(1), feedId(2)]);
+  });
+
+  it('shows followed plus starter feeds under three follows', async () => {
+    await follow(GUEST, 3);
+    expect(await feeds(guest)).toEqual([feedId(1), feedId(2), feedId(3)]);
+  });
+
+  it('drops the starter feeds at three follows', async () => {
+    await follow(GUEST, 3, 4, 5);
+    expect(await feeds(guest)).toEqual([feedId(3), feedId(4), feedId(5)]);
+  });
+
+  it('never shows another user their follows', async () => {
+    await follow(GUEST, 3, 4, 5);
+    expect(await feeds(other)).toEqual([feedId(1), feedId(2)]);
+  });
+
+  it('excludes a merged starter feed', async () => {
+    await db.exec(`update public.feeds set merged_into = '${feedId(2)}' where id = '${feedId(1)}'`);
+    expect(await feeds({ role: 'anon' })).toEqual([feedId(2)]);
+  });
+
+  it('uses the override title through feeds_public', async () => {
+    await db.exec(`update public.feeds set title_override = 'Renamed' where id = '${feedId(1)}'`);
+    const titles = (await timeline({ role: 'anon' })).rows.filter((row) => row.feed_id === feedId(1)).map((row) => row.feed_title);
+    expect(new Set(titles)).toEqual(new Set(['Renamed']));
+  });
+});
+
+describe('get_follows and get_reader', () => {
+  it('lists follows A to Z with overrides', async () => {
+    await follow(GUEST, 4, 3);
+    await db.exec(`update public.feeds set title_override = 'Aardvark' where id = '${feedId(4)}'`);
+    const rows = await as(db, guest, () => db.query<{ title: string }>('select title from public.get_follows()'));
+    expect(rows.rows.map((row) => row.title)).toEqual(['Aardvark', 'Three']);
+  });
+
+  it('returns one item for the reader, readable by anon', async () => {
+    await db.exec(`insert into public.items (feed_id, item_key, title, content_html, first_seen_at, sort_at) values ('${feedId(3)}', 'x', 'T', '<p>hi</p>', now(), now())`);
+    const id = (await db.query<{ id: number }>('select id from public.items')).rows[0]?.id;
+    const rows = await as(db, { role: 'anon' }, () =>
+      db.query<{ content_html: string; feed_title: string }>('select content_html, feed_title from public.get_reader($1)', [id]),
+    );
+    expect(rows.rows).toEqual([{ content_html: '<p>hi</p>', feed_title: 'Three' }]);
+  });
+});

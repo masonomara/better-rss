@@ -22,9 +22,10 @@ const outcome = await ingestUrl(input, { store: supabaseStore(db) });
 switch (outcome.result) {
   case 'found':
   case 'discovered': {
-    const { fetchMs, parseMs, dbMs } = outcome.timings;
-    console.log(`✔ ${outcome.result.padEnd(10)} ${outcome.title}  ${outcome.feedUrl}`);
-    console.log(`  ${outcome.inserted} new · ${outcome.total} total   (fetch ${Math.round(fetchMs)}ms, parse ${Math.round(parseMs)}ms, db ${Math.round(dbMs)}ms)`);
+    const { data: feed } = await db.from('feeds_public').select('title, url').eq('id', outcome.feedId).single();
+    const { count } = await db.from('items').select('*', { count: 'exact', head: true }).eq('feed_id', outcome.feedId);
+    console.log(`✔ ${outcome.result.padEnd(10)} ${feed?.title ?? outcome.feedId}  ${feed?.url ?? ''}`);
+    console.log(`  ${outcome.inserted} new · ${count ?? 0} total`);
     break;
   }
   case 'no_feed':

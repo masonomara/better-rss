@@ -8,6 +8,7 @@ export type Route = {
   etag?: string;
   lastModified?: string;
   error?: FetchError;
+  canonical?: string;
 };
 
 export const fixture = (path: string): Uint8Array =>
@@ -32,7 +33,7 @@ export function fixtureFetcher(routes: Record<string, Route>): FixtureFetcher {
     const result: FetchResult = {
       status: matches ? 304 : (route.status ?? 200),
       url,
-      canonicalUrl: url,
+      canonicalUrl: route.canonical ?? url,
       visited: [url],
       headers,
       bytes: matches ? new Uint8Array() : body,

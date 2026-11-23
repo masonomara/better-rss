@@ -1,15 +1,26 @@
 import type { Database, Json } from '@better-rss/core/database.types.ts';
 import type { FeedRow, ItemRow } from '@better-rss/core/types.ts';
+import type { FeedUpdate } from '@better-rss/core/schedule.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { asObject } from './json.ts';
 
-export type KnownFeed = {
+export type DueFeed = {
   id: string;
   url: string;
   etag: string | null;
   last_modified: string | null;
   content_hash: string | null;
+  last_fetched_at: string | null;
+  fetch_interval_s: number;
+  consecutive_errors: number;
+  gone_since: string | null;
+  fetch_ms_avg: number | null;
+  redirect_url: string | null;
+  redirect_hits: number;
+  followers: number;
 };
+
+export const asDueFeeds = (rows: Database['public']['Functions']['claim_due_feeds']['Returns']): DueFeed[] => rows;
 
 export type SavedFeed = FeedRow & {
   etag: string | null;
@@ -19,9 +30,10 @@ export type SavedFeed = FeedRow & {
 };
 
 export type FeedStore = {
-  find(url: string): Promise<KnownFeed | null>;
-  save(feed: SavedFeed, items: ItemRow[], aliases: string[]): Promise<{ feedId: string; inserted: number }>;
-  touch(feedId: string, status: number): Promise<{ title: string; url: string; total: number }>;
+  find(url: string): Promise<DueFeed | null>;
+  save(feed: SavedFeed, items: ItemRow[], aliases: string[], feedId?: string): Promise<{ feedId: string; inserted: number }>;
+  record(feedId: string, update: FeedUpdate): Promise<void>;
+  moveUrl(feedId: string, url: string): Promise<string>;
 };
 
 type Outcome = { feed_id: string; inserted: number };
@@ -33,23 +45,34 @@ function toOutcome(value: Json): Outcome | null {
   return typeof feedId === 'string' && typeof inserted === 'number' ? { feed_id: feedId, inserted } : null;
 }
 
+const failure = (error: { message: string; code: string }) => new Error(`${error.message} (${error.code})`);
+
 export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
   return {
     async find(url) {
       const { data, error } = await db.rpc('find_feed', { p_url: url }).maybeSingle();
-      if (error) throw new Error(`${error.message} (${error.code})`);
+      if (error) throw failure(error);
       return data;
     },
-    async save(feed, items, aliases) {
-      const { data, error } = await db.rpc('ingest_feed', { p_feed: feed, p_items: items, p_aliases: aliases });
-      if (error) throw new Error(`${error.message} (${error.code})`);
+    async save(feed, items, aliases, feedId) {
+      const { data, error } = await db.rpc('ingest_feed', {
+        p_feed: feed,
+        p_items: items,
+        p_aliases: aliases,
+        p_feed_id: feedId,
+      });
+      if (error) throw failure(error);
       const outcome = toOutcome(data);
       if (!outcome) throw new Error('ingest_feed returned an unexpected payload');
       return { feedId: outcome.feed_id, inserted: outcome.inserted };
     },
-    async touch(feedId, status) {
-      const { data, error } = await db.rpc('touch_feed', { p_feed_id: feedId, p_status: status }).single();
-      if (error) throw new Error(`${error.message} (${error.code})`);
+    async record(feedId, update) {
+      const { error } = await db.rpc('record_fetch', { p_feed_id: feedId, p_update: update });
+      if (error) throw failure(error);
+    },
+    async moveUrl(feedId, url) {
+      const { data, error } = await db.rpc('move_feed_url', { p_feed_id: feedId, p_new_url: url });
+      if (error) throw failure(error);
       return data;
     },
   };

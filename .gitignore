@@ -9,3 +9,5 @@ supabase/.branches/
 .env.hosted
 *.p8
 *.pem
+*.tsbuildinfo
+supabase/functions/.env

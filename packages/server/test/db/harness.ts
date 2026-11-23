@@ -39,6 +39,13 @@ create table pgmq.messages (
   message jsonb not null
 );
 create function pgmq.create(queue_name text) returns void language sql as $$ select $$;
+create function pgmq.drop_queue(queue_name text) returns boolean language sql as $$ select true $$;
+
+create schema cron;
+create function cron.schedule(job_name text, schedule text, command text) returns bigint language sql as $$ select 1::bigint $$;
+create schema net;
+create function net.http_post(url text, headers jsonb default '{}', body jsonb default '{}', timeout_milliseconds int default 1000)
+returns bigint language sql as $$ select 1::bigint $$;
 create function pgmq.send(queue_name text, msg jsonb) returns bigint language sql as
   $$ insert into pgmq.messages (queue, message) values (queue_name, msg) returning msg_id $$;
 create function pgmq.read(queue_name text, vt int, qty int) returns setof pgmq.message_record language sql as $$
@@ -67,7 +74,7 @@ export async function createDb(): Promise<PGlite> {
   const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql')).sort();
   for (const file of files) {
     const sql = readFileSync(new URL(file, MIGRATIONS), 'utf8').replace(
-      /create extension if not exists pgmq;/g,
+      /create extension if not exists (pgmq|pg_cron|pg_net);/g,
       '',
     );
     await db.exec(sql);
@@ -77,8 +84,9 @@ export async function createDb(): Promise<PGlite> {
 
 export async function resetData(db: PGlite): Promise<void> {
   await db.exec(`
-    truncate public.feeds, public.feed_aliases, public.items, public.follows, private.merge_tokens,
-      vault.secrets, pgmq.messages restart identity cascade;
+    truncate public.feeds, public.feed_aliases, public.items, public.follows, public.bookmarks,
+      public.favorites, public.requested_domains, private.merge_tokens, private.refresh_requests,
+      private.discover_log, private.worker_runs, vault.secrets, pgmq.messages restart identity cascade;
     delete from auth.users;
   `);
 }
