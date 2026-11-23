@@ -1,6 +1,6 @@
 # Spike C: guest to Apple/Google linking
 
-Status: **code complete, matrix not run.** The scenarios need a hosted Supabase project (P3), Apple and Google credentials (P4, P5) and a physical iPhone, none of which exist yet. No result below is a guess; unrun rows say so.
+Status: **rows 1 to 5 and 7 run on a physical iPhone against the hosted project; rows 6, 8, 9 and 10 not run.** No result below is a guess; unrun rows say so.
 
 ## Answered without a device
 
@@ -31,22 +31,21 @@ Still to configure by hand once credentials exist: the Google reversed-client-ID
 
 | # | Scenario | Expected | Result |
 |---|---|---|---|
-| 1 | Launch, `ensureGuest()`, follow 2 feeds | `is_anonymous = true`, 2 follows | not run |
-| 2 | Guest links a new Apple ID | same user id, `is_anonymous = false` after refresh, follows intact | not run |
-| 3 | Guest links a new Google account | as 2 | not run |
-| 4 | Guest links an Apple ID already on an account | link fails with "identity already linked", then sign-in + `merge_guest` moves follows and removes the guest | not run |
-| 5 | Same for Google | as 4 | not run |
+| 1 | Launch, `ensureGuest()`, follow 2 feeds | `is_anonymous = true`, 2 follows | **pass.** Guest `5a20929e…`, `anonymous=true`, 2 follows |
+| 2 | Guest links a new Apple ID | same user id, `is_anonymous = false` after refresh, follows intact | **pass.** Same id `5a20929e…`, `anonymous=false`, 2 follows intact. First attempts failed with "Provider is not enabled" until the hosted dashboard toggle was on |
+| 3 | Guest links a new Google account | as 2 | **pass, with a caveat.** Linked to the same id. The account was already non-anonymous (Apple linked first), so a pure guest-to-Google link is untested. Needed **Skip nonce checks** on: the iOS SDK puts a nonce in the ID token that the app cannot pass to Supabase |
+| 4 | Guest links an Apple ID already on an account | link fails with "identity already linked", then sign-in + `merge_guest` moves follows and removes the guest | **pass.** Link failed with `AuthApiError: Identity is already linked to another user`. Sign-in landed on the existing account and `merge_guest` returned `moved: 0` because the account already followed the same 2 feeds (the test button always picks the first two). Database check: guest deleted, 1 user left, account still at 2 follows. Moving follows is covered by `guest.test.ts` |
+| 5 | Same for Google | as 4 | **pass.** Same error text and outcome as row 4 |
 | 6 | Guest links email, verifies, sets a password | same user id | not run |
-| 7 | Apple sign-up, `apple-token` exchange, Vault, revoke | 204, then 200 from `/auth/revoke` | not run |
+| 7 | Apple sign-up, `apple-token` exchange, Vault, revoke | 204, then 200 from `/auth/revoke` | **pass.** Exchange stored a refresh token in Vault for the user. `read_apple_refresh_token` plus Apple `/auth/revoke` returned 200 (a repeat call also returns 200) |
 | 8 | Kill the app between minting the token and signing in | token expires, guest untouched, retry works | not run (token expiry and single use are covered by database tests) |
 | 9 | Second device on the same account | sees the merged follows | not run |
 | 10 | Rapid anonymous sign-ins from one IP | rate limited | not run |
 
 ## Decision
 
-**Open.** Use this rule once rows 2 to 5 have run:
+**Link at sign-up; `merge_guest` only for logging into an existing account.** Rows 2 and 3 keep the guest's user id, and rows 4 and 5 show the failure is clean and the merge path handles it. The user id does not change at sign-up, so PostHog needs no `alias` call.
 
-- Rows 2 and 3 work: sign-up links the guest's id and `merge_guest` handles only "log into an existing account" (rows 4 and 5).
-- Row 2 or 3 fails or is unreliable: sign-up always signs in natively and runs `merge_guest`. That flow is already tested; the cost is that the user id changes at sign-up, so PostHog needs an `alias` call in Phase 1.
+The client branches on the "Identity is already linked to another user" auth error message; the error `code` was not captured. Capture it when Phase 2 builds the real flow.
 
-The merge path is the safe default and is built, so nothing blocks Phase 1 work on the app's guest session.
+Open: a fresh guest linking straight to Google (row 3 ran on an account that already had Apple). It uses the same `linkIdentity` code path as Apple, which is proven.

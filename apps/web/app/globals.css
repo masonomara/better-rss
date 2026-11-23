@@ -1,0 +1,19 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 34rem;
+  padding: 4rem 1.5rem;
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1.5rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}

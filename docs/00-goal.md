@@ -229,7 +229,7 @@ Guests are real users. A guest is an anonymous Supabase user with an actual user
 Two cases still need code:
 
 1. The guest logs into an existing account. One RPC, merge\_guest(guest\_id), moves subscriptions, saves and folders into the account, skipping duplicates, then deletes the guest.  
-2. Native Google or Apple linking. Developers report friction linking a native sign-in to an anonymous user. Run a one-day spike before committing to the flow. Phase 0 found that supabase-js 2.119 supports `linkIdentity` with a native ID token (it sends the guest's own session), so linking is possible client-side; the device test is still open (`docs/spikes/C-guest-linking.md`).
+2. Native Google or Apple linking. Developers report friction linking a native sign-in to an anonymous user. Run a one-day spike before committing to the flow. Phase 0 found that supabase-js 2.119 supports `linkIdentity` with a native ID token (it sends the guest's own session), so linking is possible client-side. The device test confirmed it: sign-up links the guest's id, and `merge_guest` runs only when the identity already belongs to another account (`docs/spikes/C-guest-linking.md`).
 
 App Store rules that shape the flow:
 

@@ -212,6 +212,7 @@ export type Database = {
       };
       ingest_feed: { Args: { p_aliases?: string[]; p_feed: Json; p_items: Json }; Returns: Json };
       merge_guest: { Args: { p_token: string }; Returns: Json };
+      read_apple_refresh_token: { Args: { p_user_id: string }; Returns: string };
       store_apple_refresh_token: {
         Args: { p_token: string; p_user_id: string };
         Returns: undefined;

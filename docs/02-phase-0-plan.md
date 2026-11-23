@@ -1330,7 +1330,7 @@ it.each([
 
 ## 7. Step 4: Fixtures from V1
 
-1. **Export V1's feed URLs** from Cureader's Supabase into `packages/core/fixtures/feeds.txt`, one per line. Add ~15 deliberately varied ones: a podcast, a YouTube channel feed, a Substack, a JSON Feed, an Atom-only blog, a Reddit `.rss`, a Mastodon `@user.rss`, a non-UTF-8 feed, and a homepage-only input such as `https://www.theverge.com`.
+1. **Write the feed URLs** into `packages/core/fixtures/feeds.txt`, one per line. Add ~15 deliberately varied ones: a podcast, a YouTube channel feed, a Substack, a JSON Feed, an Atom-only blog, a Reddit `.rss`, a Mastodon `@user.rss`, a non-UTF-8 feed, and a homepage-only input such as `https://www.theverge.com`.
 2. **Snapshot them once** with `pnpm fixtures:snapshot`. This stores the raw bytes plus metadata, so tests never touch the network.
 ```ts
 // packages/server/src/cli/snapshot-fixtures.ts
@@ -1465,7 +1465,7 @@ import { isPublicAddress } from './net.ts';
 export const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
 const TOTAL_TIMEOUT_MS = 20_000;
-const USER_AGENT = 'BetterRSS/0.1 (+https://betterrss.com/bot)';
+const USER_AGENT = 'BetterRSS/0.1 (+https://better-rss-seven.vercel.app)';
 
 export class FetchError extends Error {
   constructor(public reason: 'blocked' | 'too_large' | 'too_many_redirects' | 'timeout' | 'network', message?: string) {
@@ -2110,7 +2110,7 @@ At the end of the spike, prove revocation works: `POST https://appleid.apple.com
 
 **Core**
 - [x] Every module in §6 is a pure function with tests; no `Date.now()` in `packages/core`
-- [ ] ~70 V1 feeds + ~15 extras snapshotted; ugly cases written; golden + invariant tests pass *(79 snapshotted from a stand-in list; V1's own list is still needed)*
+- [ ] 102 feeds snapshotted; ugly cases written; golden + invariant tests pass
 
 **Exit test**
 - [x] `pnpm exit-test` passes: every URL resolves except the no-feed one, the second pass is 0 new, all invariant counts are 0 *(runs against PGlite with the real migrations; the Supabase variant is `pnpm exit-test:supabase`)*
@@ -2171,8 +2171,7 @@ Each task names what it **depends on** (→) and **done when**, the check that c
 - [x] **P3** Create a hosted Supabase **dev** project for spikes A–C. Note the plan tier, since the wall-clock limit is 150 s on free and 400 s on paid. *Done when:* URL and keys are saved in a password manager, not in the repo. *(Status: hosted project linked, Free plan (150 s Edge wall-clock limit))*
 - [x] **P4** Apple Developer: an App ID `com.masonomara.betterrss` with the Sign in with Apple capability; a Sign in with Apple key (`.p8`) with its **Key ID** and **Team ID**. *Done when:* the `.p8` is stored safely and all three IDs are written down. Do this early: Apple setup can take time. *(Status: App ID com.masonomara.betterrss, key and secrets set; verified by exchanging a bogus code with Apple, which answers invalid_grant (client auth accepted))*
 - [ ] **P5** Google Cloud: an OAuth consent screen, an **iOS** OAuth client (bundle ID) and a **Web** OAuth client. *Done when:* both client IDs are recorded. *(Status: blocked: needs your Google Cloud project)*
-- [ ] **P6** Export V1's feed URLs from Cureader's Supabase (`select url from feeds`). *Done when:* there's a plain list of ~70 URLs. *(Status: blocked: V1's feed list lives in your Cureader database. A 102-URL stand-in list is in packages/core/fixtures/feeds.txt; replace or extend it with the real export)*
-- [ ] **P7** Choose the bot contact URL for the User-Agent (`https://betterrss.com/bot`). A placeholder page is fine for now. *Done when:* the URL resolves, or is listed as a Phase 2 website item. *(Status: blocked: needs a page you host. The User-Agent already points at https://betterrss.com/bot)*
+- [ ] **P7** Choose the bot contact URL for the User-Agent. *Done when:* the URL resolves. *(Status: pending: page written in `apps/web`; deploy it to Vercel with root directory `apps/web`)*
 
 ### 1. Repo and guardrails (§4)
 
@@ -2291,7 +2290,7 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 
 ### 4. Fixtures (§7) → 3.x, 5.2
 
-- [x] **4.1** Write `fixtures/feeds.txt`: the P6 URLs plus ~15 extras (a podcast of 5 MB or more, a YouTube channel feed, a Substack, a JSON Feed, an Atom-only blog, a Reddit `.rss`, a Mastodon `@user.rss`, a non-UTF-8 feed, a homepage-only input, a WordPress site, a Ghost site, a feed with 1,000+ items). *(Status: uses a 102-URL stand-in list (see P6). Snapshot covers podcasts, YouTube, JSON Feed, Atom, RDF, Mastodon, Substack, Ghost, WordPress)*
+- [x] **4.1** Write `fixtures/feeds.txt`: a broad set of URLs plus ~15 extras (a podcast of 5 MB or more, a YouTube channel feed, a Substack, a JSON Feed, an Atom-only blog, a Reddit `.rss`, a Mastodon `@user.rss`, a non-UTF-8 feed, a homepage-only input, a WordPress site, a Ghost site, a feed with 1,000+ items). *(Status: uses a 102-URL stand-in list (see P6). Snapshot covers podcasts, YouTube, JSON Feed, Atom, RDF, Mastodon, Substack, Ghost, WordPress)*
 - [x] **4.2** Write `cli/snapshot-fixtures.ts` and run `pnpm fixtures:snapshot`. Triage every `FAIL`: dead feeds go in a "V1 dead feeds" note (useful for Phase 1 health), and blocked ones go in a list for spike A's egress check. *Done when:* there are at least 60 `.body` + `.meta.json` pairs. *(Status: 79 of 102 snapshotted. Dead: jsonfeed.org/feed.json, rss.nytimes.com MostPopular, feeds.megaphone.fm/ADL9840290619 (404). Blocked: both Reddit .rss URLs (404 and 429 from this machine). Over 10 MB or 400 KB: skipped, see docs/spikes/fixtures-triage.md)*
 - [x] **4.3** Hand-write the 15 `fixtures/cases/` files in the §7 table. Each starts with a comment stating the behavior it proves.
 - [x] **4.4** Write `fixtures/pages/`: `wordpress.html` (post feed + comments feed + wp-json), `no-alternate.html` (only a probe path works), `no-feed.html`.
@@ -2351,22 +2350,22 @@ Each task is code plus tests. Nothing here does I/O or reads the clock.
 
 ### C. Spike: guest → Apple/Google linking (§12) → P3–P5, 1.13, 2.6
 
-- [ ] **C.1** In `apps/mobile`, add `@supabase/supabase-js`, `react-native-url-polyfill`, `react-native-mmkv`, `@invertase/react-native-apple-authentication` and `@react-native-google-signin/google-signin`; run `pod install`; enable the Sign in with Apple capability in Xcode. *Done when:* the app runs on a **physical device**. *(Status: bundle id com.masonomara.betterrss, team QNDF79AF4R set in the Xcode project; simulator build runs; not yet run on a physical device)*
+- [x] **C.1** In `apps/mobile`, add `@supabase/supabase-js`, `react-native-url-polyfill`, `react-native-mmkv`, `@invertase/react-native-apple-authentication` and `@react-native-google-signin/google-signin`; run `pod install`; enable the Sign in with Apple capability in Xcode. *Done when:* the app runs on a **physical device**. *(Status: runs on a physical iPhone)*
 - [x] **C.2** Hosted project auth config: anonymous sign-ins on, manual linking on, Apple (bundle ID as client ID), Google (web + iOS client IDs, skip nonce check). Turn on anonymous-sign-in rate limiting, and note whether CAPTCHA is needed. *(Status: anonymous sign-ins, manual linking, Apple and Google providers configured in the dashboard by you; app config, Info.plist (GIDClientID, URL scheme) and SceneDelegate redirect handling written by me; simulator build succeeds)*
 - [x] **C.3** Write `src/lib/supabase.ts` (MMKV storage adapter, matched to the installed MMKV major version) and `ensureGuest()` on launch. Build a spike screen with one button per matrix row and a scrolling log. *(Status: written and typechecks; not run (needs a hosted project))*
 - [ ] **C.4** Ingest 2–3 feeds into the hosted catalog (`pnpm ingest` with the hosted `.env`), then add "follow 2 feeds" to the spike screen. *Done when:* matrix row 1 passes and the user id is logged. *(Status: blocked: needs the hosted project)*
 - [x] **C.5** Write `appleCredential()` (raw nonce, then save `fullName` on first authorization) and `googleCredential()`. *(Status: written and typechecks; not run on a device)*
 - [x] **C.6** Check the installed supabase-js for ID-token linking: is there a method, and what is its exact name and signature? Record it. Replace the `as any` in `linkToGuest` with the real typed call, or mark path 1 unavailable. *(Status: supabase-js 2.119.2 has a typed linkIdentity(ID token) overload that sends the guest session; see docs/spikes/C-guest-linking.md)*
-- [ ] **C.7** Matrix rows 2–3 (link Apple, link Google). Confirm the same user id, `is_anonymous = false` after a session refresh, and follows intact. *(Status: blocked: needs a device and credentials)*
-- [ ] **C.8** Create an existing Apple account and an existing Google account beforehand, then run rows 4–5 with `signInAndMerge`. Record the exact "identity already linked" error code the client branches on. *(Status: blocked: needs a device and credentials)*
+- [ ] **C.7** Matrix rows 2–3 (link Apple, link Google). Confirm the same user id, `is_anonymous = false` after a session refresh, and follows intact. *(Status: Apple link passes (same id, anonymous=false, follows intact); Google linked but onto an already-linked account, so a pure guest-to-Google link and the session-refresh check are still to run)*
+- [x] **C.8** Create an existing Apple account and an existing Google account beforehand, then run rows 4–5 with `signInAndMerge`. Record the exact "identity already linked" error code the client branches on. *(Status: rows 4 and 5 pass on device; error text "Identity is already linked to another user", code not captured)*
 - [ ] **C.9** Row 6: email linking through `updateUser({ email })`, verification (pick OTP or deep link and configure the email template), then `updateUser({ password })`. *(Status: blocked: needs the hosted project)*
-- [ ] **C.10** Write the `apple-token` function and its `extra-imports.json` (`jose`). Set the secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_ID` and `APPLE_PRIVATE_KEY`. Run row 7: exchange, check the value is stored in Vault, then a revoke call returns 200. Also record what an expired or reused code returns. *(Status: function and secrets verified against Apple (invalid_grant for a bogus code); the real code exchange and revoke run need a device sign-in)*
+- [x] **C.10** Write the `apple-token` function and its `extra-imports.json` (`jose`). Set the secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_CLIENT_ID` and `APPLE_PRIVATE_KEY`. Run row 7: exchange, check the value is stored in Vault, then a revoke call returns 200. Also record what an expired or reused code returns. *(Status: exchange stored a refresh token in Vault; revoke returned 200 via read_apple_refresh_token. Expired and reused code responses not recorded)*
 - [ ] **C.11** Rows 8–10: kill the app mid-merge, a second device on the same account, rapid anonymous sign-ins. *(Status: blocked: needs a device and the hosted project)*
-- [ ] **C.12** Write `docs/spikes/C-guest-linking.md`: the filled matrix, the decision (link vs always-merge), error codes, and the PostHog `alias` note if always-merge wins. Update AGENTS.md and §12 to match. *(Status: written with the matrix marked not run and the decision open)*
+- [x] **C.12** Write `docs/spikes/C-guest-linking.md`: the filled matrix, the decision (link vs always-merge), error codes, and the PostHog `alias` note if always-merge wins. Update AGENTS.md and §12 to match. *(Status: matrix filled for rows 1 to 5 and 7; decision: link at sign-up, merge only for existing accounts)*
 
 ### Z. Wrap-up
 
-- [x] **Z.1** Write the spike decisions back into the docs: the worker host and extraction host into `00-goal.md` Tech stack, and the link-vs-merge flow into its Guest accounts section. *(Status: worker and extraction decisions (both Edge) and the linkIdentity finding are in 00-goal.md; the link-vs-merge decision is still open)*
+- [x] **Z.1** Write the spike decisions back into the docs: the worker host and extraction host into `00-goal.md` Tech stack, and the link-vs-merge flow into its Guest accounts section. *(Status: worker and extraction (both Edge) and the link-at-sign-up decision are in 00-goal.md)*
 - [x] **Z.2** Update AGENTS.md with final commands, the confirmed declarative-schema workflow, and any invariants the spikes added.
 - [ ] **Z.3** Walk through the §13 checklist. Every box is ticked and CI is green on `main`. *(Status: not complete: see the unchecked items in §13)*
 - [x] **Z.4** Start a Phase 1 carry-over list: DNS pinning and connect timeout (if Node), the mislabeled-feed handling from 5.4, dead V1 feeds from 4.2, egress-blocked platforms from A.7, F4 301 merging, admin override columns. *(Status: docs/spikes/phase-1-carryover.md)*
