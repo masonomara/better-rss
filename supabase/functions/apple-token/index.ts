@@ -1,25 +1,10 @@
 import type { Database, Json } from '@better-rss/core/database.types.ts';
 import { asObject } from '@better-rss/server/json.ts';
 import { createClient } from '@supabase/supabase-js';
-import { appleConfigFromEnv, exchangeAuthorizationCode, revokeRefreshToken } from '../_shared/apple.ts';
-import { hasSpikeKey } from '../_shared/guard.ts';
+import { appleConfigFromEnv, exchangeAuthorizationCode } from '../_shared/apple.ts';
 
 export default {
   async fetch(req: Request): Promise<Response> {
-    if (hasSpikeKey(req, Deno.env.get('SPIKE_KEY'))) {
-      const revokeFor = new URL(req.url).searchParams.get('revoke');
-      if (revokeFor) {
-        const spikeAdmin = createClient<Database>(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
-          auth: { persistSession: false },
-        });
-        const { data: token } = await spikeAdmin.rpc('read_apple_refresh_token', { p_user_id: revokeFor });
-        if (!token) return new Response('no stored token', { status: 404 });
-        const revoked = await revokeRefreshToken(appleConfigFromEnv(Deno.env), token);
-        return new Response(`${revoked.status} ${await revoked.text()}`);
-      }
-      const probe = await exchangeAuthorizationCode(appleConfigFromEnv(Deno.env), 'invalid-code');
-      return new Response(`${probe.status} ${await probe.text()}`);
-    }
     const admin = createClient<Database>(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
       auth: { persistSession: false },
     });

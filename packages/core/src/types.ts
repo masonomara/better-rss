@@ -42,6 +42,7 @@ export type ItemRow = {
   content_html: string | null;
   image_url: string | null;
   author: string | null;
+  reader_ready: boolean;
   published_at: string | null;
   first_seen_at: string;
   sort_at: string;

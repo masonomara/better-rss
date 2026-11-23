@@ -13,6 +13,7 @@ export class FetchError extends Error {
     public reason: FetchErrorReason,
     message?: string,
     public status?: number,
+    public retryAfter?: string | null,
   ) {
     super(message ?? reason);
   }
@@ -121,7 +122,7 @@ export function createSafeFetch(overrides: Partial<FetchDeps> = {}): Fetcher {
         }
         if (!response.ok) {
           await response.body?.cancel();
-          throw new FetchError('http', `HTTP ${response.status}`, response.status);
+          throw new FetchError('http', `HTTP ${response.status}`, response.status, response.headers.get('retry-after'));
         }
         const bytes = await readCapped(response);
         return { status: response.status, url: url.toString(), canonicalUrl: canonical, visited, headers: response.headers, bytes };

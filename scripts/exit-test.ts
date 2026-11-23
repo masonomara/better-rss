@@ -7,11 +7,17 @@ const urls = readFileSync('scripts/exit-urls.txt', 'utf8').split('\n').map((line
 const db = await createDb();
 const store = pgliteStore(db);
 
-const describeResult = (url: string, outcome: IngestResult) => {
+const describeResult = async (url: string, outcome: IngestResult) => {
   switch (outcome.result) {
     case 'found':
-    case 'discovered':
-      return `✔ ${outcome.result.padEnd(10)} ${outcome.title}  ${outcome.feedUrl}\n  ${outcome.inserted} new · ${outcome.total} total   (fetch ${Math.round(outcome.timings.fetchMs)}ms, parse ${Math.round(outcome.timings.parseMs)}ms, db ${Math.round(outcome.timings.dbMs)}ms)`;
+    case 'discovered': {
+      const row = await db.query<{ title: string; url: string; total: string }>(
+        'select f.title, f.url, (select count(*) from public.items i where i.feed_id = f.id) as total from public.feeds f where f.id = $1',
+        [outcome.feedId],
+      );
+      const feed = row.rows[0];
+      return `✔ ${outcome.result.padEnd(10)} ${feed?.title ?? outcome.feedId}  ${feed?.url ?? ''}\n  ${outcome.inserted} new · ${feed?.total ?? 0} total`;
+    }
     case 'no_feed':
       return `✖ ${outcome.domain} doesn't publish a feed`;
     case 'error':
@@ -26,7 +32,7 @@ const first = new Map<string, IngestResult>();
 for (const url of urls) {
   const outcome = await ingestUrl(url, { store });
   first.set(url, outcome);
-  console.log(describeResult(url, outcome));
+  console.log(await describeResult(url, outcome));
   const expectsNoFeed = new URL(url).hostname === 'example.com';
   if (expectsNoFeed ? outcome.result !== 'no_feed' : outcome.result !== 'discovered' && outcome.result !== 'found') {
     failures.push(`first pass: ${url} -> ${outcome.result}`);
@@ -36,7 +42,7 @@ for (const url of urls) {
 console.log('── second pass (expect 0 new everywhere)');
 for (const url of urls) {
   const outcome = await ingestUrl(url, { store });
-  console.log(describeResult(url, outcome));
+  console.log(await describeResult(url, outcome));
   if ((outcome.result === 'found' || outcome.result === 'discovered') && outcome.inserted !== 0) {
     failures.push(`second pass: ${url} inserted ${outcome.inserted}`);
   }

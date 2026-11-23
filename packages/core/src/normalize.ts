@@ -2,7 +2,7 @@ import { parseDate, sortAt } from './dates.ts';
 import { pickItemImage } from './images.ts';
 import { assignItemKeys } from './item-key.ts';
 import { sanitizeContent } from './sanitize.ts';
-import { plainText, truncate } from './text.ts';
+import { needsExtraction, plainText, truncate } from './text.ts';
 import { cleanFeedTitle } from './title.ts';
 import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from './types.ts';
 import { absoluteUrl } from './url.ts';
@@ -31,6 +31,7 @@ export async function normalizeFeed(
   const siteUrl = absoluteUrl(raw.siteUrl, context.feedUrl) ?? context.site?.url ?? new URL(context.feedUrl).origin;
   const titleRaw = plainText(raw.title) || context.site?.title || '';
   const { publication, section } = cleanFeedTitle(titleRaw, siteUrl);
+  const kind = detectKind(context.feedUrl, raw.items);
 
   const recent = [...raw.items].sort((a, b) => publishedTime(b) - publishedTime(a)).slice(0, MAX_ITEMS_PER_INGEST);
   const keys = await assignItemKeys(recent, siteUrl);
@@ -59,6 +60,7 @@ export async function normalizeFeed(
         enclosureImage: absoluteUrl(item.enclosures.find((e) => e.type?.startsWith('image/'))?.url, base),
         firstContentImage: content?.firstImage,
       }),
+      reader_ready: kind === 'article' && !needsExtraction(content?.html),
       author: item.author ? plainText(item.author) || null : null,
       published_at: published?.toISOString() ?? null,
       first_seen_at: context.fetchedAt.toISOString(),
@@ -70,7 +72,7 @@ export async function normalizeFeed(
     feed: {
       url: context.feedUrl,
       site_url: siteUrl,
-      kind: detectKind(context.feedUrl, raw.items),
+      kind,
       title_raw: titleRaw,
       title: publication,
       section,

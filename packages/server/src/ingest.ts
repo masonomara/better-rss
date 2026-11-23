@@ -1,77 +1,57 @@
+import type { InputKind } from '@better-rss/core/api.ts';
 import { sha256Hex } from '@better-rss/core/hash.ts';
+import { maxAgeSeconds } from '@better-rss/core/http.ts';
 import { normalizeFeed } from '@better-rss/core/normalize.ts';
+import { directFeedUrl } from '@better-rss/core/platforms.ts';
+import { NEW_FEED, nextUpdate } from '@better-rss/core/schedule.ts';
 import { normalizeUrl } from '@better-rss/core/url.ts';
 import { discover } from './discover.ts';
+import { refreshFeed } from './refresh.ts';
 import { FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
 import type { FeedStore } from './store.ts';
 
-export type IngestTimings = { fetchMs: number; parseMs: number; dbMs: number };
+export const FRESH_MS = 15 * 60 * 1000;
 
 export type IngestResult =
-  | {
-      result: 'found' | 'discovered';
-      feedId: string;
-      title: string;
-      feedUrl: string;
-      inserted: number;
-      total: number;
-      timings: IngestTimings;
-    }
-  | { result: 'no_feed'; domain: string }
+  | { result: 'found' | 'discovered'; inputKind: InputKind; feedId: string; inserted: number }
+  | { result: 'no_feed'; inputKind: InputKind; domain: string }
   | { result: 'error'; reason: string };
 
-export type IngestDeps = { store: FeedStore; fetcher?: Fetcher; now?: () => Date };
+export type IngestDeps = {
+  store: FeedStore;
+  fetcher?: Fetcher;
+  now?: () => Date;
+  random?: () => number;
+};
 
 export async function ingestUrl(input: string, deps: IngestDeps): Promise<IngestResult> {
-  const { store, fetcher = safeFetch, now = () => new Date() } = deps;
-  const url = normalizeUrl(input);
-  if (!url) return { result: 'error', reason: 'invalid_url' };
+  const { store, fetcher = safeFetch, now = () => new Date(), random = Math.random } = deps;
+  const typed = normalizeUrl(input);
+  if (!typed) return { result: 'error', reason: 'invalid_url' };
+  const direct = directFeedUrl(typed);
+  const url = direct ?? typed;
 
   try {
-    const known = await store.find(url);
-    const started = performance.now();
-    const found = await discover(
-      known?.url ?? url,
-      fetcher,
-      known ? { etag: known.etag, lastModified: known.last_modified } : undefined,
-    );
-    const fetchMs = performance.now() - started;
-
-    if (found.kind === 'no_feed') return { result: 'no_feed', domain: new URL(url).hostname };
-
-    const unchanged = async (feedId: string, status: number): Promise<IngestResult> => {
-      const touched = await store.touch(feedId, status);
-      return {
-        result: 'found',
-        feedId,
-        title: touched.title,
-        feedUrl: touched.url,
-        inserted: 0,
-        total: touched.total,
-        timings: { fetchMs, parseMs: 0, dbMs: 0 },
-      };
-    };
-
-    if (found.kind === 'not_modified') {
-      if (!known) return { result: 'error', reason: 'unexpected_304' };
-      return unchanged(known.id, 304);
+    const known = (await store.find(url)) ?? (direct ? await store.find(typed) : null);
+    if (known) {
+      const fresh = known.last_fetched_at !== null && now().getTime() - Date.parse(known.last_fetched_at) < FRESH_MS;
+      const report = fresh ? null : await refreshFeed(known, { store, fetcher, now, random });
+      const inputKind: InputKind = direct ? 'platform' : known.url === url ? 'feed' : 'page';
+      return { result: 'found', inputKind, feedId: known.id, inserted: report?.inserted ?? 0 };
     }
 
-    const contentHash = await sha256Hex(found.res.bytes);
-    if (known && contentHash === known.content_hash && found.res.canonicalUrl === known.url) {
-      return unchanged(known.id, found.res.status);
-    }
+    const found = await discover(url, fetcher);
+    const inputKind: InputKind = direct ? 'platform' : found.kind === 'feed' && !found.site ? 'feed' : 'page';
+    if (found.kind === 'no_feed') return { result: 'no_feed', inputKind, domain: new URL(typed).hostname };
+    if (found.kind === 'not_modified') return { result: 'error', reason: 'unexpected_304' };
 
-    const parseStarted = performance.now();
+    const fetchedAt = now();
     const { feed, items } = await normalizeFeed(found.raw, {
       feedUrl: found.res.canonicalUrl,
-      fetchedAt: now(),
+      fetchedAt,
       site: found.site,
     });
-    const parseMs = performance.now() - parseStarted;
-
-    const dbStarted = performance.now();
-    const aliases = [...new Set([url, ...found.res.visited, feed.url].map(normalizeUrl))].filter(
+    const aliases = [...new Set([typed, url, ...found.res.visited].map(normalizeUrl))].filter(
       (alias): alias is string => alias !== null && alias !== feed.url,
     );
     const saved = await store.save(
@@ -79,24 +59,34 @@ export async function ingestUrl(input: string, deps: IngestDeps): Promise<Ingest
         ...feed,
         etag: found.res.headers.get('etag'),
         last_modified: found.res.headers.get('last-modified'),
-        content_hash: contentHash,
+        content_hash: await sha256Hex(found.res.bytes),
         last_status: found.res.status,
       },
       items,
       aliases,
     );
+    await store.record(
+      saved.feedId,
+      nextUpdate(
+        NEW_FEED,
+        {
+          kind: 'fetched',
+          status: found.res.status,
+          ms: 0,
+          published: items.map((item) => item.published_at),
+          ttlMinutes: found.raw.ttl ?? null,
+          maxAgeS: maxAgeSeconds(found.res.headers.get('cache-control')),
+          movedTo: null,
+        },
+        { now: fetchedAt, random: random(), followers: 0 },
+      ),
+    );
 
-    return {
-      result: known ? 'found' : 'discovered',
-      feedId: saved.feedId,
-      title: feed.title,
-      feedUrl: feed.url,
-      inserted: saved.inserted,
-      total: items.length,
-      timings: { fetchMs, parseMs, dbMs: performance.now() - dbStarted },
-    };
+    return { result: 'discovered', inputKind, feedId: saved.feedId, inserted: saved.inserted };
   } catch (error) {
-    if (error instanceof FetchError) return { result: 'error', reason: error.status ? `${error.reason} ${error.status}` : error.reason };
+    if (error instanceof FetchError) {
+      return { result: 'error', reason: error.status ? `${error.reason} ${error.status}` : error.reason };
+    }
     return { result: 'error', reason: error instanceof Error ? error.message : String(error) };
   }
 }

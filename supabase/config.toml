@@ -25,6 +25,9 @@ enable_anonymous_sign_ins = true
 enable_manual_linking = true
 minimum_password_length = 8
 
+[auth.rate_limit]
+anonymous_users = 30
+
 [auth.external.apple]
 enabled = true
 client_id = "com.masonomara.betterrss"
@@ -36,11 +39,14 @@ client_id = "env(GOOGLE_WEB_CLIENT_ID),env(GOOGLE_IOS_CLIENT_ID)"
 secret = ""
 skip_nonce_check = true
 
-[functions.worker-spike]
+[functions.worker]
 verify_jwt = false
 
-[functions.extract-spike]
+[functions.add-feed]
 verify_jwt = false
 
 [functions.apple-token]
 verify_jwt = false
+
+[experimental.webhooks]
+enabled = true

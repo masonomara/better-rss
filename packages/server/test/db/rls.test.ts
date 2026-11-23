@@ -92,10 +92,14 @@ describe('library isolation', () => {
 describe('function surface', () => {
   const calls = [
     `select public.find_feed('x')`,
-    `select public.touch_feed('${FEED_A}', 200)`,
+    `select public.claim_due_feeds(1)`,
+    `select public.record_fetch('${FEED_A}', '{}'::jsonb)`,
+    `select public.move_feed_url('${FEED_A}', 'https://x.test')`,
+    `select public.allow_discover('${GUEST}', null)`,
+    `select public.note_requested_domain('x.test')`,
+    `select public.log_worker_run('{}'::jsonb)`,
+    `select public.worker_status(1)`,
     `select public.ingest_feed('{}'::jsonb, '[]'::jsonb)`,
-    `select public.claim_fetch_jobs(1)`,
-    `select public.complete_fetch_job(1)`,
     `select public.store_apple_refresh_token('${GUEST}', 't')`,
     `select public.read_apple_refresh_token('${GUEST}')`,
   ];
@@ -113,6 +117,42 @@ describe('function surface', () => {
     await as(db, { role: 'anon' }, async () => {
       expect((await rejection(db.exec('select public.create_merge_token()'))).code).toBe('42501');
       expect((await rejection(db.exec(`select public.merge_guest('${GUEST}')`))).code).toBe('42501');
+    });
+  });
+
+  it.each([`select * from public.get_saved('bookmarks')`, 'select * from public.get_follows()', 'select public.request_refresh()'])(
+    'keeps %s away from anon',
+    async (sql) => {
+      await as(db, { role: 'anon' }, async () => {
+        expect((await rejection(db.exec(sql))).code).toBe('42501');
+      });
+    },
+  );
+
+  it('lets anon read the timeline and the reader', async () => {
+    await as(db, { role: 'anon' }, async () => {
+      await db.exec('select * from public.get_timeline()');
+      await db.exec('select * from public.get_reader(1)');
+      await db.exec('select * from public.feeds_public');
+      await db.exec('select * from public.item_cards');
+    });
+  });
+
+  it('hides requested_domains from anon and authenticated', async () => {
+    await as(db, { role: 'anon' }, async () => {
+      expect((await rejection(db.exec('select * from public.requested_domains'))).code).toBe('42501');
+    });
+    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+      expect((await rejection(db.exec('select * from public.requested_domains'))).code).toBe('42501');
+    });
+  });
+
+  it('keeps saves closed to anon and forbids editing them', async () => {
+    await as(db, { role: 'anon' }, async () => {
+      expect((await rejection(db.exec('select * from public.bookmarks'))).code).toBe('42501');
+    });
+    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+      expect((await rejection(db.exec(`update public.bookmarks set created_at = now()`))).code).toBe('42501');
     });
   });
 

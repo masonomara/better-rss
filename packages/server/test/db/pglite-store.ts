@@ -1,36 +1,40 @@
 import type { PGlite } from '@electric-sql/pglite';
-import type { FeedStore, KnownFeed } from '@better-rss/server/store.ts';
+import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
 import { as } from './harness.ts';
 
 type Outcome = { feed_id: string; inserted: number };
-type Touched = { title: string; url: string; total: string };
 
 export function pgliteStore(db: PGlite): FeedStore {
   const service = <T>(run: () => Promise<T>) => as(db, { role: 'service_role' }, run);
   return {
     async find(url) {
-      const result = await service(() => db.query<KnownFeed>('select * from public.find_feed($1)', [url]));
-      return result.rows[0] ?? null;
+      const result = await service(() => db.query<DueFeed>('select * from public.find_feed($1)', [url]));
+      const row = result.rows[0];
+      return row ? { ...row, followers: Number(row.followers) } : null;
     },
-    async save(feed, items, aliases) {
+    async save(feed, items, aliases, feedId) {
       const result = await service(() =>
-        db.query<{ ingest_feed: Outcome }>('select public.ingest_feed($1, $2, $3) as ingest_feed', [
+        db.query<{ ingest_feed: Outcome }>('select public.ingest_feed($1, $2, $3, $4) as ingest_feed', [
           JSON.stringify(feed),
           JSON.stringify(items),
           aliases,
+          feedId ?? null,
         ]),
       );
       const outcome = result.rows[0]?.ingest_feed;
       if (!outcome) throw new Error('no outcome');
       return { feedId: outcome.feed_id, inserted: outcome.inserted };
     },
-    async touch(feedId, status) {
+    async record(feedId, update) {
+      await service(() => db.query('select public.record_fetch($1, $2)', [feedId, JSON.stringify(update)]));
+    },
+    async moveUrl(feedId, url) {
       const result = await service(() =>
-        db.query<Touched>('select * from public.touch_feed($1, $2)', [feedId, status]),
+        db.query<{ move_feed_url: string }>('select public.move_feed_url($1, $2) as move_feed_url', [feedId, url]),
       );
-      const row = result.rows[0];
-      if (!row) throw new Error('feed not found');
-      return { title: row.title, url: row.url, total: Number(row.total) };
+      const moved = result.rows[0]?.move_feed_url;
+      if (!moved) throw new Error('no target');
+      return moved;
     },
   };
 }

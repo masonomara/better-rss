@@ -108,6 +108,35 @@ describe('create_merge_token', () => {
   });
 });
 
+describe('merge_guest saves', () => {
+  beforeEach(async () => {
+    await db.exec(`
+      insert into public.items (id, feed_id, item_key, first_seen_at, sort_at) overriding system value values
+        (1, '${FEED_A}', 'x', now(), now()), (2, '${FEED_A}', 'y', now(), now());
+      insert into public.bookmarks (user_id, item_id) values ('${GUEST}', 1), ('${GUEST}', 2), ('${ACCOUNT}', 2);
+      insert into public.favorites (user_id, item_id) values ('${GUEST}', 1), ('${ACCOUNT}', 1);
+    `);
+  });
+
+  const itemsOf = async (table: 'bookmarks' | 'favorites', user: string) => {
+    const result = await db.query<{ item_id: number }>(`select item_id from public.${table} where user_id = $1 order by item_id`, [user]);
+    return result.rows.map((row) => row.item_id);
+  };
+
+  it('moves bookmarks and favorites, skips duplicates and counts them in moved', async () => {
+    const result = await merge(await mintToken());
+    expect(await itemsOf('bookmarks', ACCOUNT)).toEqual([1, 2]);
+    expect(await itemsOf('favorites', ACCOUNT)).toEqual([1]);
+    expect(result.rows[0]?.merge_guest.moved).toBe(2);
+  });
+
+  it('leaves nothing behind for the deleted guest', async () => {
+    await merge(await mintToken());
+    expect(await itemsOf('bookmarks', GUEST)).toEqual([]);
+    expect(await itemsOf('favorites', GUEST)).toEqual([]);
+  });
+});
+
 describe('store_apple_refresh_token', () => {
   it('replaces the stored secret for a user', async () => {
     await as(db, { role: 'service_role' }, async () => {

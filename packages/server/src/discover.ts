@@ -1,6 +1,7 @@
 import { decodeBody } from '@better-rss/core/encoding.ts';
 import { FEED_PROBES, readHtmlHead } from '@better-rss/core/html-head.ts';
 import { NotAFeedError, parseFeedBody } from '@better-rss/core/parse.ts';
+import { pageFeedCandidates } from '@better-rss/core/platforms.ts';
 import type { RawFeed } from '@better-rss/core/types.ts';
 import { FetchError, type FetchResult, type Fetcher, type Validators } from './safe-fetch.ts';
 
@@ -38,7 +39,9 @@ export async function discover(url: string, fetcher: Fetcher, validators?: Valid
 
   const head = readHtmlHead(text, first.url);
   const origin = new URL(first.url).origin;
-  const candidates = [...new Set([...head.feeds, ...FEED_PROBES.map((path) => origin + path)])].slice(0, MAX_CANDIDATES);
+  const candidates = [
+    ...new Set([...pageFeedCandidates(first.url, text), ...head.feeds, ...FEED_PROBES.map((path) => origin + path)]),
+  ].slice(0, MAX_CANDIDATES);
   const site: SiteInfo = { url: first.url, title: head.title, ogImage: head.ogImage };
 
   for (const candidate of candidates) {

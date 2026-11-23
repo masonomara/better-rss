@@ -103,31 +103,66 @@ describe('ingest_feed', () => {
   });
 });
 
-describe('touch_feed', () => {
-  it('records the status and returns the title, url and item count', async () => {
-    const { feed_id } = await ingest([item('a'), item('b')]);
-    const touched = await as(db, { role: 'service_role' }, () =>
-      db.query<{ title: string; url: string; total: string }>(`select * from public.touch_feed($1, 304)`, [feed_id]),
+describe('ingest_feed by id', () => {
+  const byId = async (feedId: string, items: object[], overrides: object = {}) => {
+    const result = await as(db, { role: 'service_role' }, () =>
+      db.query<{ ingest_feed: IngestResult }>('select public.ingest_feed($1, $2, $3, $4) as ingest_feed', [
+        JSON.stringify({ ...feed, ...overrides }),
+        JSON.stringify(items),
+        [],
+        feedId,
+      ]),
     );
-    expect(touched.rows[0]).toMatchObject({ title: 'Example', url: 'https://example.com/feed' });
-    expect(Number(touched.rows[0]?.total)).toBe(2);
-    const status = await db.query<{ last_status: number }>('select last_status from public.feeds');
-    expect(status.rows[0]?.last_status).toBe(304);
+    const row = result.rows[0];
+    if (!row) throw new Error('no result');
+    return row.ingest_feed;
+  };
+
+  it('updates the claimed feed even when the url in the payload differs', async () => {
+    const { feed_id } = await ingest([item('a')]);
+    const saved = await byId(feed_id, [item('a'), item('b')], { url: 'https://moved.example.com/feed', title: 'Moved' });
+    expect(saved).toMatchObject({ feed_id, inserted: 1 });
+    const rows = await db.query<{ url: string; title: string }>('select url, title from public.feeds');
+    expect(rows.rows).toEqual([{ url: 'https://example.com/feed', title: 'Moved' }]);
+  });
+
+  it('keeps the stored image when a refresh has none', async () => {
+    const { feed_id } = await ingest([item('a')], [], { image_url: 'https://example.com/og.png' });
+    await byId(feed_id, [item('a')], { image_url: null });
+    const rows = await db.query<{ image_url: string }>('select image_url from public.feeds');
+    expect(rows.rows[0]?.image_url).toBe('https://example.com/og.png');
+  });
+
+  it('stores reader_ready and updates it on a changed item', async () => {
+    const { feed_id } = await ingest([item('a', { reader_ready: 'false' })]);
+    expect(await byId(feed_id, [{ ...item('a'), reader_ready: true }])).toMatchObject({ inserted: 0, updated: 1 });
+    const rows = await db.query<{ reader_ready: boolean }>('select reader_ready from public.items');
+    expect(rows.rows[0]?.reader_ready).toBe(true);
+  });
+
+  it('does not touch schedule or health columns', async () => {
+    const { feed_id } = await ingest([item('a')]);
+    await db.exec(`update public.feeds set health = 'failing', consecutive_errors = 4, next_fetch_at = '2030-01-01'`);
+    await byId(feed_id, [item('a')]);
+    const rows = await db.query<{ health: string; consecutive_errors: number; next_fetch_at: string }>(
+      'select health, consecutive_errors, next_fetch_at::text from public.feeds',
+    );
+    expect(rows.rows[0]).toMatchObject({ health: 'failing', consecutive_errors: 4 });
+    expect(rows.rows[0]?.next_fetch_at).toContain('2030-01-01');
   });
 });
 
-describe('fetch queue', () => {
-  it('claims jobs once until the visibility timeout and completes them', async () => {
-    await db.exec(`select pgmq.send('fetch_feeds', '{"url":"https://a.test"}'), pgmq.send('fetch_feeds', '{"url":"https://b.test"}')`);
-    const claimed = await as(db, { role: 'service_role' }, () =>
-      db.query<{ msg_id: string; message: { url: string } }>('select * from public.claim_fetch_jobs(5)'),
+describe('find_feed', () => {
+  it('skips merged feeds and returns follower counts', async () => {
+    const { feed_id } = await ingest([item('a')]);
+    const found = await as(db, { role: 'service_role' }, () =>
+      db.query<{ id: string; followers: number }>(`select id, followers::int as followers from public.find_feed('https://example.com/feed')`),
     );
-    expect(claimed.rows.map((r) => r.message.url)).toEqual(['https://a.test', 'https://b.test']);
-    const again = await as(db, { role: 'service_role' }, () => db.query('select * from public.claim_fetch_jobs(5)'));
-    expect(again.rows).toHaveLength(0);
-    const done = await as(db, { role: 'service_role' }, () =>
-      db.query<{ complete_fetch_job: boolean }>('select public.complete_fetch_job($1)', [Number(claimed.rows[0]?.msg_id)]),
+    expect(found.rows[0]).toMatchObject({ id: feed_id, followers: 0 });
+    await db.exec(`update public.feeds set merged_into = id`);
+    const gone = await as(db, { role: 'service_role' }, () =>
+      db.query(`select * from public.find_feed('https://example.com/feed')`),
     );
-    expect(done.rows[0]?.complete_fetch_job).toBe(true);
+    expect(gone.rows).toHaveLength(0);
   });
 });

@@ -24,6 +24,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   v_guest uuid;
   v_moved int;
+  v_rows  int;
 begin
   if coalesce((auth.jwt()->>'is_anonymous')::boolean, true) then
     raise exception 'sign in before merging' using errcode = '42501';
@@ -43,6 +44,18 @@ begin
   select auth.uid(), feed_id, created_at from public.follows where user_id = v_guest
   on conflict do nothing;
   get diagnostics v_moved = row_count;
+
+  insert into public.bookmarks (user_id, item_id, created_at)
+  select auth.uid(), item_id, created_at from public.bookmarks where user_id = v_guest
+  on conflict do nothing;
+  get diagnostics v_rows = row_count;
+  v_moved := v_moved + v_rows;
+
+  insert into public.favorites (user_id, item_id, created_at)
+  select auth.uid(), item_id, created_at from public.favorites where user_id = v_guest
+  on conflict do nothing;
+  get diagnostics v_rows = row_count;
+  v_moved := v_moved + v_rows;
 
   delete from auth.users where id = v_guest and is_anonymous;
   return jsonb_build_object('moved', v_moved);
