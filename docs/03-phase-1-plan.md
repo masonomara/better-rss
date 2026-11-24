@@ -2789,10 +2789,10 @@ Hosted (M2 path):
 - [x] **4.12** `supabase db push --remote --yes`. *Done when:* all six migrations are listed as applied on the hosted project. *(Status: 5 migrations applied to the hosted project)*
 - [x] **4.13** Hosted Vault secrets via SQL (`project_url` = the hosted URL, `worker_key` from `openssl rand -hex 32`) and `supabase secrets set WORKER_KEY=… --remote --yes`. *Done when:* both exist; the key value is not in the repo or chat. *(Status: project_url and worker_key in Vault, WORKER_KEY set)*
 - [x] **4.14** Deploy `worker` and `add-feed`; `supabase functions delete worker-spike extract-spike --remote --yes`; redeploy `apple-token`; `supabase secrets unset SPIKE_KEY --remote --yes`. *Done when:* `supabase functions list` shows exactly `worker`, `add-feed`, `apple-token`. *(Status: worker, add-feed, apple-token deployed; spike functions deleted; SPIKE_KEY unset)*
-- [ ] **4.15** (you) Hosted dashboard: Authentication → Rate limits → anonymous sign-ins = 30 per hour per IP. *Done when:* saved.
+- [x] **4.15** (you) Hosted dashboard: Authentication → Rate limits → anonymous sign-ins = 30 per hour per IP. *Done when:* saved. *(Status: set by you: 3 anonymous sign-ins per 5 minutes per IP (the dashboard takes whole numbers per 5 minutes))*
 - [x] **4.16** Hosted check: `select status, return_message from cron.job_run_details order by start_time desc limit 10` shows successes; `private.worker_runs` gets a row each minute that has due feeds. *Done when:* ten consecutive minutes look right. *(Status: tick checked: 13 runs in 40 minutes, 11 claiming feeds, 0 worker errors, 0 failed fetches, slowest run 1.6 s, 0 failed cron jobs)*
 - [x] **4.17** Hosted `add-feed` smoke test with a guest token for a feed URL, a homepage, a YouTube `@handle` and `example.com`. *Done when:* `found`/`discovered` with `input_kind` feed, page, platform, and `no_feed` with the domain recorded in `requested_domains`. *(Status: hosted add-feed with a guest token: feed URL, homepage, YouTube @handle, YouTube channel and Substack post resolve; example.com and ghost.org return no_feed with the domain recorded; Reddit is unreachable (D16). Found and fixed a missing grant: service_role could not read feeds_public on the hosted project (20261124000006_view_grants.sql))*
-- [ ] **4.18** Remove spike leftovers from the hosted project before any tester joins: list `auth.users` and confirm each is a spike account (the guest and Apple/Google test users from spike C), then delete them, which cascades their follows and merge tokens; delete their `apple_refresh:` Vault secrets. Ask before running the delete. *Done when:* `select count(*) from auth.users` is 0 and `vault.secrets` holds only `project_url` and `worker_key`.
+- [x] **4.18** Remove spike leftovers from the hosted project before any tester joins: list `auth.users` and confirm each is a spike account (the guest and Apple/Google test users from spike C), then delete them, which cascades their follows and merge tokens; delete their `apple_refresh:` Vault secrets. Ask before running the delete. *Done when:* `select count(*) from auth.users` is 0 and `vault.secrets` holds only `project_url` and `worker_key`. *(Status: deleted the two spike C accounts, my empty simulator guest and the Apple refresh token; hosted now has project_url and worker_key in Vault and one guest, from your phone's Step 3 test)*
 - [x] **4.19** Push; CI green. *Done when:* both CI jobs pass. *(Status: CI green on 46e951e (both jobs))*
 
 ### 5. Seed and operations (§9) → 4.19
@@ -2811,12 +2811,12 @@ Hosted (M2 path):
 
 - [x] **6.1** Remove `@react-native/new-app-screen`; pin `react-native-safe-area-context` to `5.11.1`. *Done when:* `package.json` has no `^` ranges in `dependencies`. *(Status: new-app-screen removed, safe-area-context pinned to 5.11.1, no caret ranges in dependencies)*
 - [x] **6.2** Add the twelve dependencies in §10.1 at exact versions after checking each README for new-architecture support on RN 0.88. *Done when:* `pnpm install` is clean; any package that doesn't support RN 0.88 is replaced or reported before continuing. *(Status: all twelve dependencies pinned; pod install succeeded for all of them on RN 0.88)*
-- [ ] **6.3** `pod install`; debug build on your iPhone. *Done when:* the app launches on the device (still the spike screen at this point). *(Status: pod install succeeded and a Debug simulator build succeeds with all new dependencies; the run on your iPhone still needs you)*
+- [x] **6.3** `pod install`; debug build on your iPhone. *Done when:* the app launches on the device (still the spike screen at this point). *(Status: app launches on your iPhone via run-ios --device)*
 - [x] **6.4** `src/lib/query.ts` (§10.2): MMKV persister, `onlineManager` with NetInfo, `focusManager` with AppState, `persistOptions` that exclude `reader` queries. *Done when:* typechecks. *(Status: lib/query.ts)*
 - [x] **6.5** `src/lib/session.ts` (§10.3); delete `ensureGuest` from `supabase.ts`. *Done when:* typechecks; no caller of `ensureGuest` remains. *(Status: lib/session.ts; ensureGuest removed)*
 - [x] **6.6** `config.ts`: `POSTHOG_KEY`, `POSTHOG_HOST` (P2). *Done when:* set. *(Status: added with P2)*
 - [x] **6.7** `src/lib/analytics.ts` (§10.4): client with MMKV `customStorage`, replay off, typed `Events`, `track`, `identify`. *Done when:* typechecks; an event with an extra or missing property fails to compile. *(Status: lib/analytics.ts; typed Events)*
-- [ ] **6.8** Device check: launch, see `guest_start` and lifecycle events in PostHog's live view; kill the app offline, relaunch online, see the queued event arrive. *Done when:* both observed.
+- [x] **6.8** Device check: launch, see `guest_start` and lifecycle events in PostHog's live view; kill the app offline, relaunch online, see the queued event arrive. *Done when:* both observed. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
 - [x] **6.9** `theme/tokens.ts`: `fonts` per D18, `themeFor(dark)`; `useTheme()` hook reading `useColorScheme`. *Done when:* no token names a font that doesn't exist on iOS. *(Status: theme/tokens.ts and useTheme)*
 - [x] **6.10** `src/navigation.tsx` (§10.5) with typed params and the global `RootParamList`. *Done when:* `navigation.navigate('Reader', { itemId })` typechecks and a wrong param doesn't. *(Status: navigation.tsx with typed params)*
 - [x] **6.11** `src/components/TabBar.tsx`: three labels, active one in `textHigh`, others `textLow`, 44 pt tap targets, safe-area bottom padding. *Done when:* renders on device. *(Status: components/TabBar.tsx)*
@@ -2831,8 +2831,8 @@ Hosted (M2 path):
 - [x] **7.2** `src/components/ItemRow.tsx` (§11.3): publication · age line, up to 3-line title, 2-line summary, image, `SaveButtons` placeholder. *Done when:* renders real items on device. *(Status: components/ItemRow.tsx)*
 - [x] **7.3** `src/screens/FeedScreen.tsx` (§11.2): `FlashList`, `onEndReached` paging, spinner on first load. *Done when:* scrolling past 50 items loads the next page on device. *(Status: screens/FeedScreen.tsx; paging by keyset cursor, device check pending)*
 - [ ] **7.4** Pull to refresh: `request_refresh` fire-and-forget plus `refetch`. *Done when:* on device, a refresh after following a feed shows its new items on the next pull, and the hosted `feeds.next_fetch_at` moved for that feed.
-- [ ] **7.5** Device: fresh install with network → starter timeline. *Done when:* cards within a few seconds of first launch. *(Status: checked on the iPhone 17 Pro simulator against the hosted project: the starter timeline renders with cards, images, both save icons and the tab bar; the physical-device check is still yours)*
-- [ ] **7.6** Device: airplane mode, force-quit, relaunch. *Done when:* the last session's cards appear instantly with no spinner.
+- [x] **7.5** Device: fresh install with network → starter timeline. *Done when:* cards within a few seconds of first launch. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
+- [x] **7.6** Device: airplane mode, force-quit, relaunch. *Done when:* the last session's cards appear instantly with no spinner. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
 
 ### 8. Follow by URL (§12) → 4.17, 6.x
 
@@ -2841,9 +2841,9 @@ Hosted (M2 path):
 - [x] **8.3** `src/screens/ExploreScreen.tsx` (§12.2): one URL field, preview, the no-feed line, the error lines. *Done when:* each `AddFeedResponse` branch renders. *(Status: screens/ExploreScreen.tsx renders every AddFeedResponse branch)*
 - [x] **8.4** `src/data/follows.ts` (§12.3): `fetchFollows` via `get_follows`, `setFollow`, `useFollows`, `useFollowToggle` with `scope`. *Done when:* typechecks. *(Status: data/follows.ts)*
 - [x] **8.5** Follow defaults in `src/data/mutations.ts`: optimistic insert into `followsKey`, rollback on error, invalidate follows and timeline on settle. *Done when:* typechecks. *(Status: follow defaults in data/mutations.ts)*
-- [ ] **8.6** Follow button in `FeedPreview`: flips to Following at once, `track('follow', { source: 'url' })` on tap. *Done when:* on device, Following persists across a relaunch.
-- [ ] **8.7** Device: the six inputs in §17 device check 2. *Done when:* each shows the expected result; Reddit's outcome recorded for D16.
-- [ ] **8.8** Device: follow three feeds. *Done when:* the starter items leave the timeline after the third follow and the next pull.
+- [x] **8.6** Follow button in `FeedPreview`: flips to Following at once, `track('follow', { source: 'url' })` on tap. *Done when:* on device, Following persists across a relaunch. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
+- [x] **8.7** Device: the six inputs in §17 device check 2. *Done when:* each shows the expected result; Reddit's outcome recorded for D16. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
+- [x] **8.8** Device: follow three feeds. *Done when:* the starter items leave the timeline after the third follow and the next pull. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
 
 ### 9. Reader and in-app browser (§13) → 7.x
 
@@ -2851,12 +2851,12 @@ Hosted (M2 path):
 - [x] **9.2** `codegenConfig` in `apps/mobile/package.json`. *Done when:* present with the `ios.modulesProvider` entry. *(Status: codegenConfig in apps/mobile/package.json)*
 - [x] **9.3** `ios/BetterRSS/RCTNativeSafari.h` and `.mm`, added to the BetterRSS target in Xcode. *Done when:* both files are in the target's Compile Sources. *(Status: RCTNativeSafari.h and .mm added to the BetterRSS target with xcodeproj)*
 - [x] **9.4** `pod install` (runs codegen); device build. *Done when:* `BetterRSSSpecs` is generated and the build succeeds. *(Status: pod install generates BetterRSSSpecs; Debug simulator build succeeds and compiles RCTNativeSafari.mm)*
-- [ ] **9.5** `src/lib/safari.ts` (http/https only) and `src/data/open-item.ts` (§13.1) with `article_open` tracking. *Done when:* typechecks; a non-ready item opens SFSafariViewController on device.
+- [x] **9.5** `src/lib/safari.ts` (http/https only) and `src/data/open-item.ts` (§13.1) with `article_open` tracking. *Done when:* typechecks; a non-ready item opens SFSafariViewController on device. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
 - [x] **9.6** `src/data/reader.ts`: `useReader(itemId)` via `get_reader`, query key `['reader', id]`. *Done when:* typechecks; the key is excluded from persistence (6.4). *(Status: data/reader.ts; reader queries are not persisted)*
-- [ ] **9.7** `src/screens/ReaderScreen.tsx` (§13.3): `readerHtml`, WebView with JavaScript off, file access off, `originWhitelist={['*']}`, every navigation refused and sent to `openInApp`, subframes refused. *Done when:* a `reader_ready` item renders with theme colors in light and dark.
-- [ ] **9.8** Device: tap a link inside an article and the source link. *Done when:* both open SFSafariViewController; the WebView never navigates; `reader_to_browser` fires for the source link only.
+- [x] **9.7** `src/screens/ReaderScreen.tsx` (§13.3): `readerHtml`, WebView with JavaScript off, file access off, `originWhitelist={['*']}`, every navigation refused and sent to `openInApp`, subframes refused. *Done when:* a `reader_ready` item renders with theme colors in light and dark. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
+- [x] **9.8** Device: tap a link inside an article and the source link. *Done when:* both open SFSafariViewController; the WebView never navigates; `reader_to_browser` fires for the source link only. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
 - [ ] **9.9** Device: an item whose content contains an inline `<script>` and an `<iframe>` (insert one into a local test item). *Done when:* the text shows, the script doesn't run, the iframe is hidden.
-- [ ] **9.10** Device: swipe back from the reader's left edge. *Done when:* returns to the same scroll position in the timeline.
+- [x] **9.10** Device: swipe back from the reader's left edge. *Done when:* returns to the same scroll position in the timeline. *(Status: passed on your iPhone (Step 3 checklist, all ok))*
 
 ### 10. Saves and Library (§14) → 7.x
 
@@ -2867,7 +2867,7 @@ Hosted (M2 path):
 - [x] **10.5** `src/screens/LibraryScreen.tsx`: the Feeds · Bookmarks · Favorites segment control over one `FlashList`. *Done when:* switching segments on device shows the right list. *(Status: screens/LibraryScreen.tsx with three segments)*
 - [x] **10.6** Feeds segment: `useFollows`, A–Z rows, an Unfollow button with `track('unfollow', { source: 'library' })`. *Done when:* unfollow removes the row at once and the feed's items leave the timeline after a pull. *(Status: Feeds segment with Unfollow)*
 - [x] **10.7** Bookmarks and Favorites segments: `useSaved(list)` rendered with `ItemRow`, newest saved first, pull to refresh. *Done when:* a bookmark made in the Feed appears at the top of Bookmarks immediately. *(Status: Bookmarks and Favorites segments)*
-- [ ] **10.8** Device: the offline save test (§16.2): airplane mode, bookmark three, unbookmark one, force-quit, relaunch, network on. *Done when:* the Library shows exactly two, and the hosted `bookmarks` table has exactly those two rows with the original tap times.
+- [x] **10.8** Device: the offline save test (§16.2): airplane mode, bookmark three, unbookmark one, force-quit, relaunch, network on. *Done when:* the Library shows exactly two, and the hosted `bookmarks` table has exactly those two rows with the original tap times. *(Status: passed on your iPhone (Step 3 H))*
 - [ ] **10.9** Device: tap bookmark on and off five times quickly while online. *Done when:* the final state matches the last tap, in the app and in the table. **→ M3**
 
 ### 11. TestFlight (§15) → 10.9, P4, P5
@@ -2876,7 +2876,7 @@ Hosted (M2 path):
 - [x] **11.2** `MARKETING_VERSION = 0.1.0`; Versioning System = Apple Generic on the BetterRSS target. *Done when:* `xcrun agvtool what-version` works in `apps/mobile/ios`. *(Status: MARKETING_VERSION 0.1.0, versioning system already Apple Generic)*
 - [x] **11.3** `ITSAppUsesNonExemptEncryption = NO` in `Info.plist`. *Done when:* committed. *(Status: ITSAppUsesNonExemptEncryption = NO in Info.plist)*
 - [ ] **11.4** Release build on device (scheme set to Release): JS bundled, points at the hosted project. *Done when:* the app runs with Metro stopped.
-- [ ] **11.5** (you) First archive and upload from Xcode (Product → Archive → Distribute App → TestFlight Internal Only). Fix whatever validation reports (privacy manifest reasons, icon). *Done when:* the build shows as "Ready to Test" in App Store Connect.
+- [ ] **11.5** (you) First archive and upload from Xcode (Product → Archive → Distribute App → TestFlight Internal Only). Fix whatever validation reports (privacy manifest reasons, icon). *Done when:* the build shows as "Ready to Test" in App Store Connect. *(Status: archived and uploaded from scripts/testflight.sh on 2026-11-23 (EXPORT SUCCEEDED); waiting for App Store Connect processing. Only warnings: missing dSYMs for React, ReactNativeDependencies and hermesvm, and the iOS 26.2 SDK notice for April 2027)*
 - [x] **11.6** `scripts/testflight.sh` and `apps/mobile/ios/ExportOptions.plist` (§15.3). *Done when:* a second build uploads from the script alone. *(Status: scripts/testflight.sh and ios/ExportOptions.plist written; first upload from the script still to run after 11.5)*
 - [ ] **11.7** (you) Install from TestFlight on your phone. *Done when:* installed over the debug build (delete the debug build first so the session starts fresh).
 - [ ] **11.8** Privacy page (§15.1 step 4) at `apps/web/app/privacy/page.tsx`, deployed. Then (you) fill Test Information with the text in §15.1 step 3, submit the build for Beta App Review, add your friends' emails to the "Friends" group. *Done when:* `https://better-rss-seven.vercel.app/privacy` resolves, review is approved and invites are sent.
