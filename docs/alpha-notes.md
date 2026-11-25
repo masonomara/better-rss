@@ -2,7 +2,9 @@
 
 Started when the TestFlight build reached the first tester. One line per entry: the date, what you expected, what happened.
 
-Phase 1 exit test: two weeks of daily use on build 202611242332 (`03-phase-1-plan.md` 12.3), started 2026-11-25. If item 1 happens again, the two weeks restart.
+**Phase 1 tagged early (2026-11-25).** The owner waived the remaining exit time (worker week, two weeks of daily use) and the 7.6 PostHog review to tag `phase-1`. The PostHog review below is still owed.
+
+Phase 1 exit test (waived): two weeks of daily use on build 202611242332 (`03-phase-1-plan.md` 12.3), started 2026-11-25. If item 1 happens again, the two weeks restart.
 
 ## URLs that failed in the URL box
 
@@ -100,5 +102,7 @@ There needs to be an indication when an article card is pressed, and a visual in
 ## Friends
 
 ## PostHog review
+
+**Pending.** Not done at the `phase-1` tag (2026-11-25); to be added later (polish task 7.6).
 
 `add_feed_attempt` results by `input_kind`, and a check that no event property holds a title or a URL.

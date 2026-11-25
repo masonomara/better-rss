@@ -757,7 +757,7 @@ P ─▶ 0 ─▶ 1 (M1) ─▶ 2 ─▶ 3 (M2) ──────────�
 - [x] **7.3** (you) Alpha item 3: add a blog that posted in the last two days. *Done when:* real ages ("5h", "1d", "2w"), placed by date; nothing labelled "Just now" unless it really is. *(Status: passed on the phone, 2026-11-25)*
 - [x] **7.4** (you) Alpha items 4, 6, 7, 8: no .com key; tapping Feed scrolls up; everything shows pressed feedback; the reader-or-browser icon matches where the tap lands. *Done when:* all four pass. *(Status: passed on the phone, 2026-11-25)*
 - [x] **7.5** (you) Alpha item 5: a fresh guest (delete the app and reinstall) follows one feed. *Done when:* only that feed is in the timeline; unfollowing it brings the starter feeds back. *(Status: passed on the phone, 2026-11-25 (one follow drops the starter feeds, unfollowing brings them back; not rerun from a fresh reinstall))*
-- [ ] **7.6** PostHog, 24 hours after release: `session_lost` count, `guest_start` count against installs, and a check that no new event property holds a title or a URL. *Done when:* the numbers are in `alpha-notes.md` under "PostHog review". **→ M5**
+- [ ] **7.6** *(Status: deferred past the `phase-1` tag on 2026-11-25; still owed)* PostHog, 24 hours after release: `session_lost` count, `guest_start` count against installs, and a check that no new event property holds a title or a URL. *Done when:* the numbers are in `alpha-notes.md` under "PostHog review". **→ M5**
 
 ### Z. Wrap-up → 7.6
 
