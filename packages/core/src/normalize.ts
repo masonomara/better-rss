@@ -1,4 +1,4 @@
-import { parseDate, sortAt } from './dates.ts';
+import { BACKFILL_WINDOW_MS, parseDate, sortAt } from './dates.ts';
 import { pickItemImage } from './images.ts';
 import { assignItemKeys } from './item-key.ts';
 import { sanitizeContent } from './sanitize.ts';
@@ -13,6 +13,7 @@ export const MAX_SUMMARY_CHARS = 300;
 export type NormalizeContext = {
   feedUrl: string;
   fetchedAt: Date;
+  firstIngest?: boolean;
   site?: { url?: string; title?: string | null; ogImage?: string | null };
 };
 
@@ -36,6 +37,7 @@ export async function normalizeFeed(
   const recent = [...raw.items].sort((a, b) => publishedTime(b) - publishedTime(a)).slice(0, MAX_ITEMS_PER_INGEST);
   const keys = await assignItemKeys(recent, siteUrl);
 
+  const backfillWindow = context.firstIngest ? 0 : BACKFILL_WINDOW_MS;
   const seen = new Set<string>();
   const items: ItemRow[] = [];
   recent.forEach((item, index) => {
@@ -64,7 +66,7 @@ export async function normalizeFeed(
       author: item.author ? plainText(item.author) || null : null,
       published_at: published?.toISOString() ?? null,
       first_seen_at: context.fetchedAt.toISOString(),
-      sort_at: sortAt(published, context.fetchedAt).toISOString(),
+      sort_at: sortAt(published, context.fetchedAt, backfillWindow).toISOString(),
     });
   });
 
