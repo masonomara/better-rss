@@ -18,6 +18,7 @@ const posthog = new PostHog(POSTHOG_KEY, {
 
 type Events = {
   guest_start: Record<string, never>;
+  session_lost: Record<string, never>;
   add_feed_attempt: { input_kind: InputKind | 'invalid'; result: 'found' | 'discovered' | 'no_feed' | 'error' };
   follow: { source: 'url' };
   unfollow: { source: 'library' };

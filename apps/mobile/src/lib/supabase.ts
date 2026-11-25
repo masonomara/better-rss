@@ -7,7 +7,20 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.ts';
 
 const storage = createMMKV({ id: 'auth' });
 
+const AUTH_PREFIX = `${SUPABASE_URL}/auth/v1/`;
+const KEY_AS_BEARER = `Bearer ${SUPABASE_ANON_KEY}`;
+
+const userOnlyFetch: typeof fetch = (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const bearer = new Headers(init?.headers).get('Authorization');
+  if (!url.startsWith(AUTH_PREFIX) && (bearer === null || bearer === KEY_AS_BEARER)) {
+    return Promise.reject(new TypeError('No user session'));
+  }
+  return fetch(input, init);
+};
+
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  global: { fetch: userOnlyFetch },
   auth: {
     storage: {
       getItem: (key: string) => storage.getString(key) ?? null,
