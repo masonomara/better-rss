@@ -33,6 +33,45 @@ From the Phase 1 build. Items already finished in Phase 1 are listed in `docs/sp
 - The `follow.source` values for Phase 2 (`explore_popular`, `random`, `search`, `category`, `feed_page`, `opml`, `rec_card`) in `src/lib/analytics.ts`.
 - Android: a Custom Tabs counterpart to `NativeSafari`.
 
+## From the alpha
+
+Tester requests from `docs/alpha-notes.md` (items 4, 8, 9, 10, 11) that need Phase 2 work. The parts that fit Phase 1 are in `docs/04-phase-1-polish.md`.
+
+### One search box (alpha 4, the rest)
+
+The keyboard change shipped in Phase 1 polish §4. The rest belongs to Phase 2 Search:
+
+- Make the input at the top a dual search: typing searches the feeds already in the app and in the library.
+- When the text is a URL, automatically show that URL's feed as a result.
+- Done when: one input both searches existing feeds and resolves URLs.
+
+### Card controls and the "…" menu (alpha 8, second half, and alpha 9)
+
+- Add a small, subtle indicator that tapping the author, time or article information opens the website view.
+- Left-align the card controls and add a "…" button for more options. Start with:
+  - Share article
+  - View the publication's feed (needs the Phase 2 feed page)
+  - View the author's feed, where the feed provides one
+- Goal doc Phase 3 "Polish" already lists context menus; build the "…" menu and the long-press menu from the same list of actions.
+
+### Library rework (alpha 10)
+
+- Like (favorite): sends the article straight to Liked Articles.
+- Bookmark: the article can go into a folder.
+- Library order: Liked Articles at the top, with Bookmarks and folders below.
+- Feeds: move the list of followed feeds out of the Library and into the Profile (needs the Phase 2 Accounts screens).
+- Builds on Phase 2 "Folders and tags, optional, in Library".
+
+### The bookmark sheet (alpha 11)
+
+- Tapping bookmark opens a bottom sheet listing, in order:
+  1. Liked Articles (so an article can go there too)
+  2. Bookmarks
+  3. Each of the user's folders
+  4. "New collection"
+- Done when: bookmarking always asks where to save, and liking never does.
+- Decide first: favorites become a recommendation signal in Phase 4 ("Favorites as a recommendation signal"). If a bookmark can also land in Liked Articles, either that path writes a real `favorites` row (so a like keeps one meaning) or Liked Articles is a view over both. Pick one before the schema for folders is written.
+
 ## Operations
 
 - The Free plan's 150 s Edge Function limit is far away at current numbers; recheck when the catalog passes a few thousand followed feeds.
