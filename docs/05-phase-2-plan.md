@@ -397,7 +397,7 @@ grant select, insert, delete on public.favorites to authenticated;
 ### 5.4 `10_catalog.sql`: Explore, search and tagging columns (D6, D10, D22)
 
 ```sql
-create extension if not exists pg_trgm with schema extensions;   -- in 00_extensions.sql
+create extension if not exists pg_trgm with schema extensions;   -- _cluster/extensions/pg_trgm.sql
 
 alter table public.feeds
   add column explore_override boolean,
@@ -2399,8 +2399,8 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 - [x] **0.1** Branch `phase-2` from `master`. *Done when:* CI is green on the branch. *(Status: branch `phase-2` created from `phase-1-polish`, not `master`, because `master` doesn't have the polish work yet and merging it is your call; CI green on the branch (run 45686786558). Rebase onto `master` after the merge)*
 - [x] **0.2** `pnpm typecheck && pnpm test && pnpm deno:check`; `supabase db reset && supabase db diff`. *Done when:* all green and the diff is empty. *(Status: typecheck clean, 448 tests pass, `deno:check` passes, `supabase db reset` applies all 15 migrations. `supabase db diff` is empty, but see 0.3: it diffs the database against the migrations, not against `supabase/schemas`)*
 - [x] **0.3** Try `supabase db schema declarative generate --overwrite --output-dir supabase/schemas-next --experimental` (§5.0). *Done when:* either the tree is swapped in and `declarative sync` works, or `schemas-next` is deleted and AGENTS.md "Verify a change" describes the hand-written process. *(Status: `declarative generate` kept pg_cron, pg_net and both cron jobs (`_cluster/`), so the tree is swapped in. `sync --no-apply` against it reports no changes; a trial new table plus a new column produced the right migration (grants to strip, as AGENTS.md says), then was removed. AGENTS.md, CI (a drift step after `db reset`) and §5.0 describe the new flow; `db diff` is not a drift check, `sync` is)*
-- [ ] **0.4** PGlite harness (§16.2): `pg_trgm`, the `extensions` schema, the `auth.sessions` stub, `auth.users.created_at`. *Done when:* all existing database tests pass with the new harness.
-- [ ] **0.5** Create `docs/beta-notes.md` with the `alpha-notes.md` headings (URLs that failed, Friction, Testers, Weekly review, Exit numbers). *Done when:* committed.
+- [x] **0.4** PGlite harness (§16.2): `pg_trgm`, the `extensions` schema, the `auth.sessions` stub, `auth.users.created_at`. *Done when:* all existing database tests pass with the new harness. *(Status: harness loads `pg_trgm` into an `extensions` schema, stubs `auth.sessions` (cascades from `auth.users`), gives `auth.users` a `created_at`, and stubs `cron.schedule_in_database` for generated cron migrations. The extension-stripping regex now matches the quoted, uppercase form `sync` writes. A new `harness.test.ts` checks the trigram and cascade stubs; all 9 database test files (103 tests) pass)*
+- [x] **0.5** Create `docs/beta-notes.md` with the `alpha-notes.md` headings (URLs that failed, Friction, Testers, Weekly review, Exit numbers). *Done when:* committed. *(Status: `docs/beta-notes.md` created with URLs that failed, Friction, Testers, Weekly review and an Exit numbers table matching §22)*
 
 ### 1. Schema (§5) → 0.x
 
