@@ -79,7 +79,7 @@ The keyboard change shipped in Phase 1 polish §4. The rest belongs to Phase 2 S
 
 ## Operations
 
-- `supabase db schema declarative sync` refuses `supabase/schemas` (a legacy pg-delta export that would drop pg_net, pg_cron and the cron jobs). Phase 1 polish wrote its one migration by hand. Regenerate the tree with `supabase db schema declarative generate --overwrite --output-dir supabase/schemas-next --experimental` before the next schema change, and review it for the extensions and cron jobs.
+- `supabase db schema declarative sync` works again: Phase 2 task 0.3 regenerated `supabase/schemas` with `declarative generate` (one file per object; extensions and cron jobs kept in `_cluster/`). A rename or data move is still a hand-written migration, checked by a `sync --no-apply` that reports no changes.
 - `supabase db push` and `supabase functions deploy` need `--remote`/`--yes`: `db push` defaults to the local stack, and the CLI asks for consent in agent runs.
 
 - The Free plan's 150 s Edge Function limit is far away at current numbers; recheck when the catalog passes a few thousand followed feeds.

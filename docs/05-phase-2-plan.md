@@ -89,7 +89,7 @@ Facts this plan builds on.
 
 Four facts that shape the design:
 
-1. **`supabase db schema declarative sync` refuses `supabase/schemas`** (polish found it would drop pg_net, pg_cron and the cron jobs). Polish wrote its migration by hand and checked `supabase db diff` was empty. Phase 2 does the same (D21).
+1. **`supabase/schemas` was a legacy export that `declarative sync` refused** (it would have dropped pg_net, pg_cron and the cron jobs), and `supabase db diff` can't catch drift: it compares the database to the migrations, so it is empty by construction. Task 0.3 regenerated the tree, and `sync --no-apply` is the drift check from here on (D21).
 2. **Every Phase 1 TestFlight build stays installed** until each tester updates. Migrations must keep old clients working: add columns and functions, keep argument lists, never drop what an old build calls (§5.13).
 3. **`follows` RLS hides other users' rows**, so any count of followers runs in a `security definer` function. Phase 2 puts the counting rule in one view (D5).
 4. **`move_feed_url` moves follows by insert-then-delete.** Any table that references `follows` (feed tags, D1) must be moved inside that function too, or a 301 merge silently drops it (§5.2).
@@ -122,7 +122,7 @@ Each names the finding, alpha item or carry-over line it settles. **Status:** al
 | D18 | **"View the author's feed" is "View feed".** The author is the publication, so the "…" menu's View feed (and tapping the publication name, D17) already covers it. | No new item data, no pipeline change, one menu item instead of two that go to the same place. | — | Changed per your note: the author's feed means the publication |
 | D19 | **CAPTCHA waits for Phase 3.** The beta is reachable only through TestFlight invites or a public link. The per-IP anonymous limit (30/h) and the `add-feed` limits stay. | Supabase CAPTCHA protects every auth endpoint at once (sign-up, password, reset), so the app would need a Turnstile WebView for each. That's a lot of UI to defend a gated beta. | A leaked TestFlight link can create guests at 30 per hour per IP. The guest cleanup (D20) removes the ones that never did anything. | Approved |
 | D20 | **Guest cleanup**: weekly, delete anonymous users older than 365 days with **no** follows, bookmarks or likes and no session activity in 365 days. | F19: a guest who follows feeds is a reader, even if they never saved anything. Deleting one who has nothing loses nothing, and a year means a returning guest is never surprised. | Empty guests linger for a year. The per-IP anonymous limit (30/h) bounds how many pile up. Guests with follows are kept forever. | Changed per your note: 365 days |
-| D21 | **Migrations are hand-written** for Phase 2. Each schema change also edits `supabase/schemas/*`, and `supabase db diff` must come back empty after `supabase db reset`. Grants stay in their own migrations. | `declarative sync` refuses this tree (§1). One process, already proven by polish. | Two copies of each function to keep in step. `db diff` catches drift. | Approved |
+| D21 | **Schema tree regenerated, migrations from `sync`.** `supabase/schemas` is now the `declarative generate` export (one file per object). Changes flow edit → `sync --no-apply` → read, strip grants, rename. Renames and data moves are hand-written. After every change `sync --no-apply` must report no changes, and CI runs it. | Task 0.3 found the regenerated tree keeps pg_net, pg_cron and the cron jobs, and `sync` works against it. Unlike `db diff` (which compares the database to the migrations, so it is always empty), `sync` compares the tree to the migrations, so it catches drift. | The tree is machine-formatted, with `ALTER … ADD COLUMN` per column and grants on every table. Reading a table means reading its file, not the old grouped files. | Approved; resolved by 0.3 |
 | D22 | **Feed metadata categories (F30)**: `parseFeedBody` reads `<category>` and `itunes:category` from the feed and its items; `normalizeFeed` keeps the ten most common in `feeds.categories`; the tagger sees them as hints. | Free, strong signals (podcasts especially) that the goal names as a category source. | Goldens regenerate once. Feeds fill the column at their next changed fetch. | Approved |
 | D23 | **The feed page shows `section` only when it's 4 words or fewer** (`displaySection` in core). Longer sections are taglines (`Breaking News, World News and Video from Al Jazeera`) and stay hidden. | Settles the carry-over item without a pipeline change or a re-ingest. | A long genuine section ("Science and Environment Coverage") hides too. `title_override` fixes outliers. | Approved |
 | D24 | **Counts are computed live**, not materialized by cron. | At beta scale (hundreds of users, thousands of follows), a `group by` on an indexed table is milliseconds. A cache needs a refresh job and goes stale. | Phase 3's cost check revisits it. Swapping the view for a materialized one changes no caller. | Approved |
@@ -184,15 +184,18 @@ The phone still never fetches or parses a feed (invariant 1). Nothing about a us
 
 ### 5.0 Process (D21)
 
-For each change: edit `supabase/schemas/*.sql`, write the same change as a migration by hand, then:
+Task 0.3 regenerated `supabase/schemas` with `declarative generate`: one file per object (`public/tables/feeds.sql`, `public/functions/get_timeline.sql`, `public/views/item_cards.sql`, `private/tables/worker_runs.sql`, `_cluster/misc.sql` for the cron jobs, `_cluster/extensions/*.sql`). The sections below keep the plan's grouping (`10_catalog.sql`, `20_library.sql`, …) for reading; each statement goes in the file for its object, and a new object gets a new file (`sync` finds it without editing `.pgdelta-export.json`). The normal flow is AGENTS.md's:
 
 ```bash
-supabase db reset                       # applies every migration to the local stack
-supabase db diff                        # must print nothing: schemas/ and migrations/ agree
+# edit supabase/schemas/**, then
+supabase db schema declarative sync --no-apply --name <name>   # writes supabase/migrations/<ts>_<name>.sql
+# read it, delete the GRANT and REVOKE lines, rename to the next 20261126… timestamp
+supabase db reset
+supabase db schema declarative sync --no-apply --name check    # must print "No schema changes found"
 pnpm db:types && pnpm typecheck && pnpm test
 ```
 
-Before the first change, try the carry-over regeneration once (task 0.3): `supabase db schema declarative generate --overwrite --output-dir supabase/schemas-next --experimental`. If the result keeps pg_net, pg_cron and the cron jobs, swap it in and go back to `declarative sync` (AGENTS.md's recipe). If not, delete `schemas-next` and use the process above. Either way, update AGENTS.md "Verify a change" to the process you use.
+Two kinds of change are hand-written, because `sync` would drop and recreate: the `favorites` → `likes` rename (§5.3a) and anything that moves data. For those, write the migration, edit the tree to the final state, and the same `sync` check proves they agree. Grants, the cron jobs' migration and the queue stay hand-written as before (cron jobs also go in `_cluster/misc.sql`). CI runs the `sync` check after `db reset`.
 
 Functions with `set search_path = ''` must qualify extension objects: `extensions.similarity(...)`, `operator(extensions.%)`, `extensions.gin_trgm_ops`.
 
@@ -2393,9 +2396,9 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 
 ### 0. Baseline → P2
 
-- [ ] **0.1** Branch `phase-2` from `master`. *Done when:* CI is green on the branch.
-- [ ] **0.2** `pnpm typecheck && pnpm test && pnpm deno:check`; `supabase db reset && supabase db diff`. *Done when:* all green and the diff is empty.
-- [ ] **0.3** Try `supabase db schema declarative generate --overwrite --output-dir supabase/schemas-next --experimental` (§5.0). *Done when:* either the tree is swapped in and `declarative sync` works, or `schemas-next` is deleted and AGENTS.md "Verify a change" describes the hand-written process.
+- [x] **0.1** Branch `phase-2` from `master`. *Done when:* CI is green on the branch. *(Status: branch `phase-2` created from `phase-1-polish`, not `master`, because `master` doesn't have the polish work yet and merging it is your call; CI green on the branch (run 45686786558). Rebase onto `master` after the merge)*
+- [x] **0.2** `pnpm typecheck && pnpm test && pnpm deno:check`; `supabase db reset && supabase db diff`. *Done when:* all green and the diff is empty. *(Status: typecheck clean, 448 tests pass, `deno:check` passes, `supabase db reset` applies all 15 migrations. `supabase db diff` is empty, but see 0.3: it diffs the database against the migrations, not against `supabase/schemas`)*
+- [x] **0.3** Try `supabase db schema declarative generate --overwrite --output-dir supabase/schemas-next --experimental` (§5.0). *Done when:* either the tree is swapped in and `declarative sync` works, or `schemas-next` is deleted and AGENTS.md "Verify a change" describes the hand-written process. *(Status: `declarative generate` kept pg_cron, pg_net and both cron jobs (`_cluster/`), so the tree is swapped in. `sync --no-apply` against it reports no changes; a trial new table plus a new column produced the right migration (grants to strip, as AGENTS.md says), then was removed. AGENTS.md, CI (a drift step after `db reset`) and §5.0 describe the new flow; `db diff` is not a drift check, `sync` is)*
 - [ ] **0.4** PGlite harness (§16.2): `pg_trgm`, the `extensions` schema, the `auth.sessions` stub, `auth.users.created_at`. *Done when:* all existing database tests pass with the new harness.
 - [ ] **0.5** Create `docs/beta-notes.md` with the `alpha-notes.md` headings (URLs that failed, Friction, Testers, Weekly review, Exit numbers). *Done when:* committed.
 
@@ -2418,7 +2421,7 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 - [ ] **1.14** Grants migration (§5.11). *Done when:* the `rls.test.ts` must-fail list passes and every new RPC works for `authenticated`.
 - [ ] **1.15** Cron migration (§5.12). *Done when:* `supabase db reset` locally lists `tag-feeds` and `prune-guests` in `cron.job`.
 - [ ] **1.16** AGENTS.md surface check updated (§5.11). *Done when:* the list matches `rls.test.ts`.
-- [ ] **1.17** `supabase db reset && supabase db diff` empty; `pnpm db:types`; CI `database` job green. *Done when:* all three. **→ M1**
+- [ ] **1.17** `supabase db reset` then `sync --no-apply` reporting no changes; `pnpm db:types`; CI `database` job green. *Done when:* all three. **→ M1**
 - [ ] **1.18** Measure F8 on the hosted project (read-only): the share of each user's last 200 timeline items whose `url` also appears in another followed feed. *Done when:* the number is in `phase-2-carryover.md` with the decision from §19.
 - [ ] **1.19** `worker:status` prints the `items` row count and `pg_total_relation_size('public.items')` (F7). *Done when:* shown on the hosted project.
 
