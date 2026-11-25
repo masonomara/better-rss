@@ -68,6 +68,23 @@ describe('normalizeFeed', () => {
     expect(byKey['g:d']?.sort_at).toBe(fetchedAt.toISOString());
   });
 
+  it('orders a first ingest by publish date, still clamping future and undated items', async () => {
+    const out = await normalizeFeed(
+      feed([
+        item({ guid: 'a', published: 'Tuesday' }),
+        item({ guid: 'b', published: '2099-01-01T00:00:00Z' }),
+        item({ guid: 'c', published: '2026-11-20T06:00:00Z' }),
+        item({ guid: 'd', published: '2019-03-01T00:00:00Z' }),
+      ]),
+      { feedUrl, fetchedAt, firstIngest: true },
+    );
+    const byKey = Object.fromEntries(out.items.map((i) => [i.item_key, i]));
+    expect(byKey['g:a']?.sort_at).toBe(fetchedAt.toISOString());
+    expect(byKey['g:b']?.sort_at).toBe(fetchedAt.toISOString());
+    expect(byKey['g:c']?.sort_at).toBe('2026-11-20T06:00:00.000Z');
+    expect(byKey['g:d']?.sort_at).toBe('2019-03-01T00:00:00.000Z');
+  });
+
   it('cleans titles, resolves urls and sanitizes content', async () => {
     const out = await normalizeFeed(
       feed(

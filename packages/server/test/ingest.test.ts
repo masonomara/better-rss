@@ -87,6 +87,15 @@ describe('ingestUrl', () => {
     expect(Date.parse(records[0]?.update.next_fetch_at ?? '')).toBeGreaterThan(now().getTime());
   });
 
+  it('sorts a new feed by publish date', async () => {
+    const { store, saves } = fakeStore();
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    await ingestUrl('https://blog.test/feed', { store, fetcher, now });
+    const items = saves[0]?.items ?? [];
+    expect(items).toHaveLength(2);
+    expect(items.every((item) => item.sort_at === item.published_at)).toBe(true);
+  });
+
   it('reports a pasted feed URL as a feed input', async () => {
     const { store } = fakeStore();
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
@@ -121,6 +130,15 @@ describe('ingestUrl', () => {
     expect(saves[0]?.feedId).toBe('k1');
     expect(saves[0]?.aliases).toEqual([]);
     expect(records[0]?.feedId).toBe('k1');
+  });
+
+  it('keeps the arrival rule when refreshing a known feed', async () => {
+    const { store, saves } = fakeStore(knownFeed());
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    await ingestUrl('https://blog.test/feed', { store, fetcher, now });
+    const items = saves[0]?.items ?? [];
+    expect(items).toHaveLength(2);
+    expect(items.every((item) => item.sort_at === now().toISOString())).toBe(true);
   });
 
   it('fetches the known feed URL when the input was an alias', async () => {

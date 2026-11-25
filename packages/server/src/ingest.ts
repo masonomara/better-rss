@@ -49,6 +49,7 @@ export async function ingestUrl(input: string, deps: IngestDeps): Promise<Ingest
     const { feed, items } = await normalizeFeed(found.raw, {
       feedUrl: found.res.canonicalUrl,
       fetchedAt,
+      firstIngest: true,
       site: found.site,
     });
     const aliases = [...new Set([typed, url, ...found.res.visited].map(normalizeUrl))].filter(
