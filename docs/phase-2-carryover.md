@@ -20,6 +20,11 @@ From the Phase 1 build. Items already finished in Phase 1 are listed in `docs/sp
 
 ## Auth
 
+- Phase 1 polish deferrals (`docs/04-phase-1-polish.md`):
+  - Add `retry` to the `save` and `follow` mutation defaults if rollbacks show up around a token refresh. Today a save made while the session is refreshing fails and rolls back.
+  - `session_lost` is tracked when the server rejects a stored session. If it is ever non-zero, keep a copy of the last good session and restore it once the network recovers (a captive portal answering a refresh with a 200 page counts as a rejection to supabase-js).
+  - First launch from a feed link: the guest may not exist yet, so the first `add-feed` call fails locally and the user taps Go again.
+
 - Capture the auth error `code` for "identity already linked" before the sign-up flow branches on it (the alpha only saw the message).
 - Spike C rows 6, 8, 9, 10 (email linking, kill mid-merge, second device, rate limit) were deferred.
 - Guest cleanup job and handling a deleted guest on launch (the session handler already creates a fresh guest).
