@@ -2579,7 +2579,7 @@ Questions resolved on 2026-11-23 (owner delegated):
 
 **App**
 - [ ] Guest on first launch; dead sessions replaced silently
-- [ ] Timeline from cache first, pull to refresh, keyset pages, starter fallback under 3 follows
+- [ ] Timeline from cache first, pull to refresh, keyset pages, starter fallback until the first follow (see `04-phase-1-polish.md` §5)
 - [ ] Follow by URL with preview card and the no-feed line
 - [ ] Reader WebView (JS off, CSP, links to SFSafariViewController); non-ready items open in SFSafariViewController
 - [ ] Bookmarks and favorites optimistic, queued offline, survive a relaunch; Library lists them
