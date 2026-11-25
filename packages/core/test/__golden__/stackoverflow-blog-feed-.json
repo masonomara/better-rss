@@ -7,7 +7,19 @@
     "title": "Stack Overflow Blog",
     "section": null,
     "description": "Essays, opinions, and advice on the act of computer programming from Stack Overflow.",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "se-stackoverflow",
+      "se-tech",
+      "ai",
+      "cc-by-sa",
+      "contributed",
+      "podcast",
+      "building-software",
+      "agentic-ai",
+      "running-software",
+      "business"
+    ]
   },
   "itemCount": 40,
   "sample": [

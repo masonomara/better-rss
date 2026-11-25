@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ITEMS_PER_INGEST, MAX_SUMMARY_CHARS, normalizeFeed } from '@better-rss/core/normalize.ts';
+import { MAX_FEED_CATEGORIES, MAX_ITEMS_PER_INGEST, MAX_SUMMARY_CHARS, normalizeFeed, topCategories } from '@better-rss/core/normalize.ts';
 import type { RawFeed, RawItem } from '@better-rss/core/types.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');
@@ -112,5 +112,42 @@ describe('normalizeFeed', () => {
   it('produces JSON-serializable rows', async () => {
     const out = await normalizeFeed(feed([item({ guid: '1', title: 't' })]), { feedUrl, fetchedAt });
     expect(JSON.parse(JSON.stringify(out))).toEqual(out);
+  });
+});
+
+describe('topCategories', () => {
+  const withItems = (itemCategories: string[][], categories?: string[]): RawFeed =>
+    feed(itemCategories.map((list, i) => item({ guid: `g${i}`, categories: list })), { categories });
+
+  it('ranks by how often a label appears across items', () => {
+    expect(topCategories(withItems([['Space', 'Film'], ['Space'], ['Space', 'Film'], ['Music']]))).toEqual(['Space', 'Film', 'Music']);
+  });
+
+  it('weights a feed-level label above any single item label', () => {
+    expect(topCategories(withItems([['Space'], ['Space'], ['Space'], ['Space']], ['Science']))).toEqual(['Science', 'Space']);
+  });
+
+  it('folds case and keeps the first spelling', () => {
+    expect(topCategories(withItems([['AI'], ['ai'], ['Ai']]))).toEqual(['AI']);
+  });
+
+  it('breaks ties alphabetically', () => {
+    expect(topCategories(withItems([['Zebra'], ['Apple']]))).toEqual(['Apple', 'Zebra']);
+  });
+
+  it('keeps at most ten, strips markup and drops empty or very long labels', () => {
+    const labels = Array.from({ length: 14 }, (_, i) => `Label ${String(i).padStart(2, '0')}`);
+    const result = topCategories(withItems([[...labels, '<b>Bold</b>', '', '   ', 'x'.repeat(41)]]));
+    expect(result).toHaveLength(MAX_FEED_CATEGORIES);
+    expect(topCategories(withItems([['<b>Bold</b>', '', 'x'.repeat(41)]]))).toEqual(['Bold']);
+  });
+
+  it('returns an empty list when nothing is labelled', () => {
+    expect(topCategories(feed([item({ guid: '1' })]))).toEqual([]);
+  });
+
+  it('lands on the feed row', async () => {
+    const out = await normalizeFeed(withItems([['Space'], ['Space', 'Film']]), { feedUrl, fetchedAt });
+    expect(out.feed.categories).toEqual(['Space', 'Film']);
   });
 });

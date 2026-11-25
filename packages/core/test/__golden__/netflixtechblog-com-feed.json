@@ -7,7 +7,19 @@
     "title": "Netflix TechBlog",
     "section": "Medium",
     "description": "Learn about Netflix’s world class engineering efforts, company culture, product developments and more. - Medium",
-    "image_url": "https://cdn-images-1.medium.com/proxy/1*TGH72Nnw24QL3iV9IOm4VA.png"
+    "image_url": "https://cdn-images-1.medium.com/proxy/1*TGH72Nnw24QL3iV9IOm4VA.png",
+    "categories": [
+      "data-engineering",
+      "recommendation-system",
+      "ai-agent",
+      "analytics",
+      "api-design",
+      "artificial-intelligence",
+      "code-analysis",
+      "compute-platform",
+      "consumer-behavior",
+      "containers"
+    ]
   },
   "itemCount": 10,
   "sample": [

@@ -7,7 +7,19 @@
     "title": "The Verge",
     "section": null,
     "description": "The Verge is about technology and how it makes us feel. Founded in 2011, we offer our audience everything from breaking news to reviews to award-winning features and investigations, on our site, in video, and in podcasts.",
-    "image_url": "https://platform.theverge.com/wp-content/uploads/sites/2/2025/01/verge-rss-large_80b47e.png?w=150&h=150&crop=1"
+    "image_url": "https://platform.theverge.com/wp-content/uploads/sites/2/2025/01/verge-rss-large_80b47e.png?w=150&h=150&crop=1",
+    "categories": [
+      "News",
+      "Gadgets",
+      "Black Friday",
+      "Cyber Monday",
+      "Deals",
+      "Tech",
+      "Verge Shopping",
+      "AI",
+      "Entertainment",
+      "Policy"
+    ]
   },
   "itemCount": 10,
   "sample": [

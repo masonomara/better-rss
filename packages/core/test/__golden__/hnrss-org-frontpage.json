@@ -7,7 +7,8 @@
     "title": "Hacker News",
     "section": "Front Page",
     "description": "Hacker News RSS",
-    "image_url": null
+    "image_url": null,
+    "categories": []
   },
   "itemCount": 20,
   "sample": [

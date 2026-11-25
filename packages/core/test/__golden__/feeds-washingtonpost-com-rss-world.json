@@ -7,7 +7,8 @@
     "title": "World",
     "section": null,
     "description": "The Washington Post World section provides information and analysis of breaking world news stories. In addition to our world news and video, Post World News offers discussions and blogs on major international news and economic issues.",
-    "image_url": null
+    "image_url": null,
+    "categories": []
   },
   "itemCount": 15,
   "sample": [

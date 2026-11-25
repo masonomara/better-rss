@@ -7,7 +7,19 @@
     "title": "Lobsters",
     "section": null,
     "description": null,
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "rust",
+      "release",
+      "culture",
+      "networking",
+      "programming",
+      "vcs",
+      "a11y",
+      "ai",
+      "android",
+      "api"
+    ]
   },
   "itemCount": 25,
   "sample": [

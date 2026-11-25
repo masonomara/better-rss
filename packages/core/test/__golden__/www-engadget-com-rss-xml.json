@@ -7,7 +7,18 @@
     "title": "Engadget",
     "section": "Technology News & Expert Reviews",
     "description": "Breaking news from the worlds of technology and entertainment, and expert reviews of the latest consumer tech products.",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "Gaming",
+      "AI",
+      "News",
+      "Social Media",
+      "Accessories",
+      "Cybersecurity",
+      "EVs and Transportation",
+      "Google",
+      "Reviews"
+    ]
   },
   "itemCount": 20,
   "sample": [

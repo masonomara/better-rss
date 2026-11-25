@@ -11,7 +11,7 @@ export function registerMutations(queryClient: QueryClient): void {
       const previous = queryClient.getQueryData<SavedCard[]>(savedKey(list));
       queryClient.setQueryData<SavedCard[]>(savedKey(list), (rows = []) => {
         const rest = rows.filter((row) => row.id !== card.id);
-        return on ? [{ ...card, saved_at: at }, ...rest] : rest;
+        return on ? [{ ...card, saved_at: at, collection_id: null }, ...rest] : rest;
       });
       return { previous };
     },

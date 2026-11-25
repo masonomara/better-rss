@@ -7,7 +7,8 @@
     "title": "BBC News",
     "section": null,
     "description": "BBC News - News Front Page",
-    "image_url": "https://news.bbcimg.co.uk/nol/shared/img/bbc_news_120x60.gif"
+    "image_url": "https://news.bbcimg.co.uk/nol/shared/img/bbc_news_120x60.gif",
+    "categories": []
   },
   "itemCount": 32,
   "sample": [

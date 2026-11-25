@@ -7,7 +7,8 @@
     "title": "Daring Fireball",
     "section": null,
     "description": "By John Gruber",
-    "image_url": null
+    "image_url": null,
+    "categories": []
   },
   "itemCount": 48,
   "sample": [
