@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ItemRow } from '../components/ItemRow.tsx';
 import { useFollowToggle, useFollows } from '../data/follows.ts';
 import { useSaved, type SavedList } from '../data/library.ts';
-import { radii, space, tapTarget } from '../theme/tokens.ts';
+import { pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 type Segment = 'Feeds' | SavedList;
@@ -38,7 +38,11 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
           </Text>
         ) : null}
       </View>
-      <Pressable accessibilityRole="button" onPress={() => toggle(false)} style={styles.unfollow}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => toggle(false)}
+        style={({ pressed }) => [styles.unfollow, pressed ? { opacity: pressedOpacity } : null]}
+      >
         <Text style={[styles.unfollowLabel, { color: theme.textMedium }]}>Unfollow</Text>
       </Pressable>
     </View>
@@ -85,7 +89,11 @@ export function LibraryScreen() {
             accessibilityRole="button"
             accessibilityState={{ selected: segment === id }}
             onPress={() => setSegment(id)}
-            style={[styles.segment, segment === id ? { backgroundColor: theme.background } : null]}
+            style={({ pressed }) => [
+              styles.segment,
+              segment === id ? { backgroundColor: theme.background } : null,
+              pressed ? { opacity: pressedOpacity } : null,
+            ]}
           >
             <Text style={[styles.segmentLabel, { color: segment === id ? theme.textHigh : theme.textMedium }]}>{label}</Text>
           </Pressable>

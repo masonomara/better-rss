@@ -1,7 +1,7 @@
 import type { ItemCard } from '@better-rss/core/api.ts';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useIsSaved, useSaveToggle } from '../data/library.ts';
-import { accent, tapTarget } from '../theme/tokens.ts';
+import { accent, pressedOpacity, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { Icon } from './Icon.tsx';
 
@@ -19,7 +19,7 @@ export function SaveButtons({ card }: { card: ItemCard }) {
         accessibilityLabel={bookmarked ? 'Remove bookmark' : 'Bookmark'}
         hitSlop={8}
         onPress={() => toggleBookmark(!bookmarked)}
-        style={styles.button}
+        style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
       >
         <Icon name="bookmark" filled={bookmarked} color={bookmarked ? accent : theme.textLow} />
       </Pressable>
@@ -28,7 +28,7 @@ export function SaveButtons({ card }: { card: ItemCard }) {
         accessibilityLabel={favorited ? 'Remove favorite' : 'Favorite'}
         hitSlop={8}
         onPress={() => toggleFavorite(!favorited)}
-        style={styles.button}
+        style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
       >
         <Icon name="favorite" filled={favorited} color={favorited ? accent : theme.textLow} />
       </Pressable>

@@ -14,6 +14,8 @@ export const radii = { card: 18, sheet: 20 } as const;
 
 export const tapTarget = 44;
 
+export const pressedOpacity = 0.5;
+
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 
 export const type = { letterSpacingSerif: -0.2, baseSize: 17, step: 1 } as const;
