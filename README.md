@@ -10,11 +10,14 @@ A calm, chronological RSS reader with discovery. React Native (iOS first), backe
 
 `pnpm env:setup` starts local Supabase (Docker required) and writes `.env`.
 
+Topic tagging runs on Cloudflare Workers AI. Once: `pnpm --filter @better-rss/classify exec wrangler login`, then `pnpm --filter @better-rss/classify exec wrangler deploy`, `wrangler secret put CLASSIFY_KEY` with a long random value, and put the Worker's URL and that key in `.env` as `CLASSIFY_URL` and `CLASSIFY_KEY`. `pnpm topics:tag` then tags the catalog.
+
 ## Layout
 
     packages/core     pure functions: parsing, cleanup, dedupe, dates (no I/O)
     packages/server   fetch, discovery, ingest (Node CLI and Edge Functions)
     supabase/         schemas (source of truth), migrations, Edge Functions
+    workers/classify  Cloudflare Worker: Workers AI safety and topic classification
     apps/mobile       React Native app (iOS first)
     apps/web          the public site: bot contact page and privacy
     docs/             goal, research, plans, spike write-ups
@@ -26,10 +29,11 @@ A calm, chronological RSS reader with discovery. React Native (iOS first), backe
     pnpm deno:check       Edge Function import maps and type check under Deno
     pnpm exit-test        the Phase 0 exit test against live URLs
     pnpm fixtures:snapshot  refresh packages/core/fixtures/feeds from the network
-    pnpm catalog:seed <file.opml>  ingest an OPML file; feeds in a `Starter` folder become the guest's first screen
+    pnpm catalog:seed <file.opml> [--explore]  ingest an OPML file; feeds in a `Starter` folder become the guest's first screen, and `--explore` pins every feed in Explore
+    pnpm topics:tag       tag every untagged feed with a safety label and topics through the classify Worker
     pnpm worker:status [--days n]  worker runs, fetch outcomes, overdue feeds and feed health
 
-`catalog:seed` and `worker:status` read `.env`; point them at the hosted project with `ENV_FILE=.env.hosted`.
+`catalog:seed`, `topics:tag` and `worker:status` read `.env`; point them at the hosted project with `ENV_FILE=.env.hosted`.
 
 ## The app
 

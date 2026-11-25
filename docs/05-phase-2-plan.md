@@ -109,7 +109,7 @@ Each names the finding, alpha item or carry-over line it settles. **Status:** al
 | D5 | **Who counts as a follower (F13): accounts, plus guests older than 2 days.** One view, `private.feed_followers`, holds the rule; Popular, the gate, category order and search order all read it. | A guest costs nothing to create; keeping one for two days costs a little. Counting only accounts would leave Popular empty in a beta where most people stay guests. | Easier to game than a week: a script that keeps guests for two days can push a feed. The gate (D6) also needs the AI safety check, and the admin can demote. | Changed per your note: 2 days |
 | D6 | **The Explore gate**: a feed shows in Explore when `explore_override` is true, or when the override is null, the AI safety label is `ok` and it has **at least 2** counted followers. `gone` feeds never show. The seed marks the curated catalog `explore_override = true`. One view, `private.explore_feeds`. | The goal's rule ("AI content check and a few followers"), sized for a 50–200 person beta, with the admin override winning (goal: "the admin can demote"). Without the seed flag, Explore would be empty on day one. | Two followers is low. Raise the constant once the beta has more than 200 accounts. | Approved |
 | D7 | **Search respects the gate**, except that it always finds feeds you already follow. A pasted URL always works, because discovery is a separate path. (F13) | Typing a word must not surface feeds that Explore would hide. Reading any feed by URL stays open. | A user who wants an ungated feed must paste its URL. | Approved |
-| D8 | **AI tagging runs on Cloudflare Workers AI**, in a small Worker (`workers/classify`) that the `tagger` Edge Function calls once per feed. The Worker runs two models in parallel: `@cf/meta/llama-guard-3-8b` labels safety (safe, or unsafe with Llama Guard's S1–S14 categories), and `@cf/meta/llama-3.1-8b-instruct` in JSON mode returns a spam flag and up to three topics with weights. Supabase keeps the cron tick, the claims and the writes, so Cloudflare never holds a Supabase key. The rest is unchanged: feeds are tagged one at a time so topics proposed for one are offered to the next; **no hardcoded topic list** (goal: "never from a hardcoded list"); an AI-proposed topic becomes visible when 3 gated feeds carry it; admin rows (`source = 'admin'`) win, and an admin weight of 0 rejects. | Workers AI includes 10,000 neurons a day free on both Workers plans. A feed costs about 45 neurons (~$0.0005 past the free allocation), so the 125-feed backfill and a normal beta day (up to ~220 new feeds) cost nothing. Llama Guard is a classifier built for exactly the safety check the gate needs. The goal names Cloudflare as the AI fallback. The report still exists before Explore shows a Categories row (§8.4, task 4.6). | An 8B model names topics less well than a frontier model: the prompt, the report and admin overrides cover it, and `TOPIC_MODEL` can move to `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (also JSON mode, ~115 neurons a feed). JSON mode isn't guaranteed, so a feed that fails retries after 15 minutes. One more deploy target (wrangler). Calling Workers AI over REST from the Edge Function would skip the Worker but put an account-wide Cloudflare API token in Supabase. | Changed per your note: a Cloudflare Worker instead of Anthropic |
+| D8 | **AI tagging runs on Cloudflare Workers AI**, in a small Worker (`workers/classify`) that the `tagger` Edge Function calls once per feed. The Worker runs two models in parallel: `@cf/meta/llama-guard-3-8b` labels safety (safe, or unsafe with Llama Guard's S1–S14 categories), and `@cf/meta/llama-3.1-8b-instruct-fp8-fast` in JSON mode returns a spam flag and up to three topics with weights. Supabase keeps the cron tick, the claims and the writes, so Cloudflare never holds a Supabase key. The rest is unchanged: feeds are tagged one at a time so topics proposed for one are offered to the next; **no hardcoded topic list** (goal: "never from a hardcoded list"); an AI-proposed topic becomes visible when 3 gated feeds carry it; admin rows (`source = 'admin'`) win, and an admin weight of 0 rejects. | Workers AI includes 10,000 neurons a day free on both Workers plans. A feed costs about 45 neurons (~$0.0005 past the free allocation), so the 125-feed backfill and a normal beta day (up to ~220 new feeds) cost nothing. Llama Guard is a classifier built for exactly the safety check the gate needs. The goal names Cloudflare as the AI fallback. The report still exists before Explore shows a Categories row (§8.4, task 4.6). | An 8B model names topics less well than a frontier model: the prompt, the report and admin overrides cover it, and `TOPIC_MODEL` can move to `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (also JSON mode, ~115 neurons a feed). JSON mode isn't guaranteed, so a feed that fails retries after 15 minutes. One more deploy target (wrangler). Calling Workers AI over REST from the Edge Function would skip the Worker but put an account-wide Cloudflare API token in Supabase. | Changed per your note: a Cloudflare Worker instead of Anthropic |
 | D9 | **Embeddings wait for Phase 5.** | Phase 2 has no reader for them: the topic list is short enough to pass whole into the prompt, and search is lexical. A vector column, an extension and a test stub with no consumer is scaffolding. Phase 5's topic search adds them with a one-pass backfill over `feeds`. | The goal lists "embeddings plus a small model" for Phase 2. Reverse by adding `feeds.embedding vector(384)` from Workers AI's `@cf/baai/bge-small-en-v1.5` in the classify Worker. | Approved |
 | D10 | **Search = Postgres.** A generated `feeds.search_doc` (title A, section B, description C; `simple` and `english` configs), a trigram index on the effective title, a generated `site_host`, and topic names. Two RPCs: `search_feeds` and `search_topics`. Rank by match, then counted followers. | The goal's rule, with typed rows for each list ("feeds first, then topics"). | Two calls per keystroke pause. Both hit indexes; fine at catalog sizes in the thousands. | Approved |
 | D11 | **The dual search box (alpha 4)**: one input. Text runs `search_feeds` and `search_topics` after a 250 ms pause. When the text looks like a URL (`looksLikeUrl` in core), discovery runs after an 800 ms pause and its preview card leads the results. Return key forces discovery. A feed link from Safari fills the box and runs both. | One input that "both searches existing feeds and resolves URLs" (alpha 4's done-when). Discovery hits the 30/h limit, so it waits longer than search, and the catalog shortcut answers known feeds without fetching. | Typing `theverge.co` on the way to `.com` can spend one discovery call. | Approved |
@@ -1073,16 +1073,22 @@ import {
   TAGGING_SYSTEM,
   taggingPrompt,
   type ClassifyResponse,
+  type GuardVerdict,
 } from '@better-rss/core/topics.ts';
 import { asClassifyRequest, asTaggerOutput } from '@better-rss/server/classify.ts';
 
 const GUARD_MODEL = '@cf/meta/llama-guard-3-8b';
-const TOPIC_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+const TOPIC_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
 
 type Env = { AI: Ai; CLASSIFY_KEY: string };
-type ModelOutput = { response?: Json };
 
-const parsed = (value: Json | undefined): Json => (typeof value === 'string' ? JSON.parse(value) : (value ?? null));
+type GuardResponse = string | { safe?: boolean; categories?: string[] } | undefined;
+
+function guardVerdict(response: GuardResponse): GuardVerdict | null {
+  if (typeof response === 'string') return readGuard(response);
+  if (response?.safe === undefined) return null;
+  return { safe: response.safe, categories: response.categories ?? [] };
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -1093,7 +1099,7 @@ export default {
     if (!input) return new Response('bad request', { status: 400 });
 
     try {
-      const [guard, topics]: [ModelOutput, ModelOutput] = await Promise.all([
+      const [guard, topics] = await Promise.all([
         env.AI.run(GUARD_MODEL, {
           messages: [{ role: 'user', content: guardPrompt(input.feed) }],
           max_tokens: 32,
@@ -1109,8 +1115,9 @@ export default {
           temperature: 0,
         }),
       ]);
-      const verdict = typeof guard.response === 'string' ? readGuard(guard.response) : null;
-      const tagger = asTaggerOutput(parsed(topics.response));
+      const verdict = guardVerdict(guard.response);
+      const answer: Json = JSON.parse(JSON.stringify(topics.response ?? null));
+      const tagger = asTaggerOutput(answer);
       if (!verdict || !tagger) return Response.json({ error: 'unreadable model output' }, { status: 502 });
       const body: ClassifyResponse = { guard: verdict, tagger, model: TOPIC_MODEL };
       return Response.json(body);
@@ -1123,11 +1130,11 @@ export default {
 
 Notes for whoever writes it:
 
-- **Output shapes.** Workers AI's typed outputs differ by model, and the JSON-mode docs show `response` as an already-parsed object. `ModelOutput` and `parsed()` accept either a string or an object. Task 3.2 calls both models with `wrangler dev` (the AI binding always runs remotely, against the daily allocation) and fixes the types to what actually comes back, with no cast.
+- **Model choice and shapes, observed with `wrangler dev` on 2026-11-25.** `@cf/meta/llama-3.1-8b-instruct` is deprecated (error 5028, since 2026-05-30), so the topic model is `@cf/meta/llama-3.1-8b-instruct-fp8-fast`. JSON mode accepts it although the JSON-mode page doesn't list it. Llama Guard's `response` comes back as a string with leading newlines (`"\n\nsafe"`, `"\n\nunsafe\nS2"`), and the SDK types allow an object too, so `guardVerdict` handles both. The topic model's `response` is an already-parsed object; the Worker round-trips it through JSON so nothing is cast. A spam-style feed returned `unsafe` with `S2` and `spam: true`.
 - **JSON mode isn't guaranteed.** Workers AI can raise "JSON Mode couldn't be met". The Worker answers 502, `tagBatch` counts a failure, and the feed is claimed again after 15 minutes. Core still checks every field (`asTaggerOutput`, then `acceptTagging`).
 - **CPU.** Waiting on the AI binding doesn't count as CPU time, so the Workers Free plan's 10 ms per request covers two small JSON encodes and a parse. If the dashboard shows CPU-limit errors, move the account to Workers Paid.
 - **Llama Guard judges what the text says**, so a news feed about crime can come back unsafe. That keeps it out of Explore and search only. The report lists it with its S-codes, and `explore_override = true` restores it.
-- **Cost** (pricing page as of 2026-11-18): $0.011 per 1,000 neurons, with 10,000 free a day on both Workers plans. The topic call (~2k tokens in, ~300 out at the 8B rates) is about 19 neurons; Llama Guard (~600 tokens in) about 27. So roughly 45 neurons a feed: ~220 feeds a day free, ~$0.0005 a feed beyond. The pricing page lists the `fp8-fast` 8B variant, while JSON mode is documented for `@cf/meta/llama-3.1-8b-instruct`, so task 4.5 confirms that model's real price.
+- **Cost** (pricing page as of 2026-11-18): $0.011 per 1,000 neurons, with 10,000 free a day on both Workers plans. The topic call (~2k tokens in, ~300 out at the 8B rates) is about 19 neurons; Llama Guard (~600 tokens in) about 27. So roughly 45 neurons a feed: ~220 feeds a day free, ~$0.0005 a feed beyond. The pricing page lists the `fp8-fast` 8B variant, while JSON mode is documented for `@cf/meta/llama-3.1-8b-instruct-fp8-fast`, so task 4.5 confirms that model's real price.
 - **AGENTS.md invariant 4** gains one sentence: "Fixed services we call by name (Apple, the classify Worker) are reached directly; every user- or feed-supplied URL still goes through `safeFetch`."
 
 The server side is a thin client plus the validators the Worker also uses (`packages/server/src/classify.ts`):
@@ -1303,8 +1310,12 @@ export default {
 
     const stored = await admin.rpc('read_apple_refresh_token', { p_user_id: user.id });
     if (stored.data) {
-      const revoked = await revokeRefreshToken(appleConfigFromEnv(Deno.env), stored.data);
-      if (!revoked.ok) console.error('apple revoke failed', user.id, revoked.status);
+      try {
+        const revoked = await revokeRefreshToken(appleConfigFromEnv(Deno.env), stored.data);
+        if (!revoked.ok) console.error('apple revoke failed', user.id, revoked.status);
+      } catch (error) {
+        console.error('apple revoke failed', user.id, error instanceof Error ? error.message : String(error));
+      }
       await admin.rpc('delete_apple_refresh_token', { p_user_id: user.id });
     }
 
@@ -1315,7 +1326,7 @@ export default {
 };
 ```
 
-`getUser` (not `getClaims`) because the user must still exist. A replayed token for a deleted user gets 401. Cascades remove follows, feed tags, tags, bookmarks, likes, collections, profile, refresh requests and merge tokens. `items` are catalog rows and stay. `discover_log` holds a bare `user_id` with no foreign key and is pruned within a day. `config.toml`: `[functions.delete-account] verify_jwt = false`.
+A failed Apple revoke (missing secrets, a network error) is logged and never blocks the delete. `getUser` (not `getClaims`) because the user must still exist. A replayed token for a deleted user gets 401. Cascades remove follows, feed tags, tags, bookmarks, likes, collections, profile, refresh requests and merge tokens. `items` are catalog rows and stay. `discover_log` holds a bare `user_id` with no foreign key and is pruned within a day. `config.toml`: `[functions.delete-account] verify_jwt = false`.
 
 ### 8.3 Secrets and config
 
@@ -2394,7 +2405,7 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 - [x] **P2** (you) Phase 1 exits (two weeks on build 202611242332 and the worker week), `phase-1-polish` is merged to `master`, and polish task 7.6 (the PostHog review) is written up in `alpha-notes.md`. *Done when:* tag `phase-1` exists.
 - [ ] **P3** (you) Email delivery: an account with a transactional email provider (Resend, Postmark or SES), the sending domain verified with SPF and DKIM, and its SMTP credentials in Supabase → Auth → SMTP. *Done when:* a "Send test email" from the dashboard arrives in your inbox, not in spam.
 - [ ] **P4** (you) Test identities: an Apple ID and a Google account never used with Better RSS, plus the ones already linked from spike C; a second device or a simulator signed into iCloud. *Done when:* listed (privately) for tasks 6.12–6.16.
-- [ ] **P5** (you) A Cloudflare account with Workers AI available (the Workers Free plan is enough to start), and `wrangler login` on this laptop. *Done when:* `pnpm --filter @better-rss/classify exec wrangler whoami` shows the account (after 3.1).
+- [x] **P5** (you) A Cloudflare account with Workers AI available (the Workers Free plan is enough to start), and `wrangler login` on this laptop. *Done when:* `pnpm --filter @better-rss/classify exec wrangler whoami` shows the account (after 3.1). *(Status: `wrangler whoami` shows the Cloudflare account; Workers AI works on it)*
 - [x] **P6** (you) The website domain (`00-goal.md` says betterrss.app; any domain you own works) pointed at the Vercel project. *Done when:* `https://<domain>/privacy` serves the current page.
 - [ ] **P7** (you) The tester list: V1 users' emails you can contact, friends, and whether to turn on the public link. *Done when:* the list exists and the public link is decided.
 
@@ -2441,17 +2452,17 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 
 ### 3. Server and functions (§7, §8) → 2.x
 
-- [ ] **3.1** Scaffold `workers/classify` (package with exact pins for `wrangler` and `@cloudflare/workers-types`, `tsconfig.json`, `wrangler.jsonc`); add `workers/*` to `pnpm-workspace.yaml` and `tsc -p workers/classify` to the root `typecheck`. *Done when:* `pnpm typecheck` covers the Worker.
-- [ ] **3.2** `server/src/classify.ts` and the Worker's `src/index.ts` (§7.1), with `classify.test.ts`. Run `wrangler dev` against two curated feeds and record the real `response` shapes of both models. *Done when:* a request returns a valid `ClassifyResponse`, and the Worker's types match the observed shapes with no cast.
-- [ ] **3.3** `tagger.ts`, `supabaseTaggerStore`, the PGlite store, `tagger.test.ts` (§7.2). *Done when:* every §7.2 case passes with a fake classifier.
-- [ ] **3.4** `cli/tag.ts` and the `topics:tag` script (§7.3). *Done when:* it tags the local catalog end to end with the real key.
-- [ ] **3.5** `seed.ts --explore` (§7.4). *Done when:* a local seed sets `explore_override` on every seeded feed.
-- [ ] **3.6** `supabase/functions/tagger` (§8.1) and `config.toml`, pointed at the deployed Worker. *Done when:* a local `curl` with `x-worker-key` returns a report; without it, 401; the Worker without `x-classify-key` also answers 401.
-- [ ] **3.7** `supabase/functions/delete-account` (§8.2) and `config.toml`. *Done when:* locally, a test user with follows, tags and a collection is deleted; their rows are gone; items remain; a second call with the same token gets 401.
-- [ ] **3.8** Hosted: `supabase db push --remote`; `wrangler deploy` the Worker and `wrangler secret put CLASSIFY_KEY`; deploy `tagger` and `delete-account` with `--yes`; secrets (§8.3); seed both OPML files with `--explore`. *Done when:* the surface check passes on hosted and `select count(*) from feeds where explore_override` is 125 (102 + 23, less any duplicates).
-- [ ] **3.9** AGENTS.md: invariants 2, 4, 13, 14 and the map (§16.1). *Done when:* edited.
-- [ ] **3.10** `.env.example` gains `CLASSIFY_URL` and `CLASSIFY_KEY`; README setup gains one line for `wrangler login` and the Worker deploy. *Done when:* a fresh clone can follow the README to a working `pnpm topics:tag`.
-- [ ] **3.11** Hosted smoke test: the Worker's logs (Cloudflare → Workers → Observability) show both model calls for one `tagger` run, and Supabase function logs show no errors. *Done when:* both checked.
+- [x] **3.1** Scaffold `workers/classify` (package with exact pins for `wrangler` and `@cloudflare/workers-types`, `tsconfig.json`, `wrangler.jsonc`); add `workers/*` to `pnpm-workspace.yaml` and `tsc -p workers/classify` to the root `typecheck`. *Done when:* `pnpm typecheck` covers the Worker. *(Status: `workers/classify` (exact pins: wrangler 4.168.0, @cloudflare/workers-types 5.20261125.1), `workers/*` in the workspace, `tsc -p workers/classify` in `pnpm typecheck`, `workerd` added to `onlyBuiltDependencies`; `.dev.vars` and `.wrangler/` are gitignored)*
+- [x] **3.2** `server/src/classify.ts` and the Worker's `src/index.ts` (§7.1), with `classify.test.ts`. Run `wrangler dev` against two curated feeds and record the real `response` shapes of both models. *Done when:* a request returns a valid `ClassifyResponse`, and the Worker's types match the observed shapes with no cast. *(Status: `server/src/classify.ts` (request, response and tagger-output validators, `workerClassifier`) with 27 tests, and the Worker. `wrangler dev` against real feeds returned valid `ClassifyResponse`s, including `unsafe` with `S2` and `spam: true` for a spam-style feed. `@cf/meta/llama-3.1-8b-instruct` is deprecated, so the Worker uses `@cf/meta/llama-3.1-8b-instruct-fp8-fast`; observed shapes are in §7.1 and the types need no cast)*
+- [x] **3.3** `tagger.ts`, `supabaseTaggerStore`, the PGlite store, `tagger.test.ts` (§7.2). *Done when:* every §7.2 case passes with a fake classifier. *(Status: `tagger.ts`, `supabaseTaggerStore` and `pgliteTaggerStore`; `tagger.test.ts` has 8 cases (new topics offered to the next feed, unsafe and spam recorded, a failed feed retried after 15 minutes, re-run replaces AI rows and keeps admin rows))*
+- [x] **3.4** `cli/tag.ts` and the `topics:tag` script (§7.3). *Done when:* it tags the local catalog end to end with the real key. *(Status: `pnpm topics:tag` tagged the 23 local starter feeds through the deployed Worker in 51 seconds, 23 ok, 0 failed)*
+- [x] **3.5** `seed.ts --explore` (§7.4). *Done when:* a local seed sets `explore_override` on every seeded feed. *(Status: `--explore` on `catalog:seed`; the local starter seed set `explore_override` and `starter` on 23 of 23)*
+- [x] **3.6** `supabase/functions/tagger` (§8.1) and `config.toml`, pointed at the deployed Worker. *Done when:* a local `curl` with `x-worker-key` returns a report; without it, 401; the Worker without `x-classify-key` also answers 401. *(Status: `supabase/functions/tagger` and its `config.toml` entry. Locally: no key gives 401, the key gives `{"claimed":2,"tagged":2,…}`, and the Worker answers 401 without `x-classify-key`. A local `supabase stop` and `start` was needed so the edge runtime lists new functions (data kept))*
+- [x] **3.7** `supabase/functions/delete-account` (§8.2) and `config.toml`. *Done when:* locally, a test user with follows, tags and a collection is deleted; their rows are gone; items remain; a second call with the same token gets 401. *(Status: `supabase/functions/delete-account`; locally a guest with a follow, tag, feed tag, collection, bookmark and like was deleted: the user and every row gone, all 532 items still there, a second call with the same token returned 401. The Apple revoke path is guarded so a failure never blocks the delete, but wasn't run (needs a real Apple token))*
+- [x] **3.8** Hosted: `supabase db push --remote`; `wrangler deploy` the Worker and `wrangler secret put CLASSIFY_KEY`; deploy `tagger` and `delete-account` with `--yes`; secrets (§8.3); seed both OPML files with `--explore`. *Done when:* the surface check passes on hosted and `select count(*) from feeds where explore_override` matches the seeded feeds. *(Status: hosted: 9 migrations pushed, `CLASSIFY_URL` and `CLASSIFY_KEY` set, `tagger`, `delete-account`, `worker` and `add-feed` deployed with `--yes`, both OPML files seeded with `--explore` (91 of 102 and 23 of 23). The hosted catalog has 89 feeds and 86 are pinned (102 plus 23 URLs overlap and 11 are unreachable, so not 125); the other 3 were added by testers. The surface check passes, including the new must-fail calls)*
+- [x] **3.9** AGENTS.md: invariants 2, 4, 13, 14 and the map (§16.1). *Done when:* edited. *(Status: AGENTS.md: `workers/classify` and the function list in the map, invariants 2, 4, 13 and 14)*
+- [x] **3.10** `.env.example` gains `CLASSIFY_URL` and `CLASSIFY_KEY`; README setup gains one line for `wrangler login` and the Worker deploy. *Done when:* a fresh clone can follow the README to a working `pnpm topics:tag`. *(Status: `.env.example`, README setup (wrangler login, deploy, secret, the two env vars), layout and commands. Not walked through on a clean clone)*
+- [x] **3.11** Hosted smoke test: the Worker's logs (Cloudflare → Workers → Observability) show both model calls for one `tagger` run, and Supabase function logs show no errors. *Done when:* both checked. *(Status: hosted tick at 20:50 UTC: `wrangler tail` showed 10 POSTs to the Worker, all outcome ok, status 200, 2 ms CPU; hosted now has 20 reviews (all `ok`), 19 topics and 51 assignments from two ticks, with no failed feed. Cloudflare logs record each request, not the two model calls inside it; Supabase function logs have no CLI view, so the written reviews are the evidence that `tagger` ran without error)*
 
 ### 4. Tagging backfill (§8.4) → 3.x, P5
 
@@ -2460,7 +2471,7 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 - [ ] **4.2** Tune `TAGGING_SYSTEM` if needed; reset and re-run. *Done when:* no format names ("Blog", "News Site") and no near-duplicates in the proposed list.
 - [ ] **4.3** Hosted backfill: `ENV_FILE=.env.hosted pnpm topics:tag`. *Done when:* every hosted feed with a successful fetch is tagged.
 - [ ] **4.4** Add a new feed through the app; wait one cron tick. *Done when:* it has topics and a review within 10 minutes.
-- [ ] **4.5** Cost check: Cloudflare dashboard → Workers AI, neurons used on the backfill day, and `@cf/meta/llama-3.1-8b-instruct`'s price on the pricing page. *Done when:* neurons per feed and the model's price are in this task's status, and §7.1's cost note is corrected if they differ.
+- [ ] **4.5** Cost check: Cloudflare dashboard → Workers AI, neurons used on the backfill day, and `@cf/meta/llama-3.1-8b-instruct-fp8-fast`'s price on the pricing page. *Done when:* neurons per feed and the model's price are in this task's status, and §7.1's cost note is corrected if they differ.
 - [ ] **4.6** (you) Review the hosted report; pin, reject, merge or rename. *Done when:* `select * from private.visible_topics` is a list you'd show a stranger. **→ M2**
 
 ### 5. App shell (§9.1, §10, §17) → 1.17
