@@ -2,6 +2,8 @@
 
 Started when the TestFlight build reached the first tester. One line per entry: the date, what you expected, what happened.
 
+Phase 1 exit test: two weeks of daily use on build 202611242332 (`03-phase-1-plan.md` 12.3), started 2026-11-25. If item 1 happens again, the two weeks restart.
+
 ## URLs that failed in the URL box
 
 | Date | URL | What the app showed |
@@ -25,7 +27,7 @@ Started when the TestFlight build reached the first tester. One line per entry: 
 | 10 | Rework the Library | **Phase 2**: moved to `phase-2-carryover.md` |
 | 11 | The bookmark sheet | **Phase 2**: moved to `phase-2-carryover.md` |
 
-Status (2026-11-25): items 1, 2, 3, 4 (keyboard), 5, 6, 7 and 8 (reader or browser hint) are built on branch `phase-1-polish` and checked on the iOS simulator. Hosted database migration and the `add-feed` and `worker` functions are deployed. Build 202611242332 is archived, but the upload to App Store Connect failed: Xcode needs you to sign in again (Settings, Accounts). Acceptance on your phone (`04-phase-1-polish.md` section 7) is still to do, so none of these are marked done yet.
+Status (2026-11-25): items 1, 2, 3, 4 (keyboard), 5, 6, 7 and 8 (reader or browser hint) are **done** in build 202611242332, accepted on the phone. Items 4 and 8 have other halves in Phase 2 (`phase-2-carryover.md`). The PostHog review (24 hours after release) is still to do.
 
 ### Bugs
 
