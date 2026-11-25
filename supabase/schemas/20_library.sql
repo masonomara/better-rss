@@ -51,7 +51,7 @@ language sql stable security definer set search_path = '' as $$
     select feed_id from mine
     union
     select f.id from public.feeds f
-    where f.starter and f.merged_into is null and (select count(*) from mine) < 3
+    where f.starter and f.merged_into is null and not exists (select 1 from mine)
   ), page as (
     select i.id, i.sort_at
     from sources s
