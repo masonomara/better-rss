@@ -26,6 +26,9 @@ begin
   insert into public.follows (user_id, feed_id, created_at)
   select user_id, v_target, created_at from public.follows where feed_id = p_feed_id
   on conflict do nothing;
+  insert into public.feed_tags (user_id, feed_id, tag_id)
+  select user_id, v_target, tag_id from public.feed_tags where feed_id = p_feed_id
+  on conflict do nothing;
   delete from public.follows where feed_id = p_feed_id;
 
   update public.feed_aliases set feed_id = v_target where feed_id = p_feed_id;

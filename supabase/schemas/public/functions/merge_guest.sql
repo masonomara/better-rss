@@ -30,8 +30,28 @@ begin
   on conflict do nothing;
   get diagnostics v_moved = row_count;
 
-  insert into public.bookmarks (user_id, item_id, created_at)
-  select auth.uid(), item_id, created_at from public.bookmarks where user_id = v_guest
+  insert into public.tags (user_id, name, created_at)
+  select auth.uid(), g.name, g.created_at from public.tags g where g.user_id = v_guest
+  on conflict (user_id, lower(name)) do nothing;
+
+  insert into public.feed_tags (user_id, feed_id, tag_id)
+  select auth.uid(), gft.feed_id, a.id
+  from public.feed_tags gft
+  join public.tags g on g.id = gft.tag_id
+  join public.tags a on a.user_id = auth.uid() and lower(a.name) = lower(g.name)
+  where gft.user_id = v_guest
+  on conflict do nothing;
+
+  insert into public.collections (user_id, name, created_at)
+  select auth.uid(), g.name, g.created_at from public.collections g where g.user_id = v_guest
+  on conflict (user_id, lower(name)) do nothing;
+
+  insert into public.bookmarks (user_id, item_id, created_at, collection_id)
+  select auth.uid(), b.item_id, b.created_at, a.id
+  from public.bookmarks b
+  left join public.collections g on g.id = b.collection_id
+  left join public.collections a on a.user_id = auth.uid() and lower(a.name) = lower(g.name)
+  where b.user_id = v_guest
   on conflict do nothing;
   get diagnostics v_rows = row_count;
   v_moved := v_moved + v_rows;

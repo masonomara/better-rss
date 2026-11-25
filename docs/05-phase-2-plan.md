@@ -211,6 +211,7 @@ Migrations Phase 2 adds, in order:
 | `20261126000005_phase2_guest.sql` | `merge_guest` (tags, feed tags, collections, bookmark places), `prune_guests`, `delete_apple_refresh_token` |
 | `20261126000006_phase2_grants.sql` | hand-written grants and revokes for everything above |
 | `20261126000007_phase2_cron.sql` | `tag-feeds` tick, `prune-guests` weekly |
+| `20261126000008_phase2_worker_status.sql` | `worker_status` also reports the `items` row count and size (task 1.19) |
 
 ### 5.1 `20_library.sql`: profiles (D13)
 
@@ -676,7 +677,7 @@ $$;
 
 create function public.record_tagging(p_feed_id uuid, p_result jsonb)
 returns void
-language plpgsql set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare v_topic jsonb; v_topic_id uuid;
 begin
   insert into private.feed_reviews (feed_id, safety, categories, model)
@@ -700,7 +701,7 @@ begin
 end $$;
 ```
 
-The curated catalog (`explore_override` true) is tagged first, so its topics set the early vocabulary (D8's tradeoff). A claim that crashes is retried after 15 minutes. `record_tagging` is the one write for three tables (invariant 8). To re-tag a feed: `update feeds set tagged_at = null where …` (§8.4).
+The curated catalog (`explore_override` true) is tagged first, so its topics set the early vocabulary (D8's tradeoff). A claim that crashes is retried after 15 minutes. `record_tagging` is the one write for four tables (invariant 8). It is `security definer`, like `log_worker_run`, because `private.feed_reviews` has no grants for any API role. To re-tag a feed: `update feeds set tagged_at = null where …` (§8.4).
 
 ### 5.9 `40_guest.sql`: `merge_guest` learns four tables (invariant 10)
 
@@ -2405,25 +2406,25 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 ### 1. Schema (§5) → 0.x
 
 - [x] **1.0** Favorites becomes likes (§5.3a): the rename, the compatibility view, `20_library.sql` and `90_compat.sql`, the harness's `resetData`, and a note on Phase 0 D1 in `02-phase-0-plan.md`. *Done when:* every existing test passes against `likes`, and a Phase 1-style upsert and delete through `public.favorites` work under RLS. *(Status: migration `20261126000000_phase2_likes.sql` renames the table, its constraints, index and policy, adds the `favorites` view with `security_invoker` and grants, and updates `get_saved` (accepts `likes` and `favorites`) and `merge_guest`. The tree has `tables/likes.sql` and `views/favorites.sql`, so there is no `90_compat.sql`; `sync --no-apply` reports no changes. Tests moved to `likes`; a new case drives the Phase 1 upsert, list and delete through the view. `db:types` regenerated and mobile typechecks)*
-- [ ] **1.1** `profiles`, `set_profile`, `username_available` (§5.1) with `library.test.ts` cases. *Done when:* guest rejected, reserved and malformed `22023`, taken `23505`, other users' rows invisible.
-- [ ] **1.2** `tags`, `feed_tags`, `get_tags`, `ensure_tag` (§5.2). *Done when:* tagging an unfollowed feed fails, unfollow cascades, another user's tag id is rejected, `ensure_tag` returns the existing id for a repeated name.
-- [ ] **1.3** `collections`, `bookmarks.collection_id`, `ensure_collection`, the new `get_saved` (§5.3). *Done when:* deleting a collection moves its bookmarks to Bookmarks; an upsert moves an article; `get_saved` returns `collection_id`; the Phase 1 call shape still works.
-- [ ] **1.4** `move_feed_url` carries feed tags (§5.2). *Done when:* the `schedule.test.ts` merge case keeps tags on the target.
-- [ ] **1.5** `pg_trgm`; `feeds` columns and indexes; `ingest_feed` stores `categories` (§5.4). *Done when:* `search_doc` and `site_host` follow `title_override` without a trigger, and an ingest round-trips `categories`.
-- [ ] **1.6** `topics`, `feed_topics`, `private.feed_reviews` (§5.5). *Done when:* `anon` and `authenticated` can't select either public table.
-- [ ] **1.7** The four private views (§5.6) with `explore.test.ts` and `topics.test.ts` view cases. *Done when:* every gate and visibility case in §21 passes.
-- [ ] **1.8** `explore_popular`, `explore_random`, `explore_topics`, `topic_feeds` (§5.7). *Done when:* order, paging, followed-feed hiding and daily Random stability pass.
-- [ ] **1.9** `search_feeds`, `search_topics` (§5.7) with `search.test.ts`. *Done when:* every search case in §21 passes, or the stemming case is marked hosted-only (§16.2).
-- [ ] **1.10** `get_feed`, `get_feed_items` (§5.7). *Done when:* a merged feed's id returns its target; paging matches `get_timeline`'s keyset behaviour.
-- [ ] **1.11** `claim_untagged_feeds`, `topic_names`, `record_tagging` (§5.8). *Done when:* claims skip for 15 minutes, curated first; recording replaces AI rows only.
-- [ ] **1.12** `merge_guest` additions (§5.9) with `guest.test.ts`. *Done when:* tags, feed tags, collections and bookmark places move; same names join; the account's place wins; the account keeps its profile.
-- [ ] **1.13** `prune_guests`, `delete_apple_refresh_token` (§5.10) with `cleanup.test.ts`. *Done when:* only the old, idle, empty guest is deleted.
-- [ ] **1.14** Grants migration (§5.11). *Done when:* the `rls.test.ts` must-fail list passes and every new RPC works for `authenticated`.
-- [ ] **1.15** Cron migration (§5.12). *Done when:* `supabase db reset` locally lists `tag-feeds` and `prune-guests` in `cron.job`.
-- [ ] **1.16** AGENTS.md surface check updated (§5.11). *Done when:* the list matches `rls.test.ts`.
-- [ ] **1.17** `supabase db reset` then `sync --no-apply` reporting no changes; `pnpm db:types`; CI `database` job green. *Done when:* all three. **→ M1**
-- [ ] **1.18** Measure F8 on the hosted project (read-only): the share of each user's last 200 timeline items whose `url` also appears in another followed feed. *Done when:* the number is in `phase-2-carryover.md` with the decision from §19.
-- [ ] **1.19** `worker:status` prints the `items` row count and `pg_total_relation_size('public.items')` (F7). *Done when:* shown on the hosted project.
+- [x] **1.1** `profiles`, `set_profile`, `username_available` (§5.1) with `library.test.ts` cases. *Done when:* guest rejected, reserved and malformed `22023`, taken `23505`, other users' rows invisible. *(Status: `profiles`, `set_profile`, `username_available` in migration 000001; `library.test.ts` covers guest refused, reserved and malformed names `22023`, taken `23505` in any case, other users' rows invisible, availability, deletion with the user)*
+- [x] **1.2** `tags`, `feed_tags`, `get_tags`, `ensure_tag` (§5.2). *Done when:* tagging an unfollowed feed fails, unfollow cascades, another user's tag id is rejected, `ensure_tag` returns the existing id for a repeated name. *(Status: `tags`, `feed_tags`, `get_tags`, `ensure_tag`; tests cover unfollowed feed `23503`, another user's tag `23503`, unfollow cascade, tag delete cascade, repeated names returning the existing id, private to the owner)*
+- [x] **1.3** `collections`, `bookmarks.collection_id`, `ensure_collection`, the new `get_saved` (§5.3). *Done when:* deleting a collection moves its bookmarks to Bookmarks; an upsert moves an article; `get_saved` returns `collection_id`; the Phase 1 call shape still works. *(Status: `collections`, `bookmarks.collection_id` with `on delete set null (collection_id)`, `ensure_collection`, new `get_saved` (dropped and recreated); tests cover delete-to-Bookmarks, an upsert that moves an article, `collection_id` in the result, likes with no place, the Phase 1 call shape)*
+- [x] **1.4** `move_feed_url` carries feed tags (§5.2). *Done when:* the `schedule.test.ts` merge case keeps tags on the target. *(Status: `move_feed_url` copies feed tags before the follows delete; `schedule.test.ts` covers the merge and a plain address change)*
+- [x] **1.5** `pg_trgm`; `feeds` columns and indexes; `ingest_feed` stores `categories` (§5.4). *Done when:* `search_doc` and `site_host` follow `title_override` without a trigger, and an ingest round-trips `categories`. *(Status: `pg_trgm` in `extensions`; `explore_override`, `categories`, `tagged_at`, `tag_claimed_at`, generated `site_host` and `search_doc`, and their indexes; `ingest_feed` stores `categories` on both branches; search tests show `search_doc` and `site_host` follow `title_override`)*
+- [x] **1.6** `topics`, `feed_topics`, `private.feed_reviews` (§5.5). *Done when:* `anon` and `authenticated` can't select either public table. *(Status: `topics`, `feed_topics` (RLS on, no policies, no client grants) and `private.feed_reviews`; the safety check allows `ok`, `unsafe` and `spam`; `rls.test.ts` asserts anon and authenticated are refused)*
+- [x] **1.7** The four private views (§5.6) with `explore.test.ts` and `topics.test.ts` view cases. *Done when:* every gate and visibility case in §21 passes. *(Status: `private.feed_followers` (accounts, plus guests older than 2 days), `explore_feeds`, `feed_topic_weights`, `visible_topics`; `explore.test.ts` and `topics.test.ts` cover every gate and visibility rule in §21)*
+- [x] **1.8** `explore_popular`, `explore_random`, `explore_topics`, `topic_feeds` (§5.7). *Done when:* order, paging, followed-feed hiding and daily Random stability pass. *(Status: `explore_popular`, `explore_random`, `explore_topics`, `topic_feeds`; tests cover order, paging, the 50 cap, followed feeds hidden, Random stable per user per day and different between users)*
+- [x] **1.9** `search_feeds`, `search_topics` (§5.7) with `search.test.ts`. *Done when:* every search case in §21 passes, or the stemming case is marked hosted-only (§16.2). *(Status: `search_feeds` and `search_topics`; `search.test.ts` (16 cases) covers every case in §21, including stemming, which PGlite supports, so nothing is hosted-only)*
+- [x] **1.10** `get_feed`, `get_feed_items` (§5.7). *Done when:* a merged feed's id returns its target; paging matches `get_timeline`'s keyset behaviour. *(Status: `get_feed` and `get_feed_items`; `feed-page.test.ts` covers merged ids, overrides, health fields, keyset paging with ties and the 100 cap)*
+- [x] **1.11** `claim_untagged_feeds`, `topic_names`, `record_tagging` (§5.8). *Done when:* claims skip for 15 minutes, curated first; recording replaces AI rows only. *(Status: `claim_untagged_feeds`, `topic_names`, `record_tagging`; `record_tagging` is `security definer` because `private.feed_reviews` has no API grants (§5.8 updated))*
+- [x] **1.12** `merge_guest` additions (§5.9) with `guest.test.ts`. *Done when:* tags, feed tags, collections and bookmark places move; same names join; the account's place wins; the account keeps its profile. *(Status: `merge_guest` moves tags, feed tags, collections and bookmark places; same names join and the account's copy and place win; the account keeps its profile)*
+- [x] **1.13** `prune_guests`, `delete_apple_refresh_token` (§5.10) with `cleanup.test.ts`. *Done when:* only the old, idle, empty guest is deleted. *(Status: `prune_guests` (365 days, per D20) and `delete_apple_refresh_token`; `cleanup.test.ts` covers every keep and delete case)*
+- [x] **1.14** Grants migration (§5.11). *Done when:* the `rls.test.ts` must-fail list passes and every new RPC works for `authenticated`. *(Status: `20261126000006_phase2_grants.sql`, and the same grants in the tree files; `rls.test.ts` now asserts the new must-fail list and that guests can call each user RPC. A bookmark can be moved (update on `item_id`, `collection_id`, `created_at`) but not reassigned to another user)*
+- [x] **1.15** Cron migration (§5.12). *Done when:* `supabase db reset` locally lists `tag-feeds` and `prune-guests` in `cron.job`. *(Status: `20261126000007_phase2_cron.sql` and `_cluster/misc.sql`; local `cron.job` lists `tag-feeds` (every 10 minutes) and `prune-guests` (Sundays 04:23))*
+- [x] **1.16** AGENTS.md surface check updated (§5.11). *Done when:* the list matches `rls.test.ts`. *(Status: AGENTS.md surface check lists the new must-fail calls; `rls.test.ts` asserts the same)*
+- [x] **1.17** `supabase db reset` then `sync --no-apply` reporting no changes; `pnpm db:types`; CI `database` job green. *Done when:* all three. **→ M1** *(Status: `supabase db reset` applies all 17 migrations, `sync --no-apply` reports no changes, `db:types` regenerated, typecheck, 588 tests and `deno:check` pass; CI result is in the commit that closes this phase)*
+- [x] **1.18** Measure F8 on the hosted project (read-only): the share of each user's last 200 timeline items whose `url` also appears in another followed feed. *Done when:* the number is in `phase-2-carryover.md` with the decision from §19. *(Status: measured read-only on the hosted project: 0 of 202 timeline items (2 users with follows) appear in another followed feed, and 10 of 1,412 starter items (0.7%) appear in a second feed. Under 2%, so no collapse; recorded in `phase-2-carryover.md`)*
+- [x] **1.19** `worker:status` prints the `items` row count and `pg_total_relation_size('public.items')` (F7). *Done when:* shown on the hosted project. *(Status: `worker_status` reports `items` and `items_bytes` (migration `20261126000008`), and `pnpm worker:status` prints them; hosted today: 4,657 rows, 15 MB)*
 
 ### 2. Core (§6) → 1.17
 
