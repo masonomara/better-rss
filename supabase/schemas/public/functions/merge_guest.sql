@@ -36,8 +36,8 @@ begin
   get diagnostics v_rows = row_count;
   v_moved := v_moved + v_rows;
 
-  insert into public.favorites (user_id, item_id, created_at)
-  select auth.uid(), item_id, created_at from public.favorites where user_id = v_guest
+  insert into public.likes (user_id, item_id, created_at)
+  select auth.uid(), item_id, created_at from public.likes where user_id = v_guest
   on conflict do nothing;
   get diagnostics v_rows = row_count;
   v_moved := v_moved + v_rows;

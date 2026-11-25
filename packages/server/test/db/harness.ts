@@ -98,7 +98,7 @@ export async function createDb(): Promise<PGlite> {
 export async function resetData(db: PGlite): Promise<void> {
   await db.exec(`
     truncate public.feeds, public.feed_aliases, public.items, public.follows, public.bookmarks,
-      public.favorites, public.requested_domains, private.merge_tokens, private.refresh_requests,
+      public.likes, public.requested_domains, private.merge_tokens, private.refresh_requests,
       private.discover_log, private.worker_runs, vault.secrets, pgmq.messages restart identity cascade;
     delete from auth.users;
   `);

@@ -26,8 +26,8 @@ CREATE OR REPLACE FUNCTION public.get_saved (
     select item_id, created_at from public.bookmarks
     where p_list = 'bookmarks' and user_id = (select auth.uid())
     union all
-    select item_id, created_at from public.favorites
-    where p_list = 'favorites' and user_id = (select auth.uid())
+    select item_id, created_at from public.likes
+    where p_list in ('likes', 'favorites') and user_id = (select auth.uid())
   ) s
   join public.item_cards c on c.id = s.item_id
   order by s.created_at desc

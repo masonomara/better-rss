@@ -57,40 +57,6 @@ export type Database = {
           },
         ];
       };
-      favorites: {
-        Row: {
-          created_at: string;
-          item_id: number;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          item_id: number;
-          user_id?: string;
-        };
-        Update: {
-          created_at?: string;
-          item_id?: number;
-          user_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "favorites_item_id_fkey";
-            columns: ["item_id"];
-            isOneToOne: false;
-            referencedRelation: "item_cards";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "favorites_item_id_fkey";
-            columns: ["item_id"];
-            isOneToOne: false;
-            referencedRelation: "items";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       feed_aliases: {
         Row: {
           feed_id: string;
@@ -335,6 +301,40 @@ export type Database = {
           },
         ];
       };
+      likes: {
+        Row: {
+          created_at: string;
+          item_id: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          item_id: number;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          item_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "likes_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "item_cards";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "likes_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       requested_domains: {
         Row: {
           domain: string;
@@ -356,6 +356,40 @@ export type Database = {
       };
     };
     Views: {
+      favorites: {
+        Row: {
+          created_at: string;
+          item_id: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          item_id?: number | null;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          item_id?: number | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "likes_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "item_cards";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "likes_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       feeds_public: {
         Row: {
           description: string | null;
