@@ -121,14 +121,20 @@ describe('get_timeline sources', () => {
     expect(await feeds({ role: 'anon' })).toEqual([feedId(1), feedId(2)]);
   });
 
-  it('shows followed plus starter feeds under three follows', async () => {
+  it('drops the starter feeds at the first follow', async () => {
     await follow(GUEST, 3);
-    expect(await feeds(guest)).toEqual([feedId(1), feedId(2), feedId(3)]);
+    expect(await feeds(guest)).toEqual([feedId(3)]);
   });
 
-  it('drops the starter feeds at three follows', async () => {
+  it('keeps only followed feeds with more follows', async () => {
     await follow(GUEST, 3, 4, 5);
     expect(await feeds(guest)).toEqual([feedId(3), feedId(4), feedId(5)]);
+  });
+
+  it('brings the starter feeds back after unfollowing everything', async () => {
+    await follow(GUEST, 3);
+    await db.exec(`delete from public.follows where user_id = '${GUEST}'`);
+    expect(await feeds(guest)).toEqual([feedId(1), feedId(2)]);
   });
 
   it('never shows another user their follows', async () => {
