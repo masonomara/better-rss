@@ -1,7 +1,7 @@
 import type { FeedCard } from '@better-rss/core/api.ts';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
-import { accent, fonts, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, fonts, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function FeedPreview({ feed }: { feed: FeedCard }) {
@@ -38,7 +38,11 @@ export function FeedPreview({ feed }: { feed: FeedCard }) {
       <Pressable
         accessibilityRole="button"
         onPress={() => toggle(!following)}
-        style={[styles.follow, following ? { backgroundColor: theme.border } : { backgroundColor: accent }]}
+        style={({ pressed }) => [
+          styles.follow,
+          following ? { backgroundColor: theme.border } : { backgroundColor: accent },
+          pressed ? { opacity: pressedOpacity } : null,
+        ]}
       >
         <Text style={[styles.followLabel, following ? { color: theme.textHigh } : styles.followLabelOn]}>
           {following ? 'Following' : 'Follow'}

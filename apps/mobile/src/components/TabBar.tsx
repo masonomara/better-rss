@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { tapTarget } from '../theme/tokens.ts';
+import { pressedOpacity, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
@@ -17,8 +17,11 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             key={route.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
-            onPress={() => navigation.navigate(route.name)}
-            style={styles.tab}
+            onPress={() => {
+              const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+            }}
+            style={({ pressed }) => [styles.tab, pressed ? { opacity: pressedOpacity } : null]}
           >
             <Text style={[styles.label, { color: focused ? theme.textHigh : theme.textLow }]}>{route.name}</Text>
           </Pressable>

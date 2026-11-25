@@ -1,10 +1,13 @@
-import { FlashList } from '@shopify/flash-list';
-import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import type { ItemCard } from '@better-rss/core/api.ts';
+import { useScrollToTop } from '@react-navigation/native';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ItemRow } from '../components/ItemRow.tsx';
 import { useTimeline } from '../data/timeline.ts';
 import { supabase } from '../lib/supabase.ts';
+import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function FeedScreen() {
@@ -12,6 +15,8 @@ export function FeedScreen() {
   const insets = useSafeAreaInsets();
   const timeline = useTimeline();
   const [refreshing, setRefreshing] = useState(false);
+  const listRef = useRef<FlashListRef<ItemCard>>(null);
+  useScrollToTop(listRef);
   const items = timeline.data?.pages.flat() ?? [];
 
   const refresh = async () => {
@@ -31,6 +36,7 @@ export function FeedScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
       <FlashList
+        ref={listRef}
         data={items}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => <ItemRow card={item} />}
@@ -39,6 +45,11 @@ export function FeedScreen() {
         }}
         refreshing={refreshing}
         onRefresh={refresh}
+        ListEmptyComponent={
+          <Text style={[styles.empty, { color: theme.textMedium }]}>
+            Nothing new yet. Pull to refresh, or follow another site in Explore.
+          </Text>
+        }
       />
     </View>
   );
@@ -47,4 +58,5 @@ export function FeedScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  empty: { padding: space.xl, fontSize: 15, textAlign: 'center' },
 });
