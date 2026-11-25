@@ -3,7 +3,7 @@ const TRACKING = /^(utm_|mc_|_hs|hsa_|pk_)|^(fbclid|gclid|dclid|msclkid|igshid|y
 export function normalizeUrl(input: string): string | null {
   let raw = input.trim();
   if (!raw) return null;
-  raw = raw.replace(/^feed:(?=[a-z][a-z0-9+.-]*:\/\/)/i, '').replace(/^feed:(\/\/)?/i, 'https://');
+  raw = raw.replace(/^feeds?:(?=[a-z][a-z0-9+.-]*:\/\/)/i, '').replace(/^feeds?:(\/\/)?/i, 'https://');
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = `https://${raw.replace(/^\/+/, '')}`;
 
   let url: URL;
