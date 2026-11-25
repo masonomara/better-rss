@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: space.l, paddingTop: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   meta: { flex: 1, fontSize: 13 },
-  title: { fontFamily: fonts.title, fontSize: 20, fontWeight: '600', letterSpacing: -0.2, marginTop: space.xs },
-  summary: { fontSize: 15, lineHeight: 21, marginTop: space.s },
+  title: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.2, marginTop: space.xs },
+  summary: { fontSize: 15, lineHeight: 20, },
   image: { height: 180, borderRadius: radii.card, marginTop: space.m },
 });

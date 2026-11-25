@@ -69,7 +69,7 @@ The sheet sets the timeline's text size too, as Current's font size setting does
 - Typing turns Explore into live results: feeds first, then topics. Feeds match on title, URL, description or anything in their metadata.  
 - Pasting a URL runs discovery. A skeleton card holds the spot until one preview card shows the image, title, description and Follow. Any feed discovery finds joins the shared catalog, because we're trying to collect every RSS feed in the world.  
 - When there's no feed, one plain, specific line says so: example.com doesn't publish a feed. The domain counts toward the "most requested" list. Open RSS, a nonprofit that builds feeds for sites without one, could be a fallback later if its terms allow.  
-- Every list of results ends with one help row: What is RSS? → betterrss.com.
+- Every list of results ends with one help row: What is RSS? → betterrss.app.
 
 ### Feed page
 
@@ -460,4 +460,3 @@ Start once enough users follow 3 or more feeds. Before that, similarity scores a
 - Web. Server-side discovery has already solved the browser’s cross-site (CORS) blocks.  
 - Creator docs and feed checker on the website. Pull this earlier if “no feed” is the most common failure in analytics.  
 - Later, if needed: 2FA, the Open RSS fallback (check its terms first), and PowerSync if people want the whole timeline offline.
-

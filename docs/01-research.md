@@ -108,7 +108,7 @@ After sign-up, everything the guest did carries over and the user lands back on 
 - **Typing** switches to live results: feeds first, then topics. Feeds match on title, URL, description or any metadata.
 - **Pasting a URL** runs discovery. A skeleton card shows first, then one preview card (image, title, description, Follow). Any feed found joins the catalog.
 - **No feed found:** one specific line, e.g. *example.com doesn't publish a feed*. The domain is counted toward "most requested." Open RSS is a possible later fallback.
-- Every result list ends with a help row: **What is RSS? → betterrss.com**.
+- Every result list ends with a help row: **What is RSS? → betterrss.app**.
 
 ### 3.7 Feed page
 - Header (image, title, description, Follow/Following), all of the feed's articles, and **"Readers of X also follow…"**.

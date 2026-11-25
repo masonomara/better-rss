@@ -37,6 +37,6 @@ export function SaveButtons({ card }: { card: ItemCard }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'flex-end' },
+  row: { flexDirection: 'row', justifyContent: 'flex-start' },
   button: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center' },
 });
