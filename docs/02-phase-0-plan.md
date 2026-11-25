@@ -50,7 +50,7 @@ These come from the open questions in `01-research.md` §14. Phase 0 code has to
 
 | # | Decision | Where it lives | How to reverse |
 |---|---|---|---|
-| D1 | **Naming**: `follows`, `bookmarks`, `favorites`. Never "subscriptions" or "saves" (F6) | schema, code, events | rename before Phase 1 |
+| D1 | **Naming**: `follows`, `bookmarks`, `favorites`. Never "subscriptions" or "saves" (F6). *Amended in Phase 2 (D2): `favorites` became `likes`, with a `favorites` view for Phase 1 builds until `05-phase-2-plan.md` Z.5* | schema, code, events | rename before Phase 1 |
 | D2 | **`sort_at`** uses arrival time for items published within 48 h of first sighting, and publish time for older ones. Timeline order is `(sort_at desc, id desc)` (F1) | `core/dates.ts` | `BACKFILL_WINDOW_MS = 0` reproduces the goal doc's `least(coalesce(published, first_seen), first_seen)` exactly |
 | D2a | **A feed's first ingest uses a zero backfill window** (2026-11-24, from the alpha: six "just now" items on a new blog). Its recent back catalog sorts by publish date, still clamped so future dates cannot pin the top. Later fetches keep D2's 48 h arrival rule | `core/normalize.ts` (`firstIngest`), `server/ingest.ts` | stop passing `firstIngest` |
 | D3 | **Feed title = publication + section**. "Most Popular" becomes a section, not lost (F2) | `core/title.ts`, `feeds.section` | drop the column and ignore `section` |
