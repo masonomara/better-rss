@@ -2493,6 +2493,8 @@ Start the clock when the worker is deployed and seeded (end of step 5), not when
 
 If a check fails, fix the cause and restart the week.
 
+**Waived (2026-11-25):** `phase-1` was tagged before this week closed, on the owner's decision. The interim reading on 2026-11-25 (about 1.7 days) showed 100% ok fetches, 0 failed, 0 worker errors, 0 overdue followed feeds, slowest run 1.8 s. The full 7-day pass was not run; the 99% runs row was not measurable yet.
+
 **Clock:** started 2026-11-23 at 21:34 UTC (after the last worker redeploy, which moved per-host batching into server/batch.ts). Earliest pass: 2026-11-30 at 21:34 UTC. The 4.16 check itself pushed all 23 starter feeds due over 11 minutes with a manual `update` on `next_fetch_at`, before the clock started.
 
 ### 16.2 The app, two weeks as your only reader
@@ -2594,7 +2596,7 @@ Questions resolved on 2026-11-23 (owner delegated):
 - [x] `docs/spikes/phase-1-carryover.md` items either done here or moved to `docs/phase-2-carryover.md`
 
 **Exit**
-- [ ] Two weeks as your only reader; notes in `docs/alpha-notes.md`
+- [ ] Two weeks as your only reader; notes in `docs/alpha-notes.md` *(waived 2026-11-25: tagged early on the owner's call; the data in hand was enough)*
 
 ---
 
