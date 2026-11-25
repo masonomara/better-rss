@@ -91,6 +91,24 @@ ALTER TABLE "public"."feeds"
   ADD COLUMN "merged_into" uuid;
 
 ALTER TABLE "public"."feeds"
+  ADD COLUMN "explore_override" boolean;
+
+ALTER TABLE "public"."feeds"
+  ADD COLUMN "categories" text[] NOT NULL DEFAULT '{}'::text[];
+
+ALTER TABLE "public"."feeds"
+  ADD COLUMN "tagged_at" timestamp WITH time zone;
+
+ALTER TABLE "public"."feeds"
+  ADD COLUMN "tag_claimed_at" timestamp WITH time zone;
+
+ALTER TABLE "public"."feeds"
+  ADD COLUMN "site_host" text GENERATED ALWAYS AS (lower(substring(COALESCE(site_url, url) FROM '^[a-z]+://(?:www\.)?([^/:?#]+)'))) STORED;
+
+ALTER TABLE "public"."feeds"
+  ADD COLUMN "search_doc" tsvector GENERATED ALWAYS AS (((setweight(to_tsvector('simple'::regconfig, COALESCE(title_override, title)), 'A'::"char") || setweight(to_tsvector('simple'::regconfig, COALESCE(section, ''::text)), 'B'::"char")) || setweight(to_tsvector('english'::regconfig, COALESCE(description_override, description, ''::text)), 'C'::"char"))) STORED;
+
+ALTER TABLE "public"."feeds"
   ADD CONSTRAINT "feeds_merged_into_fkey" FOREIGN KEY (merged_into) REFERENCES public.feeds(id);
 
 CREATE INDEX feeds_due ON public.feeds USING btree (next_fetch_at)
@@ -98,6 +116,13 @@ CREATE INDEX feeds_due ON public.feeds USING btree (next_fetch_at)
 
 CREATE INDEX feeds_starter ON public.feeds USING btree (id)
   WHERE starter;
+
+CREATE INDEX feeds_search ON public.feeds USING gin (search_doc);
+
+CREATE INDEX feeds_title_trgm ON public.feeds USING gin (lower(COALESCE(title_override, title)) extensions.gin_trgm_ops);
+
+CREATE INDEX feeds_untagged ON public.feeds USING btree (created_at)
+  WHERE ((tagged_at IS NULL) AND (merged_into IS NULL));
 
 CREATE POLICY "catalog is public" ON "public"."feeds"
   FOR SELECT

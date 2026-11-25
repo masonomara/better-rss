@@ -20,6 +20,8 @@ CREATE OR REPLACE FUNCTION public.worker_status (
                   where f.merged_into is null
                     and exists (select 1 from public.follows w where w.feed_id = f.id)
                     and f.next_fetch_at < now() - make_interval(secs => f.fetch_interval_s)),
+    'items',     (select count(*) from public.items),
+    'items_bytes', pg_total_relation_size('public.items'::regclass),
     'health',    coalesce((select jsonb_object_agg(health, n) from
                     (select health, count(*) n from public.feeds where merged_into is null group by health) h), '{}'::jsonb)
   );

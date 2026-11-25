@@ -34,4 +34,5 @@ console.log(
 );
 console.log(`slowest run ${(n('max_ms') / 1000).toFixed(1)} s (limit 150 s) · worker errors ${n('errors')}`);
 console.log(`overdue     ${n('overdue')} followed feeds more than one interval late`);
+console.log(`items       ${n('items')} rows · ${(n('items_bytes') / 1024 / 1024).toFixed(1)} MB with indexes`);
 console.log(`health      ${['ok', 'slow', 'failing', 'gone'].map((state) => `${state} ${numberOr(health[state], 0)}`).join(' · ')}`);

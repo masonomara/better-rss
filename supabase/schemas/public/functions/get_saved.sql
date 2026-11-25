@@ -14,19 +14,20 @@ CREATE OR REPLACE FUNCTION public.get_saved (
     feed_title     text,
     feed_image_url text,
     feed_kind      public.feed_kind,
-    saved_at       timestamp with time zone
+    saved_at       timestamp with time zone,
+    collection_id  uuid
   )
   LANGUAGE sql
   STABLE
   SET search_path TO ''
   AS $function$
   select c.id, c.feed_id, c.url, c.title, c.summary, c.image_url, c.published_at, c.sort_at,
-         c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, s.created_at
+         c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, s.created_at, s.collection_id
   from (
-    select item_id, created_at from public.bookmarks
+    select item_id, created_at, collection_id from public.bookmarks
     where p_list = 'bookmarks' and user_id = (select auth.uid())
     union all
-    select item_id, created_at from public.likes
+    select item_id, created_at, null::uuid from public.likes
     where p_list in ('likes', 'favorites') and user_id = (select auth.uid())
   ) s
   join public.item_cards c on c.id = s.item_id

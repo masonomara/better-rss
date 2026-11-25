@@ -15,17 +15,18 @@ declare
 begin
   if v_feed_id is null then
     insert into public.feeds as f (url, site_url, kind, title_raw, title, section, description,
-                                   image_url, etag, last_modified, content_hash)
+                                   image_url, etag, last_modified, content_hash, categories)
     values (p_feed->>'url', p_feed->>'site_url', (p_feed->>'kind')::public.feed_kind,
             coalesce(p_feed->>'title_raw', ''), p_feed->>'title', p_feed->>'section',
             p_feed->>'description', p_feed->>'image_url', p_feed->>'etag',
-            p_feed->>'last_modified', p_feed->>'content_hash')
+            p_feed->>'last_modified', p_feed->>'content_hash',
+            coalesce((select array_agg(c) from jsonb_array_elements_text(p_feed->'categories') c), '{}'))
     on conflict (url) do update set
       site_url = excluded.site_url, kind = excluded.kind, title_raw = excluded.title_raw,
       title = excluded.title, section = excluded.section, description = excluded.description,
       image_url = coalesce(excluded.image_url, f.image_url),
       etag = excluded.etag, last_modified = excluded.last_modified,
-      content_hash = excluded.content_hash
+      content_hash = excluded.content_hash, categories = excluded.categories
     returning f.id into v_feed_id;
   else
     update public.feeds f set
@@ -34,7 +35,8 @@ begin
       section = p_feed->>'section', description = p_feed->>'description',
       image_url = coalesce(p_feed->>'image_url', f.image_url),
       etag = p_feed->>'etag', last_modified = p_feed->>'last_modified',
-      content_hash = p_feed->>'content_hash'
+      content_hash = p_feed->>'content_hash',
+      categories = coalesce((select array_agg(c) from jsonb_array_elements_text(p_feed->'categories') c), '{}')
     where f.id = v_feed_id;
   end if;
 
