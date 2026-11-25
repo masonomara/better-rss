@@ -9,6 +9,7 @@ export type RawItem = {
   author?: string;
   mediaImage?: string;
   mediaThumbnail?: string;
+  categories?: string[];
   enclosures: { url: string; type?: string }[];
 };
 
@@ -18,6 +19,7 @@ export type RawFeed = {
   description?: string;
   image?: string;
   ttl?: number;
+  categories?: string[];
   items: RawItem[];
 };
 
@@ -32,6 +34,7 @@ export type FeedRow = {
   section: string | null;
   description: string | null;
   image_url: string | null;
+  categories: string[];
 };
 
 export type ItemRow = {

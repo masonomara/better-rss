@@ -7,7 +7,8 @@
     "title": "Daring Fireball",
     "section": null,
     "description": null,
-    "image_url": "https://daringfireball.net/graphics/apple-touch-icon.png"
+    "image_url": "https://daringfireball.net/graphics/apple-touch-icon.png",
+    "categories": []
   },
   "itemCount": 48,
   "sample": [

@@ -96,4 +96,41 @@ describe('parseFeedBody', () => {
     expect(() => parseFeedBody('definitely not a feed')).toThrow(NotAFeedError);
     expect(() => parseFeedBody('')).toThrow(NotAFeedError);
   });
+
+  it('reads RSS channel and item categories and iTunes categories with subcategories', () => {
+    const feed = parseFeedBody(`<?xml version="1.0"?>
+      <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+        <channel><title>T</title><link>https://e.com</link><description>D</description>
+          <category>Technology</category>
+          <itunes:category text="Science"><itunes:category text="Astronomy"/></itunes:category>
+          <itunes:category text="Society &amp; Culture"/>
+          <item><title>One</title><category>Space</category><category>Rockets</category></item>
+          <item><title>Two</title></item>
+        </channel></rss>`);
+    expect(feed.categories).toEqual(['Technology', 'Science', 'Astronomy', 'Society & Culture']);
+    expect(feed.items[0]?.categories).toEqual(['Space', 'Rockets']);
+    expect(feed.items[1]?.categories).toEqual([]);
+  });
+
+  it('reads Atom categories, preferring the label over the term', () => {
+    const feed = parseFeedBody(`<?xml version="1.0"?>
+      <feed xmlns="http://www.w3.org/2005/Atom"><title>T</title><id>x</id><updated>2024-01-01T00:00:00Z</updated>
+        <category term="tech"/>
+        <category term="sci" label="Science"/>
+        <entry><title>One</title><id>1</id><updated>2024-01-01T00:00:00Z</updated>
+          <category term="python"/><category term="ml" label="Machine Learning"/></entry>
+      </feed>`);
+    expect(feed.categories).toEqual(['tech', 'Science']);
+    expect(feed.items[0]?.categories).toEqual(['python', 'Machine Learning']);
+  });
+
+  it('reads JSON Feed item tags', () => {
+    const feed = parseFeedBody(JSON.stringify({
+      version: 'https://jsonfeed.org/version/1.1',
+      title: 'T',
+      items: [{ id: '1', content_text: 'x', tags: ['a', 'b'] }, { id: '2', content_text: 'y' }],
+    }));
+    expect(feed.items[0]?.categories).toEqual(['a', 'b']);
+    expect(feed.items[1]?.categories).toEqual([]);
+  });
 });

@@ -7,7 +7,19 @@
     "title": "The Guardian",
     "section": "Technology",
     "description": "Latest Technology news, comment and analysis from the Guardian, the world's leading liberal voice",
-    "image_url": "https://assets.guim.co.uk/images/guardian-logo-rss.c45beb1bafa34b347ac333af2e6fe23f.png"
+    "image_url": "https://assets.guim.co.uk/images/guardian-logo-rss.c45beb1bafa34b347ac333af2e6fe23f.png",
+    "categories": [
+      "Technology",
+      "AI (artificial intelligence)",
+      "US news",
+      "Business",
+      "Computing",
+      "Culture",
+      "Life and style",
+      "Anthropic",
+      "Jensen Huang",
+      "Nvidia"
+    ]
   },
   "itemCount": 36,
   "sample": [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteUrl, hostLabel, normalizeUrl } from '@better-rss/core/url.ts';
+import { absoluteUrl, hostLabel, looksLikeUrl, normalizeUrl } from '@better-rss/core/url.ts';
 
 describe('normalizeUrl', () => {
   it.each([
@@ -43,4 +43,20 @@ describe('absoluteUrl', () => {
     expect(absoluteUrl('javascript:alert(1)', 'https://example.com')).toBeNull();
     expect(absoluteUrl(undefined, 'https://example.com')).toBeNull();
   });
+});
+
+describe('looksLikeUrl', () => {
+  it.each(['theverge.com', 'https://x.dev/feed', 'feed:https://a.b/rss', 'feeds://example.com/rss', 'youtube.com/@mkbhd', 'node.js', '  example.org/feed  '])(
+    'accepts %s',
+    (input) => {
+      expect(looksLikeUrl(input)).toBe(true);
+    },
+  );
+
+  it.each(['', '   ', 'The Verge', 'verge', 'science news', 'localhost', '3.14', 'mailto:a@b.com', 'foo:bar', 'a b.com'])(
+    'rejects %j',
+    (input) => {
+      expect(looksLikeUrl(input)).toBe(false);
+    },
+  );
 });

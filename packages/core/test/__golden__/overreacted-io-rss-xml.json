@@ -7,7 +7,8 @@
     "title": "overreacted",
     "section": "A blog by Dan Abramov",
     "description": "A blog by Dan Abramov",
-    "image_url": "https://github.com/gaearon.png"
+    "image_url": "https://github.com/gaearon.png",
+    "categories": []
   },
   "itemCount": 59,
   "sample": [

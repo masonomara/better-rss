@@ -851,7 +851,7 @@ All pure, all tested. Nothing here reads the clock or the network.
 ```ts
 export function looksLikeUrl(input: string): boolean {
   const text = input.trim();
-  if (!text || /\s/.test(text)) return false;
+  if (!text || /\s/.test(text) || /^(mailto|tel|sms|javascript|data|file|ftp):/i.test(text)) return false;
   const url = normalizeUrl(text);
   if (!url) return false;
   return /^[a-z][a-z0-9+.-]*:/i.test(text) || /\.[a-z]{2,}$/i.test(new URL(url).hostname);
@@ -863,6 +863,9 @@ export function looksLikeUrl(input: string): boolean {
 | `theverge.com`, `https://x.dev/feed`, `feed:https://a.b/rss`, `youtube.com/@mkbhd` | true |
 | `The Verge`, `verge`, `science news`, `localhost`, `` | false |
 | `node.js` | true. Search still runs, so both lists show (§11.2) |
+| `mailto:a@b.com`, `tel:…`, `javascript:…` | false |
+
+`normalizeUrl` is rewritten to build its result from the URL's parts instead of assigning to `URL` properties. The mobile app's `URL` type (React Native's) has read-only properties, so the old code failed to typecheck the moment a screen imported `url.ts`; the output is unchanged (every existing case and the goldens pass).
 
 ### 6.2 `title.ts`: `displaySection` (D23)
 
@@ -2428,13 +2431,13 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 
 ### 2. Core (§6) → 1.17
 
-- [ ] **2.1** `looksLikeUrl` (§6.1). *Done when:* the §6.1 table passes.
-- [ ] **2.2** `displaySection` (§6.2). *Done when:* tests pass; `FeedPreview` uses it.
-- [ ] **2.3** `topics.ts` (§6.3). *Done when:* every §6.3 test passes.
-- [ ] **2.4** Categories: `types.ts`, `parse.ts`, `topCategories` in `normalize.ts` (§6.4); regenerate goldens. *Done when:* the golden diff touches only `categories`.
-- [ ] **2.5** `api.ts`: `asFeedCards`, `Topic`, `asTopics`, `FeedPage`, `TagRow`, `SavedCard.collection_id`. *Done when:* each RPC's generated return type assigns to its row type with no cast.
-- [ ] **2.6** `scripts/check-core-purity.ts` passes. *Done when:* green.
-- [ ] **2.7** Remove any `'favorites'` literal left in core (D2); `SavedCard` and `asSavedCards` describe likes and bookmarks. *Done when:* `grep -rn favorites packages/core/src` returns only `database.types.ts` (the compatibility view).
+- [x] **2.1** `looksLikeUrl` (§6.1). *Done when:* the §6.1 table passes. *(Status: `looksLikeUrl` and its table in `url.test.ts`, with non-web schemes (`mailto:` and friends) rejected; `normalizeUrl` rebuilt without mutating `URL` so React Native can import `url.ts`)*
+- [x] **2.2** `displaySection` (§6.2). *Done when:* tests pass; `FeedPreview` uses it. *(Status: `displaySection` in `title.ts` with tests; `FeedPreview` and the Phase 1 Library feed row use it)*
+- [x] **2.3** `topics.ts` (§6.3). *Done when:* every §6.3 test passes. *(Status: `topics.ts` (prompts, JSON schema, `readGuard`, `topicSlug`, `acceptTagging`) with 35 tests covering every §6.3 case, including the hostile-description and instruction-like-name cases)*
+- [x] **2.4** Categories: `types.ts`, `parse.ts`, `topCategories` in `normalize.ts` (§6.4); regenerate goldens. *Done when:* the golden diff touches only `categories`. *(Status: `categories` on `RawFeed`, `RawItem` and `FeedRow`; `parseFeedBody` reads RSS, Atom, iTunes (with subcategories) and JSON Feed tags; `topCategories` in `normalize.ts`; 74 goldens regenerated and the diff adds only `categories` (and the comma before it); `ingest_feed` round-trip test added in `ingest.test.ts`)*
+- [x] **2.5** `api.ts`: `asFeedCards`, `Topic`, `asTopics`, `FeedPage`, `TagRow`, `SavedCard.collection_id`. *Done when:* each RPC's generated return type assigns to its row type with no cast. *(Status: `SavedCard.collection_id`, `asFeedCards`, `Topic`, `asTopics`, `FeedPage`, `asFeedPage`, `TagRow`, `asTagRows`; `api.test.ts` assigns each RPC's generated return type with no cast. The generated types mark every `returns table` column non-null, so they are narrower than the app types, which is safe. The optimistic save in `mobile/src/data/mutations.ts` gained `collection_id: null` to keep the app typechecking)*
+- [x] **2.6** `scripts/check-core-purity.ts` passes. *Done when:* green. *(Status: `check-core-purity.ts` passes as part of `pnpm typecheck`)*
+- [x] **2.7** Remove any `'favorites'` literal left in core (D2); `SavedCard` and `asSavedCards` describe likes and bookmarks. *Done when:* `grep -rn favorites packages/core/src` returns only `database.types.ts` (the compatibility view). *(Status: no `favorites` literal is left in core outside the generated `database.types.ts`)*
 
 ### 3. Server and functions (§7, §8) → 2.x
 

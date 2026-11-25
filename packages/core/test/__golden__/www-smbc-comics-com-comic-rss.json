@@ -7,7 +7,8 @@
     "title": "Saturday Morning Breakfast Cereal",
     "section": null,
     "description": "Latest Saturday Morning Breakfast Cereal comics and news",
-    "image_url": null
+    "image_url": null,
+    "categories": []
   },
   "itemCount": 20,
   "sample": [

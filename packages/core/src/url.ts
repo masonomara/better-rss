@@ -15,15 +15,25 @@ export function normalizeUrl(input: string): string | null {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
   if (!url.hostname.includes('.') && !url.hostname.startsWith('[') && url.hostname !== 'localhost') return null;
 
-  url.hash = '';
-  url.username = '';
-  url.password = '';
-  for (const key of [...url.searchParams.keys()]) {
-    if (TRACKING.test(key)) url.searchParams.delete(key);
+  const params = new URLSearchParams(url.search);
+  let removed = false;
+  for (const key of [...params.keys()]) {
+    if (TRACKING.test(key)) {
+      params.delete(key);
+      removed = true;
+    }
   }
-  if (url.searchParams.size === 0) url.search = '';
-  if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '');
-  return url.toString();
+  const search = [...params.keys()].length === 0 ? '' : removed ? `?${params.toString()}` : url.search;
+  const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
+  return `${url.protocol}//${url.host}${path}${search}`;
+}
+
+export function looksLikeUrl(input: string): boolean {
+  const text = input.trim();
+  if (!text || /\s/.test(text) || /^(mailto|tel|sms|javascript|data|file|ftp):/i.test(text)) return false;
+  const url = normalizeUrl(text);
+  if (!url) return false;
+  return /^[a-z][a-z0-9+.-]*:/i.test(text) || /\.[a-z]{2,}$/i.test(new URL(url).hostname);
 }
 
 const SECOND_LEVEL_LABELS = new Set(['co', 'com', 'org', 'net', 'gov', 'edu', 'ac']);

@@ -7,7 +7,8 @@
     "title": "NPR Topics",
     "section": "News",
     "description": "Breaking news, top national and world stories, politics, business and culture from NPR. Catch up on demand with NPR News Now, Up First and Consider This.",
-    "image_url": "https://media.npr.org/images/podcasts/primary/npr_generic_image_300.jpg?s=200"
+    "image_url": "https://media.npr.org/images/podcasts/primary/npr_generic_image_300.jpg?s=200",
+    "categories": []
   },
   "itemCount": 10,
   "sample": [

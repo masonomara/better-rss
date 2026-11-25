@@ -7,7 +7,19 @@
     "title": "Phys.org",
     "section": "latest science and technology news stories",
     "description": "Phys.org internet news portal provides the latest news on science including: Physics, Nanotechnology, Life Sciences, Space Science, Earth Science, Environment, Health and Medicine.",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "Environment",
+      "Plants & Animals",
+      "Cell & Microbiology",
+      "Archaeology",
+      "Earth Sciences",
+      "Economics & Business",
+      "Social Sciences",
+      "Agriculture",
+      "Analytical Chemistry",
+      "Biotechnology"
+    ]
   },
   "itemCount": 30,
   "sample": [

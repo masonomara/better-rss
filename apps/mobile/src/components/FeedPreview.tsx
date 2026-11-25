@@ -1,4 +1,5 @@
 import type { FeedCard } from '@better-rss/core/api.ts';
+import { displaySection } from '@better-rss/core/title.ts';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import { accent, fonts, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
@@ -8,6 +9,7 @@ export function FeedPreview({ feed }: { feed: FeedCard }) {
   const theme = useTheme();
   const following = useIsFollowing(feed.id);
   const toggle = useFollowToggle(feed);
+  const section = displaySection(feed.section);
 
   return (
     <View style={[styles.card, { backgroundColor: theme.surfaceOne }]}>
@@ -23,9 +25,9 @@ export function FeedPreview({ feed }: { feed: FeedCard }) {
           <Text style={[styles.title, { color: theme.textHigh }]} numberOfLines={2}>
             {feed.title}
           </Text>
-          {feed.section ? (
+          {section ? (
             <Text style={[styles.section, { color: theme.textMedium }]} numberOfLines={1}>
-              {feed.section}
+              {section}
             </Text>
           ) : null}
         </View>

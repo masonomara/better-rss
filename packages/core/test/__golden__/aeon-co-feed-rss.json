@@ -7,7 +7,8 @@
     "title": "Aeon",
     "section": "a world of ideas",
     "description": "Aeon is a magazine of ideas and culture. We publish in-depth essays from the world’s most incisive and ambitious thinkers, and a mix of original and curated videos — free to all.",
-    "image_url": "https://aeon.co/images/logo.svg"
+    "image_url": "https://aeon.co/images/logo.svg",
+    "categories": []
   },
   "itemCount": 20,
   "sample": [

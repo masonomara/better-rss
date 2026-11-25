@@ -9,6 +9,8 @@ import { absoluteUrl } from './url.ts';
 
 export const MAX_ITEMS_PER_INGEST = 200;
 export const MAX_SUMMARY_CHARS = 300;
+export const MAX_FEED_CATEGORIES = 10;
+const MAX_CATEGORY_CHARS = 40;
 
 export type NormalizeContext = {
   feedUrl: string;
@@ -21,6 +23,24 @@ function detectKind(feedUrl: string, items: RawItem[]): FeedKind {
   if (/youtube\.com\/feeds\/videos\.xml/.test(feedUrl)) return 'video';
   const audio = items.filter((item) => item.enclosures.some((e) => e.type?.startsWith('audio/'))).length;
   return items.length > 0 && audio / items.length >= 0.5 ? 'podcast' : 'article';
+}
+
+export function topCategories(feed: RawFeed): string[] {
+  const counts = new Map<string, { label: string; weight: number }>();
+  const add = (raw: string, weight: number) => {
+    const label = plainText(raw);
+    if (!label || label.length > MAX_CATEGORY_CHARS) return;
+    const key = label.toLowerCase();
+    const entry = counts.get(key) ?? { label, weight: 0 };
+    entry.weight += weight;
+    counts.set(key, entry);
+  };
+  for (const category of feed.categories ?? []) add(category, 5);
+  for (const item of feed.items) for (const category of item.categories ?? []) add(category, 1);
+  return [...counts.values()]
+    .sort((a, b) => b.weight - a.weight || a.label.localeCompare(b.label))
+    .slice(0, MAX_FEED_CATEGORIES)
+    .map((entry) => entry.label);
 }
 
 const publishedTime = (item: RawItem): number => parseDate(item.published ?? item.updated)?.getTime() ?? 0;
@@ -80,6 +100,7 @@ export async function normalizeFeed(
       section,
       description: plainText(raw.description) || null,
       image_url: absoluteUrl(raw.image, siteUrl) ?? context.site?.ogImage ?? null,
+      categories: topCategories(raw),
     },
     items,
   };

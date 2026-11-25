@@ -1,4 +1,5 @@
 import type { FollowedFeed } from '@better-rss/core/api.ts';
+import { displaySection } from '@better-rss/core/title.ts';
 import { FlashList } from '@shopify/flash-list';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -18,6 +19,7 @@ const SEGMENTS: { id: Segment; label: string }[] = [
 
 function FeedRow({ feed }: { feed: FollowedFeed }) {
   const theme = useTheme();
+  const section = displaySection(feed.section);
   const toggle = useFollowToggle({
     id: feed.id,
     title: feed.title,
@@ -32,9 +34,9 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
         <Text style={[styles.feedTitle, { color: theme.textHigh }]} numberOfLines={1}>
           {feed.title}
         </Text>
-        {feed.section ? (
+        {section ? (
           <Text style={[styles.feedSection, { color: theme.textMedium }]} numberOfLines={1}>
-            {feed.section}
+            {section}
           </Text>
         ) : null}
       </View>

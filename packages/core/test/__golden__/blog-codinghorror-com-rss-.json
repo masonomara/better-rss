@@ -7,7 +7,19 @@
     "title": "Coding Horror",
     "section": null,
     "description": "programming and human factors",
-    "image_url": "https://blog.codinghorror.com/favicon.png"
+    "image_url": "https://blog.codinghorror.com/favicon.png",
+    "categories": [
+      "activism",
+      "american dream",
+      "charitable giving",
+      "discourse",
+      "nonprofit organizations",
+      "technology trends",
+      "computer games",
+      "computer history",
+      "electric vehicles",
+      "evolution"
+    ]
   },
   "itemCount": 15,
   "sample": [

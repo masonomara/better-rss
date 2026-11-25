@@ -18,7 +18,7 @@ export type ItemCard = {
   feed_image_url: string | null;
   feed_kind: FeedKind;
 };
-export type SavedCard = ItemCard & { saved_at: string };
+export type SavedCard = ItemCard & { saved_at: string; collection_id: string | null };
 
 export const asItemCards = (rows: Fn['get_timeline']['Returns']): ItemCard[] => rows;
 export const asSavedCards = (rows: Fn['get_saved']['Returns']): SavedCard[] => rows;
@@ -55,6 +55,24 @@ export type FeedCard = {
   image_url: string | null;
   kind: FeedKind;
 };
+
+export const asFeedCards = (rows: Fn['search_feeds']['Returns']): FeedCard[] => rows;
+
+export type Topic = { id: string; slug: string; name: string };
+
+export const asTopics = (rows: Fn['explore_topics']['Returns']): Topic[] => rows;
+
+export type FeedPage = FeedCard & {
+  site_url: string | null;
+  health: FeedHealth;
+  last_success_at: string | null;
+};
+
+export const asFeedPage = (row: Fn['get_feed']['Returns'][number]): FeedPage => row;
+
+export type TagRow = { id: string; name: string; feed_ids: string[] };
+
+export const asTagRows = (rows: Fn['get_tags']['Returns']): TagRow[] => rows;
 
 export type InputKind = 'feed' | 'page' | 'platform';
 

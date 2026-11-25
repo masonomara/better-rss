@@ -7,7 +7,8 @@
     "title": "Le Monde.fr",
     "section": "Actualités et Infos en France et dans le monde",
     "description": "Le Monde.fr - 1er site d’information. Les articles du journal et toute l’actualité en continu : International, France, Société, Economie, Culture, Environnement, Blogs ...",
-    "image_url": null
+    "image_url": null,
+    "categories": []
   },
   "itemCount": 16,
   "sample": [

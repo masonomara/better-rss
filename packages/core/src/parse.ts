@@ -30,6 +30,13 @@ function mediaImages(media: MediaLike): Pick<RawItem, 'mediaImage' | 'mediaThumb
   };
 }
 
+const present = (values: (string | undefined)[]): string[] => values.flatMap((value) => (value ? [value] : []));
+
+type ItunesCategory = { text?: string; categories?: ItunesCategory[] };
+
+const itunesCategories = (categories: ItunesCategory[] | undefined): string[] =>
+  (categories ?? []).flatMap((category) => [...present([category.text]), ...itunesCategories(category.categories)]);
+
 function alternateLink(links: { href?: string; rel?: string }[] | undefined): string | undefined {
   return links?.find((link) => !link.rel || link.rel === 'alternate')?.href;
 }
@@ -50,6 +57,7 @@ export function parseFeedBody(body: string): RawFeed {
         siteUrl: feed.link,
         description: feed.description,
         ttl: feed.ttl,
+        categories: [...present((feed.categories ?? []).map((category) => category.name)), ...itunesCategories(feed.itunes?.categories)],
         image: feed.image?.url ?? feed.itunes?.image,
         items: (feed.items ?? []).map(
           (item): RawItem => ({
@@ -61,6 +69,7 @@ export function parseFeedBody(body: string): RawFeed {
             published: item.pubDate ?? item.dc?.dates?.[0],
             updated: item.atom?.updated,
             author: item.authors?.[0]?.name ?? item.dc?.creators?.[0],
+            categories: present((item.categories ?? []).map((category) => category.name)),
             enclosures: withUrl(item.enclosures),
             ...mediaImages(item.media),
           }),
@@ -74,6 +83,7 @@ export function parseFeedBody(body: string): RawFeed {
         siteUrl: alternateLink(feed.links),
         description: textOf(feed.subtitle),
         image: feed.logo ?? feed.icon,
+        categories: present((feed.categories ?? []).map((category) => category.label ?? category.term)),
         items: (feed.entries ?? []).map(
           (entry): RawItem => ({
             guid: entry.id,
@@ -84,6 +94,7 @@ export function parseFeedBody(body: string): RawFeed {
             published: entry.published,
             updated: entry.updated,
             author: entry.authors?.[0]?.name,
+            categories: present((entry.categories ?? []).map((category) => category.label ?? category.term)),
             enclosures: withUrl(
               (entry.links ?? [])
                 .filter((link) => link.rel === 'enclosure')
@@ -131,6 +142,7 @@ export function parseFeedBody(body: string): RawFeed {
             updated: item.date_modified,
             author: item.authors?.[0]?.name,
             mediaImage: item.image,
+            categories: present(item.tags ?? []),
             enclosures: withUrl((item.attachments ?? []).map((a) => ({ url: a.url, type: a.mime_type }))),
           }),
         ),
