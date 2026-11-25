@@ -48,5 +48,11 @@ verify_jwt = false
 [functions.apple-token]
 verify_jwt = false
 
+[functions.tagger]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false
+
 [experimental.webhooks]
 enabled = true

@@ -1,0 +1,7 @@
+{
+  "name": "better-rss-classify",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}
