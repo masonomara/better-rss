@@ -11,3 +11,6 @@ supabase/.branches/
 *.pem
 *.tsbuildinfo
 supabase/functions/.env
+
+.dev.vars
+.wrangler/

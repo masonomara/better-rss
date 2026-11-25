@@ -1,4 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite';
+import type { TaggerStore, UntaggedFeed } from '@better-rss/server/tagger.ts';
 import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
 import { as } from './harness.ts';
 
@@ -35,6 +36,23 @@ export function pgliteStore(db: PGlite): FeedStore {
       const moved = result.rows[0]?.move_feed_url;
       if (!moved) throw new Error('no target');
       return moved;
+    },
+  };
+}
+
+export function pgliteTaggerStore(db: PGlite): TaggerStore {
+  const service = <T>(run: () => Promise<T>) => as(db, { role: 'service_role' }, run);
+  return {
+    async claim(limit) {
+      const result = await service(() => db.query<UntaggedFeed>('select * from public.claim_untagged_feeds($1)', [limit]));
+      return result.rows;
+    },
+    async topics() {
+      const result = await service(() => db.query<{ slug: string; name: string }>('select slug, name from public.topic_names()'));
+      return result.rows;
+    },
+    async record(feedId, result, model) {
+      await service(() => db.query('select public.record_tagging($1, $2)', [feedId, JSON.stringify({ ...result, model })]));
     },
   };
 }
