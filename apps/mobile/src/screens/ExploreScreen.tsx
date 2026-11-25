@@ -1,9 +1,12 @@
 import type { AddFeedResponse } from '@better-rss/core/api.ts';
-import { useState } from 'react';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FeedPreview, FeedPreviewSkeleton } from '../components/FeedPreview.tsx';
 import { useAddFeed } from '../data/add-feed.ts';
+import type { TabParams } from '../navigation.tsx';
 import { radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
@@ -24,6 +27,17 @@ export function ExploreScreen() {
   const [text, setText] = useState('');
   const add = useAddFeed();
   const response = add.data;
+  const route = useRoute<RouteProp<TabParams, 'Explore'>>();
+  const navigation = useNavigation<BottomTabNavigationProp<TabParams, 'Explore'>>();
+  const linked = route.params?.url;
+  const { mutate } = add;
+
+  useEffect(() => {
+    if (!linked) return;
+    setText(linked);
+    mutate(linked);
+    navigation.setParams({ url: undefined });
+  }, [linked, mutate, navigation]);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top + space.m }]}>
@@ -35,7 +49,7 @@ export function ExploreScreen() {
         placeholderTextColor={theme.textLow}
         autoCapitalize="none"
         autoCorrect={false}
-        keyboardType="url"
+        spellCheck={false}
         returnKeyType="go"
         clearButtonMode="while-editing"
         style={[styles.input, { backgroundColor: theme.surfaceOne, color: theme.textHigh }]}
