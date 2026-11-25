@@ -20,6 +20,6 @@ export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 
 export const type = { letterSpacingSerif: -0.2, baseSize: 17, step: 1 } as const;
 
-export const fonts = { title: 'Georgia', body: undefined } as const;
+export const fonts = { title: undefined, body: undefined } as const;
 
 export const themeFor = (dark: boolean): Theme => (dark ? themes.night : themes.white);
