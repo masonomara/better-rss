@@ -34,10 +34,3 @@ export function cleanFeedTitle(raw: string, siteUrl: string): { publication: str
   const section = kept.filter((_, i) => i !== pubIndex).join(' · ') || null;
   return { publication: kept[pubIndex] ?? text, section };
 }
-
-export const MAX_SECTION_WORDS = 4;
-
-export function displaySection(section: string | null): string | null {
-  if (!section) return null;
-  return section.trim().split(/\s+/).length <= MAX_SECTION_WORDS ? section : null;
-}

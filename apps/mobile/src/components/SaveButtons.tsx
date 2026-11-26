@@ -8,9 +8,9 @@ import { Icon } from './Icon.tsx';
 export function SaveButtons({ card }: { card: ItemCard }) {
   const theme = useTheme();
   const bookmarked = useIsSaved('bookmarks', card.id);
-  const favorited = useIsSaved('favorites', card.id);
+  const liked = useIsSaved('likes', card.id);
   const toggleBookmark = useSaveToggle('bookmarks', card);
-  const toggleFavorite = useSaveToggle('favorites', card);
+  const toggleLike = useSaveToggle('likes', card);
 
   return (
     <View style={styles.row}>
@@ -25,12 +25,12 @@ export function SaveButtons({ card }: { card: ItemCard }) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={favorited ? 'Remove favorite' : 'Favorite'}
+        accessibilityLabel={liked ? 'Remove like' : 'Like'}
         hitSlop={8}
-        onPress={() => toggleFavorite(!favorited)}
+        onPress={() => toggleLike(!liked)}
         style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
       >
-        <Icon name="favorite" filled={favorited} color={favorited ? accent : theme.textLow} />
+        <Icon name="like" filled={liked} color={liked ? accent : theme.textLow} />
       </Pressable>
     </View>
   );

@@ -23,3 +23,11 @@ export const type = { letterSpacingSerif: -0.2, baseSize: 17, step: 1 } as const
 export const fonts = { title: undefined, body: undefined } as const;
 
 export const themeFor = (dark: boolean): Theme => (dark ? themes.night : themes.white);
+
+const placeholderColors = ['#E8D9C5', '#D5E3D3', '#D3DEE8', '#E5D3E0', '#E8D3D3', '#DDD9E8'] as const;
+
+export const placeholderColor = (title: string): string => {
+  let hash = 0;
+  for (const char of title) hash = (hash * 31 + char.charCodeAt(0)) % 997;
+  return placeholderColors[hash % placeholderColors.length] ?? placeholderColors[0];
+};
