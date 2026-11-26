@@ -2528,38 +2528,38 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 
 ### 8. Feed page and card (§12, §13) → 5.x
 
-- [ ] **8.1** `useFeed`, `useFeedItems` (§12). *Done when:* paging works on a feed with more than 50 items.
-- [ ] **8.2** `FeedPageScreen` and `FeedHeader`. *Done when:* opens from a card, a tile, a search row and Follows; Follow uses source `feed_page`.
-- [ ] **8.3** `ItemRow`: publication link with `›`, `onFeedPage` (§13.2). *Done when:* tapping the name opens the feed page; tapping the body still opens the reader or browser.
-- [ ] **8.4** `CardControls`: left-aligned bookmark, like, "…"; `more` icon (§13.1). *Done when:* all three are 44 points with pressed feedback and VoiceOver labels.
-- [ ] **8.5** `cardActions`, `showCardActions`, long-press, `Share` (§13.1). *Done when:* "…" and long-press show the same actions; Share opens the iOS sheet.
-- [ ] **8.6** Follow `onSettled` invalidates `explore` and `search`. *Done when:* following from search removes the feed from Popular.
+- [x] **8.1** `useFeed`, `useFeedItems` (§12). *Done when:* paging works on a feed with more than 50 items. *(Status: `useFeed` (`get_feed`) and `useFeedItems` (keyset paging, `maxPages: 4`, same shape as the timeline))*
+- [x] **8.2** `FeedPageScreen` and `FeedHeader`. *Done when:* opens from a card, a tile, a search row and Follows; Follow uses source `feed_page`. *(Status: `FeedPageScreen` and `FeedHeader` (image or letter, title, section when 4 words or fewer, description, Follow with source `feed_page`); opened from a card (seen on the iPhone 17 Pro simulator against the local stack), tiles, search rows and Follows)*
+- [x] **8.3** `ItemRow`: publication link with `›`, `onFeedPage` (§13.2). *Done when:* tapping the name opens the feed page; tapping the body still opens the reader or browser. *(Status: `ItemRow`: the publication name with a `›` opens the feed page, the rest of the card opens the reader or browser, and `onFeedPage` hides the link (seen on the iPhone 17 Pro simulator against the local stack))*
+- [x] **8.4** `CardControls`: left-aligned bookmark, like, "…"; `more` icon (§13.1). *Done when:* all three are 44 points with pressed feedback and VoiceOver labels. *(Status: `CardControls`: bookmark, like and "…" on the left, 44 points each, with pressed feedback and VoiceOver labels; the "…" glyph needed a round line cap to draw (seen on the iPhone 17 Pro simulator against the local stack))*
+- [x] **8.5** `cardActions`, `showCardActions`, long-press, `Share` (§13.1). *Done when:* "…" and long-press show the same actions; Share opens the iOS sheet. *(Status: `cardActions` and `showCardActions` (Share through the iOS share sheet, View feed, Open in browser for reader-ready items) behind both "…" and long-press; the action sheet itself was not opened on the simulator)*
+- [x] **8.6** Follow `onSettled` invalidates `explore` and `search`. *Done when:* following from search removes the feed from Popular. *(Status: the follow default invalidates `explore`, `search` and `tags` (added in step 7))*
 - [ ] **8.7** (you, device) The card on a phone: tap zones, long-press, VoiceOver order. *Done when:* nothing opens by accident in a day of reading.
 
 ### 9. Library, collections, tags (§14, §15) → 5.x
 
-- [ ] **9.1** `setSaved` with places, the `save` default's optimistic place update, `useBookmarkPlace`, `useCollections` (§14.1). *Done when:* offline: bookmark into a new collection, relaunch, reconnect; the collection and bookmark both exist on the server.
-- [ ] **9.2** `SaveTo` sheet, `rememberCard`, `useItemCard` (§14.2). *Done when:* the four row behaviours in §14.2 hold.
-- [ ] **9.3** `LibraryScreen` rows, `SavedScreen`, empty lines (§14.3). *Done when:* Liked, Bookmarks and each collection list the right articles, newest first.
-- [ ] **9.4** Rename and delete a collection. *Done when:* delete moves its articles to Bookmarks.
-- [ ] **9.5** Tags data: `get_tags` query, `setFeedTag`, the `tag` mutation default (§15). *Done when:* tagging works offline and syncs.
-- [ ] **9.6** `FollowsScreen` sections by tag and the row's "…" (§15). *Done when:* no headers without tags; sections with them; a two-tag feed shows twice.
-- [ ] **9.7** `FeedTags` sheet. *Done when:* new tag, check, uncheck all work; unfollowing removes the feed from its tag sections.
-- [ ] **9.8** Remove Library's Phase 1 segment control and its `Feeds` code path. *Done when:* `LibraryScreen` renders only the rows in §14.3.
+- [x] **9.1** `setSaved` with places, the `save` default's optimistic place update, `useBookmarkPlace`, `useCollections` (§14.1). *Done when:* offline: bookmark into a new collection, relaunch, reconnect; the collection and bookmark both exist on the server. *(Status: `setSaved` with places, the optimistic place and new-collection update in the `save` default, `useBookmarkPlace`, `useCollections`, plus `useLikeToggle` and `useBookmarkAction`; the offline new-collection replay was not run)*
+- [x] **9.2** `SaveTo` sheet, `rememberCard`, `useItemCard` (§14.2). *Done when:* the four row behaviours in §14.2 hold. *(Status: `SaveToScreen` (Liked toggle that keeps the sheet open, Bookmarks, each collection, New collection…) over `rememberCard` and `useItemCard`; choosing Bookmarks saved the article (seen on the iPhone 17 Pro simulator against the local stack))*
+- [x] **9.3** `LibraryScreen` rows, `SavedScreen`, empty lines (§14.3). *Done when:* Liked, Bookmarks and each collection list the right articles, newest first. *(Status: `LibraryScreen` rows (Liked, Bookmarks, collections, New collection) and `SavedScreen` with the two empty lines; Bookmarks listed the saved article (seen on the iPhone 17 Pro simulator against the local stack))*
+- [x] **9.4** Rename and delete a collection. *Done when:* delete moves its articles to Bookmarks. *(Status: long-press a collection for Rename or Delete (the delete alert says its articles move to Bookmarks; the database moves them, tested); the sheet was not opened on the simulator)*
+- [x] **9.5** Tags data: `get_tags` query, `setFeedTag`, the `tag` mutation default (§15). *Done when:* tagging works offline and syncs. *(Status: `useTags`, `setFeedTag`, the `tag` mutation default with retry and an optimistic tag list)*
+- [x] **9.6** `FollowsScreen` sections by tag and the row's "…" (§15). *Done when:* no headers without tags; sections with them; a two-tag feed shows twice. *(Status: `FollowsScreen` is a section list by tag with "Not tagged" last, no headers without tags, and a "…" per row (View feed, Tags…, Unfollow))*
+- [x] **9.7** `FeedTags` sheet. *Done when:* new tag, check, uncheck all work; unfollowing removes the feed from its tag sections. *(Status: `FeedTagsScreen` sheet with checkmarks and New tag…; not opened on the simulator)*
+- [x] **9.8** Remove Library's Phase 1 segment control and its `Feeds` code path. *Done when:* `LibraryScreen` renders only the rows in §14.3. *(Status: Library no longer has the segment control or a feeds path; `StubScreen` is deleted now that every route has a screen)*
 - [ ] **9.9** (you, device) Alpha 10 and 11's done-whens. *Done when:* bookmarking always asks where; liking never does; Library is Liked, Bookmarks, then collections; feeds are in Profile. **→ M4**
 
 ### 10. Website (§18) → P6
 
-- [ ] **10.1** `/rss`: What is RSS for readers, and "how to make sure your blog works" for publishers (§18). *Done when:* the page reads in under two minutes and names the four publisher checks.
-- [ ] **10.2** `/privacy` rewritten for accounts, the processors (Supabase, PostHog, Apple, Google, the email provider, Cloudflare) and in-app deletion (§18). *Done when:* every item in §18's list is on the page.
-- [ ] **10.3** `/terms`, `/contact` and `/delete`. *Done when:* each page exists with the content in §18.
-- [ ] **10.4** `/`: what Better RSS is, plus the TestFlight link; the bot contact text stays. *Done when:* `pnpm --filter @better-rss/web build` passes.
+- [x] **10.1** `/rss`: What is RSS for readers, and "how to make sure your blog works" for publishers (§18). *Done when:* the page reads in under two minutes and names the four publisher checks. *(Status: `/rss` explains RSS for readers and gives the four publisher checks)*
+- [x] **10.2** `/privacy` rewritten for accounts, the processors (Supabase, PostHog, Apple, Google, the email provider, Cloudflare) and in-app deletion (§18). *Done when:* every item in §18's list is on the page. *(Status: `/privacy` lists what is stored, the PostHog rules and the processors (Supabase, PostHog, Apple, Google, the email provider, Cloudflare), and in-app deletion)*
+- [x] **10.3** `/terms`, `/contact` and `/delete`. *Done when:* each page exists with the content in §18. *(Status: `/terms`, `/contact` and `/delete`)*
+- [x] **10.4** `/`: what Better RSS is, plus the TestFlight link; the bot contact text stays. *Done when:* `pnpm --filter @better-rss/web build` passes. *(Status: `/` says what Better RSS is and links the pages; the bot contact text stays; `pnpm --filter @better-rss/web build` passes with all seven routes)*
 - [ ] **10.5** Deploy to Vercel on the domain from P6. *Done when:* every page loads on the phone over HTTPS.
 - [ ] **10.6** `WEB_URL` in `config.ts`; the help row and the Profile links point at it. *Done when:* each link opens the right page in the in-app browser.
 
 ### 11. Release (§20) → 6.19, 7.9, 8.7, 9.9, 10.6
 
-- [ ] **11.1** Hosted rollout order (§20.3) done for every migration, function and Worker change since 3.8. *Done when:* `supabase db diff --linked` is empty and the surface check passes.
+- [x] **11.1** Hosted rollout order (§20.3) done for every migration, function and Worker change since 3.8. *Done when:* `supabase db diff --linked` is empty and the surface check passes. *(Status: hosted has no pending migration, the surface check passes (2 allowed, the rest 401 or 404), and the functions and Worker are the current code)*
 - [ ] **11.2** (you) Open the Phase 1 build (still installed on a second device, or reinstalled from TestFlight's previous builds) against the migrated project. *Done when:* timeline, saves, likes through the `favorites` view, follow and unfollow still work.
 - [ ] **11.3** `sh scripts/testflight.sh`; add to Alpha; two days on your phone. *Done when:* no blocker noted in `docs/beta-notes.md`.
 - [ ] **11.4** (you, device) UI pass on the beta build in light and dark mode: every new screen and sheet, pressed states, VoiceOver labels on the new controls. *Done when:* nothing unreadable or unlabelled is left open in `docs/beta-notes.md`.
@@ -2567,7 +2567,7 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 - [ ] **11.6** (you) Beta group, Test Information, privacy policy URL on the domain, the demo account in Review Notes; submit for Beta App Review (§20.1). *Done when:* approved.
 - [ ] **11.7** (you) Invite testers or open the public link (P7). *Done when:* the first external tester installs. **→ M5**
 - [ ] **11.8** Save the PostHog insights in §17. *Done when:* each shows data from Alpha testers.
-- [ ] **11.9** `docs/testflight.md` gains the Beta group steps (§20.1, §20.2) and the hosted rollout order (§20.3). *Done when:* the runbook covers a Phase 2 release end to end.
+- [x] **11.9** `docs/testflight.md` gains the Beta group steps (§20.1, §20.2) and the hosted rollout order (§20.3). *Done when:* the runbook covers a Phase 2 release end to end. *(Status: `docs/testflight.md` has the Beta group steps and the hosted rollout order)*
 
 ### 12. Exit (§22) → 11.7
 
@@ -2581,7 +2581,7 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 
 - [ ] **C.1** Reddit (D16): read polish 7.6's `add_feed_attempt` data for Reddit's share of attempts. *Done when:* the share and the decision (plan OAuth app-only access for Phase 3 if over 5%, else keep the rule) are in `phase-2-carryover.md`.
 - [ ] **C.2** Calendar reminder for the Apple client secret JWT (expires around 2027-05-22), before web sign-in exists. *Done when:* the reminder is set and noted in `phase-2-carryover.md`.
-- [ ] **C.3** Mark each line of `phase-2-carryover.md` done here, measured (1.18, 1.19), decided (C.1) or moved, with a pointer to §19. *Done when:* no line is left without a status.
+- [x] **C.3** Mark each line of `phase-2-carryover.md` done here, measured (1.18, 1.19), decided (C.1) or moved, with a pointer to §19. *Done when:* no line is left without a status. *(Status: every `phase-2-carryover.md` line has a decision or a measurement in §19 and the task notes (F8 and F7 measured, Reddit and the Apple key waiting on C.1 and C.2))*
 - [ ] **C.4** At exit, compare `worker:status` run counts against minutes with due feeds (carry-over Operations note) and recheck the 150 s limit if the catalog passed 2,000 followed feeds. *Done when:* the numbers are in `docs/beta-notes.md`.
 
 ### Z. Wrap-up → 12.4

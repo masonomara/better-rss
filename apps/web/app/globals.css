@@ -17,3 +17,12 @@ h1 {
 p {
   margin: 0 0 1rem;
 }
+
+h2 {
+  font-size: 1.25rem;
+  margin: 2rem 0 1rem;
+}
+
+code {
+  font-size: 0.9em;
+}

@@ -1,0 +1,46 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { FlashList } from '@shopify/flash-list';
+import { useEffect } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { ItemRow } from '../components/ItemRow.tsx';
+import { useCollections, useSaved } from '../data/library.ts';
+import type { RootStackParams } from '../navigation.tsx';
+import { space } from '../theme/tokens.ts';
+import { useTheme } from '../theme/useTheme.ts';
+
+export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootStackParams, 'Saved'>) {
+  const theme = useTheme();
+  const { place } = route.params;
+  const saved = useSaved(place.kind === 'liked' ? 'likes' : 'bookmarks');
+  const collections = useCollections().data ?? [];
+  const title =
+    place.kind === 'liked' ? 'Liked' : place.kind === 'bookmarks' ? 'Bookmarks' : (collections.find((collection) => collection.id === place.id)?.name ?? '');
+  const rows = (saved.data ?? []).filter((row) =>
+    place.kind === 'liked' ? true : place.kind === 'bookmarks' ? row.collection_id === null : row.collection_id === place.id,
+  );
+
+  useEffect(() => {
+    navigation.setOptions({ title });
+  }, [navigation, title]);
+
+  const empty =
+    place.kind === 'liked' ? 'Tap ♥ on an article to keep it here.' : 'Tap the bookmark on an article to save it for later.';
+
+  return (
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <FlashList
+        data={rows}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => <ItemRow card={item} />}
+        refreshing={saved.isRefetching}
+        onRefresh={() => saved.refetch()}
+        ListEmptyComponent={saved.isPending ? null : <Text style={[styles.empty, { color: theme.textMedium }]}>{empty}</Text>}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  empty: { padding: space.xl, fontSize: 15, textAlign: 'center' },
+});

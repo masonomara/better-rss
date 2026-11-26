@@ -10,6 +10,21 @@
    - First build only: Submit for Beta App Review (usually under a day). Later builds usually skip review.
 5. Friends → Testers → add their emails (first time only). They get an invite from TestFlight.
 
+## Phase 2: the Beta group
+
+1. App Store Connect → TestFlight → Beta group (external) → add testers by email, or turn on the public link with a limit of 200.
+2. Test Information: beta description "A calm, chronological RSS reader. Search or paste a site in Explore, follow what you like, and sign up to keep it.", the feedback email, and the privacy policy URL `https://betterrss.app/privacy`.
+3. Review Notes for the first build with sign-in: a demo email account (with a username, a few follows, a like and a bookmark in a collection), and a line that the app works without an account.
+4. Add every build to Alpha first, then to Beta after a day on your phone.
+
+## Hosted rollout order
+
+1. `supabase db push --remote`, then `supabase db diff --linked` must print nothing.
+2. `pnpm --filter @better-rss/classify exec wrangler deploy`, then `supabase functions deploy tagger delete-account worker add-feed --yes`, with `CLASSIFY_URL` and `CLASSIFY_KEY` set by `supabase secrets set`.
+3. `ENV_FILE=.env.hosted pnpm catalog:seed supabase/seed/catalog.opml --explore` and the starter file, then `ENV_FILE=.env.hosted pnpm topics:tag` and review `supabase/admin/topics.sql`.
+4. Auth: confirm email on, both email templates pasted, custom SMTP.
+5. Then the app build. Old builds keep working: every migration only adds, and `favorites` stays as a view until the plan's Z.5.
+
 ## Every day
 
 1. Read in the app. Note anything that annoyed you the moment it happens: one line in `docs/alpha-notes.md` under **Friction** (what you expected, what happened).
