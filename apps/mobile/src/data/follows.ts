@@ -1,6 +1,6 @@
 import { asFollowedFeeds, type FeedCard, type FollowedFeed } from '@better-rss/core/api.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { track } from '../lib/analytics.ts';
+import { track, type FollowSource } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';
 
 export type FollowVars = { feed: FeedCard; on: boolean; at: string };
@@ -32,14 +32,14 @@ export function useIsFollowing(feedId: string): boolean {
   return data?.has(feedId) ?? false;
 }
 
-export function useFollowToggle(feed: FeedCard) {
+export function useFollowToggle(feed: FeedCard, source: FollowSource | 'follows') {
   const mutation = useMutation<void, Error, FollowVars, FollowContext>({
     mutationKey: ['follow'],
     scope: { id: `follow:${feed.id}` },
   });
   return (on: boolean) => {
-    if (on) track('follow', { source: 'url' });
-    else track('unfollow', { source: 'library' });
+    if (!on) track('unfollow', { source });
+    else if (source !== 'follows') track('follow', { source });
     mutation.mutate({ feed, on, at: new Date().toISOString() });
   };
 }

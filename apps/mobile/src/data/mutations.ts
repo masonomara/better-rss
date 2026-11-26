@@ -3,8 +3,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import { followsKey, setFollow, type FollowContext, type FollowVars } from './follows.ts';
 import { savedKey, setSaved, type SaveContext, type SaveVars } from './library.ts';
 
+const retryDelay = (attempt: number) => Math.min(1000 * 2 ** attempt, 8000);
+
 export function registerMutations(queryClient: QueryClient): void {
   queryClient.setMutationDefaults(['save'], {
+    retry: 3,
+    retryDelay,
     mutationFn: (vars: SaveVars) => setSaved(vars),
     onMutate: async ({ list, card, on, at }: SaveVars): Promise<SaveContext> => {
       await queryClient.cancelQueries({ queryKey: savedKey(list) });
@@ -23,6 +27,8 @@ export function registerMutations(queryClient: QueryClient): void {
   });
 
   queryClient.setMutationDefaults(['follow'], {
+    retry: 3,
+    retryDelay,
     mutationFn: (vars: FollowVars) => setFollow(vars),
     onMutate: async ({ feed, on, at }: FollowVars): Promise<FollowContext> => {
       await queryClient.cancelQueries({ queryKey: followsKey });
@@ -49,6 +55,8 @@ export function registerMutations(queryClient: QueryClient): void {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: followsKey }),
         queryClient.invalidateQueries({ queryKey: ['timeline'] }),
+        queryClient.invalidateQueries({ queryKey: ['explore'] }),
+        queryClient.invalidateQueries({ queryKey: ['search'] }),
       ]),
   });
 }

@@ -1,0 +1,48 @@
+import type { User } from '@supabase/supabase-js';
+import { StyleSheet, Image, Text, View } from 'react-native';
+import { useProfile } from '../data/profile.ts';
+import { useUser } from '../lib/session.ts';
+import { useTheme } from '../theme/useTheme.ts';
+import { Icon } from './Icon.tsx';
+
+function providerPicture(user: User): string | null {
+  for (const identity of user.identities ?? []) {
+    if (identity.provider !== 'google') continue;
+    const data = identity.identity_data;
+    if (typeof data?.avatar_url === 'string') return data.avatar_url;
+    if (typeof data?.picture === 'string') return data.picture;
+  }
+  return null;
+}
+
+export function initialsOf(name: string | null | undefined): string | null {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return null;
+  const letters = words.length === 1 ? [...(words[0] ?? '')].slice(0, 1) : [...(words[0] ?? '')].slice(0, 1).concat([...(words.at(-1) ?? '')].slice(0, 1));
+  return letters.join('').toUpperCase();
+}
+
+export function Avatar({ size }: { size: number }) {
+  const theme = useTheme();
+  const user = useUser();
+  const profile = useProfile().data;
+  const picture = user && !user.is_anonymous ? providerPicture(user) : null;
+  const initials = user && !user.is_anonymous ? initialsOf(profile?.nickname) ?? initialsOf(profile?.username) : null;
+  const box = { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.surfaceOne };
+
+  if (picture) return <Image accessibilityIgnoresInvertColors source={{ uri: picture }} style={box} />;
+  return (
+    <View style={[styles.center, box]}>
+      {initials ? (
+        <Text style={[styles.initials, { color: theme.textMedium, fontSize: size * 0.4 }]}>{initials}</Text>
+      ) : (
+        <Icon name="person" filled={false} color={theme.textMedium} size={size * 0.6} />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { alignItems: 'center', justifyContent: 'center' },
+  initials: { fontWeight: '600' },
+});

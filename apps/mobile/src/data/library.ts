@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { track } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';
 
-export type SavedList = 'bookmarks' | 'favorites';
+export type SavedList = 'bookmarks' | 'likes';
 export type SaveVars = { list: SavedList; card: ItemCard; on: boolean; at: string };
 export type SaveContext = { previous: SavedCard[] | undefined };
 
@@ -24,8 +24,8 @@ export async function setSaved({ list, card, on, at }: SaveVars): Promise<void> 
         ? await supabase.from('bookmarks').upsert(row, options)
         : await supabase.from('bookmarks').delete().eq('item_id', card.id)
       : on
-        ? await supabase.from('favorites').upsert(row, options)
-        : await supabase.from('favorites').delete().eq('item_id', card.id);
+        ? await supabase.from('likes').upsert(row, options)
+        : await supabase.from('likes').delete().eq('item_id', card.id);
   if (error) throw error;
 }
 
