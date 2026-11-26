@@ -1,7 +1,8 @@
-import type { FollowedFeed, SavedCard } from '@better-rss/core/api.ts';
+import type { FollowedFeed, SavedCard, TagRow } from '@better-rss/core/api.ts';
 import type { QueryClient } from '@tanstack/react-query';
 import { followsKey, setFollow, type FollowContext, type FollowVars } from './follows.ts';
-import { savedKey, setSaved, type SaveContext, type SaveVars } from './library.ts';
+import { collectionsKey, savedKey, setSaved, type Collection, type SaveContext, type SaveVars } from './library.ts';
+import { setFeedTag, tagsKey, type TagContext, type TagVars } from './tags.ts';
 
 const retryDelay = (attempt: number) => Math.min(1000 * 2 ** attempt, 8000);
 
@@ -10,20 +11,58 @@ export function registerMutations(queryClient: QueryClient): void {
     retry: 3,
     retryDelay,
     mutationFn: (vars: SaveVars) => setSaved(vars),
-    onMutate: async ({ list, card, on, at }: SaveVars): Promise<SaveContext> => {
+    onMutate: async (vars: SaveVars): Promise<SaveContext> => {
+      const { list, card, on, at } = vars;
       await queryClient.cancelQueries({ queryKey: savedKey(list) });
       const previous = queryClient.getQueryData<SavedCard[]>(savedKey(list));
+      const previousCollections = queryClient.getQueryData<Collection[]>(collectionsKey);
+      const collection = vars.list === 'bookmarks' ? vars.collection : null;
       queryClient.setQueryData<SavedCard[]>(savedKey(list), (rows = []) => {
         const rest = rows.filter((row) => row.id !== card.id);
-        return on ? [{ ...card, saved_at: at, collection_id: null }, ...rest] : rest;
+        return on ? [{ ...card, saved_at: at, collection_id: collection?.id ?? null }, ...rest] : rest;
       });
-      return { previous };
+      if (collection?.isNew) {
+        queryClient.setQueryData<Collection[]>(collectionsKey, (rows = []) =>
+          [...rows.filter((row) => row.id !== collection.id), { id: collection.id, name: collection.name }].sort((a, b) =>
+            a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+          ),
+        );
+      }
+      return { previous, previousCollections };
     },
     onError: (_error: Error, { list }: SaveVars, context: SaveContext | undefined) => {
       queryClient.setQueryData(savedKey(list), context?.previous);
+      if (context?.previousCollections) queryClient.setQueryData(collectionsKey, context.previousCollections);
     },
     onSettled: (_data: void, _error: Error | null, { list }: SaveVars) =>
-      queryClient.invalidateQueries({ queryKey: savedKey(list) }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: savedKey(list) }),
+        queryClient.invalidateQueries({ queryKey: collectionsKey }),
+      ]),
+  });
+
+  queryClient.setMutationDefaults(['tag'], {
+    retry: 3,
+    retryDelay,
+    mutationFn: (vars: TagVars) => setFeedTag(vars),
+    onMutate: async ({ feedId, tag, on }: TagVars): Promise<TagContext> => {
+      await queryClient.cancelQueries({ queryKey: tagsKey });
+      const previous = queryClient.getQueryData<TagRow[]>(tagsKey);
+      queryClient.setQueryData<TagRow[]>(tagsKey, (rows = []) => {
+        const exists = rows.some((row) => row.id === tag.id);
+        const base = exists || !on ? rows : [...rows, { id: tag.id, name: tag.name, feed_ids: [] }];
+        return base
+          .map((row) =>
+            row.id === tag.id ? { ...row, feed_ids: on ? [...row.feed_ids.filter((id) => id !== feedId), feedId] : row.feed_ids.filter((id) => id !== feedId) } : row,
+          )
+          .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+      });
+      return { previous };
+    },
+    onError: (_error: Error, _vars: TagVars, context: TagContext | undefined) => {
+      queryClient.setQueryData(tagsKey, context?.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: tagsKey }),
   });
 
   queryClient.setMutationDefaults(['follow'], {
@@ -57,6 +96,7 @@ export function registerMutations(queryClient: QueryClient): void {
         queryClient.invalidateQueries({ queryKey: ['timeline'] }),
         queryClient.invalidateQueries({ queryKey: ['explore'] }),
         queryClient.invalidateQueries({ queryKey: ['search'] }),
+        queryClient.invalidateQueries({ queryKey: tagsKey }),
       ]),
   });
 }

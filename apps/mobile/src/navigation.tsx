@@ -11,14 +11,17 @@ import { CheckEmailScreen } from './screens/CheckEmailScreen.tsx';
 import { FeedScreen } from './screens/FeedScreen.tsx';
 import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen.tsx';
 import { FeedListScreen } from './screens/FeedListScreen.tsx';
+import { FeedPageScreen } from './screens/FeedPageScreen.tsx';
+import { FeedTagsScreen } from './screens/FeedTagsScreen.tsx';
 import { FollowsScreen } from './screens/FollowsScreen.tsx';
 import { LibraryScreen } from './screens/LibraryScreen.tsx';
 import { LogInScreen } from './screens/LogInScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ReaderScreen } from './screens/ReaderScreen.tsx';
+import { SaveToScreen } from './screens/SaveToScreen.tsx';
+import { SavedScreen } from './screens/SavedScreen.tsx';
 import { SetProfileScreen } from './screens/SetProfileScreen.tsx';
 import { SignUpScreen } from './screens/SignUpScreen.tsx';
-import { StubScreen } from './screens/StubScreen.tsx';
 import { TopicScreen } from './screens/TopicScreen.tsx';
 import { TopicsScreen } from './screens/TopicsScreen.tsx';
 
@@ -109,13 +112,13 @@ export function RootNavigator() {
     <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '' }} />
-      <Stack.Screen name="FeedPage" component={StubScreen} options={{ title: '' }} />
+      <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '' }} />
       <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
       <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />
       <Stack.Screen name="FeedList" component={FeedListScreen} options={{ title: '' }} />
-      <Stack.Screen name="Saved" component={StubScreen} options={{ title: '' }} />
-      <Stack.Screen name="SaveTo" component={StubScreen} options={sheet} />
-      <Stack.Screen name="FeedTags" component={StubScreen} options={sheet} />
+      <Stack.Screen name="Saved" component={SavedScreen} options={{ title: '' }} />
+      <Stack.Screen name="SaveTo" component={SaveToScreen} options={sheet} />
+      <Stack.Screen name="FeedTags" component={FeedTagsScreen} options={sheet} />
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
       <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
       <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
