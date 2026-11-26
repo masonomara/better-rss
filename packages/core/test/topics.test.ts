@@ -32,7 +32,7 @@ type PromptBody = {
 };
 
 const known = [
-  { slug: 'podcast', name: 'Podcast' },
+  { slug: 'film', name: 'Film' },
   { slug: 'web-development', name: 'Web Development' },
 ];
 
@@ -54,13 +54,13 @@ describe('acceptTagging', () => {
     const result = acceptTagging(
       response([
         { name: 'web development', weight: 0.9 },
-        { name: 'Podcasts', weight: 0.4 },
+        { name: 'Films', weight: 0.4 },
       ]),
       known,
     );
     expect(result.topics).toEqual([
       { slug: 'web-development', name: 'Web Development', weight: 0.9 },
-      { slug: 'podcast', name: 'Podcast', weight: 0.4 },
+      { slug: 'film', name: 'Film', weight: 0.4 },
     ]);
   });
 
@@ -83,6 +83,17 @@ describe('acceptTagging', () => {
   it('clamps weights to 0 through 1', () => {
     const result = acceptTagging(response([{ name: 'High', weight: 1.7 }, { name: 'Low', weight: -0.2 }]), []);
     expect(result.topics.map((topic) => topic.weight)).toEqual([1, 0]);
+  });
+
+  it.each(['News', 'Blog', 'newsletters', 'Podcast', 'Updates', 'Ideas', 'Other', 'RSS'])('drops the format name %j', (name) => {
+    expect(acceptTagging(response([{ name, weight: 0.9 }]), []).topics).toEqual([]);
+  });
+
+  it('keeps a subject that contains a format word', () => {
+    expect(acceptTagging(response([{ name: 'Global News', weight: 0.9 }, { name: 'Podcast Gear', weight: 0.5 }]), []).topics.map((topic) => topic.name)).toEqual([
+      'Global News',
+      'Podcast Gear',
+    ]);
   });
 
   it.each(['', '   ', 'One Two Three Four', '🚀', '-leading', 'x'.repeat(60), 'Bad/Slash'])('drops the name %j', (name) => {
