@@ -14,3 +14,4 @@ supabase/functions/.env
 
 .dev.vars
 .wrangler/
+.watchman-cookie-*
