@@ -7,7 +7,11 @@
     "title": "Troy Hunt",
     "section": null,
     "description": "Hi, I'm Troy Hunt, I write this blog, run \"Have I Been Pwned\" and am a Microsoft Regional Director who travels the world speaking at events and training technology professionals",
-    "image_url": "https://www.troyhunt.com/favicon.png"
+    "image_url": "https://www.troyhunt.com/favicon.png",
+    "categories": [
+      "Weekly update",
+      "Have I Been Pwned"
+    ]
   },
   "itemCount": 15,
   "sample": [

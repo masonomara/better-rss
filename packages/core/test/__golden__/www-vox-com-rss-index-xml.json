@@ -7,7 +7,19 @@
     "title": "Vox",
     "section": null,
     "description": "Our world has too much noise and too little context. Vox helps you understand what matters.",
-    "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2024/08/vox_logo_rss_light_mode.png?w=150&h=100&crop=1"
+    "image_url": "https://platform.vox.com/wp-content/uploads/sites/2/2024/08/vox_logo_rss_light_mode.png?w=150&h=100&crop=1",
+    "categories": [
+      "Politics",
+      "Policy",
+      "Culture",
+      "Future Perfect",
+      "Health Care",
+      "Life",
+      "Midterm Elections 2026",
+      "Social Programs",
+      "Today, Explained newsletter",
+      "World Politics"
+    ]
   },
   "itemCount": 10,
   "sample": [

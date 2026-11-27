@@ -102,6 +102,11 @@ describe('function surface', () => {
     `select public.ingest_feed('{}'::jsonb, '[]'::jsonb)`,
     `select public.store_apple_refresh_token('${GUEST}', 't')`,
     `select public.read_apple_refresh_token('${GUEST}')`,
+    `select * from public.claim_untagged_feeds(1)`,
+    `select * from public.topic_names()`,
+    `select public.record_tagging('${FEED_A}', '{}'::jsonb)`,
+    `select public.prune_guests()`,
+    `select public.delete_apple_refresh_token('${GUEST}')`,
   ];
 
   it.each(calls)('is service-role only: %s', async (sql) => {
@@ -147,18 +152,78 @@ describe('function surface', () => {
     });
   });
 
-  it('keeps saves closed to anon and forbids editing them', async () => {
+  it('keeps saves closed to anon and lets a user move a bookmark but not hand it to someone else', async () => {
     await as(db, { role: 'anon' }, async () => {
       expect((await rejection(db.exec('select * from public.bookmarks'))).code).toBe('42501');
     });
     await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
-      expect((await rejection(db.exec(`update public.bookmarks set created_at = now()`))).code).toBe('42501');
+      await db.exec(`update public.bookmarks set collection_id = null, created_at = now()`);
+      expect((await rejection(db.exec(`update public.bookmarks set user_id = '${ACCOUNT}'`))).code).toBe('42501');
     });
   });
 
   it('keeps the private schema out of reach', async () => {
     await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
       expect((await rejection(db.exec('select * from private.merge_tokens'))).code).toBe('42501');
+    });
+  });
+});
+
+describe('phase 2 surface', () => {
+  const guest = { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } } as const;
+  const userRpcs = [
+    'select * from public.explore_popular()',
+    'select * from public.explore_random()',
+    'select * from public.explore_topics()',
+    `select * from public.topic_feeds('${FEED_A}')`,
+    `select * from public.search_feeds('example')`,
+    `select * from public.search_topics('space')`,
+    `select * from public.get_feed('${FEED_A}')`,
+    `select * from public.get_feed_items('${FEED_A}')`,
+    'select * from public.get_tags()',
+    `select public.username_available('someone')`,
+    `select public.ensure_tag('a0000000-0000-0000-0000-00000000000a', 'News')`,
+    `select public.ensure_collection('ca000000-0000-0000-0000-00000000000a', 'Recipes')`,
+  ];
+
+  it.each(userRpcs)('keeps %s away from anon and open to a guest', async (sql) => {
+    await as(db, { role: 'anon' }, async () => {
+      expect((await rejection(db.exec(sql))).code).toBe('42501');
+    });
+    await as(db, guest, async () => {
+      await db.exec(sql);
+    });
+  });
+
+  it('keeps set_profile away from anon and refuses guests', async () => {
+    await as(db, { role: 'anon' }, async () => {
+      expect((await rejection(db.exec(`select public.set_profile('someone', null)`))).code).toBe('42501');
+    });
+    await as(db, guest, async () => {
+      expect((await rejection(db.exec(`select public.set_profile('someone', null)`))).code).toBe('42501');
+    });
+  });
+
+  it.each(['public.profiles', 'public.tags', 'public.collections', 'public.feed_tags'])('closes %s to anon', async (table) => {
+    await as(db, { role: 'anon' }, async () => {
+      expect((await rejection(db.exec(`select * from ${table}`))).code).toBe('42501');
+    });
+  });
+
+  it.each(['public.topics', 'public.feed_topics'])('closes %s to anon and authenticated', async (table) => {
+    await as(db, { role: 'anon' }, async () => {
+      expect((await rejection(db.exec(`select * from ${table}`))).code).toBe('42501');
+    });
+    await as(db, guest, async () => {
+      expect((await rejection(db.exec(`select * from ${table}`))).code).toBe('42501');
+    });
+  });
+
+  it('never lets a client write a profile or read the private views', async () => {
+    await as(db, guest, async () => {
+      expect((await rejection(db.exec(`insert into public.profiles (username) values ('someone')`))).code).toBe('42501');
+      expect((await rejection(db.exec('select * from private.explore_feeds'))).code).toBe('42501');
+      expect((await rejection(db.exec('select * from private.feed_reviews'))).code).toBe('42501');
     });
   });
 });

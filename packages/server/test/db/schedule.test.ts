@@ -121,3 +121,30 @@ describe('request_refresh', () => {
     expect((await refresh(user)).rows[0]?.n).toBe(0);
   });
 });
+
+describe('move_feed_url merge', () => {
+  const TAG = 'a0000000-0000-0000-0000-00000000000a';
+
+  it('carries a follower’s feed tags onto the feed it merges into', async () => {
+    await db.exec(`
+      insert into public.follows (user_id, feed_id) values ('${A}', '${feedId(3)}');
+      insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
+      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
+    `);
+    await as(db, service, () => db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://three.test/feed']));
+    const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
+    expect(tags.rows).toEqual([{ feed_id: feedId(3) }]);
+    const follows = await db.query<{ feed_id: string }>('select feed_id from public.follows order by feed_id');
+    expect(follows.rows).toEqual([{ feed_id: feedId(3) }]);
+  });
+
+  it('keeps a feed’s tags in place when it only changes address', async () => {
+    await db.exec(`
+      insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
+      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
+    `);
+    await as(db, service, () => db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://new-home.test/feed']));
+    const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
+    expect(tags.rows).toEqual([{ feed_id: feedId(2) }]);
+  });
+});

@@ -7,7 +7,19 @@
     "title": "Cloudflare Blog",
     "section": null,
     "description": "Technical deep dives, product updates, and insights from the teams that are helping to build a better Internet.",
-    "image_url": "https://blog.cloudflare.com/favicon.ico"
+    "image_url": "https://blog.cloudflare.com/favicon.ico",
+    "categories": [
+      "Security",
+      "Vulnerabilities",
+      "WAF",
+      "AI",
+      "Developers",
+      "DNS",
+      "Managed Rules",
+      "Open Source",
+      "Privacy",
+      "Product News"
+    ]
   },
   "itemCount": 20,
   "sample": [

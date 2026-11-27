@@ -7,7 +7,19 @@
     "title": "NYT",
     "section": "Technology",
     "description": null,
-    "image_url": "https://static01.nyt.com/images/misc/NYT_logo_rss_250x40.png"
+    "image_url": "https://static01.nyt.com/images/misc/NYT_logo_rss_250x40.png",
+    "categories": [
+      "Artificial Intelligence",
+      "Huang, Jen-Hsun",
+      "NVIDIA Corporation",
+      "Computers and the Internet",
+      "Computer Chips",
+      "Industrial Espionage",
+      "China",
+      "Anthropic AI LLC",
+      "Huang, Alice (Technology Executive)",
+      "Adultery"
+    ]
   },
   "itemCount": 41,
   "sample": [

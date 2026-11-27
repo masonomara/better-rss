@@ -50,6 +50,21 @@ describe('ingest_feed', () => {
     expect(second).toMatchObject({ feed_id: first.feed_id, inserted: 0, updated: 0 });
   });
 
+  it('stores the feed categories on insert, replaces them by id, and treats a missing list as empty', async () => {
+    const created = await ingest([item('a')], [], { categories: ['Space', 'Film'] });
+    const read = async () =>
+      (await db.query<{ categories: string[] }>(`select categories from public.feeds where id = $1`, [created.feed_id])).rows[0]?.categories;
+    expect(await read()).toEqual(['Space', 'Film']);
+    await as(db, { role: 'service_role' }, () =>
+      db.query('select public.ingest_feed($1, $2, $3, $4)', [JSON.stringify({ ...feed, categories: ['Music'] }), '[]', [], created.feed_id]),
+    );
+    expect(await read()).toEqual(['Music']);
+    await as(db, { role: 'service_role' }, () =>
+      db.query('select public.ingest_feed($1, $2, $3, $4)', [JSON.stringify(feed), '[]', [], created.feed_id]),
+    );
+    expect(await read()).toEqual([]);
+  });
+
   it('counts a changed title as an update and keeps sort_at and first_seen_at', async () => {
     await ingest([item('a')]);
     const changed = item('a', { title: 'Edited', sort_at: '2030-01-01T00:00:00Z', first_seen_at: '2030-01-01T00:00:00Z' });

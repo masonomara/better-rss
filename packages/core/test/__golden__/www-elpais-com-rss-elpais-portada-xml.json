@@ -7,7 +7,19 @@
     "title": "Portada de EL PAÍS",
     "section": null,
     "description": "Portada de EL PAÍS",
-    "image_url": "https://ep00.epimg.net/iconos/v1.x/v1.0/logos/cabecera_portada.png"
+    "image_url": "https://ep00.epimg.net/iconos/v1.x/v1.0/logos/cabecera_portada.png",
+    "categories": [
+      "Ciencia",
+      "Política",
+      "Biología",
+      "Enfermedades",
+      "Enfermedades infecciosas",
+      "España",
+      "Medicina",
+      "Salud",
+      "Coronavirus",
+      "Coronavirus Covid-19"
+    ]
   },
   "itemCount": 21,
   "sample": [

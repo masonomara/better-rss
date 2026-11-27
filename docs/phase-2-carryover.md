@@ -4,8 +4,8 @@ From the Phase 1 build. Items already finished in Phase 1 are listed in `docs/sp
 
 ## Discovery and catalog
 
-- Cross-feed duplicates (F8): `get_timeline` does not collapse the same article reached through two feeds. Measure first.
-- Item retention (F7): none. Saves reference items with `on delete restrict`, so a retention job needs to skip saved items.
+- Cross-feed duplicates (F8): `get_timeline` does not collapse the same article reached through two feeds. *(Measured 2026-11-25 on the hosted project: of 202 timeline items across 2 users with follows, 0 appear in another followed feed; 10 of the 1,412 starter items (0.7%) appear in a second feed. Under the 2% bar, so no collapse. Measure again once the beta has real follows.)*
+- Item retention (F7): none. Saves reference items with `on delete restrict`, so a retention job needs to skip saved items. *(2026-11-25: 4,657 items, 15 MB with indexes. `pnpm worker:status` now prints the count and size; set a policy when `items` passes 1 GB.)*
 - Guests and follower counts (F13): do guests count toward Popular, the Explore gate and similarity? Decide before counting followers.
 - Section text is sometimes a tagline (`Al Jazeera` plus `Breaking News, World News and Video from Al Jazeera`). Decide whether the feed page shows it.
 - Reddit: unreachable from Supabase egress (D16). Decide on authenticated access after the alpha's `add_feed_attempt` data.
@@ -79,7 +79,7 @@ The keyboard change shipped in Phase 1 polish §4. The rest belongs to Phase 2 S
 
 ## Operations
 
-- `supabase db schema declarative sync` refuses `supabase/schemas` (a legacy pg-delta export that would drop pg_net, pg_cron and the cron jobs). Phase 1 polish wrote its one migration by hand. Regenerate the tree with `supabase db schema declarative generate --overwrite --output-dir supabase/schemas-next --experimental` before the next schema change, and review it for the extensions and cron jobs.
+- `supabase db schema declarative sync` works again: Phase 2 task 0.3 regenerated `supabase/schemas` with `declarative generate` (one file per object; extensions and cron jobs kept in `_cluster/`). A rename or data move is still a hand-written migration, checked by a `sync --no-apply` that reports no changes.
 - `supabase db push` and `supabase functions deploy` need `--remote`/`--yes`: `db push` defaults to the local stack, and the CLI asks for consent in agent runs.
 
 - The Free plan's 150 s Edge Function limit is far away at current numbers; recheck when the catalog passes a few thousand followed feeds.

@@ -7,7 +7,19 @@
     "title": "Pew Research Center",
     "section": null,
     "description": "Numbers, Facts and Trends Shaping Your World",
-    "image_url": "https://www.pewresearch.org/wp-content/images/symbol-alt.svg"
+    "image_url": "https://www.pewresearch.org/wp-content/images/symbol-alt.svg",
+    "categories": [
+      "Global Religious Demographics",
+      "Uncategorized",
+      "Election 2026",
+      "U.S. Elections & Voters",
+      "Artificial Intelligence",
+      "Medicine & Health",
+      "Politics & Policy",
+      "Black Americans",
+      "Science Issues",
+      "Social Media"
+    ]
   },
   "itemCount": 100,
   "sample": [

@@ -7,7 +7,19 @@
     "title": "Ars Technica",
     "section": null,
     "description": "Serving the Technologist since 1998. News, reviews, and analysis.",
-    "image_url": "https://cdn.arstechnica.net/wp-content/uploads/2016/10/cropped-ars-logo-512_480-60x60.png"
+    "image_url": "https://cdn.arstechnica.net/wp-content/uploads/2016/10/cropped-ars-logo-512_480-60x60.png",
+    "categories": [
+      "Policy",
+      "Space",
+      "AI",
+      "Science",
+      "spacex",
+      "Google",
+      "Artificial Intelligence",
+      "Biz & IT",
+      "blue origin",
+      "data centers"
+    ]
   },
   "itemCount": 20,
   "sample": [

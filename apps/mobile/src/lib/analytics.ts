@@ -16,15 +16,24 @@ const posthog = new PostHog(POSTHOG_KEY, {
   enableSessionReplay: false,
 });
 
+export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'category' | 'feed_page';
+export type AuthMethod = 'apple' | 'google' | 'email';
+
 type Events = {
   guest_start: Record<string, never>;
   session_lost: Record<string, never>;
   add_feed_attempt: { input_kind: InputKind | 'invalid'; result: 'found' | 'discovered' | 'no_feed' | 'error' };
-  follow: { source: 'url' };
-  unfollow: { source: 'library' };
-  save: { list: 'bookmarks' | 'favorites'; on: boolean };
+  follow: { source: FollowSource };
+  unfollow: { source: FollowSource | 'follows' };
+  save: { list: 'bookmarks' | 'likes'; on: boolean };
   article_open: { mode: 'reader' | 'browser'; extract_score: null };
   reader_to_browser: Record<string, never>;
+  share: Record<string, never>;
+  search_empty: Record<string, never>;
+  signup: { method: AuthMethod; guest_age_days: number };
+  login: { method: AuthMethod; merged: boolean };
+  logout: Record<string, never>;
+  account_delete: Record<string, never>;
 };
 
 export function track<E extends keyof Events>(event: E, properties: Events[E]): void {
@@ -33,4 +42,8 @@ export function track<E extends keyof Events>(event: E, properties: Events[E]): 
 
 export function identify(userId: string): void {
   posthog.identify(userId);
+}
+
+export function resetAnalytics(): void {
+  posthog.reset();
 }

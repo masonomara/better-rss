@@ -7,7 +7,19 @@
     "title": "Schneier on Security",
     "section": null,
     "description": null,
-    "image_url": "https://www.schneier.com/wp-content/uploads/2020/06/cropped-favicon-1-32x32.png"
+    "image_url": "https://www.schneier.com/wp-content/uploads/2020/06/cropped-favicon-1-32x32.png",
+    "categories": [
+      "Uncategorized",
+      "AI",
+      "law enforcement",
+      "squid",
+      "academic papers",
+      "cybercrime",
+      "cybersecurity",
+      "data collection",
+      "France",
+      "fraud"
+    ]
   },
   "itemCount": 10,
   "sample": [

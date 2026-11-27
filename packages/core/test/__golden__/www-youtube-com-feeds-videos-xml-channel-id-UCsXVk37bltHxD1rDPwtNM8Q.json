@@ -7,7 +7,8 @@
     "title": "Kurzgesagt",
     "section": "In a Nutshell",
     "description": null,
-    "image_url": null
+    "image_url": null,
+    "categories": []
   },
   "itemCount": 15,
   "sample": [

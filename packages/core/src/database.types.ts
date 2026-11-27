@@ -25,22 +25,32 @@ export type Database = {
     Tables: {
       bookmarks: {
         Row: {
+          collection_id: string | null;
           created_at: string;
           item_id: number;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          collection_id?: string | null;
           created_at?: string;
           item_id: number;
           user_id?: string;
         };
         Update: {
+          collection_id?: string | null;
           created_at?: string;
           item_id?: number;
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "bookmarks_collection";
+            columns: ["collection_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "collections";
+            referencedColumns: ["id", "user_id"];
+          },
           {
             foreignKeyName: "bookmarks_item_id_fkey";
             columns: ["item_id"];
@@ -57,39 +67,27 @@ export type Database = {
           },
         ];
       };
-      favorites: {
+      collections: {
         Row: {
           created_at: string;
-          item_id: number;
+          id: string;
+          name: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          item_id: number;
+          id?: string;
+          name: string;
           user_id?: string;
         };
         Update: {
           created_at?: string;
-          item_id?: number;
+          id?: string;
+          name?: string;
           user_id?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: "favorites_item_id_fkey";
-            columns: ["item_id"];
-            isOneToOne: false;
-            referencedRelation: "item_cards";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "favorites_item_id_fkey";
-            columns: ["item_id"];
-            isOneToOne: false;
-            referencedRelation: "items";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: [];
       };
       feed_aliases: {
         Row: {
@@ -122,14 +120,100 @@ export type Database = {
           },
         ];
       };
+      feed_tags: {
+        Row: {
+          feed_id: string;
+          tag_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          feed_id: string;
+          tag_id: string;
+          user_id?: string;
+        };
+        Update: {
+          feed_id?: string;
+          tag_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feed_tags_tag_id_user_id_fkey";
+            columns: ["tag_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "tags";
+            referencedColumns: ["id", "user_id"];
+          },
+          {
+            foreignKeyName: "feed_tags_user_id_feed_id_fkey";
+            columns: ["user_id", "feed_id"];
+            isOneToOne: false;
+            referencedRelation: "follows";
+            referencedColumns: ["user_id", "feed_id"];
+          },
+        ];
+      };
+      feed_topics: {
+        Row: {
+          assigned_at: string;
+          feed_id: string;
+          model: string | null;
+          source: Database["public"]["Enums"]["topic_source"];
+          topic_id: string;
+          weight: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          assigned_at?: string;
+          feed_id: string;
+          model?: string | null;
+          source: Database["public"]["Enums"]["topic_source"];
+          topic_id: string;
+          weight: number;
+        };
+        Update: {
+          assigned_at?: string;
+          feed_id?: string;
+          model?: string | null;
+          source?: Database["public"]["Enums"]["topic_source"];
+          topic_id?: string;
+          weight?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "feed_topics_feed_id_fkey";
+            columns: ["feed_id"];
+            isOneToOne: false;
+            referencedRelation: "feeds";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "feed_topics_feed_id_fkey";
+            columns: ["feed_id"];
+            isOneToOne: false;
+            referencedRelation: "feeds_public";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "feed_topics_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       feeds: {
         Row: {
+          categories: string[];
           consecutive_errors: number;
           content_hash: string | null;
           created_at: string;
           description: string | null;
           description_override: string | null;
           etag: string | null;
+          explore_override: boolean | null;
           fetch_interval_s: number;
           fetch_ms_avg: number | null;
           gone_since: string | null;
@@ -147,9 +231,13 @@ export type Database = {
           next_fetch_at: string;
           redirect_hits: number;
           redirect_url: string | null;
+          search_doc: unknown;
           section: string | null;
+          site_host: string | null;
           site_url: string | null;
           starter: boolean;
+          tag_claimed_at: string | null;
+          tagged_at: string | null;
           title: string;
           title_override: string | null;
           title_raw: string;
@@ -157,12 +245,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          categories?: string[];
           consecutive_errors?: number;
           content_hash?: string | null;
           created_at?: string;
           description?: string | null;
           description_override?: string | null;
           etag?: string | null;
+          explore_override?: boolean | null;
           fetch_interval_s?: number;
           fetch_ms_avg?: number | null;
           gone_since?: string | null;
@@ -180,21 +270,27 @@ export type Database = {
           next_fetch_at?: string;
           redirect_hits?: number;
           redirect_url?: string | null;
+          search_doc?: never;
           section?: string | null;
+          site_host?: never;
           site_url?: string | null;
           starter?: boolean;
+          tag_claimed_at?: string | null;
+          tagged_at?: string | null;
           title: string;
           title_override?: string | null;
           title_raw?: string;
           url: string;
         };
         Update: {
+          categories?: string[];
           consecutive_errors?: number;
           content_hash?: string | null;
           created_at?: string;
           description?: string | null;
           description_override?: string | null;
           etag?: string | null;
+          explore_override?: boolean | null;
           fetch_interval_s?: number;
           fetch_ms_avg?: number | null;
           gone_since?: string | null;
@@ -212,9 +308,13 @@ export type Database = {
           next_fetch_at?: string;
           redirect_hits?: number;
           redirect_url?: string | null;
+          search_doc?: never;
           section?: string | null;
+          site_host?: never;
           site_url?: string | null;
           starter?: boolean;
+          tag_claimed_at?: string | null;
+          tagged_at?: string | null;
           title?: string;
           title_override?: string | null;
           title_raw?: string;
@@ -335,6 +435,62 @@ export type Database = {
           },
         ];
       };
+      likes: {
+        Row: {
+          created_at: string;
+          item_id: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          item_id: number;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          item_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "likes_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "item_cards";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "likes_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          created_at: string;
+          nickname: string | null;
+          user_id: string;
+          username: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          nickname?: string | null;
+          user_id?: string;
+          username: string;
+        };
+        Update: {
+          created_at?: string;
+          nickname?: string | null;
+          user_id?: string;
+          username?: string;
+        };
+        Relationships: [];
+      };
       requested_domains: {
         Row: {
           domain: string;
@@ -354,8 +510,103 @@ export type Database = {
         };
         Relationships: [];
       };
+      tags: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      topics: {
+        Row: {
+          created_at: string;
+          created_by: Database["public"]["Enums"]["topic_source"];
+          id: string;
+          merged_into: string | null;
+          name: string;
+          slug: string;
+          status: Database["public"]["Enums"]["topic_status"];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: Database["public"]["Enums"]["topic_source"];
+          id?: string;
+          merged_into?: string | null;
+          name: string;
+          slug: string;
+          status?: Database["public"]["Enums"]["topic_status"];
+        };
+        Update: {
+          created_at?: string;
+          created_by?: Database["public"]["Enums"]["topic_source"];
+          id?: string;
+          merged_into?: string | null;
+          name?: string;
+          slug?: string;
+          status?: Database["public"]["Enums"]["topic_status"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topics_merged_into_fkey";
+            columns: ["merged_into"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
+      favorites: {
+        Row: {
+          created_at: string;
+          item_id: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string | null;
+          item_id?: number | null;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          item_id?: number | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "likes_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "item_cards";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "likes_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       feeds_public: {
         Row: {
           description: string | null;
@@ -453,7 +704,54 @@ export type Database = {
           url: string;
         }[];
       };
+      claim_untagged_feeds: {
+        Args: { p_limit: number };
+        Returns: {
+          categories: string[];
+          description: string;
+          id: string;
+          item_titles: string[];
+          kind: Database["public"]["Enums"]["feed_kind"];
+          section: string;
+          site_host: string;
+          title: string;
+          url: string;
+        }[];
+      };
       create_merge_token: { Args: Record<PropertyKey, never>; Returns: string };
+      delete_apple_refresh_token: { Args: { p_user_id: string }; Returns: undefined };
+      ensure_collection: { Args: { p_id: string; p_name: string }; Returns: string };
+      ensure_tag: { Args: { p_id: string; p_name: string }; Returns: string };
+      explore_popular: {
+        Args: { p_limit?: number; p_offset?: number };
+        Returns: {
+          description: string;
+          id: string;
+          image_url: string;
+          kind: Database["public"]["Enums"]["feed_kind"];
+          section: string;
+          title: string;
+        }[];
+      };
+      explore_random: {
+        Args: { p_limit?: number };
+        Returns: {
+          description: string;
+          id: string;
+          image_url: string;
+          kind: Database["public"]["Enums"]["feed_kind"];
+          section: string;
+          title: string;
+        }[];
+      };
+      explore_topics: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          name: string;
+          slug: string;
+        }[];
+      };
       find_feed: {
         Args: { p_url: string };
         Returns: {
@@ -469,6 +767,42 @@ export type Database = {
           last_modified: string;
           redirect_hits: number;
           redirect_url: string;
+          url: string;
+        }[];
+      };
+      get_feed: {
+        Args: { p_feed_id: string };
+        Returns: {
+          description: string;
+          health: Database["public"]["Enums"]["feed_health"];
+          id: string;
+          image_url: string;
+          kind: Database["public"]["Enums"]["feed_kind"];
+          last_success_at: string;
+          section: string;
+          site_url: string;
+          title: string;
+        }[];
+      };
+      get_feed_items: {
+        Args: {
+          p_before_id?: number;
+          p_before_sort_at?: string;
+          p_feed_id: string;
+          p_limit?: number;
+        };
+        Returns: {
+          feed_id: string;
+          feed_image_url: string;
+          feed_kind: Database["public"]["Enums"]["feed_kind"];
+          feed_title: string;
+          id: number;
+          image_url: string;
+          published_at: string;
+          reader_ready: boolean;
+          sort_at: string;
+          summary: string;
+          title: string;
           url: string;
         }[];
       };
@@ -499,6 +833,7 @@ export type Database = {
       get_saved: {
         Args: { p_list: string };
         Returns: {
+          collection_id: string;
           feed_id: string;
           feed_image_url: string;
           feed_kind: Database["public"]["Enums"]["feed_kind"];
@@ -512,6 +847,14 @@ export type Database = {
           summary: string;
           title: string;
           url: string;
+        }[];
+      };
+      get_tags: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          feed_ids: string[];
+          id: string;
+          name: string;
         }[];
       };
       get_timeline: {
@@ -539,18 +882,61 @@ export type Database = {
       merge_guest: { Args: { p_token: string }; Returns: Json };
       move_feed_url: { Args: { p_feed_id: string; p_new_url: string }; Returns: string };
       note_requested_domain: { Args: { p_domain: string }; Returns: undefined };
+      prune_guests: { Args: Record<PropertyKey, never>; Returns: number };
       read_apple_refresh_token: { Args: { p_user_id: string }; Returns: string };
       record_fetch: { Args: { p_feed_id: string; p_update: Json }; Returns: undefined };
+      record_tagging: { Args: { p_feed_id: string; p_result: Json }; Returns: undefined };
       request_refresh: { Args: Record<PropertyKey, never>; Returns: number };
+      search_feeds: {
+        Args: { p_limit?: number; p_query: string };
+        Returns: {
+          description: string;
+          id: string;
+          image_url: string;
+          kind: Database["public"]["Enums"]["feed_kind"];
+          section: string;
+          title: string;
+        }[];
+      };
+      search_topics: {
+        Args: { p_limit?: number; p_query: string };
+        Returns: {
+          id: string;
+          name: string;
+          slug: string;
+        }[];
+      };
+      set_profile: { Args: { p_nickname: string; p_username: string }; Returns: undefined };
       store_apple_refresh_token: {
         Args: { p_token: string; p_user_id: string };
         Returns: undefined;
       };
+      topic_feeds: {
+        Args: { p_limit?: number; p_offset?: number; p_topic_id: string };
+        Returns: {
+          description: string;
+          id: string;
+          image_url: string;
+          kind: Database["public"]["Enums"]["feed_kind"];
+          section: string;
+          title: string;
+        }[];
+      };
+      topic_names: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          name: string;
+          slug: string;
+        }[];
+      };
+      username_available: { Args: { p_username: string }; Returns: boolean };
       worker_status: { Args: { p_days?: number }; Returns: Json };
     };
     Enums: {
       feed_health: "ok" | "slow" | "failing" | "gone";
       feed_kind: "article" | "video" | "podcast" | "social";
+      topic_source: "ai" | "admin" | "crowd";
+      topic_status: "proposed" | "active" | "rejected" | "merged";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -671,6 +1057,8 @@ export const Constants = {
     Enums: {
       feed_health: ["ok", "slow", "failing", "gone"],
       feed_kind: ["article", "video", "podcast", "social"],
+      topic_source: ["ai", "admin", "crowd"],
+      topic_status: ["proposed", "active", "rejected", "merged"],
     },
   },
 } as const;

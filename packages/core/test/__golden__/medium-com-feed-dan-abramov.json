@@ -7,7 +7,18 @@
     "title": "Stories by Dan Abramov on Medium",
     "section": null,
     "description": "Stories by Dan Abramov on Medium",
-    "image_url": "https://cdn-images-1.medium.com/fit/c/150/150/1*xxVEfOOAmIKHWOUloRKLhw.jpeg"
+    "image_url": "https://cdn-images-1.medium.com/fit/c/150/150/1*xxVEfOOAmIKHWOUloRKLhw.jpeg",
+    "categories": [
+      "react",
+      "javascript",
+      "programming",
+      "blog",
+      "class",
+      "facebook",
+      "flux",
+      "reacteurope",
+      "redux"
+    ]
   },
   "itemCount": 10,
   "sample": [

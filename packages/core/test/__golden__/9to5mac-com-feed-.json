@@ -7,7 +7,11 @@
     "title": "9to5Mac",
     "section": null,
     "description": "Apple News & Mac Rumors Breaking All Day",
-    "image_url": "https://9to5mac.com/wp-content/uploads/sites/6/2019/10/cropped-cropped-mac1-1.png?w=32"
+    "image_url": "https://9to5mac.com/wp-content/uploads/sites/6/2019/10/cropped-cropped-mac1-1.png?w=32",
+    "categories": [
+      "News",
+      "Deals"
+    ]
   },
   "itemCount": 100,
   "sample": [
