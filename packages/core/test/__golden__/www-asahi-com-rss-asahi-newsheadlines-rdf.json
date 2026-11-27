@@ -7,7 +7,8 @@
     "title": "朝日新聞",
     "section": null,
     "description": "朝日新聞のデジタル版全ジャンルの最新ニュースです。",
-    "image_url": null
+    "image_url": null,
+    "categories": []
   },
   "itemCount": 40,
   "sample": [

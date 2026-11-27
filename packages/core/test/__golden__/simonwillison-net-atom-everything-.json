@@ -7,7 +7,19 @@
     "title": "Simon Willison's Weblog",
     "section": null,
     "description": null,
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "ai",
+      "generative-ai",
+      "llms",
+      "datasette",
+      "llm",
+      "llm-release",
+      "pelican-riding-a-bicycle",
+      "security",
+      "gemini",
+      "datasette-agent"
+    ]
   },
   "itemCount": 30,
   "sample": [

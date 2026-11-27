@@ -7,7 +7,16 @@
     "title": "Engineering at Meta",
     "section": null,
     "description": "Engineering at Meta Blog",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "ML Applications",
+      "DevInfra",
+      "Production Engineering",
+      "AI Research",
+      "Android",
+      "Open Source",
+      "Security & Privacy"
+    ]
   },
   "itemCount": 9,
   "sample": [

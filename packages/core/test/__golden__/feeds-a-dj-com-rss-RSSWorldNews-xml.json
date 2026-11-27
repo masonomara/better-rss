@@ -7,7 +7,10 @@
     "title": "WSJ.com",
     "section": "World News",
     "description": "World News",
-    "image_url": "http://online.wsj.com/img/wsj_sm_logo.gif"
+    "image_url": "http://online.wsj.com/img/wsj_sm_logo.gif",
+    "categories": [
+      "PAID"
+    ]
   },
   "itemCount": 20,
   "sample": [

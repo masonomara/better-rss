@@ -7,7 +7,17 @@
     "title": "DER SPIEGEL",
     "section": "Schlagzeilen",
     "description": "Deutschlands führende Nachrichtenseite. Alles Wichtige aus Politik, Wirtschaft, Sport, Kultur, Wissenschaft, Technik und mehr.",
-    "image_url": "https://cdn.prod.www.spiegel.de/public/spon/images/logos/der-spiegel-h60.png"
+    "image_url": "https://cdn.prod.www.spiegel.de/public/spon/images/logos/der-spiegel-h60.png",
+    "categories": [
+      "Ausland",
+      "Panorama",
+      "Politik",
+      "Wirtschaft",
+      "Netzwelt",
+      "Sport",
+      "Kultur",
+      "Wissenschaft"
+    ]
   },
   "itemCount": 30,
   "sample": [

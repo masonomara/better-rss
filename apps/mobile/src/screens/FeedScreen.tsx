@@ -3,8 +3,8 @@ import { useScrollToTop } from '@react-navigation/native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ItemRow } from '../components/ItemRow.tsx';
+import { TopBar } from '../components/TopBar.tsx';
 import { useTimeline } from '../data/timeline.ts';
 import { supabase } from '../lib/supabase.ts';
 import { space } from '../theme/tokens.ts';
@@ -12,7 +12,6 @@ import { useTheme } from '../theme/useTheme.ts';
 
 export function FeedScreen() {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const timeline = useTimeline();
   const [refreshing, setRefreshing] = useState(false);
   const listRef = useRef<FlashListRef<ItemCard>>(null);
@@ -34,7 +33,8 @@ export function FeedScreen() {
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <TopBar title="Feed" />
       <FlashList
         ref={listRef}
         data={items}

@@ -3,6 +3,7 @@ import type { FeedRow, ItemRow } from '@better-rss/core/types.ts';
 import type { FeedUpdate } from '@better-rss/core/schedule.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { asObject } from './json.ts';
+import type { TaggerStore } from './tagger.ts';
 
 export type DueFeed = {
   id: string;
@@ -74,6 +75,25 @@ export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
       const { data, error } = await db.rpc('move_feed_url', { p_feed_id: feedId, p_new_url: url });
       if (error) throw failure(error);
       return data;
+    },
+  };
+}
+
+export function supabaseTaggerStore(db: SupabaseClient<Database>): TaggerStore {
+  return {
+    async claim(limit) {
+      const { data, error } = await db.rpc('claim_untagged_feeds', { p_limit: limit });
+      if (error) throw failure(error);
+      return data;
+    },
+    async topics() {
+      const { data, error } = await db.rpc('topic_names');
+      if (error) throw failure(error);
+      return data;
+    },
+    async record(feedId, result, model) {
+      const { error } = await db.rpc('record_tagging', { p_feed_id: feedId, p_result: { ...result, model } });
+      if (error) throw failure(error);
     },
   };
 }

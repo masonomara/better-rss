@@ -7,7 +7,14 @@
     "title": "Quanta Magazine",
     "section": null,
     "description": "Illuminating science",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "Biology",
+      "Computer Science",
+      "Mathematics",
+      "Multimedia",
+      "Physics"
+    ]
   },
   "itemCount": 5,
   "sample": [

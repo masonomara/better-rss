@@ -7,7 +7,19 @@
     "title": "Wait But Why",
     "section": null,
     "description": null,
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "Uncategorized",
+      "funny",
+      "society",
+      "math",
+      "medical",
+      "science",
+      "featured post",
+      "fiction",
+      "future",
+      "politics"
+    ]
   },
   "itemCount": 10,
   "sample": [

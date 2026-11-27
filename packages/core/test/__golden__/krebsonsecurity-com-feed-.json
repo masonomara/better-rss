@@ -7,7 +7,19 @@
     "title": "Krebs on Security",
     "section": null,
     "description": "In-depth security news and investigation",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "A Little Sunshine",
+      "Ne'er-Do-Well News",
+      "Security Tools",
+      "Web Fraud 2.0",
+      "Latest Warnings",
+      "Ransomware",
+      "The Coming Storm",
+      "Time to Patch",
+      "Ben Brundage",
+      "Breadcrumbs"
+    ]
   },
   "itemCount": 10,
   "sample": [

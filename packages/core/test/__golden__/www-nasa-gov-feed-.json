@@ -7,7 +7,19 @@
     "title": "NASA",
     "section": null,
     "description": "Official National Aeronautics and Space Administration Website",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "Stennis Space Center",
+      "Ames Research Center",
+      "APOD",
+      "CoECI News",
+      "Curiosity (Rover)",
+      "Earth Observatory",
+      "Extreme Weather Events",
+      "Fermi Gamma-Ray Space Telescope",
+      "General",
+      "Get Involved"
+    ]
   },
   "itemCount": 10,
   "sample": [

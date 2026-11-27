@@ -7,6 +7,7 @@ import { createMMKV } from 'react-native-mmkv';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const storage = createMMKV({ id: 'query' });
+const SKIPPED_KEYS = ['reader', 'discover', 'search'];
 
 onlineManager.setEventListener((setOnline) =>
   NetInfo.addEventListener((state) => setOnline(state.isConnected !== false)),
@@ -33,8 +34,9 @@ export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
     throttleTime: 1000,
   }),
   maxAge: WEEK_MS,
-  buster: 'phase-1',
+  buster: 'phase-2',
   dehydrateOptions: {
-    shouldDehydrateQuery: (query) => query.state.status === 'success' && query.queryKey[0] !== 'reader',
+    shouldDehydrateQuery: (query) =>
+      query.state.status === 'success' && !SKIPPED_KEYS.includes(String(query.queryKey[0])),
   },
 };

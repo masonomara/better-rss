@@ -7,7 +7,19 @@
     "title": "MacRumors",
     "section": "Mac News and Rumors · Front Page",
     "description": "Apple, iPhone, iPad, Mac News and Rumors",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "Featured",
+      "Deals",
+      "Black Friday",
+      "Apple TV",
+      "Apple TV Service",
+      "iPhone Duo",
+      "No Linkback",
+      "Apple",
+      "Apple Job Listings",
+      "Apple Store"
+    ]
   },
   "itemCount": 20,
   "sample": [

@@ -7,7 +7,19 @@
     "title": "NYT",
     "section": "Top Stories",
     "description": null,
-    "image_url": "https://static01.nyt.com/images/misc/NYT_logo_rss_250x40.png"
+    "image_url": "https://static01.nyt.com/images/misc/NYT_logo_rss_250x40.png",
+    "categories": [
+      "United States Politics and Government",
+      "Trump, Donald J",
+      "Artificial Intelligence",
+      "NVIDIA Corporation",
+      "Huang, Jen-Hsun",
+      "Politics and Government",
+      "Suits and Litigation (Civil)",
+      "Anthropic AI LLC",
+      "California",
+      "Coastal Areas"
+    ]
   },
   "itemCount": 22,
   "sample": [

@@ -7,7 +7,11 @@
     "title": "Joel on Software",
     "section": null,
     "description": null,
-    "image_url": "https://i0.wp.com/www.joelonsoftware.com/wp-content/uploads/2016/12/11969842.jpg?fit=32%2C32&ssl=1"
+    "image_url": "https://i0.wp.com/www.joelonsoftware.com/wp-content/uploads/2016/12/11969842.jpg?fit=32%2C32&ssl=1",
+    "categories": [
+      "News",
+      "Stack Overflow"
+    ]
   },
   "itemCount": 10,
   "sample": [

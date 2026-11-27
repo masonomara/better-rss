@@ -7,7 +7,15 @@
     "title": "Al Jazeera",
     "section": "Breaking News, World News and Video from Al Jazeera",
     "description": "Breaking News, World News and Video from Al Jazeera",
-    "image_url": "https://www.aljazeera.com/images/logo_aje.png"
+    "image_url": "https://www.aljazeera.com/images/logo_aje.png",
+    "categories": [
+      "News",
+      "Show Types",
+      "Sport",
+      "News Analysis",
+      "Opinions",
+      "TV Shows"
+    ]
   },
   "itemCount": 25,
   "sample": [

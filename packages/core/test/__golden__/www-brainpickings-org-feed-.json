@@ -7,7 +7,19 @@
     "title": "The Marginalian",
     "section": null,
     "description": "Marginalia on our search for meaning.",
-    "image_url": "https://i0.wp.com/www.themarginalian.org/wp-content/uploads/2021/10/cropped-tm_site_icon-1.png?fit=32%2C32&ssl=1"
+    "image_url": "https://i0.wp.com/www.themarginalian.org/wp-content/uploads/2021/10/cropped-tm_site_icon-1.png?fit=32%2C32&ssl=1",
+    "categories": [
+      "culture",
+      "books",
+      "psychology",
+      "philosophy",
+      "love",
+      "science",
+      "art",
+      "letters",
+      "poetry",
+      "Carl Jung"
+    ]
   },
   "itemCount": 20,
   "sample": [

@@ -7,7 +7,19 @@
     "title": "TechCrunch",
     "section": null,
     "description": "Startup and Technology News",
-    "image_url": "https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=32"
+    "image_url": "https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=32",
+    "categories": [
+      "AI",
+      "Hardware",
+      "nvidia",
+      "Security",
+      "In Brief",
+      "Jensen Huang",
+      "Startups",
+      "Anthropic",
+      "Climate",
+      "Elon Musk"
+    ]
   },
   "itemCount": 20,
   "sample": [

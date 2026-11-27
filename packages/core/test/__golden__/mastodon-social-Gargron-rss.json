@@ -7,7 +7,16 @@
     "title": "Eugen Rochko",
     "section": null,
     "description": "Public posts from @Gargron@mastodon.social",
-    "image_url": "https://files.mastodon.social/accounts/avatars/000/000/001/original/6b2384b33799a0dd.png"
+    "image_url": "https://files.mastodon.social/accounts/avatars/000/000/001/original/6b2384b33799a0dd.png",
+    "categories": [
+      "35mm",
+      "analogphotography",
+      "believeinfilm",
+      "filmphotography",
+      "dota2",
+      "Plushtodon",
+      "SilentSunday"
+    ]
   },
   "itemCount": 20,
   "sample": [

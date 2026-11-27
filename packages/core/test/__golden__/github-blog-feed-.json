@@ -7,7 +7,19 @@
     "title": "The GitHub Blog",
     "section": null,
     "description": "Updates, ideas, and inspiration from GitHub to help developers build and design software.",
-    "image_url": "https://github.blog/wp-content/uploads/2019/01/cropped-github-favicon-512.png?fit=32%2C32"
+    "image_url": "https://github.blog/wp-content/uploads/2019/01/cropped-github-favicon-512.png?fit=32%2C32",
+    "categories": [
+      "Open Source",
+      "Maintainers",
+      "GitHub Copilot",
+      "accessibility",
+      "AI & ML",
+      "Engineering",
+      "Git",
+      "GitHub Universe",
+      "open source community",
+      "Security"
+    ]
   },
   "itemCount": 10,
   "sample": [

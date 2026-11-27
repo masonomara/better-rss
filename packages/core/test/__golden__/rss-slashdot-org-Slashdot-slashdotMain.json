@@ -7,7 +7,8 @@
     "title": "Slashdot",
     "section": null,
     "description": "News for nerds, stuff that matters",
-    "image_url": null
+    "image_url": null,
+    "categories": []
   },
   "itemCount": 15,
   "sample": [

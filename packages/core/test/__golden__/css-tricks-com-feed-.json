@@ -7,7 +7,19 @@
     "title": "CSS-Tricks",
     "section": null,
     "description": "A learning community for front-end designers and developers",
-    "image_url": "https://css-tricks.com/wp-content/uploads/2021/07/star-100x100.png"
+    "image_url": "https://css-tricks.com/wp-content/uploads/2021/07/star-100x100.png",
+    "categories": [
+      "Articles",
+      "css-tricks",
+      "news",
+      "ai",
+      "artificial intelligence",
+      "book",
+      "education",
+      "event",
+      "grid",
+      "layout"
+    ]
   },
   "itemCount": 15,
   "sample": [

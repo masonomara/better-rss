@@ -7,7 +7,19 @@
     "title": "WIRED",
     "section": null,
     "description": "The latest from www.wired.com",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "Gear",
+      "Gear / Deals",
+      "Business",
+      "Gear / Buying Guides",
+      "Business / Artificial Intelligence",
+      "Culture",
+      "Gear / Products / Health and Fitness",
+      "Gear / Products / Lifestyle",
+      "Gear / Gear News and Events",
+      "Gear / Products"
+    ]
   },
   "itemCount": 50,
   "sample": [

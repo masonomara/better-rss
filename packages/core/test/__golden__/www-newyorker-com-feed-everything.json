@@ -7,7 +7,19 @@
     "title": "Everything",
     "section": null,
     "description": "Channel Description",
-    "image_url": null
+    "image_url": null,
+    "categories": [
+      "Humor",
+      "Cartoons / Daily Cartoon",
+      "Culture / Screening Room",
+      "Culture / Video Dept.",
+      "News / The Lede",
+      "News / Video Dept.",
+      "Books / Page-Turner",
+      "Culture / Gift Guides",
+      "Humor / Shouts & Murmurs",
+      "Humor / Sketchbook"
+    ]
   },
   "itemCount": 50,
   "sample": [
