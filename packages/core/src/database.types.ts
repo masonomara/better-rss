@@ -69,20 +69,26 @@ export type Database = {
       };
       collections: {
         Row: {
+          color: string;
           created_at: string;
+          icon: string;
           id: string;
           name: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          color?: string;
           created_at?: string;
+          icon?: string;
           id?: string;
           name: string;
           user_id?: string;
         };
         Update: {
+          color?: string;
           created_at?: string;
+          icon?: string;
           id?: string;
           name?: string;
           user_id?: string;
@@ -375,6 +381,7 @@ export type Database = {
         Row: {
           author: string | null;
           content_html: string | null;
+          duration_s: number | null;
           feed_id: string;
           first_seen_at: string;
           id: number;
@@ -391,6 +398,7 @@ export type Database = {
         Insert: {
           author?: string | null;
           content_html?: string | null;
+          duration_s?: number | null;
           feed_id: string;
           first_seen_at: string;
           id?: never;
@@ -406,6 +414,7 @@ export type Database = {
         Update: {
           author?: string | null;
           content_html?: string | null;
+          duration_s?: number | null;
           feed_id?: string;
           first_seen_at?: string;
           id?: never;
@@ -469,6 +478,43 @@ export type Database = {
           },
         ];
       };
+      preferences: {
+        Row: {
+          appearance: string;
+          font: string;
+          letter_spacing: string;
+          line_spacing: string;
+          tag_chips: boolean;
+          text_size: number;
+          theme: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          appearance?: string;
+          font?: string;
+          letter_spacing?: string;
+          line_spacing?: string;
+          tag_chips?: boolean;
+          text_size?: number;
+          theme?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          appearance?: string;
+          font?: string;
+          letter_spacing?: string;
+          line_spacing?: string;
+          tag_chips?: boolean;
+          text_size?: number;
+          theme?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -488,6 +534,31 @@ export type Database = {
           nickname?: string | null;
           user_id?: string;
           username?: string;
+        };
+        Relationships: [];
+      };
+      reading_state: {
+        Row: {
+          timeline: string;
+          top_item_id: number;
+          top_sort_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          timeline: string;
+          top_item_id: number;
+          top_sort_at: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          timeline?: string;
+          top_item_id?: number;
+          top_sort_at?: string;
+          updated_at?: string;
+          user_id?: string;
         };
         Relationships: [];
       };
@@ -573,40 +644,6 @@ export type Database = {
       };
     };
     Views: {
-      favorites: {
-        Row: {
-          created_at: string;
-          item_id: number;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string | null;
-          item_id?: number | null;
-          user_id?: string | null;
-        };
-        Update: {
-          created_at?: string | null;
-          item_id?: number | null;
-          user_id?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "likes_item_id_fkey";
-            columns: ["item_id"];
-            isOneToOne: false;
-            referencedRelation: "item_cards";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "likes_item_id_fkey";
-            columns: ["item_id"];
-            isOneToOne: false;
-            referencedRelation: "items";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       feeds_public: {
         Row: {
           description: string | null;
@@ -652,6 +689,7 @@ export type Database = {
       };
       item_cards: {
         Row: {
+          duration_s: number | null;
           feed_id: string;
           feed_image_url: string | null;
           feed_kind: Database["public"]["Enums"]["feed_kind"];
@@ -685,7 +723,22 @@ export type Database = {
       };
     };
     Functions: {
+      allow_article: { Args: { p_ip: unknown; p_user_id: string }; Returns: boolean };
       allow_discover: { Args: { p_ip: unknown; p_user_id: string }; Returns: boolean };
+      article_source: {
+        Args: { p_item_id: number };
+        Returns: {
+          cached_at: string;
+          cached_html: string;
+          cached_ok: boolean;
+          cached_score: number;
+          cached_words: number;
+          content_html: string;
+          kind: Database["public"]["Enums"]["feed_kind"];
+          mode: string;
+          url: string;
+        }[];
+      };
       claim_due_feeds: {
         Args: { p_lease_seconds?: number; p_limit: number };
         Returns: {
@@ -704,6 +757,15 @@ export type Database = {
           url: string;
         }[];
       };
+      claim_imports: {
+        Args: { p_limit?: number };
+        Returns: {
+          id: number;
+          tag: string;
+          url: string;
+          user_id: string;
+        }[];
+      };
       claim_untagged_feeds: {
         Args: { p_limit: number };
         Returns: {
@@ -720,6 +782,7 @@ export type Database = {
       };
       create_merge_token: { Args: Record<PropertyKey, never>; Returns: string };
       delete_apple_refresh_token: { Args: { p_user_id: string }; Returns: undefined };
+      dismiss_import_report: { Args: Record<PropertyKey, never>; Returns: undefined };
       ensure_collection: { Args: { p_id: string; p_name: string }; Returns: string };
       ensure_tag: { Args: { p_id: string; p_name: string }; Returns: string };
       explore_popular: {
@@ -770,6 +833,10 @@ export type Database = {
           url: string;
         }[];
       };
+      finish_import: {
+        Args: { p_feed_id: string; p_id: number; p_status: string };
+        Returns: undefined;
+      };
       get_feed: {
         Args: { p_feed_id: string };
         Returns: {
@@ -792,6 +859,7 @@ export type Database = {
           p_limit?: number;
         };
         Returns: {
+          duration_s: number;
           feed_id: string;
           feed_image_url: string;
           feed_kind: Database["public"]["Enums"]["feed_kind"];
@@ -815,7 +883,19 @@ export type Database = {
           image_url: string;
           kind: Database["public"]["Enums"]["feed_kind"];
           section: string;
+          site_url: string;
           title: string;
+          url: string;
+        }[];
+      };
+      get_import_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          failed: number;
+          followed: number;
+          no_feed: number;
+          queued: number;
+          unresolved: string[];
         }[];
       };
       get_reader: {
@@ -824,6 +904,7 @@ export type Database = {
           author: string;
           content_html: string;
           feed_title: string;
+          first_seen_at: string;
           id: number;
           published_at: string;
           title: string;
@@ -834,6 +915,7 @@ export type Database = {
         Args: { p_list: string };
         Returns: {
           collection_id: string;
+          duration_s: number;
           feed_id: string;
           feed_image_url: string;
           feed_kind: Database["public"]["Enums"]["feed_kind"];
@@ -858,8 +940,14 @@ export type Database = {
         }[];
       };
       get_timeline: {
-        Args: { p_before_id?: number; p_before_sort_at?: string; p_limit?: number };
+        Args: {
+          p_before_id?: number;
+          p_before_sort_at?: string;
+          p_limit?: number;
+          p_tag_id?: string;
+        };
         Returns: {
+          duration_s: number;
           feed_id: string;
           feed_image_url: string;
           feed_kind: Database["public"]["Enums"]["feed_kind"];
@@ -874,9 +962,21 @@ export type Database = {
           url: string;
         }[];
       };
+      import_opml: { Args: { p_feeds: Json }; Returns: Json };
       ingest_feed: {
         Args: { p_aliases?: string[]; p_feed: Json; p_feed_id?: string; p_items: Json };
         Returns: Json;
+      };
+      inline_suggestions: {
+        Args: { p_limit?: number };
+        Returns: {
+          description: string;
+          id: string;
+          image_url: string;
+          kind: Database["public"]["Enums"]["feed_kind"];
+          section: string;
+          title: string;
+        }[];
       };
       log_worker_run: { Args: { p_run: Json }; Returns: undefined };
       merge_guest: { Args: { p_token: string }; Returns: Json };
@@ -884,6 +984,8 @@ export type Database = {
       note_requested_domain: { Args: { p_domain: string }; Returns: undefined };
       prune_guests: { Args: Record<PropertyKey, never>; Returns: number };
       read_apple_refresh_token: { Args: { p_user_id: string }; Returns: string };
+      record_durations: { Args: { p_rows: Json }; Returns: undefined };
+      record_extraction: { Args: { p_item_id: number; p_result: Json }; Returns: undefined };
       record_fetch: { Args: { p_feed_id: string; p_update: Json }; Returns: undefined };
       record_tagging: { Args: { p_feed_id: string; p_result: Json }; Returns: undefined };
       request_refresh: { Args: Record<PropertyKey, never>; Returns: number };
@@ -907,6 +1009,10 @@ export type Database = {
         }[];
       };
       set_profile: { Args: { p_nickname: string; p_username: string }; Returns: undefined };
+      set_reading_position: {
+        Args: { p_item_id: number; p_sort_at: string; p_timeline: string };
+        Returns: undefined;
+      };
       store_apple_refresh_token: {
         Args: { p_token: string; p_user_id: string };
         Returns: undefined;
@@ -930,6 +1036,13 @@ export type Database = {
         }[];
       };
       username_available: { Args: { p_username: string }; Returns: boolean };
+      videos_missing_duration: {
+        Args: { p_limit?: number };
+        Returns: {
+          id: number;
+          url: string;
+        }[];
+      };
       worker_status: { Args: { p_days?: number }; Returns: Json };
     };
     Enums: {

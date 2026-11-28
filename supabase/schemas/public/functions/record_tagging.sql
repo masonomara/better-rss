@@ -29,6 +29,10 @@ begin
   update public.feeds set tagged_at = now(), tag_claimed_at = null where id = p_feed_id;
 end $function$;
 
-REVOKE ALL ON FUNCTION "public"."record_tagging"(uuid, jsonb) FROM PUBLIC, "anon", "authenticated";
-
 GRANT EXECUTE ON FUNCTION "public"."record_tagging"(uuid, jsonb) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."record_tagging"(uuid, jsonb) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."record_tagging"(uuid, jsonb) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."record_tagging"(uuid, jsonb) FROM PUBLIC, "anon", "authenticated";

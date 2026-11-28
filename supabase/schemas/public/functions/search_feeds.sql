@@ -1,6 +1,6 @@
 CREATE OR REPLACE FUNCTION public.search_feeds (
   p_query text,
-  p_limit int DEFAULT 20
+  p_limit integer DEFAULT 20
 )
   RETURNS TABLE (
     id          uuid,
@@ -47,6 +47,12 @@ CREATE OR REPLACE FUNCTION public.search_feeds (
   limit least(p_limit, 50);
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."search_feeds"(text, integer) FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."search_feeds"(text, integer) TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."search_feeds"(text, integer) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."search_feeds"(text, integer) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."search_feeds"(text, integer) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."search_feeds"(text, integer) FROM PUBLIC, "anon";

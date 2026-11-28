@@ -1,6 +1,6 @@
 CREATE OR REPLACE FUNCTION public.explore_popular (
-  p_limit  int DEFAULT 20,
-  p_offset int DEFAULT 0
+  p_limit  integer DEFAULT 20,
+  p_offset integer DEFAULT 0
 )
   RETURNS TABLE (
     id          uuid,
@@ -24,6 +24,12 @@ CREATE OR REPLACE FUNCTION public.explore_popular (
   limit least(p_limit, 50) offset greatest(p_offset, 0);
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."explore_popular"(integer, integer) FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."explore_popular"(integer, integer) TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."explore_popular"(integer, integer) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."explore_popular"(integer, integer) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."explore_popular"(integer, integer) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."explore_popular"(integer, integer) FROM PUBLIC, "anon";

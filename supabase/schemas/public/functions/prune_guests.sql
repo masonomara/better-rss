@@ -1,5 +1,5 @@
-CREATE OR REPLACE FUNCTION public.prune_guests ()
-  RETURNS int
+CREATE OR REPLACE FUNCTION public.prune_guests()
+  RETURNS integer
   LANGUAGE plpgsql
   SECURITY DEFINER
   SET search_path TO ''
@@ -18,6 +18,10 @@ begin
   return v_count;
 end $function$;
 
-REVOKE ALL ON FUNCTION "public"."prune_guests"() FROM PUBLIC, "anon", "authenticated";
-
 GRANT EXECUTE ON FUNCTION "public"."prune_guests"() TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."prune_guests"() FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."prune_guests"() TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."prune_guests"() FROM PUBLIC, "anon", "authenticated";

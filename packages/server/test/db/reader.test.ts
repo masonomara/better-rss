@@ -1,0 +1,162 @@
+import type { PGlite } from '@electric-sql/pglite';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { as, createDb, rejection, resetData } from './harness.ts';
+
+const FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+const USER = '11111111-1111-1111-1111-111111111111';
+
+type Source = {
+  url: string;
+  kind: string;
+  mode: string;
+  cached_ok: boolean | null;
+  cached_html: string | null;
+  cached_words: number | null;
+};
+
+let db: PGlite;
+let itemId: number;
+
+const source = async (id: number) => {
+  const result = await as(db, { role: 'service_role' }, () =>
+    db.query<Source>('select url, kind, mode, cached_ok, cached_html, cached_words from public.article_source($1)', [id]),
+  );
+  return result.rows[0];
+};
+
+const record = (id: number, result: object) =>
+  as(db, { role: 'service_role' }, () => db.query('select public.record_extraction($1, $2)', [id, JSON.stringify(result)]));
+
+beforeAll(async () => {
+  db = await createDb();
+});
+
+beforeEach(async () => {
+  await resetData(db);
+  await db.exec(`
+    insert into auth.users (id, is_anonymous) values ('${USER}', true);
+    insert into public.feeds (id, url, title) values ('${FEED}', 'https://www.example.com/feed', 'Example');
+    insert into public.items (feed_id, item_key, url, title, content_html, first_seen_at, sort_at)
+    values ('${FEED}', 'one', 'https://www.Example.com/a?x=1', 'One', '<p>short</p>', now(), now());
+  `);
+  itemId = (await db.query<{ id: number }>('select id from public.items')).rows[0]?.id ?? 0;
+});
+
+describe('site_rules', () => {
+  it('rejects hosts with www. or uppercase', async () => {
+    expect((await rejection(db.exec(`insert into private.site_rules (host, mode) values ('www.a.test', 'browser')`))).code).toBe('23514');
+    expect((await rejection(db.exec(`insert into private.site_rules (host, mode) values ('A.test', 'browser')`))).code).toBe('23514');
+  });
+});
+
+describe('article_source', () => {
+  it('defaults to auto with no cache', async () => {
+    expect(await source(itemId)).toMatchObject({ url: 'https://www.Example.com/a?x=1', kind: 'article', mode: 'auto', cached_ok: null });
+  });
+
+  it('matches a rule on the bare, lowercased host', async () => {
+    await db.exec(`insert into private.site_rules (host, mode) values ('example.com', 'browser')`);
+    expect((await source(itemId))?.mode).toBe('browser');
+  });
+
+  it('returns nothing for an unknown item', async () => {
+    expect(await source(itemId + 99)).toBeUndefined();
+  });
+});
+
+describe('record_extraction', () => {
+  it('inserts then replaces the cached result', async () => {
+    await record(itemId, { ok: false, reason: 'http' });
+    expect(await source(itemId)).toMatchObject({ cached_ok: false, cached_html: null });
+    await record(itemId, { ok: true, html: '<p>full</p>', words: 400, link_density: 0.1, score: 0.9, ms: 120 });
+    expect(await source(itemId)).toMatchObject({ cached_ok: true, cached_html: '<p>full</p>', cached_words: 400 });
+  });
+
+  it('refuses a success without html', async () => {
+    expect((await rejection(record(itemId, { ok: true }))).code).toBe('23514');
+  });
+});
+
+describe('allow_article', () => {
+  const allow = async (ip: string | null) => {
+    const result = await as(db, { role: 'service_role' }, () =>
+      db.query<{ allow_article: boolean }>('select public.allow_article($1, $2::inet)', [USER, ip]),
+    );
+    return result.rows[0]?.allow_article;
+  };
+
+  it('allows 120 an hour per user, then refuses', async () => {
+    await db.exec(`insert into private.article_log (user_id, at) select '${USER}', now() from generate_series(1, 119)`);
+    expect(await allow(null)).toBe(true);
+    expect(await allow(null)).toBe(false);
+  });
+
+  it('caps one IP at 600 an hour across users', async () => {
+    await db.exec(`insert into private.article_log (user_id, ip, at)
+      select gen_random_uuid(), '10.0.0.1', now() from generate_series(1, 600)`);
+    expect(await allow('10.0.0.1')).toBe(false);
+    expect(await allow('10.0.0.2')).toBe(true);
+  });
+});
+
+describe('prune', () => {
+  it('drops successes after 30 days and failures after a day', async () => {
+    await record(itemId, { ok: false, reason: 'http' });
+    await db.exec(`update private.extractions set extracted_at = now() - interval '2 days'`);
+    await db.exec(`delete from private.extractions
+      where (ok and extracted_at < now() - interval '30 days') or (not ok and extracted_at < now() - interval '1 day')`);
+    expect((await db.query('select 1 from private.extractions')).rows).toHaveLength(0);
+  });
+});
+
+describe('access', () => {
+  it.each([
+    'article_source(1)',
+    `record_extraction(1, '{}')`,
+    `allow_article('${USER}', null)`,
+    'videos_missing_duration(1)',
+    `record_durations('[]')`,
+  ])(
+    'keeps %s from anon and authenticated',
+    async (call) => {
+      for (const actor of [{ role: 'anon' } as const, { role: 'authenticated', claims: { sub: USER, is_anonymous: true } } as const]) {
+        expect((await rejection(as(db, actor, () => db.query(`select public.${call}`)))).code).toBe('42501');
+      }
+    },
+  );
+});
+
+describe('durations', () => {
+  it('lists recent video items without a duration and fills them once', async () => {
+    await db.exec(`
+      insert into public.feeds (id, url, title, kind) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'https://www.youtube.com/feeds/videos.xml?channel_id=x', 'Tube', 'video');
+      insert into public.items (feed_id, item_key, url, title, first_seen_at, sort_at) values
+        ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'v1', 'https://www.youtube.com/watch?v=a', 'A', now(), now()),
+        ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'v2', 'https://www.youtube.com/watch?v=b', 'B', now() - interval '8 days', now());
+    `);
+    const missing = await as(db, { role: 'service_role' }, () =>
+      db.query<{ id: number; url: string }>('select id, url from public.videos_missing_duration(50)'),
+    );
+    expect(missing.rows.map((row) => row.url)).toEqual(['https://www.youtube.com/watch?v=a']);
+    const id = missing.rows[0]?.id ?? 0;
+    await as(db, { role: 'service_role' }, () => db.query('select public.record_durations($1)', [JSON.stringify([{ id, duration_s: 253 }])]));
+    await as(db, { role: 'service_role' }, () => db.query('select public.record_durations($1)', [JSON.stringify([{ id, duration_s: 9 }])]));
+    const row = await db.query<{ duration_s: number }>('select duration_s from public.items where id = $1', [id]);
+    expect(row.rows).toEqual([{ duration_s: 253 }]);
+  });
+});
+
+describe('worker_status', () => {
+  it('sums run bytes and counts extractions', async () => {
+    await as(db, { role: 'service_role' }, () =>
+      db.query('select public.log_worker_run($1)', [
+        JSON.stringify({ claimed: 1, fetched: 1, unchanged: 0, failed: 0, throttled: 0, errors: 0, ms: 10, bytes: 2048 }),
+      ]),
+    );
+    await record(itemId, { ok: true, html: '<p>x</p>', words: 300, score: 1, ms: 400 });
+    const result = await as(db, { role: 'service_role' }, () =>
+      db.query<{ worker_status: { bytes: number; extractions: number; extract_p95_ms: number } }>('select public.worker_status(1)'),
+    );
+    expect(result.rows[0]?.worker_status).toMatchObject({ bytes: 2048, extractions: 1, extract_p95_ms: 400 });
+  });
+});

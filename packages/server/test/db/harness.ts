@@ -101,6 +101,8 @@ export async function resetData(db: PGlite): Promise<void> {
       public.likes, public.requested_domains, public.topics, public.feed_topics, public.tags,
       public.feed_tags, public.collections, public.profiles, private.feed_reviews,
       private.merge_tokens, private.refresh_requests, private.discover_log, private.worker_runs,
+      public.reading_state, public.preferences, private.site_rules, private.extractions,
+      private.article_log, private.import_queue,
       vault.secrets, pgmq.messages restart identity cascade;
     delete from auth.users;
   `);

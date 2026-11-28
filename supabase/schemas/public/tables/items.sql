@@ -12,6 +12,8 @@ CREATE TABLE "public"."items" (
   "first_seen_at" timestamp with time zone NOT NULL,
   "sort_at"       timestamp with time zone NOT NULL,
   "reader_ready"  boolean                  NOT NULL DEFAULT false,
+  "duration_s"    integer,
+  CONSTRAINT "items_duration_s_check" CHECK ((duration_s >= 0)),
   CONSTRAINT "items_feed_id_fkey" FOREIGN KEY (feed_id) REFERENCES public.feeds(id) ON DELETE CASCADE,
   CONSTRAINT "items_feed_id_item_key_key" UNIQUE (feed_id, item_key),
   CONSTRAINT "items_pkey" PRIMARY KEY (id)

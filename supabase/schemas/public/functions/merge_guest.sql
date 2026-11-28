@@ -42,8 +42,8 @@ begin
   where gft.user_id = v_guest
   on conflict do nothing;
 
-  insert into public.collections (user_id, name, created_at)
-  select auth.uid(), g.name, g.created_at from public.collections g where g.user_id = v_guest
+  insert into public.collections (user_id, name, created_at, icon, color)
+  select auth.uid(), g.name, g.created_at, g.icon, g.color from public.collections g where g.user_id = v_guest
   on conflict (user_id, lower(name)) do nothing;
 
   insert into public.bookmarks (user_id, item_id, created_at, collection_id)
@@ -61,6 +61,24 @@ begin
   on conflict do nothing;
   get diagnostics v_rows = row_count;
   v_moved := v_moved + v_rows;
+
+  insert into public.reading_state as r (user_id, timeline, top_sort_at, top_item_id, updated_at)
+  select auth.uid(), g.timeline, g.top_sort_at, g.top_item_id, g.updated_at
+  from public.reading_state g where g.user_id = v_guest
+  on conflict (user_id, timeline) do update
+    set top_sort_at = excluded.top_sort_at, top_item_id = excluded.top_item_id, updated_at = now()
+    where (excluded.top_sort_at, excluded.top_item_id) > (r.top_sort_at, r.top_item_id);
+
+  insert into public.preferences (user_id, text_size, theme, appearance, font, line_spacing,
+                                  letter_spacing, tag_chips, updated_at)
+  select auth.uid(), text_size, theme, appearance, font, line_spacing, letter_spacing, tag_chips, updated_at
+  from public.preferences where user_id = v_guest
+  on conflict (user_id) do nothing;
+
+  insert into private.import_queue (user_id, url, title, tag, status, attempts, created_at, done_at)
+  select auth.uid(), url, title, tag, status, attempts, created_at, done_at
+  from private.import_queue where user_id = v_guest
+  on conflict (user_id, url) do nothing;
 
   delete from auth.users where id = v_guest and is_anonymous;
   return jsonb_build_object('moved', v_moved);

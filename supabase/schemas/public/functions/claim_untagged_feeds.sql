@@ -1,5 +1,5 @@
 CREATE OR REPLACE FUNCTION public.claim_untagged_feeds (
-  p_limit int
+  p_limit integer
 )
   RETURNS TABLE (
     id          uuid,
@@ -32,6 +32,10 @@ CREATE OR REPLACE FUNCTION public.claim_untagged_feeds (
                   order by i.sort_at desc, i.id desc limit 10);
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."claim_untagged_feeds"(integer) FROM PUBLIC, "anon", "authenticated";
-
 GRANT EXECUTE ON FUNCTION "public"."claim_untagged_feeds"(integer) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."claim_untagged_feeds"(integer) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."claim_untagged_feeds"(integer) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."claim_untagged_feeds"(integer) FROM PUBLIC, "anon", "authenticated";
