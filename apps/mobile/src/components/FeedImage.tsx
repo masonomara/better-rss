@@ -3,7 +3,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { fonts, placeholderColor } from '../theme/tokens.ts';
 
 export function FeedImage({ feed, size }: { feed: Pick<FeedCard, 'title' | 'image_url'>; size: number }) {
-  const box = { width: size, height: size, borderRadius: size * 0.21 };
+  const box = { width: size, height: size, borderRadius: size * 0.5 };
   if (feed.image_url) return <Image accessibilityIgnoresInvertColors source={{ uri: feed.image_url }} style={box} />;
   return (
     <View style={[styles.center, box, { backgroundColor: placeholderColor(feed.title) }]}>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { authMessage, startEmailSignUp } from '../auth/account.ts';
 import { pending } from '../auth/pending.ts';
-import { Field, LinkButton, PrimaryButton, ProviderButtons } from '../components/AuthParts.tsx';
+import { AuthHeader, Divider, Field, LinkButton, PrimaryButton, ProviderButtons } from '../components/AuthParts.tsx';
 import type { AuthParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -35,6 +35,9 @@ export function SignUpScreen({ navigation }: NativeStackScreenProps<AuthParams, 
 
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <AuthHeader title="Keep your feeds" line="Your follows, likes and bookmarks come with you." />
+      <ProviderButtons onDone={(outcome) => (outcome === 'signed_up' ? navigation.navigate('SetProfile') : navigation.getParent()?.goBack())} />
+      <Divider />
       <Field value={email} onChangeText={setEmail} placeholder="Email" keyboardType="email-address" textContentType="emailAddress" />
       <View>
         <Field
@@ -48,9 +51,8 @@ export function SignUpScreen({ navigation }: NativeStackScreenProps<AuthParams, 
           <Text style={{ color: theme.textMedium }}>{show ? 'Hide' : 'Show'}</Text>
         </Pressable>
       </View>
-      <PrimaryButton label="Continue" busy={busy} onPress={submit} />
-      <ProviderButtons onDone={(outcome) => (outcome === 'signed_up' ? navigation.navigate('SetProfile') : navigation.getParent()?.goBack())} />
-      <LinkButton label="Log in instead" onPress={() => navigation.replace('LogIn')} />
+      <PrimaryButton label="Continue with email" busy={busy} onPress={submit} />
+      <LinkButton label="Have an account? Log in" onPress={() => navigation.replace('LogIn')} />
     </ScrollView>
   );
 }

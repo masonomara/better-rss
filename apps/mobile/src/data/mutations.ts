@@ -94,7 +94,7 @@ export function registerMutations(queryClient: QueryClient): void {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: followsKey }),
         queryClient.invalidateQueries({ queryKey: ['timeline'] }),
-        queryClient.invalidateQueries({ queryKey: ['explore'] }),
+        queryClient.invalidateQueries({ queryKey: ['explore'], refetchType: 'none' }),
         queryClient.invalidateQueries({ queryKey: ['search'] }),
         queryClient.invalidateQueries({ queryKey: tagsKey }),
       ]),

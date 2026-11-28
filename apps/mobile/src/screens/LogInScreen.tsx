@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { authMessage, logInWithEmail } from '../auth/account.ts';
-import { Banner, Field, LinkButton, PrimaryButton, ProviderButtons } from '../components/AuthParts.tsx';
+import { AuthHeader, Banner, Divider, Field, LinkButton, PrimaryButton, ProviderButtons } from '../components/AuthParts.tsx';
 import type { AuthParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -37,6 +37,9 @@ export function LogInScreen({ navigation }: NativeStackScreenProps<AuthParams, '
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <Banner message={error} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <AuthHeader title="Welcome back" line="Log in to the account you already have." />
+        <ProviderButtons onDone={() => navigation.getParent()?.goBack()} onError={fail} />
+        <Divider />
         <Field value={email} onChangeText={setEmail} placeholder="Email" keyboardType="email-address" textContentType="emailAddress" />
         <View>
           <Field
@@ -53,8 +56,7 @@ export function LogInScreen({ navigation }: NativeStackScreenProps<AuthParams, '
         </View>
         <PrimaryButton label="Log in" busy={busy} onPress={submit} />
         <LinkButton label="Forgot your password?" onPress={() => navigation.navigate('ForgotPassword')} />
-        <ProviderButtons onDone={() => navigation.getParent()?.goBack()} onError={fail} />
-        <LinkButton label="Sign up instead" onPress={() => navigation.replace('SignUp')} />
+        <LinkButton label="New here? Sign up" onPress={() => navigation.replace('SignUp')} />
       </ScrollView>
     </View>
   );
