@@ -46,6 +46,29 @@ export function LinkButton({ label, onPress }: { label: string; onPress: () => v
   );
 }
 
+export function AuthHeader({ title, line }: { title: string; line: string }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.heading}>
+      <Text accessibilityRole="header" style={[styles.headingTitle, { color: theme.textHigh }]}>
+        {title}
+      </Text>
+      <Text style={[styles.headingLine, { color: theme.textMedium }]}>{line}</Text>
+    </View>
+  );
+}
+
+export function Divider() {
+  const theme = useTheme();
+  return (
+    <View style={styles.divider}>
+      <View style={[styles.rule, { backgroundColor: theme.border }]} />
+      <Text style={[styles.dividerLabel, { color: theme.textLow }]}>or</Text>
+      <View style={[styles.rule, { backgroundColor: theme.border }]} />
+    </View>
+  );
+}
+
 export function Banner({ message }: { message: string | null }) {
   return message ? (
     <View accessibilityRole="alert" style={styles.banner}>
@@ -108,7 +131,13 @@ const styles = StyleSheet.create({
   linkLabel: { fontSize: 15 },
   banner: { position: 'absolute', top: space.s, left: space.l, right: space.l, padding: space.m, borderRadius: radii.card, backgroundColor: '#B91C1C', zIndex: 1 },
   bannerLabel: { color: '#FFFFFF', fontSize: 14, textAlign: 'center' },
-  providers: { marginTop: space.l },
+  heading: { marginBottom: space.xl },
+  headingTitle: { fontSize: 28, fontWeight: '700' },
+  headingLine: { fontSize: 16, lineHeight: 22, marginTop: space.s },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: space.m, marginVertical: space.l },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth },
+  dividerLabel: { fontSize: 13 },
+  providers: { marginBottom: space.xs },
   dim: { opacity: 0.5 },
   apple: { height: tapTarget, width: '100%', marginBottom: space.m },
   google: { minHeight: tapTarget, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center' },

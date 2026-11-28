@@ -7,6 +7,7 @@ import { fonts, pressedOpacity, radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { showCardActions } from './card-actions.ts';
 import { CardControls } from './CardControls.tsx';
+import { FeedImage } from './FeedImage.tsx';
 import { Icon } from './Icon.tsx';
 
 const hints = { reader: 'Opens in reader', browser: 'Opens in browser' } as const;
@@ -15,7 +16,7 @@ export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
   const open = useOpenItem();
   const theme = useTheme();
   const navigation = useNavigation();
-  const age = card.published_at ? relativeAge(new Date(card.published_at), new Date()) : null;
+  const age = relativeAge(new Date(card.sort_at), new Date());
   const target = openTarget(card);
 
   return (
@@ -28,7 +29,7 @@ export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
       <View style={styles.metaRow}>
         {onFeedPage ? (
           <Text style={[styles.meta, styles.grow, { color: theme.textMedium }]} numberOfLines={1}>
-            {age ?? ''}
+            {age}
           </Text>
         ) : (
           <>
@@ -39,11 +40,14 @@ export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
               onPress={() => navigation.navigate('FeedPage', { feedId: card.feed_id })}
               style={({ pressed }) => [styles.publication, pressed ? { opacity: pressedOpacity } : null]}
             >
-              <Text style={[styles.meta, { color: theme.textMedium }]} numberOfLines={1}>
+                <FeedImage feed={{ title: card.feed_title, image_url: card.feed_image_url }} size={34} />
+                <View style={styles.publicationInfo}>
+              <Text style={[styles.meta, styles.publicationName, { color: theme.textMedium }]} numberOfLines={1}>
                 {card.feed_title} ›
               </Text>
+                  <Text style={[styles.age, styles.grow, { color: theme.textLow }]}>{`${age}`}</Text>
+                </View>
             </Pressable>
-            <Text style={[styles.age, styles.grow, { color: theme.textLow }]}>{age ? `· ${age}` : ''}</Text>
           </>
         )}
         {target ? <Icon name={target === 'reader' ? 'reader' : 'external'} filled={false} color={theme.textLow} size={14} /> : null}
@@ -68,10 +72,12 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: space.l, paddingTop: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   grow: { flex: 1 },
-  publication: { flexShrink: 1 },
-  meta: { fontSize: 13 },
-  age: { fontSize: 13 },
-  title: { fontFamily: fonts.title, fontSize: 20, fontWeight: '600', letterSpacing: -0.2, marginTop: space.xs },
-  summary: { fontSize: 15, lineHeight: 21, marginTop: space.s },
-  image: { height: 180, borderRadius: radii.card, marginTop: space.m },
+  publication: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.s },
+  publicationName: { flexShrink: 1 },
+  publicationInfo: {flexDirection: 'column', flexShrink: 1,},
+  meta: { fontSize: 12, lineHeight: 15, flexShrink: 1, fontWeight: 600, },
+  age: { fontSize: 12, lineHeight: 15, flexShrink: 1  },
+  title: { fontFamily: fonts.title, fontSize: 14, lineHeight: 18, fontWeight: '600', marginTop: 12, },
+  summary: { fontSize: 14, lineHeight: 18, marginTop: 6, marginBottom: 12},
+  image: { aspectRatio: 2 / 1, borderRadius: 10 },
 });

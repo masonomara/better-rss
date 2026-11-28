@@ -2577,6 +2577,18 @@ The outside waits are SMTP and DNS (P3, P6), Beta App Review (11.6) and the tagg
 - [ ] **12.4** Read every §22 measure. *Done when:* all pass, or each miss has a fix or a carry-over line. **→ M6**
 - [ ] **12.5** Tag `phase-2`. *Done when:* pushed.
 
+### B. Beta fixes (from `beta-notes.md`, 2026-11-28)
+
+- [x] **B.1** Card age comes from `sort_at`, so the label matches the order (`ItemRow`). *(Status: BBC News, The Guardian and WIRED re-stamp `published_at`; 153 hosted items showed a newer age under an older one. The reader keeps the publisher's date)*
+- [x] **B.2** Following from Explore keeps the card until refresh (`['explore']` invalidated with `refetchType: 'none'`).
+- [x] **B.3** Feed page: after the hero scrolls away, the feed name and a compact Follow button sit in the nav bar.
+- [x] **B.4** Library rows have rounded icon tiles: heart, bookmark, folder.
+- [x] **B.5** Profile lists the first 6 feeds with images, then "View all (N)".
+- [x] **B.6** Timeline and saved cards show the publisher icon (letter fallback).
+- [x] **B.7** Log in and sign up: distinct headings, Apple and Google first, "or" divider, cross-links.
+- [ ] **B.8** (you) Look at B.1 to B.7 on a device in light and dark mode. *Done when:* nothing reads wrong.
+- [ ] **B.9** Later items are in `docs/phase-3-carryover.md` (collection icon and colour, log in and sign up rebuild).
+
 ### C. Carry-over decisions (§19) → P2
 
 - [ ] **C.1** Reddit (D16): read polish 7.6's `add_feed_attempt` data for Reddit's share of attempts. *Done when:* the share and the decision (plan OAuth app-only access for Phase 3 if over 5%, else keep the rule) are in `phase-2-carryover.md`.
