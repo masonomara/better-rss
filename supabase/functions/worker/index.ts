@@ -1,7 +1,9 @@
 import type { Database } from '@better-rss/core/database.types.ts';
 import { refreshBatch } from '@better-rss/server/batch.ts';
+import { fillDurations } from '@better-rss/server/durations.ts';
 import type { RefreshReport } from '@better-rss/server/refresh.ts';
-import { asDueFeeds, supabaseStore } from '@better-rss/server/store.ts';
+import { safeFetch } from '@better-rss/server/safe-fetch.ts';
+import { asDueFeeds, supabaseDurationStore, supabaseStore } from '@better-rss/server/store.ts';
 import { createClient } from '@supabase/supabase-js';
 import { hasSecret } from '../_shared/guard.ts';
 
@@ -32,8 +34,13 @@ export default {
       throttled: count('throttled'),
       errors: errors.length,
       ms: Date.now() - started,
+      bytes: reports.reduce((sum, report) => sum + report.bytes, 0),
     };
     await db.rpc('log_worker_run', { p_run: run });
-    return Response.json(run);
+
+    const key = Deno.env.get('YOUTUBE_API_KEY');
+    const durations = key ? await fillDurations(supabaseDurationStore(db), key, safeFetch) : null;
+    if (durations?.error) console.error(durations.error);
+    return Response.json({ ...run, durations: durations?.filled ?? null });
   },
 };

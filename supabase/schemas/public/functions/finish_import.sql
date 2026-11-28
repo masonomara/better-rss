@@ -1,7 +1,7 @@
 CREATE OR REPLACE FUNCTION public.finish_import (
   p_id      bigint,
   p_status  text,
-  p_feed_id uuid
+  p_feed_id uuid DEFAULT NULL::uuid
 )
   RETURNS void
   LANGUAGE plpgsql

@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "dom.asynciterable",
+      "deno.ns"
+    ],
+    "strict": true
+  },
+  "imports": {
+    "@better-rss/core/": "../../../packages/core/src/",
+    "@better-rss/server/": "../../../packages/server/src/",
+    "entities": "npm:entities@6.0.1",
+    "entities/": "npm:/entities@6.0.1/",
+    "feedsmith": "npm:feedsmith@3.1.0",
+    "feedsmith/": "npm:/feedsmith@3.1.0/",
+    "htmlparser2": "npm:htmlparser2@10.1.0",
+    "htmlparser2/": "npm:/htmlparser2@10.1.0/",
+    "sanitize-html": "npm:sanitize-html@2.18.2",
+    "sanitize-html/": "npm:/sanitize-html@2.18.2/",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.119.2",
+    "@supabase/supabase-js/": "npm:/@supabase/supabase-js@2.119.2/",
+    "defuddle": "npm:defuddle@0.19.6",
+    "defuddle/": "npm:/defuddle@0.19.6/",
+    "jose": "npm:jose@6.2.18",
+    "jose/": "npm:/jose@6.2.18/",
+    "linkedom": "npm:linkedom@0.18.15",
+    "linkedom/": "npm:/linkedom@0.18.15/"
+  }
+}

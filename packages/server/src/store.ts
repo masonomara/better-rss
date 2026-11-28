@@ -3,6 +3,10 @@ import type { FeedRow, ItemRow } from '@better-rss/core/types.ts';
 import type { FeedUpdate } from '@better-rss/core/schedule.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { asObject } from '@better-rss/core/json.ts';
+import { siteMode } from '@better-rss/core/reader-source.ts';
+import type { ArticleStore } from './article.ts';
+import type { DurationStore } from './durations.ts';
+import type { ImportStore } from './importer.ts';
 import type { TaggerStore } from './tagger.ts';
 
 export type DueFeed = {
@@ -93,6 +97,69 @@ export function supabaseTaggerStore(db: SupabaseClient<Database>): TaggerStore {
     },
     async record(feedId, result, model) {
       const { error } = await db.rpc('record_tagging', { p_feed_id: feedId, p_result: { ...result, model } });
+      if (error) throw failure(error);
+    },
+  };
+}
+
+export function supabaseArticleStore(db: SupabaseClient<Database>): ArticleStore {
+  return {
+    async source(itemId) {
+      const { data, error } = await db.rpc('article_source', { p_item_id: itemId }).maybeSingle();
+      if (error) throw failure(error);
+      if (!data) return null;
+      return {
+        url: data.url,
+        kind: data.kind,
+        contentHtml: data.content_html,
+        mode: siteMode(data.mode),
+        cached:
+          data.cached_ok === null
+            ? null
+            : {
+                ok: data.cached_ok,
+                html: data.cached_html,
+                words: data.cached_words ?? 0,
+                score: data.cached_score ?? 0,
+                at: data.cached_at ?? new Date(0).toISOString(),
+              },
+      };
+    },
+    async allow(userId, ip) {
+      const { data, error } = await db.rpc('allow_article', { p_user_id: userId, p_ip: ip ?? undefined });
+      if (error) throw failure(error);
+      return data === true;
+    },
+    async record(itemId, result) {
+      const { error } = await db.rpc('record_extraction', { p_item_id: itemId, p_result: result });
+      if (error) throw failure(error);
+    },
+  };
+}
+
+export function supabaseDurationStore(db: SupabaseClient<Database>): DurationStore {
+  return {
+    async missing(limit) {
+      const { data, error } = await db.rpc('videos_missing_duration', { p_limit: limit });
+      if (error) throw failure(error);
+      return data.flatMap((row) => (row.url ? [{ id: row.id, url: row.url }] : []));
+    },
+    async record(rows) {
+      const { error } = await db.rpc('record_durations', { p_rows: rows });
+      if (error) throw failure(error);
+    },
+  };
+}
+
+export function supabaseImportStore(db: SupabaseClient<Database>): ImportStore {
+  return {
+    async claim(limit) {
+      const { data, error } = await db.rpc('claim_imports', { p_limit: limit });
+      if (error) throw failure(error);
+      return data;
+    },
+    async finish(id, status, feedId) {
+      const { error } = await db.rpc('finish_import', { p_id: id, p_status: status, p_feed_id: feedId ?? undefined });
       if (error) throw failure(error);
     },
   };

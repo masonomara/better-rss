@@ -85,7 +85,7 @@ as $function$
   returning q.id, q.user_id, q.url, q.tag;
 $function$;
 
-create or replace function public.finish_import(p_id bigint, p_status text, p_feed_id uuid)
+create or replace function public.finish_import(p_id bigint, p_status text, p_feed_id uuid default null)
 returns void
 language plpgsql
 security definer
