@@ -1,5 +1,5 @@
 import type { Database, Json } from '@better-rss/core/database.types.ts';
-import { asObject } from '@better-rss/server/json.ts';
+import { asObject } from '@better-rss/core/json.ts';
 import { createClient } from '@supabase/supabase-js';
 import { appleConfigFromEnv, exchangeAuthorizationCode } from '../_shared/apple.ts';
 

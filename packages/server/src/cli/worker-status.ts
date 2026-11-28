@@ -1,6 +1,6 @@
 import type { Database } from '@better-rss/core/database.types.ts';
 import { createClient } from '@supabase/supabase-js';
-import { asObject, numberOr } from '../json.ts';
+import { asObject, numberOr } from '@better-rss/core/json.ts';
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;

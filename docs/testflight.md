@@ -21,7 +21,7 @@
 
 1. `supabase db push --remote`, then `supabase db diff --linked` must print nothing.
 2. `pnpm --filter @better-rss/classify exec wrangler deploy`, then `supabase functions deploy tagger delete-account worker add-feed --yes`, with `CLASSIFY_URL` and `CLASSIFY_KEY` set by `supabase secrets set`.
-3. `ENV_FILE=.env.hosted pnpm catalog:seed supabase/seed/catalog.opml --explore` and the starter file, then `ENV_FILE=.env.hosted pnpm topics:tag` and review `supabase/admin/topics.sql`.
+3. `ENV_FILE=.env.production pnpm catalog:seed supabase/seed/catalog.opml --explore` and the starter file, then `ENV_FILE=.env.production pnpm topics:tag` and review `supabase/admin/topics.sql`.
 4. Auth: confirm email on, both email templates pasted, custom SMTP.
 5. Then the app build. Old builds keep working: every migration only adds, and `favorites` stays as a view until the plan's Z.5.
 
@@ -34,7 +34,7 @@
 
 ## Every week
 
-- `ENV_FILE=.env.hosted pnpm worker:status --days 7`: runs, slowest run, errors, overdue feeds.
+- `ENV_FILE=.env.production pnpm worker:status --days 7`: runs, slowest run, errors, overdue feeds.
 - PostHog: `add_feed_attempt` by `input_kind`. Paste the breakdown under **PostHog review**.
 - Sort `docs/alpha-notes.md`: fix it, or move it to `docs/phase-2-carryover.md`.
 

@@ -29,6 +29,7 @@ export function ReaderScreen({ route }: NativeStackScreenProps<RootStackParams, 
       date: item.published_at ? new Date(item.published_at).toLocaleDateString() : null,
       url: item.url,
       html: item.content_html ?? '',
+      image: null,
     },
     {
       background: theme.background,
@@ -38,6 +39,8 @@ export function ReaderScreen({ route }: NativeStackScreenProps<RootStackParams, 
       titleFont: 'Georgia, serif',
       bodyFont: '-apple-system, system-ui',
       size: tokens.type.baseSize,
+      lineHeight: 1.55,
+      letterSpacingEm: 0,
     },
   );
 
