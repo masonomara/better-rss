@@ -82,6 +82,8 @@ export function registerMutations(queryClient: QueryClient): void {
           kind: feed.kind,
           health: 'ok',
           followed_at: at,
+          url: '',
+          site_url: null,
         };
         return on ? [...rest, added].sort((a, b) => a.title.localeCompare(b.title)) : rest;
       });

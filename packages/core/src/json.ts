@@ -1,4 +1,4 @@
-import type { Json } from '@better-rss/core/database.types.ts';
+import type { Json } from './database.types.ts';
 
 export type JsonObject = { [key: string]: Json | undefined };
 

@@ -26,7 +26,7 @@ the log in screena nd the sign up page ar eincomprehensible, alsmot the same, ev
 
 ## Weekly review
 
-Each week: the topics report (`supabase/admin/topics.sql`), `requested_domains`, `ENV_FILE=.env.hosted pnpm worker:status --days 7`, `session_lost`, and tester feedback from TestFlight.
+Each week: the topics report (`supabase/admin/topics.sql`), `requested_domains`, `ENV_FILE=.env.production pnpm worker:status --days 7`, `session_lost`, and tester feedback from TestFlight.
 
 ## Exit numbers
 

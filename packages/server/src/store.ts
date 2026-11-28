@@ -2,7 +2,7 @@ import type { Database, Json } from '@better-rss/core/database.types.ts';
 import type { FeedRow, ItemRow } from '@better-rss/core/types.ts';
 import type { FeedUpdate } from '@better-rss/core/schedule.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { asObject } from './json.ts';
+import { asObject } from '@better-rss/core/json.ts';
 import type { TaggerStore } from './tagger.ts';
 
 export type DueFeed = {

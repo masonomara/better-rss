@@ -1,7 +1,7 @@
 import type { AddFeedResponse, FeedCard } from '@better-rss/core/api.ts';
 import type { Database, Json } from '@better-rss/core/database.types.ts';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
-import { asObject } from '@better-rss/server/json.ts';
+import { asObject } from '@better-rss/core/json.ts';
 import { supabaseStore } from '@better-rss/server/store.ts';
 import { createClient } from '@supabase/supabase-js';
 

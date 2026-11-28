@@ -42,7 +42,7 @@
 
     pnpm typecheck && pnpm test && pnpm deno:check
 
-Schema change (needs Docker): edit `supabase/schemas`, run `supabase db schema declarative sync --no-apply --name <name>`, read the generated SQL, delete the `GRANT` and `REVOKE` lines it copies from local defaults (grants live in hand-written migrations), rename the file to the next timestamp, then `pnpm db:types`. A change `sync` can't express safely (a rename, a data move) is a hand-written migration; after `supabase db reset`, `sync --no-apply` must print "No schema changes found" (CI runs the same check). Hosted scripts take `ENV_FILE=.env.hosted`.
+Schema change (needs Docker): edit `supabase/schemas`, run `supabase db schema declarative sync --no-apply --name <name>`, read the generated SQL, delete the `GRANT` and `REVOKE` lines it copies from local defaults (grants live in hand-written migrations), rename the file to the next timestamp, then `pnpm db:types`. A change `sync` can't express safely (a rename, a data move) is a hand-written migration; after `supabase db reset`, `sync --no-apply` must print "No schema changes found" (CI runs the same check). Hosted scripts take `ENV_FILE=.env.production` or `ENV_FILE=.env.staging`. Schema and function changes reach staging first, production only at release (`docs/production.md`).
 
 Database tests run the real migrations on PGlite with stubs for Supabase's `auth`, `vault` and `pgmq` (`packages/server/test/db/harness.ts`). When a migration changes how a stub is used, update the harness.
 

@@ -33,7 +33,7 @@ Topic tagging runs on Cloudflare Workers AI. Once: `pnpm --filter @better-rss/cl
     pnpm topics:tag       tag every untagged feed with a safety label and topics through the classify Worker
     pnpm worker:status [--days n]  worker runs, fetch outcomes, overdue feeds and feed health
 
-`catalog:seed`, `topics:tag` and `worker:status` read `.env`; point them at the hosted project with `ENV_FILE=.env.hosted`.
+`catalog:seed`, `topics:tag` and `worker:status` read `.env`; point them at production with `ENV_FILE=.env.production` and at staging with `ENV_FILE=.env.staging`.
 
 ## The app
 
