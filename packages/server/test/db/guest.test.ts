@@ -213,6 +213,62 @@ describe('merge_guest tags, collections and places', () => {
     const profile = await db.query<{ username: string }>(`select username from public.profiles where user_id = $1`, [ACCOUNT]);
     expect(profile.rows).toEqual([{ username: 'mason' }]);
   });
+
+  it('moves a collection’s icon and colour', async () => {
+    await db.exec(`update public.collections set icon = 'coffee', color = 'green' where id = '${G_LATER}'`);
+    await merge(await mintToken());
+    const rows = await db.query<{ icon: string; color: string }>(
+      `select icon, color from public.collections where user_id = $1 and name = 'Later'`,
+      [ACCOUNT],
+    );
+    expect(rows.rows).toEqual([{ icon: 'coffee', color: 'green' }]);
+  });
+});
+
+describe('merge_guest reading position, preferences and imports', () => {
+  const position = async (user: string, timeline: string) =>
+    (
+      await db.query<{ top_item_id: number }>('select top_item_id from public.reading_state where user_id = $1 and timeline = $2', [
+        user,
+        timeline,
+      ])
+    ).rows[0]?.top_item_id;
+
+  it('keeps the further-forward position per timeline', async () => {
+    await db.exec(`
+      insert into public.reading_state (user_id, timeline, top_sort_at, top_item_id) values
+        ('${GUEST}', 'feed', '2026-11-20T12:00:00Z', 9),
+        ('${ACCOUNT}', 'feed', '2026-11-20T10:00:00Z', 5),
+        ('${GUEST}', 'page:${FEED_A}', '2026-11-20T08:00:00Z', 3),
+        ('${ACCOUNT}', 'page:${FEED_A}', '2026-11-20T09:00:00Z', 4);
+    `);
+    await merge(await mintToken());
+    expect(await position(ACCOUNT, 'feed')).toBe(9);
+    expect(await position(ACCOUNT, `page:${FEED_A}`)).toBe(4);
+  });
+
+  it('keeps the account’s preferences, or takes the guest’s when it has none', async () => {
+    await db.exec(`insert into public.preferences (user_id, theme) values ('${GUEST}', 'paper')`);
+    await merge(await mintToken());
+    const first = await db.query<{ theme: string }>('select theme from public.preferences where user_id = $1', [ACCOUNT]);
+    expect(first.rows).toEqual([{ theme: 'paper' }]);
+  });
+
+  it('does not overwrite an account’s own preferences', async () => {
+    await db.exec(`
+      insert into public.preferences (user_id, theme) values ('${GUEST}', 'paper'), ('${ACCOUNT}', 'grey');
+    `);
+    await merge(await mintToken());
+    const rows = await db.query<{ theme: string }>('select theme from public.preferences where user_id = $1', [ACCOUNT]);
+    expect(rows.rows).toEqual([{ theme: 'grey' }]);
+  });
+
+  it('moves queued imports to the account', async () => {
+    await db.exec(`insert into private.import_queue (user_id, url) values ('${GUEST}', 'https://new.test/')`);
+    await merge(await mintToken());
+    const rows = await db.query<{ user_id: string }>('select user_id from private.import_queue');
+    expect(rows.rows).toEqual([{ user_id: ACCOUNT }]);
+  });
 });
 
 describe('store_apple_refresh_token', () => {

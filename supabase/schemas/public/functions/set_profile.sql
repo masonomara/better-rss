@@ -22,6 +22,12 @@ begin
   on conflict (user_id) do update set username = excluded.username, nickname = excluded.nickname;
 end $function$;
 
-REVOKE ALL ON FUNCTION "public"."set_profile"(text, text) FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."set_profile"(text, text) TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."set_profile"(text, text) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."set_profile"(text, text) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."set_profile"(text, text) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."set_profile"(text, text) FROM PUBLIC, "anon";

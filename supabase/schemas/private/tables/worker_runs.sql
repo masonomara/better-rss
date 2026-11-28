@@ -8,6 +8,7 @@ CREATE TABLE "private"."worker_runs" (
   "throttled"  integer                  NOT NULL,
   "errors"     integer                  NOT NULL,
   "ms"         integer                  NOT NULL,
+  "bytes"      bigint                   NOT NULL DEFAULT 0,
   CONSTRAINT "worker_runs_pkey" PRIMARY KEY (id)
 );
 
