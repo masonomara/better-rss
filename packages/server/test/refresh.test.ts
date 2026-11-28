@@ -66,6 +66,7 @@ describe('refreshFeed: content', () => {
     const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"v1"' } });
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
     expect(report).toMatchObject({ outcome: 'unchanged', inserted: 0 });
+    expect(report.bytes).toBeGreaterThanOrEqual(0);
     expect(fetcher.validators[0]).toEqual({ etag: '"v1"', lastModified: null });
     expect((await row())[0]).toMatchObject({ last_status: 304, health: 'ok' });
   });

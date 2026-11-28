@@ -834,7 +834,7 @@ export type Database = {
         }[];
       };
       finish_import: {
-        Args: { p_feed_id: string; p_id: number; p_status: string };
+        Args: { p_feed_id?: string; p_id: number; p_status: string };
         Returns: undefined;
       };
       get_feed: {

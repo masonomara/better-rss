@@ -20,7 +20,8 @@
     "exit-test:supabase": "sh scripts/exit-test.sh",
     "env:setup": "supabase start && sh scripts/env.sh",
     "catalog:seed": "node --env-file=${ENV_FILE:-.env} --import tsx packages/server/src/cli/seed.ts",
-    "worker:status": "node --env-file=${ENV_FILE:-.env} --import tsx packages/server/src/cli/worker-status.ts"
+    "worker:status": "node --env-file=${ENV_FILE:-.env} --import tsx packages/server/src/cli/worker-status.ts",
+    "cost:report": "node --env-file=${ENV_FILE:-.env} --import tsx packages/server/src/cli/cost-report.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.17",

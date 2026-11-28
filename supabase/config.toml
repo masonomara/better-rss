@@ -69,5 +69,11 @@ verify_jwt = false
 [functions.delete-account]
 verify_jwt = false
 
+[functions.article]
+verify_jwt = false
+
+[functions.importer]
+verify_jwt = false
+
 [experimental.webhooks]
 enabled = true
