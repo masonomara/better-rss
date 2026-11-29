@@ -2,7 +2,7 @@ import type { FeedCard } from '@better-rss/core/api.ts';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';
-import { accent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function FollowButton({ feed, source, compact }: { feed: FeedCard; source: FollowSource; compact?: boolean }) {
@@ -20,7 +20,7 @@ export function FollowButton({ feed, source, compact }: { feed: FeedCard; source
         pressed ? { opacity: pressedOpacity } : null,
       ]}
     >
-      <Text style={[compact ? styles.compactLabel : styles.fullLabel, { color: following ? theme.textHigh : '#FFFFFF' }]}>
+      <Text style={[compact ? styles.compactLabel : styles.fullLabel, { color: following ? theme.textHigh : onAccent }]}>
         {following ? 'Following' : 'Follow'}
       </Text>
     </Pressable>

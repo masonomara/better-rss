@@ -12,6 +12,7 @@ import { FeedScreen } from './screens/FeedScreen.tsx';
 import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen.tsx';
 import { FeedListScreen } from './screens/FeedListScreen.tsx';
 import { FeedPageScreen } from './screens/FeedPageScreen.tsx';
+import { AppearanceScreen } from './screens/AppearanceScreen.tsx';
 import { FeedTagsScreen } from './screens/FeedTagsScreen.tsx';
 import { FollowsScreen } from './screens/FollowsScreen.tsx';
 import { LibraryScreen } from './screens/LibraryScreen.tsx';
@@ -47,6 +48,7 @@ export type RootStackParams = {
   Saved: { place: SavedPlace };
   SaveTo: { itemId: number };
   FeedTags: { feedId: string };
+  Appearance: undefined;
   Profile: undefined;
   Follows: undefined;
   Auth: NavigatorScreenParams<AuthParams>;
@@ -111,14 +113,15 @@ export function RootNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '' }} />
-      <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '' }} />
+      <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
+      <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
       <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
       <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />
       <Stack.Screen name="FeedList" component={FeedListScreen} options={{ title: '' }} />
       <Stack.Screen name="Saved" component={SavedScreen} options={{ title: '' }} />
       <Stack.Screen name="SaveTo" component={SaveToScreen} options={sheet} />
       <Stack.Screen name="FeedTags" component={FeedTagsScreen} options={sheet} />
+      <Stack.Screen name="Appearance" component={AppearanceScreen} options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
       <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
       <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />

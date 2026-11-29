@@ -3,6 +3,8 @@ import type { ItemCard } from '@better-rss/core/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { openTarget, useOpenItem } from '../data/open-item.ts';
+import { sizeDelta } from '@better-rss/core/prefs.ts';
+import { usePrefs } from '../lib/prefs.ts';
 import { fonts, pressedOpacity, radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { showCardActions } from './card-actions.ts';
@@ -15,6 +17,7 @@ const hints = { reader: 'Opens in reader', browser: 'Opens in browser' } as cons
 export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
   const open = useOpenItem();
   const theme = useTheme();
+  const delta = sizeDelta(usePrefs());
   const navigation = useNavigation();
   const age = relativeAge(new Date(card.sort_at), new Date());
   const target = openTarget(card);
@@ -53,12 +56,18 @@ export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
         {target ? <Icon name={target === 'reader' ? 'reader' : 'external'} filled={false} color={theme.textLow} size={14} /> : null}
       </View>
       {card.title ? (
-        <Text style={[styles.title, { color: theme.textHigh }]} numberOfLines={3}>
+        <Text
+          style={[styles.title, { color: theme.textHigh, fontSize: 20 + delta, lineHeight: 26 + delta * 1.2 }]}
+          numberOfLines={3}
+        >
           {card.title}
         </Text>
       ) : null}
       {card.summary ? (
-        <Text style={[styles.summary, { color: theme.textMedium }]} numberOfLines={2}>
+        <Text
+          style={[styles.summary, { color: theme.textMedium, fontSize: 15 + delta, lineHeight: 21 + delta * 1.3 }]}
+          numberOfLines={2}
+        >
           {card.summary}
         </Text>
       ) : null}
