@@ -1,4 +1,4 @@
-import { asSavedCards, type ItemCard, type SavedCard } from '@better-rss/core/api.ts';
+import { asCollection, asSavedCards, type Collection, type ItemCard, type SavedCard } from '@better-rss/core/api.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { track } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';
@@ -9,7 +9,6 @@ export type SaveVars =
   | { list: 'likes'; card: ItemCard; on: boolean; at: string }
   | { list: 'bookmarks'; card: ItemCard; on: boolean; at: string; collection: CollectionRef | null };
 export type SaveContext = { previous: SavedCard[] | undefined; previousCollections: Collection[] | undefined };
-export type Collection = { id: string; name: string };
 
 export const savedKey = (list: SavedList) => ['library', list] as const;
 export const collectionsKey = ['library', 'collections'] as const;
@@ -46,9 +45,9 @@ export async function setSaved(vars: SaveVars): Promise<void> {
 }
 
 export async function fetchCollections(): Promise<Collection[]> {
-  const { data, error } = await supabase.from('collections').select('id, name');
+  const { data, error } = await supabase.from('collections').select('id, name, icon, color');
   if (error) throw error;
-  return [...data].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+  return data.map(asCollection).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 }
 
 const idsOf = (rows: SavedCard[]) => new Set(rows.map((row) => row.id));

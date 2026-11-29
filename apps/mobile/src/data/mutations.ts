@@ -1,12 +1,16 @@
-import type { FollowedFeed, SavedCard, TagRow } from '@better-rss/core/api.ts';
+import { asCollection, type Collection, type FollowedFeed, type SavedCard, type TagRow } from '@better-rss/core/api.ts';
 import type { QueryClient } from '@tanstack/react-query';
 import { followsKey, setFollow, type FollowContext, type FollowVars } from './follows.ts';
-import { collectionsKey, savedKey, setSaved, type Collection, type SaveContext, type SaveVars } from './library.ts';
+import { collectionsKey, savedKey, setSaved, type SaveContext, type SaveVars } from './library.ts';
+import { removeOffline, saveOffline } from './offline.ts';
+import { registerPositionMutation } from './position.ts';
 import { setFeedTag, tagsKey, type TagContext, type TagVars } from './tags.ts';
 
 const retryDelay = (attempt: number) => Math.min(1000 * 2 ** attempt, 8000);
 
 export function registerMutations(queryClient: QueryClient): void {
+  registerPositionMutation(queryClient);
+
   queryClient.setMutationDefaults(['save'], {
     retry: 3,
     retryDelay,
@@ -23,7 +27,7 @@ export function registerMutations(queryClient: QueryClient): void {
       });
       if (collection?.isNew) {
         queryClient.setQueryData<Collection[]>(collectionsKey, (rows = []) =>
-          [...rows.filter((row) => row.id !== collection.id), { id: collection.id, name: collection.name }].sort((a, b) =>
+          [...rows.filter((row) => row.id !== collection.id), asCollection({ id: collection.id, name: collection.name, icon: 'folder', color: 'grey' })].sort((a, b) =>
             a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
           ),
         );
@@ -33,6 +37,11 @@ export function registerMutations(queryClient: QueryClient): void {
     onError: (_error: Error, { list }: SaveVars, context: SaveContext | undefined) => {
       queryClient.setQueryData(savedKey(list), context?.previous);
       if (context?.previousCollections) queryClient.setQueryData(collectionsKey, context.previousCollections);
+    },
+    onSuccess: (_data: void, vars: SaveVars) => {
+      if (vars.list !== 'bookmarks') return;
+      if (vars.on) saveOffline(vars.card.id, vars.card.image_url);
+      else removeOffline(vars.card.id);
     },
     onSettled: (_data: void, _error: Error | null, { list }: SaveVars) =>
       Promise.all([
@@ -82,6 +91,8 @@ export function registerMutations(queryClient: QueryClient): void {
           kind: feed.kind,
           health: 'ok',
           followed_at: at,
+          url: '',
+          site_url: null,
         };
         return on ? [...rest, added].sort((a, b) => a.title.localeCompare(b.title)) : rest;
       });
@@ -94,7 +105,7 @@ export function registerMutations(queryClient: QueryClient): void {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: followsKey }),
         queryClient.invalidateQueries({ queryKey: ['timeline'] }),
-        queryClient.invalidateQueries({ queryKey: ['explore'] }),
+        queryClient.invalidateQueries({ queryKey: ['explore'], refetchType: 'none' }),
         queryClient.invalidateQueries({ queryKey: ['search'] }),
         queryClient.invalidateQueries({ queryKey: tagsKey }),
       ]),

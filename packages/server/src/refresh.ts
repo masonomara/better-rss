@@ -14,6 +14,7 @@ export type RefreshReport = {
   outcome: FetchOutcome['kind'];
   inserted: number;
   movedTo: string | null;
+  bytes: number;
 };
 
 function failureOf(error: Error, ms: number, now: Date): FetchOutcome {
@@ -30,10 +31,12 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
   const started = performance.now();
   let outcome: FetchOutcome;
   let inserted = 0;
+  let bytes = 0;
 
   try {
     const res = await fetcher(feed.url, { etag: feed.etag, lastModified: feed.last_modified });
     const ms = performance.now() - started;
+    bytes = res.bytes.length;
     const movedTo = res.canonicalUrl !== feed.url ? res.canonicalUrl : null;
     const hash = res.status === 304 ? null : await sha256Hex(res.bytes);
 
@@ -72,7 +75,7 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
   const update = nextUpdate(feed, outcome, { now: now(), random: random(), followers: Number(feed.followers) });
   await store.record(feed.id, update);
   const movedTo = update.move_to ? await store.moveUrl(feed.id, update.move_to) : null;
-  return { feedId: feed.id, outcome: outcome.kind, inserted, movedTo };
+  return { feedId: feed.id, outcome: outcome.kind, inserted, movedTo, bytes };
 }
 
 export async function deferFeed(feed: DueFeed, deps: Pick<RefreshDeps, 'store' | 'now' | 'random'>): Promise<RefreshReport> {
@@ -83,5 +86,5 @@ export async function deferFeed(feed: DueFeed, deps: Pick<RefreshDeps, 'store' |
     { now: now(), random: random(), followers: Number(feed.followers) },
   );
   await store.record(feed.id, update);
-  return { feedId: feed.id, outcome: 'throttled', inserted: 0, movedTo: null };
+  return { feedId: feed.id, outcome: 'throttled', inserted: 0, movedTo: null, bytes: 0 };
 }

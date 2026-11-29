@@ -1,7 +1,7 @@
 import type { Json } from '@better-rss/core/database.types.ts';
 import type { FeedKind } from '@better-rss/core/types.ts';
 import type { ClassifyRequest, ClassifyResponse, TaggerOutput } from '@better-rss/core/topics.ts';
-import { asObject, stringsOf } from './json.ts';
+import { asObject, stringsOf } from '@better-rss/core/json.ts';
 
 export type Classify = (request: ClassifyRequest) => Promise<ClassifyResponse>;
 

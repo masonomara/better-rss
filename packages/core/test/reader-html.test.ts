@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readerHtml, type ReaderDoc, type ReaderStyle } from '../src/reader-html.ts';
+import { readerDate, readerHtml, type ReaderDoc, type ReaderStyle } from '../src/reader-html.ts';
 
 const style: ReaderStyle = {
   background: '#fff',
@@ -9,6 +9,8 @@ const style: ReaderStyle = {
   titleFont: 'Georgia, serif',
   bodyFont: 'system-ui',
   size: 17,
+  lineHeight: 1.75,
+  letterSpacingEm: 0.02,
 };
 
 const doc = (overrides: Partial<ReaderDoc> = {}): ReaderDoc => ({
@@ -18,6 +20,7 @@ const doc = (overrides: Partial<ReaderDoc> = {}): ReaderDoc => ({
   date: '1/2/2026',
   url: 'https://pub.test/a?x=1&y=2',
   html: '<p>Body</p>',
+  image: null,
   ...overrides,
 });
 
@@ -43,4 +46,35 @@ describe('readerHtml', () => {
     expect(html).not.toContain('<img src=x');
     expect(html).toContain('&lt;script&gt;');
   });
+});
+
+describe('readerHtml style and lead image', () => {
+  it('applies line height and letter spacing', () => {
+    const html = readerHtml(doc(), style);
+    expect(html).toContain('17px/1.75 system-ui');
+    expect(html).toContain('letter-spacing: 0.02em');
+  });
+
+  it('shows the lead image above the article', () => {
+    const html = readerHtml(doc({ image: { src: 'data:image/png;base64,AAAA', original: 'https://pub.test/lead.jpg' } }), style);
+    expect(html).toContain('<img class="lead" alt="" src="data:image/png;base64,AAAA">');
+  });
+
+  it('skips the lead image when the article already has it', () => {
+    const image = { src: 'https://pub.test/lead.jpg', original: 'https://pub.test/lead.jpg' };
+    const html = readerHtml(doc({ image, html: '<p><img src="https://pub.test/lead.jpg"></p>' }), style);
+    expect(html).not.toContain('class="lead"');
+  });
+});
+
+describe('readerDate', () => {
+  const format = (date: Date) => date.toISOString().slice(0, 10);
+  const seen = new Date('2026-12-01T10:00:00Z');
+
+  it('shows the publisher date', () => expect(readerDate(new Date('2026-12-01T09:00:00Z'), seen, format)).toBe('2026-12-01'));
+  it('labels a date pushed forward after we saw the item', () => {
+    expect(readerDate(new Date('2026-12-03T12:00:00Z'), seen, format)).toBe('Updated 2026-12-03');
+  });
+  it('allows an hour of clock skew', () => expect(readerDate(new Date('2026-12-01T10:30:00Z'), seen, format)).toBe('2026-12-01'));
+  it('returns null without a date', () => expect(readerDate(null, seen, format)).toBeNull());
 });

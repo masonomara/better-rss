@@ -12,7 +12,7 @@ export default function Page() {
       </p>
       <p>
         Better RSS is made by Mason O&rsquo;Mara. Its servers fetch RSS and Atom feeds on behalf of readers who
-        subscribed to them, so phones don&rsquo;t have to. Requests identify themselves as BetterRSS/0.1. We respect
+        subscribed to them, so phones don&rsquo;t have to. Requests identify themselves as BetterRSS/1.0. We respect
         robots.txt and requests to stop; to have a feed excluded or fetched less often, write to{' '}
         <a href="mailto:mason.omara@gmail.com">mason.omara@gmail.com</a>.
       </p>

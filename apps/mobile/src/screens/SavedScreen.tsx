@@ -2,8 +2,9 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FlashList } from '@shopify/flash-list';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ItemRow } from '../components/ItemRow.tsx';
+import { CardRow } from '../components/CardRow.tsx';
 import { useCollections, useSaved } from '../data/library.ts';
+import { isOnlineOnly } from '../data/offline.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -31,7 +32,15 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
       <FlashList
         data={rows}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => <ItemRow card={item} />}
+        renderItem={({ item }) => (
+          <View>
+            <CardRow card={item} />
+            {place.kind !== 'liked' && isOnlineOnly(item.id) ? (
+              <Text style={[styles.online, { color: theme.textLow, borderColor: theme.border }]}>Online only</Text>
+            ) : null}
+          </View>
+        )}
+        getItemType={(item) => item.feed_kind}
         refreshing={saved.isRefetching}
         onRefresh={() => saved.refetch()}
         ListEmptyComponent={saved.isPending ? null : <Text style={[styles.empty, { color: theme.textMedium }]}>{empty}</Text>}
@@ -42,5 +51,6 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  online: { fontSize: 12, paddingHorizontal: space.l, paddingBottom: space.s, borderBottomWidth: StyleSheet.hairlineWidth },
   empty: { padding: space.xl, fontSize: 15, textAlign: 'center' },
 });

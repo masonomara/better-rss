@@ -1,7 +1,7 @@
 CREATE OR REPLACE FUNCTION public.topic_feeds (
   p_topic_id uuid,
-  p_limit    int DEFAULT 30,
-  p_offset   int DEFAULT 0
+  p_limit    integer DEFAULT 30,
+  p_offset   integer DEFAULT 0
 )
   RETURNS TABLE (
     id          uuid,
@@ -25,6 +25,12 @@ CREATE OR REPLACE FUNCTION public.topic_feeds (
   limit least(p_limit, 50) offset greatest(p_offset, 0);
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."topic_feeds"(uuid, integer, integer) FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."topic_feeds"(uuid, integer, integer) TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."topic_feeds"(uuid, integer, integer) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."topic_feeds"(uuid, integer, integer) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."topic_feeds"(uuid, integer, integer) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."topic_feeds"(uuid, integer, integer) FROM PUBLIC, "anon";

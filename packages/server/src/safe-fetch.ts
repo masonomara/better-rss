@@ -4,7 +4,7 @@ import { isPublicAddress } from './net.ts';
 export const MAX_BYTES = 10 * 1024 * 1024;
 export const MAX_REDIRECTS = 5;
 export const TOTAL_TIMEOUT_MS = 20_000;
-export const USER_AGENT = 'BetterRSS/0.1 (+https://better-rss-seven.vercel.app)';
+export const USER_AGENT = 'BetterRSS/1.0 (+https://betterrss.app/contact)';
 
 export type FetchErrorReason = 'blocked' | 'too_large' | 'too_many_redirects' | 'timeout' | 'network' | 'http';
 

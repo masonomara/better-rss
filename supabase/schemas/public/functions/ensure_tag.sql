@@ -1,5 +1,5 @@
 CREATE OR REPLACE FUNCTION public.ensure_tag (
-  p_id uuid,
+  p_id   uuid,
   p_name text
 )
   RETURNS uuid
@@ -11,6 +11,12 @@ CREATE OR REPLACE FUNCTION public.ensure_tag (
   returning t.id;
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."ensure_tag"(uuid, text) FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."ensure_tag"(uuid, text) TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."ensure_tag"(uuid, text) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."ensure_tag"(uuid, text) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."ensure_tag"(uuid, text) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."ensure_tag"(uuid, text) FROM PUBLIC, "anon";

@@ -1,4 +1,5 @@
-import type { Database } from './database.types.ts';
+import type { Database, Json } from './database.types.ts';
+import { asObject, numberOr } from './json.ts';
 import type { FeedHealth } from './schedule.ts';
 import type { FeedKind } from './types.ts';
 
@@ -17,6 +18,7 @@ export type ItemCard = {
   feed_title: string;
   feed_image_url: string | null;
   feed_kind: FeedKind;
+  duration_s: number | null;
 };
 export type SavedCard = ItemCard & { saved_at: string; collection_id: string | null };
 
@@ -31,6 +33,7 @@ export type ReaderItem = {
   published_at: string | null;
   content_html: string | null;
   feed_title: string;
+  first_seen_at: string;
 };
 
 export const asReaderItem = (row: Fn['get_reader']['Returns'][number]): ReaderItem => row;
@@ -43,6 +46,8 @@ export type FollowedFeed = {
   kind: FeedKind;
   health: FeedHealth;
   followed_at: string;
+  url: string;
+  site_url: string | null;
 };
 
 export const asFollowedFeeds = (rows: Fn['get_follows']['Returns']): FollowedFeed[] => rows;
@@ -84,3 +89,32 @@ export type AddFeedResponse =
       reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked';
       domain: string | null;
     };
+
+export type ArticleResponse =
+  | { source: 'feed' | 'extracted'; html: string; score: number | null }
+  | { source: 'browser'; reason: 'site_rule' | 'no_content' | 'unreachable' | 'rate_limited' };
+
+export type ImportResult = { followed: number; queued: number };
+
+export const asImportResult = (value: Json): ImportResult => {
+  const object = asObject(value);
+  return { followed: numberOr(object?.followed, 0), queued: numberOr(object?.queued, 0) };
+};
+
+export type ImportStatus = { queued: number; followed: number; no_feed: number; failed: number; unresolved: string[] };
+
+export const asImportStatus = (row: Fn['get_import_status']['Returns'][number]): ImportStatus => row;
+
+export type Collection = { id: string; name: string; icon: CollectionIcon; color: CollectionColor };
+
+export const COLLECTION_ICONS = ['folder', 'book', 'star', 'flag', 'coffee', 'code', 'music', 'globe'] as const;
+export const COLLECTION_COLORS = ['grey', 'orange', 'green', 'blue', 'purple', 'pink'] as const;
+export type CollectionIcon = (typeof COLLECTION_ICONS)[number];
+export type CollectionColor = (typeof COLLECTION_COLORS)[number];
+
+export const asCollection = (row: { id: string; name: string; icon: string; color: string }): Collection => ({
+  id: row.id,
+  name: row.name,
+  icon: COLLECTION_ICONS.find((icon) => icon === row.icon) ?? 'folder',
+  color: COLLECTION_COLORS.find((color) => color === row.color) ?? 'grey',
+});

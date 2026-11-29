@@ -31,9 +31,10 @@ Topic tagging runs on Cloudflare Workers AI. Once: `pnpm --filter @better-rss/cl
     pnpm fixtures:snapshot  refresh packages/core/fixtures/feeds from the network
     pnpm catalog:seed <file.opml> [--explore]  ingest an OPML file; feeds in a `Starter` folder become the guest's first screen, and `--explore` pins every feed in Explore
     pnpm topics:tag       tag every untagged feed with a safety label and topics through the classify Worker
-    pnpm worker:status [--days n]  worker runs, fetch outcomes, overdue feeds and feed health
+    pnpm worker:status [--days n]  worker runs, fetch outcomes, bytes fetched, reader extractions, overdue feeds and feed health
+    pnpm cost:report [--days n] [--plan n --compute n --egress-gb n --neurons n --other n]  monthly cost and cost per 1,000 feeds
 
-`catalog:seed`, `topics:tag` and `worker:status` read `.env`; point them at the hosted project with `ENV_FILE=.env.hosted`.
+`catalog:seed`, `topics:tag`, `worker:status` and `cost:report` read `.env`; point them at production with `ENV_FILE=.env.production` and at staging with `ENV_FILE=.env.staging`.
 
 ## The app
 
@@ -41,7 +42,7 @@ Topic tagging runs on Cloudflare Workers AI. Once: `pnpm --filter @better-rss/cl
     pnpm --filter @better-rss/mobile start
     pnpm --filter @better-rss/mobile ios
 
-Sign in with Apple and Google need a physical iPhone. To ship a TestFlight build, run `sh scripts/testflight.sh`, or archive from Xcode the first time.
+To point a Debug build at the staging project, fill in `staging` in `apps/mobile/src/lib/config.ts` (see `docs/production.md`). Sign in with Apple and Google need a physical iPhone. To ship a TestFlight build, run `sh scripts/testflight.sh`, or archive from Xcode the first time.
 
 ## Fixtures
 

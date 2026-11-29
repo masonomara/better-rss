@@ -9,6 +9,10 @@ CREATE OR REPLACE FUNCTION public.delete_apple_refresh_token (
   delete from vault.secrets where name = 'apple_refresh:' || p_user_id;
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."delete_apple_refresh_token"(uuid) FROM PUBLIC, "anon", "authenticated";
-
 GRANT EXECUTE ON FUNCTION "public"."delete_apple_refresh_token"(uuid) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."delete_apple_refresh_token"(uuid) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."delete_apple_refresh_token"(uuid) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."delete_apple_refresh_token"(uuid) FROM PUBLIC, "anon", "authenticated";
