@@ -1,11 +1,12 @@
 import { useNavigation } from '@react-navigation/native';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { Avatar } from './Avatar.tsx';
 
-export function TopBar({ title }: { title: string }) {
+export function TopBar({ title, right }: { title: string; right?: ReactNode }) {
   const theme = useTheme();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -22,7 +23,7 @@ export function TopBar({ title }: { title: string }) {
       <Text accessibilityRole="header" style={[styles.title, { color: theme.textHigh }]}>
         {title}
       </Text>
-      <View style={styles.side} />
+      <View style={styles.side}>{right}</View>
     </View>
   );
 }

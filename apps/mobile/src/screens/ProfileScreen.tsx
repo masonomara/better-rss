@@ -8,7 +8,7 @@ import { useProfile } from '../data/profile.ts';
 import { WEB_URL } from '../lib/config.ts';
 import { openInApp } from '../lib/safari.ts';
 import { useUser } from '../lib/session.ts';
-import { accent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 function Row({ label, onPress }: { label: string; onPress: () => void }) {
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   guestLine: { fontSize: 17, fontWeight: '600' },
   buttons: { flexDirection: 'row', gap: space.m, marginTop: space.l },
   primary: { flex: 1, minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' },
-  primaryLabel: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  primaryLabel: { color: onAccent, fontSize: 16, fontWeight: '600' },
   secondary: { flex: 1, minHeight: tapTarget, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center' },
   secondaryLabel: { fontSize: 16, fontWeight: '600' },
   group: { marginTop: space.l },
@@ -129,5 +129,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   rowLabel: { fontSize: 17 },
-  danger: { color: '#B91C1C' },
+  danger: { color: danger },
 });

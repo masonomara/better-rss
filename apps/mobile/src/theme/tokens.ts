@@ -6,9 +6,14 @@ export const themes = {
 } as const;
 
 export type ThemeName = keyof typeof themes;
+export const isDarkTheme = (name: ThemeName): boolean => name === 'night';
 export type Theme = (typeof themes)[ThemeName];
 
 export const accent = '#D9480F';
+export const onAccent = '#FFFFFF';
+export const danger = '#B91C1C';
+export const placeholderInk = '#3F3F46';
+export const badgeBackground = 'rgba(0,0,0,0.75)';
 
 export const radii = { card: 18, sheet: 20 } as const;
 
@@ -20,9 +25,17 @@ export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 
 export const type = { letterSpacingSerif: -0.2, baseSize: 17, step: 1 } as const;
 
-export const fonts = { title: undefined, body: undefined } as const;
+export const collectionColors = {
+  grey: { light: '#E4E4E7', dark: '#2A2A2E', icon: '#52525B' },
+  orange: { light: '#FDE3D4', dark: '#4A2412', icon: '#D9480F' },
+  green: { light: '#D8F0DD', dark: '#173A20', icon: '#2F8F46' },
+  blue: { light: '#D6E6FA', dark: '#16304F', icon: '#2B6CB0' },
+  purple: { light: '#E6DCF7', dark: '#2E2147', icon: '#7C4DBA' },
+  pink: { light: '#F8DAE6', dark: '#4A1C32', icon: '#C2477A' },
+} as const;
 
-export const themeFor = (dark: boolean): Theme => (dark ? themes.night : themes.white);
+
+export const fonts = { title: undefined, body: undefined } as const;
 
 const placeholderColors = ['#E8D9C5', '#D5E3D3', '#D3DEE8', '#E5D3E0', '#E8D3D3', '#DDD9E8'] as const;
 

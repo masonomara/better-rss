@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { identify, resetAnalytics, track } from './analytics.ts';
+import { pullPrefs } from './prefs.ts';
 import { supabase } from './supabase.ts';
 
 const storage = createMMKV({ id: 'session' });
@@ -107,6 +108,7 @@ export function startSession(queryClient: QueryClient): () => void {
       storage.set('user_id', userId);
       queryClient.resetQueries();
       identify(userId);
+      pullPrefs();
       if (isNewGuest) track('guest_start', {});
     }, 0);
   });
