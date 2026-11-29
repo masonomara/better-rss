@@ -1,3 +1,4 @@
+import type { CollectionColor, CollectionIcon } from '@better-rss/core/api.ts';
 import { useQueryClient } from '@tanstack/react-query';
 import { newId } from '../lib/ids.ts';
 import { supabase } from '../lib/supabase.ts';
@@ -16,8 +17,11 @@ export function useCollectionActions() {
       if (error) throw error;
       await refresh();
     },
-    async rename(id: string, name: string): Promise<void> {
-      const { error } = await supabase.from('collections').update({ name: name.trim() }).eq('id', id);
+    async update(id: string, patch: { name: string; icon: CollectionIcon; color: CollectionColor }): Promise<void> {
+      const { error } = await supabase
+        .from('collections')
+        .update({ name: patch.name.trim(), icon: patch.icon, color: patch.color })
+        .eq('id', id);
       if (error) throw error;
       await refresh();
     },

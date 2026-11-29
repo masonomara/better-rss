@@ -1,14 +1,16 @@
 import { useNavigation } from '@react-navigation/native';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { needsAttention } from '@better-rss/core/health-line.ts';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { deleteAccount, logOut } from '../auth/account.ts';
 import { Avatar } from '../components/Avatar.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
 import { useFollows } from '../data/follows.ts';
 import { useProfile } from '../data/profile.ts';
+import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { WEB_URL } from '../lib/config.ts';
 import { openInApp } from '../lib/safari.ts';
 import { useUser } from '../lib/session.ts';
-import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 function Row({ label, onPress }: { label: string; onPress: () => void }) {
@@ -33,6 +35,7 @@ export function ProfileScreen() {
   const user = useUser();
   const profile = useProfile().data;
   const follows = useFollows().data ?? [];
+  const prefs = usePrefs();
   const account = user !== null && user.is_anonymous !== true;
 
   return (
@@ -45,21 +48,14 @@ export function ProfileScreen() {
         </View>
       ) : (
         <View style={[styles.guest, { backgroundColor: theme.surfaceOne }]}>
-          <Text style={[styles.guestLine, { color: theme.textHigh }]}>Sign up to keep your feeds</Text>
+          <Text style={[styles.guestLine, { color: theme.textHigh }]}>Keep your feeds</Text>
           <View style={styles.buttons}>
             <Pressable
               accessibilityRole="button"
-              onPress={() => navigation.navigate('Auth', { screen: 'SignUp' })}
+              onPress={() => navigation.navigate('Auth', { screen: 'Continue' })}
               style={({ pressed }) => [styles.primary, pressed ? { opacity: pressedOpacity } : null]}
             >
-              <Text style={styles.primaryLabel}>Sign up</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => navigation.navigate('Auth', { screen: 'LogIn' })}
-              style={({ pressed }) => [styles.secondary, { backgroundColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
-            >
-              <Text style={[styles.secondaryLabel, { color: theme.textHigh }]}>Log in</Text>
+              <Text style={styles.primaryLabel}>Continue</Text>
             </Pressable>
           </View>
         </View>
@@ -77,6 +73,7 @@ export function ProfileScreen() {
               style={({ pressed }) => [styles.row, styles.feedRow, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
             >
               <FeedImage feed={feed} size={32} />
+              {needsAttention(feed.health) ? <View accessibilityLabel="Not updating" style={styles.dot} /> : null}
               <Text style={[styles.rowLabel, styles.grow, { color: theme.textHigh }]} numberOfLines={1}>
                 {feed.title}
               </Text>
@@ -84,6 +81,17 @@ export function ProfileScreen() {
           ))
         )}
         {follows.length > 0 ? <Row label={`View all (${follows.length})`} onPress={() => navigation.navigate('Follows')} /> : null}
+      </View>
+      <View style={styles.group}>
+        <View style={[styles.row, { borderColor: theme.border }]}>
+          <Text style={[styles.rowLabel, { color: theme.textHigh }]}>Tag chips</Text>
+          <Switch
+            accessibilityLabel="Tag chips above the timeline"
+            value={prefs.tag_chips}
+            onValueChange={(value) => setPrefs({ tag_chips: value })}
+            trackColor={{ true: accent }}
+          />
+        </View>
       </View>
       <View style={styles.group}>
         <Row label="What is RSS?" onPress={() => openInApp(`${WEB_URL}/rss`)} />
@@ -121,8 +129,7 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', gap: space.m, marginTop: space.l },
   primary: { flex: 1, minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' },
   primaryLabel: { color: onAccent, fontSize: 16, fontWeight: '600' },
-  secondary: { flex: 1, minHeight: tapTarget, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center' },
-  secondaryLabel: { fontSize: 16, fontWeight: '600' },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: warning },
   group: { marginTop: space.l },
   heading: { fontSize: 13, fontWeight: '600', paddingHorizontal: space.l, paddingBottom: space.s },
   feedRow: { gap: space.m, justifyContent: 'flex-start' },

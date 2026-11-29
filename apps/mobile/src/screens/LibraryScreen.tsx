@@ -1,14 +1,29 @@
 import { useNavigation } from '@react-navigation/native';
 import { ActionSheetIOS, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../components/Icon.tsx';
+import type { CollectionColor } from '@better-rss/core/api.ts';
 import { TopBar } from '../components/TopBar.tsx';
 import { useCollectionActions } from '../data/collections.ts';
 import { useCollections } from '../data/library.ts';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
-import { useTheme } from '../theme/useTheme.ts';
+import { collectionColors, isDarkTheme, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { useTheme, useThemeName } from '../theme/useTheme.ts';
 
-function Row({ icon, label, onPress, onLongPress }: { icon: IconName; label: string; onPress: () => void; onLongPress?: () => void }) {
+function Row({
+  icon,
+  color,
+  label,
+  onPress,
+  onLongPress,
+}: {
+  icon: IconName;
+  color?: CollectionColor;
+  label: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+}) {
   const theme = useTheme();
+  const dark = isDarkTheme(useThemeName());
+  const palette = color ? collectionColors[color] : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -16,8 +31,8 @@ function Row({ icon, label, onPress, onLongPress }: { icon: IconName; label: str
       onLongPress={onLongPress}
       style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
     >
-      <View style={[styles.tile, { backgroundColor: theme.surfaceOne }]}>
-        <Icon name={icon} filled={false} color={theme.textHigh} size={18} />
+      <View style={[styles.tile, { backgroundColor: palette ? (dark ? palette.dark : palette.light) : theme.surfaceOne }]}>
+        <Icon name={icon} filled={false} color={palette ? palette.icon : theme.textHigh} size={18} />
       </View>
       <Text style={[styles.label, styles.grow, { color: theme.textHigh }]}>{label}</Text>
       <Text style={{ color: theme.textLow }}>›</Text>
@@ -31,16 +46,11 @@ export function LibraryScreen() {
   const collections = useCollections().data ?? [];
   const actions = useCollectionActions();
 
-  const rename = (id: string, name: string) =>
-    Alert.prompt('Rename collection', undefined, (text) => {
-      if (text.trim()) actions.rename(id, text);
-    }, 'plain-text', name);
-
   const manage = (id: string, name: string) =>
     ActionSheetIOS.showActionSheetWithOptions(
-      { options: ['Rename', 'Delete', 'Cancel'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
+      { options: ['Edit', 'Delete', 'Cancel'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
       (index) => {
-        if (index === 0) rename(id, name);
+        if (index === 0) navigation.navigate('CollectionEdit', { id });
         if (index === 1) {
           Alert.alert(`Delete "${name}"?`, 'Its articles move to Bookmarks.', [
             { text: 'Cancel', style: 'cancel' },
@@ -59,7 +69,8 @@ export function LibraryScreen() {
         {collections.map((collection) => (
           <Row
             key={collection.id}
-            icon="folder"
+            icon={collection.icon}
+            color={collection.color}
             label={collection.name}
             onPress={() => navigation.navigate('Saved', { place: { kind: 'collection', id: collection.id } })}
             onLongPress={() => manage(collection.id, collection.name)}

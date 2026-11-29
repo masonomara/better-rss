@@ -58,3 +58,7 @@ export function identify(userId: string): void {
 export function resetAnalytics(): void {
   posthog.reset();
 }
+
+export function flushAnalytics(): Promise<void> {
+  return Promise.race([posthog.flush(), new Promise<void>((resolve) => setTimeout(resolve, 1000))]);
+}

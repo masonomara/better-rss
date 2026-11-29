@@ -41,3 +41,13 @@
 ## Exit
 
 Two weeks of your own reading, friends a week or more, worker week green (earliest 2026-11-30 21:34 UTC). Then ask me to run the checklist and tag `phase-1`.
+
+## Source maps (crash stacks)
+
+`scripts/testflight.sh` writes the release bundle's source map to `.build-logs/main.jsbundle.map` and prints its path. JS errors reach PostHog as `$exception` events with the minified stack, so upload the map for each build you ship:
+
+1. Install the PostHog CLI once: `npm install -g @posthog/cli`, then `posthog-cli login`.
+2. After a build: `posthog-cli sourcemap upload --directory .build-logs --release-name <build number>`.
+3. Keep the build number from the script's last line; it is the `$app_build` on every event from that build.
+
+Native crashes need nothing extra: App Store Connect → TestFlight → Crashes, and Xcode → Window → Organizer → Crashes.
