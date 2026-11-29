@@ -1,7 +1,6 @@
 import { readerDate, readerHtml, type ReaderStyle } from '@better-rss/core/reader-html.ts';
 import { FONTS, LETTER_SPACING_EM, LINE_HEIGHT } from '@better-rss/core/prefs.ts';
-import { READER_MIN_WORDS } from '@better-rss/core/reader-source.ts';
-import { wordCount } from '@better-rss/core/text.ts';
+import { hasEnoughText } from '@better-rss/core/reader-source.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
@@ -27,7 +26,7 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
   const handedOff = useRef(false);
 
   const feedHtml = item?.content_html ?? '';
-  const feedReady = item !== null && item !== undefined && wordCount(feedHtml) >= READER_MIN_WORDS;
+  const feedReady = hasEnoughText(feedHtml);
   const result = article.data;
 
   useLayoutEffect(() => {

@@ -34,10 +34,11 @@ function Timeline({ tagId }: { tagId: string | null }) {
   const key: TimelineKey = tagId ? `tag:${tagId}` : 'feed';
   const items = useMemo(() => timeline.data?.pages.flat() ?? [], [timeline.data]);
   const leftOff = useLeftOff(key, items);
-  const suggestions = useInlineSuggestions(tagId === null && follows.isSuccess && follows.data.length < 3);
+  const wantsSuggestions = tagId === null && follows.isSuccess && follows.data.length < 3;
+  const suggestions = useInlineSuggestions(wantsSuggestions);
   const rows = useMemo(
-    () => buildRows(items, leftOff.marker, leftOff.readAt, tagId === null ? suggestions.data : undefined),
-    [items, leftOff.marker, leftOff.readAt, suggestions.data, tagId],
+    () => buildRows(items, leftOff.marker, leftOff.readAt, wantsSuggestions ? suggestions.data : undefined),
+    [items, leftOff.marker, leftOff.readAt, suggestions.data, wantsSuggestions],
   );
 
   useEffect(() => {

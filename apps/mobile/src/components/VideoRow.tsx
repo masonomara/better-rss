@@ -40,7 +40,7 @@ export function VideoRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
 
 const styles = StyleSheet.create({
   row: { paddingHorizontal: space.l, paddingTop: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  frame: { aspectRatio: 16 / 9, borderRadius: radii.card, overflow: 'hidden', marginTop: space.m },
+  frame: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.card, overflow: 'hidden', marginTop: space.m },
   thumb: { width: '100%', height: '100%' },
   badge: { position: 'absolute', right: space.s, bottom: space.s, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: badgeBackground },
   badgeLabel: { color: onAccent, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },

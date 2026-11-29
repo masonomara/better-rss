@@ -13,7 +13,7 @@ export type PositionVars = { key: TimelineKey; position: Position; at: string };
 
 export const positionsKey = ['library', 'positions'] as const;
 
-type Positions = Map<string, SavedPosition>;
+type Positions = Record<string, SavedPosition>;
 
 export function usePositions() {
   return useQuery({
@@ -21,7 +21,9 @@ export function usePositions() {
     queryFn: async (): Promise<Positions> => {
       const { data, error } = await supabase.from('reading_state').select('timeline, top_sort_at, top_item_id, updated_at');
       if (error) throw error;
-      return new Map(data.map((row) => [row.timeline, { sort_at: row.top_sort_at, id: row.top_item_id, read_at: row.updated_at }]));
+      return Object.fromEntries(
+        data.map((row) => [row.timeline, { sort_at: row.top_sort_at, id: row.top_item_id, read_at: row.updated_at }]),
+      );
     },
   });
 }
@@ -41,11 +43,9 @@ export function registerPositionMutation(queryClient: QueryClient): void {
     retryDelay: (attempt: number) => Math.min(1000 * 2 ** attempt, 8000),
     mutationFn: (vars: PositionVars) => savePosition(vars),
     onMutate: ({ key, position, at }: PositionVars) => {
-      queryClient.setQueryData<Positions>(positionsKey, (known) => {
-        const next = new Map(known);
-        if (isAhead(position, next.get(key))) next.set(key, { ...position, read_at: at });
-        return next;
-      });
+      queryClient.setQueryData<Positions>(positionsKey, (known = {}) =>
+        isAhead(position, known[key]) ? { ...known, [key]: { ...position, read_at: at } } : known,
+      );
     },
   });
 }
@@ -68,7 +68,7 @@ export function useLeftOff(key: TimelineKey, items: readonly Position[]) {
   const newest = useRef<Position | null>(null);
 
   useEffect(() => {
-    if (snapshot === undefined && positions.isSuccess) setSnapshot(positions.data.get(key) ?? null);
+    if (snapshot === undefined && positions.isSuccess) setSnapshot(positions.data[key] ?? null);
   }, [snapshot, positions.isSuccess, positions.data, key]);
 
   const marker = useMemo(() => markerIndex(items, snapshot ?? null), [items, snapshot]);
@@ -76,18 +76,21 @@ export function useLeftOff(key: TimelineKey, items: readonly Position[]) {
   const flush = useCallback(() => {
     const seen = newest.current;
     if (!seen) return;
-    const known = queryClient.getQueryData<Positions>(positionsKey)?.get(key);
+    const known = queryClient.getQueryData<Positions>(positionsKey)?.[key];
     if (isAhead(seen, known)) mutation.mutate({ key, position: { sort_at: seen.sort_at, id: seen.id }, at: new Date().toISOString() });
   }, [queryClient, key, mutation]);
 
-  useFocusEffect(useCallback(() => flush, [flush]));
+  const latestFlush = useRef(flush);
+  latestFlush.current = flush;
+
+  useFocusEffect(useCallback(() => () => latestFlush.current(), []));
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') flush();
+      if (state !== 'active') latestFlush.current();
     });
     return () => subscription.remove();
-  }, [flush]);
+  }, []);
 
   const onViewableItemsChanged = useCallback(({ viewableItems }: Viewable) => {
     const top = newestOf(viewableItems.flatMap((token) => (token.item.type === 'item' ? [token.item.card] : [])));
