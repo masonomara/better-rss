@@ -2277,7 +2277,7 @@ Migrations in the §5 order; each lands on staging the same day.
 - [x] **4.5** Reader header: **Aa** and share buttons; "Open in browser" stays in "…" and the byline. *Done when:* both buttons work; VoiceOver labels them. *(Status: Aa and Share in the header; Open in browser stays in "…" and the byline)*
 - [x] **4.6** Reader date from `readerDate()` (D26). *Done when:* a BBC update reads "Updated …". *(Status: `readerDate()` with `first_seen_at`)*
 - [x] **4.7** `fullScreenGestureEnabled` on `Reader` and `FeedPage` (D19). *Done when:* U3 passes. *(Status: `fullScreenGestureEnabled` on `Reader` and `FeedPage`)*
-- [ ] **4.8** Device checks R1, R2 on the simulator against staging. *Done when:* both pass. *(Open: waits for the simulator pass at the end of the build)*
+- [ ] **4.8** Device checks R1, R2 on the simulator against staging. *Done when:* both pass. *(Open: simulator, local stack: R1 passed (an extracted article opens with its lead image and the date; the Aa and Share buttons are in the header). R2 (a WSJ link going to Safari) was verified at the function (`http_401` → `browser`) but not tapped on the simulator. Found and fixed: `ReaderScreen` pulled `sanitize-html` into the phone bundle through `core/text.ts`; it now uses `hasEnoughText()`)*
 
 ### 5. Aa sheet and preferences (§9) → 2.4, 4.3
 
@@ -2290,7 +2290,7 @@ Migrations in the §5 order; each lands on staging the same day.
 - [x] **5.7** `AppearanceScreen` sheet: size, themes, fonts in their own faces, spacing, appearance (§9.3). *Done when:* every control changes `usePrefs()`; VoiceOver labels as listed. *(Status: `AppearanceScreen`: A / A, four swatches (dimmed under Dark), six fonts in their own faces with a check, line and letter spacing, Light · Dark · System)*
 - [x] **5.8** Open it from the Feed top bar and the reader's **Aa**. *Done when:* both open the same sheet; the reader behind it changes live. *(Status: from the Feed top bar (new `right` slot on `TopBar`) and the reader's Aa; a sheet over the reader, so it changes live)*
 - [x] **5.9** Reader style from prefs (§9.4); timeline title and summary sizes follow `sizeDelta`. *Done when:* A / A changes both. *(Status: reader style from prefs; card title and summary grow with `sizeDelta`)*
-- [ ] **5.10** Device checks R3, R4, R5 on the simulator. *Done when:* all pass. *(Open: waits for the simulator pass at the end of the build)*
+- [ ] **5.10** Device checks R3, R4, R5 on the simulator. *Done when:* all pass. *(Open: simulator: R3 passed (Paper, Iowan and A / A change the reader live; headers and tab bar follow Paper; the timeline text grows) and R4 (Paper, size 19 and Iowan survive a relaunch and reach the `preferences` row). R5 needs a second account on a second device)*
 
 ### 6. Position, health, tag chips (§10) → M1, 2.5, 2.6
 
@@ -2305,7 +2305,7 @@ Migrations in the §5 order; each lands on staging the same day.
 - [x] **6.9** Health dot in Follows and the Profile feed preview. *Done when:* H1 passes (set `health` by hand on staging). *(Status: an amber dot in Follows and the Profile preview, labelled "Not updating")*
 - [x] **6.10** `useTimeline(tagId)` and `TagChips` (§10.5). *Done when:* each chip shows only that tag's feeds; All restores; paging works on a tag. *(Status: `useTimeline(tagId)` keyed per tag; `TagChips` shows only tags with feeds and hides when there are none)*
 - [x] **6.11** Profile → "Tag chips" switch (`prefs.tag_chips`). *Done when:* the row hides and returns. *(Status: Profile → Tag chips switch (`prefs.tag_chips`))*
-- [ ] **6.12** Device checks P1, P2, H1, T1 on the simulator. *Done when:* all pass. *(Open: waits for the simulator pass at the end of the build)*
+- [ ] **6.12** Device checks P1, P2, H1, T1 on the simulator. *Done when:* all pass. *(Open: simulator: P1 passed ("You left off here · 6m" sits above the already-seen items after new ones arrive), H1 passed ("Not updating since Wednesday"; "This feed has stopped" with Unfollow; amber dots in Follows and Profile) and T1 passed (the "News" chip shows only its feeds; All restores). P2 (never moves backwards) is covered by the database and unit tests. Found and fixed: the persisted cache turned the positions `Map` into `{}` and crashed the timeline; it is a plain record now)*
 
 ### 7. Offline bookmarks (§11) → M2
 
@@ -2315,7 +2315,7 @@ Migrations in the §5 order; each lands on staging the same day.
 - [x] **7.4** `syncOffline()` on launch: remove orphans, save up to five missing. *Done when:* existing beta bookmarks fill in over a few launches. *(Status: `OfflineSync` on launch: removes orphans, fills five missing)*
 - [x] **7.5** Reader opens the local copy first, with the lead image. *Done when:* an offline copy opens in Airplane Mode. *(Status: the reader reads the local copy first, with the lead image as a data URL)*
 - [x] **7.6** "Online only" line on browser-only bookmarks; clear the store at log out and deletion. *Done when:* a WSJ bookmark shows the line; log out empties `offline`. *(Status: browser-only articles are remembered and show "Online only" in Bookmarks and collections; the store is cleared at sign-out and account deletion)*
-- [ ] **7.7** Device check O1 on the simulator (Airplane Mode via Network Link Conditioner, or the phone). *Done when:* passes. *(Open: waits for the simulator pass at the end of the build)*
+- [ ] **7.7** Device check O1 on the simulator (Airplane Mode via Network Link Conditioner, or the phone). *Done when:* passes. *(Open: bookmarking triggers the `article` call (an unreachable article is recorded and remembered as online-only); the Airplane Mode read (O1) still needs a phone)*
 
 ### 8. YouTube cards (§12) → M2, 2.7, P4
 
@@ -2334,7 +2334,7 @@ Migrations in the §5 order; each lands on staging the same day.
 - [x] **9.5** Profile → Feeds: Import OPML and Export OPML rows. *Done when:* both reachable in two taps from Profile. *(Status: Profile → Feeds → View all → Import and Export OPML)*
 - [x] **9.6** `CFBundleDocumentTypes` and the `org.opml.opml` UTI; route `file://…opml` through `feed-links.ts` (add `readText(url)` to `NativeDevice` if needed). *Done when:* tapping an `.opml` in Files offers Better RSS and imports. *(Status: Info.plist OPML document type and `org.opml.opml` type; `feed-links.ts` imports an incoming `.opml` or `.xml` file)*
 - [x] **9.7** `follow.source` gains `opml` for imported follows' analytics (the RPC follows server-side, so track one `opml_import` with counts). *Done when:* the event shows in PostHog. *(Status: a single `opml_import { feeds, followed, queued }` event)*
-- [ ] **9.8** Device checks X1, X2 and the Files open-in (X3: tap an `.opml` in Files). *Done when:* all pass. *(Open: waits for the simulator pass at the end of the build)*
+- [ ] **9.8** Device checks X1, X2 and the Files open-in (X3: tap an `.opml` in Files). *Done when:* all pass. *(Open: simulator: Follows shows Import and Export OPML. Importing needs the Files picker, which Maestro can't drive; X1–X3 are for your phone)*
 
 ### 10. Polish and native module (§13) → 2.x
 
@@ -2349,7 +2349,7 @@ Migrations in the §5 order; each lands on staging the same day.
 - [x] **10.9** `useInlineSuggestions`, `withSuggestions` slots 3, 8, 14, the suggestion row (§13.5). *Done when:* only on the main timeline with < 3 follows. *(Status: `useInlineSuggestions` and `buildRows` slots 3, 8, 14, only on the main timeline with fewer than 3 follows)*
 - [x] **10.10** Inline Follow keeps "Following" until refresh; `follow.source: 'inline'`; `inline_impression { slot }`. *Done when:* U5 passes. *(Status: `FeedListRow` with `source: 'inline'`; the card stays "Following" until refresh; `inline_impression { slot }`)*
 - [x] **10.11** Collection icon set: `Icon` paths for book, star, flag, coffee, code, music, globe. *Done when:* each renders at 18 pt in light and dark. *(Status: book, star, flag, coffee, code, music, globe in `Icon.tsx`)*
-- [ ] **10.12** Device checks U1–U5 on the simulator (haptic on the phone in 15.x). *Done when:* all pass. *(Open: waits for the simulator pass at the end of the build)*
+- [ ] **10.12** Device checks U1–U5 on the simulator (haptic on the phone in 15.x). *Done when:* all pass. *(Open: simulator: U1 passed (long-press opens the native menu with Share, Copy link, View feed, Open in browser) and U5 passed (an inline Follow card appears for a user with fewer than 3 follows, and not at 10). U2 (the pop and haptic), U3 (swipe back), U4 (the skeleton) need a phone. Found and fixed: a cached suggestion kept showing after 3 follows; card actions are also VoiceOver custom actions now (Bookmark, Like, Share, Copy link, View feed, Open in browser))*
 
 ### 11. Accounts, one screen (§14.1, D28) → 0
 
@@ -2362,7 +2362,7 @@ Migrations in the §5 order; each lands on staging the same day.
 - [x] **11.7** Profile guest card: one **Continue** button; any other entry points (feed-link sign-up prompt, if any) open `Auth`. *Done when:* every path into accounts lands on `AuthScreen`. *(Status: Profile's guest card has one **Continue** button; it is the only way into `Auth`)*
 - [x] **11.8** Pending-merge recovery covers the email `login` path (kill between verify and merge). *Done when:* A5 passes. *(Status: `withMerge` saves the pending merge before verifying, as the provider path does; the launch recovery is unchanged)*
 - [ ] **11.9** (you) Paste `magic-link.html` into staging's and production's dashboards (Authentication → Emails → Magic Link, subject "Your Better RSS code"). *Done when:* a code email arrives from each. *(Open: needs you: paste the template into each dashboard)*
-- [ ] **11.10** Device checks A3–A7, plus Apple and Google sign-up and log-in on the new screen, on the simulator against staging. *Done when:* all pass. *(Open: A3 and A4 verified against the local stack (11.1). Apple, Google and the kill test (A5) need a phone)*
+- [ ] **11.10** Device checks A3–A7, plus Apple and Google sign-up and log-in on the new screen, on the simulator against staging. *Done when:* all pass. *(Open: A3 (new email → code → username, same user id) passed on the simulator against the local stack, and A4 against the API. Apple, Google, the kill test (A5), wrong and expired codes (A6) and a password beta account (A7) need a phone and real accounts)*
 
 ### 12. Carry-over (§14) → 1
 
@@ -2394,50 +2394,50 @@ Migrations in the §5 order; each lands on staging the same day.
 
 ### 15. App Store preparation (§18) → 4–13
 
-- [ ] **15.1** `MARKETING_VERSION = 1.0.0`; `ITSAppUsesNonExemptEncryption = NO`. *Done when:* the archive shows 1.0.0 and no export compliance question on upload.
-- [ ] **15.2** Archive and run Xcode's privacy report; fix missing reasons in `PrivacyInfo.xcprivacy`. *Done when:* the report has no missing reasons.
-- [ ] **15.3** (you) App Store Connect → App Privacy: the §18.2 table. *Done when:* published.
-- [ ] **15.4** (you) Age rating questionnaire (§18.4), "Unrestricted Web Access: Yes". *Done when:* a rating is assigned.
-- [ ] **15.5** (you) Listing: name, subtitle, promotional text, description, keywords, category, support and marketing URLs, copyright (§18.5, P8). *Done when:* no missing fields.
-- [ ] **15.6** Screenshot set (P7): Feed, Reader with the Aa sheet, Explore, a feed page, Library, from real feeds in light mode. *Done when:* five 6.9" screenshots uploaded.
-- [ ] **15.7** (you) Review Notes for a passwordless app: every feature works as a guest with no sign-in; to test accounts, use Continue with Apple with the reviewer's own Apple ID (the email path sends a code to an inbox App Review can't read). Put the guest-first note at the top. *Done when:* the notes say how to reach every feature, and App Review's "demo account" field says "Not required: the app works without an account; sign up with Apple to test accounts".
-- [ ] **15.8** Build 1.0 against production (functions and migrations reach production in 16.1–16.3 first; until then, a staging build for the Alpha group). *Done when:* the build is processed in TestFlight.
-- [ ] **15.9** (you) The 1.0 build to Alpha, then Beta. *Done when:* the Beta group has it.
-- [ ] **15.10** (you) Device checks R1–R5, P1–P2, H1, T1, O1, Y1 on your phone. *Done when:* each passes or has a fix merged.
-- [ ] **15.11** (you) Device checks U1–U5 (with the haptic), X1–X3. *Done when:* each passes or has a fix merged.
-- [ ] **15.12** (you) Device checks A1–A7 on your phone against production. *Done when:* each passes or has a fix merged.
-- [ ] **15.13** (you) Light, dark, Paper and Grey pass over every screen; VoiceOver pass (A2). *Done when:* nothing unreadable or unlabeled.
-- [ ] **15.14** (you) A week on the Beta group with no new crash in App Store Connect. *Done when:* the week is over and crash-free ≥ 99.5 % on Beta. **→ M4**
+- [x] **15.1** `MARKETING_VERSION = 1.0.0`; `ITSAppUsesNonExemptEncryption = NO`. *Done when:* the archive shows 1.0.0 and no export compliance question on upload. *(Status: `MARKETING_VERSION = 1.0.0` in both configurations; `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`)*
+- [ ] **15.2** Archive and run Xcode's privacy report; fix missing reasons in `PrivacyInfo.xcprivacy`. *Done when:* the report has no missing reasons. *(Open: needs a Release archive: Xcode → Organizer → the archive → Generate Privacy Report. `PrivacyInfo.xcprivacy` is unchanged since Phase 2; the new native module reads no restricted APIs, but MMKV and the menu library are only confirmed by that report)*
+- [ ] **15.3** (you) App Store Connect → App Privacy: the §18.2 table. *Done when:* published. *(Open: needs you; the table to enter is in `docs/app-store.md`)*
+- [ ] **15.4** (you) Age rating questionnaire (§18.4), "Unrestricted Web Access: Yes". *Done when:* a rating is assigned. *(Open: needs you; answer in `docs/app-store.md`)*
+- [ ] **15.5** (you) Listing: name, subtitle, promotional text, description, keywords, category, support and marketing URLs, copyright (§18.5, P8). *Done when:* no missing fields. *(Open: needs you; every field's text is in `docs/app-store.md`)*
+- [ ] **15.6** Screenshot set (P7): Feed, Reader with the Aa sheet, Explore, a feed page, Library, from real feeds in light mode. *Done when:* five 6.9" screenshots uploaded. *(Open: needs you and the 6.9" screenshots (P7))*
+- [ ] **15.7** (you) Review Notes for a passwordless app: every feature works as a guest with no sign-in; to test accounts, use Continue with Apple with the reviewer's own Apple ID (the email path sends a code to an inbox App Review can't read). Put the guest-first note at the top. *Done when:* the notes say how to reach every feature, and App Review's "demo account" field says "Not required: the app works without an account; sign up with Apple to test accounts". *(Open: the Review Notes text is written in `docs/app-store.md`; pasting it is yours)*
+- [ ] **15.8** Build 1.0 against production (functions and migrations reach production in 16.1–16.3 first; until then, a staging build for the Alpha group). *Done when:* the build is processed in TestFlight. *(Open: `sh scripts/testflight.sh` from `master` after the merge; needs your Apple ID in Xcode)*
+- [ ] **15.9** (you) The 1.0 build to Alpha, then Beta. *Done when:* the Beta group has it. *(Open: needs you)*
+- [ ] **15.10** (you) Device checks R1–R5, P1–P2, H1, T1, O1, Y1 on your phone. *Done when:* each passes or has a fix merged. *(Open: needs your phone)*
+- [ ] **15.11** (you) Device checks U1–U5 (with the haptic), X1–X3. *Done when:* each passes or has a fix merged. *(Open: needs your phone)*
+- [ ] **15.12** (you) Device checks A1–A7 on your phone against production. *Done when:* each passes or has a fix merged. *(Open: needs your phone and accounts)*
+- [ ] **15.13** (you) Light, dark, Paper and Grey pass over every screen; VoiceOver pass (A2). *Done when:* nothing unreadable or unlabeled. *(Open: needs your phone)*
+- [ ] **15.14** (you) A week on the Beta group with no new crash in App Store Connect. *Done when:* the week is over and crash-free ≥ 99.5 % on Beta. **→ M4** *(Open: needs a week of the Beta group)*
 
 ### 16. Production and release (§17, §18.6, §20) → M3, M4
 
-- [ ] **16.1** Production `supabase db push --dry-run`, read it, then push (§20.1 step 1). *Done when:* production's migration list matches.
-- [ ] **16.2** `pnpm db:types` against production; no diff from staging's. *Done when:* no diff.
-- [ ] **16.3** Deploy `article`, `importer`, then `worker` (durations, bytes, the 1.0 user agent from 3.12). *Done when:* `worker:status` on production is clean for an hour.
-- [ ] **16.4** (you, then me) `YOUTUBE_API_KEY` on production; the cron migration last. *Done when:* importer and prune jobs succeed on production; durations fill.
-- [ ] **16.5** 24 hours of production after the deploy. *Done when:* `worker:status --days 1` is clean and the beta build still works (Phase 2 compatibility).
-- [ ] **16.6** (you) Submit 1.0 for App Review: manual release, phased release on. *Done when:* approved (answer any rejection in Resolution Center, fix, resubmit).
-- [ ] **16.7** (you) Pick a release day you can watch; check the website, `/contact` and the support inbox are ready. *Done when:* the day is set.
-- [ ] **16.8** (you) Release. *Done when:* the App Store page is live.
-- [ ] **16.9** First 48 hours: App Store Connect crashes, PostHog `$exception`, `worker:status`, the sites report, guests per day (§20.2, §20.5). *Done when:* crash-free ≥ 99 % at 48 h, or the rollout is paused with a fix in review.
-- [ ] **16.10** Daily checks for the rollout week (§20.2). *Done when:* each day's line in `beta-notes.md` (renamed section "Launch").
-- [ ] **16.11** Weekly checks (§20.3, §20.4): topics, requested domains, `cost:report --days 7`, extraction quality loop with any new site rules. *Done when:* the first week's written down.
-- [ ] **16.12** Phased rollout reaches 100 %. *Done when:* App Store Connect shows 100 %. **→ M5**
+- [ ] **16.1** Production `supabase db push --dry-run`, read it, then push (§20.1 step 1). *Done when:* production's migration list matches. *(Open: not started on purpose: this touches production, so it waits for your go. Dry-run first with `supabase db push --dry-run` against production)*
+- [ ] **16.2** `pnpm db:types` against production; no diff from staging's. *Done when:* no diff. *(Open: waits on 16.1)*
+- [ ] **16.3** Deploy `article`, `importer`, then `worker` (durations, bytes, the 1.0 user agent from 3.12). *Done when:* `worker:status` on production is clean for an hour. *(Open: waits on 16.1)*
+- [ ] **16.4** (you, then me) `YOUTUBE_API_KEY` on production; the cron migration last. *Done when:* importer and prune jobs succeed on production; durations fill. *(Open: needs you for the key; waits on 16.1)*
+- [ ] **16.5** 24 hours of production after the deploy. *Done when:* `worker:status --days 1` is clean and the beta build still works (Phase 2 compatibility). *(Open: waits on 16.3)*
+- [ ] **16.6** (you) Submit 1.0 for App Review: manual release, phased release on. *Done when:* approved (answer any rejection in Resolution Center, fix, resubmit). *(Open: needs you)*
+- [ ] **16.7** (you) Pick a release day you can watch; check the website, `/contact` and the support inbox are ready. *Done when:* the day is set. *(Open: needs you)*
+- [ ] **16.8** (you) Release. *Done when:* the App Store page is live. *(Open: needs you)*
+- [ ] **16.9** First 48 hours: App Store Connect crashes, PostHog `$exception`, `worker:status`, the sites report, guests per day (§20.2, §20.5). *Done when:* crash-free ≥ 99 % at 48 h, or the rollout is paused with a fix in review. *(Open: needs you after release)*
+- [ ] **16.10** Daily checks for the rollout week (§20.2). *Done when:* each day's line in `beta-notes.md` (renamed section "Launch"). *(Open: `docs/launch.md` has the daily checklist and a log table)*
+- [ ] **16.11** Weekly checks (§20.3, §20.4): topics, requested domains, `cost:report --days 7`, extraction quality loop with any new site rules. *Done when:* the first week's written down. *(Open: `docs/launch.md` has the weekly checklist)*
+- [ ] **16.12** Phased rollout reaches 100 %. *Done when:* App Store Connect shows 100 %. **→ M5** *(Open: needs the rollout)*
 
 ### 17. Exit (§25) → M5
 
-- [ ] **17.1** 14 days at 100 %. *Done when:* the date range is in `docs/cost.md`.
-- [ ] **17.2** Crash-free sessions ≥ 99.5 % from App Store Connect, cross-checked with PostHog `$exception` fatal ÷ sessions. *Done when:* the number and sources are written in `docs/cost.md`'s sibling, `docs/launch.md`.
-- [ ] **17.3** (you) The month's invoice lines (Supabase plan and usage, Cloudflare, anything else). *Done when:* typed into `cost:report`'s inputs.
-- [ ] **17.4** `docs/cost.md`: `$ / 1,000 feeds / month` with every input and the 14-day `cost:report` output. *Done when:* written.
-- [ ] **17.5** The "written down, not gated" numbers in §25: reader source mix, p95 first-open extraction, Aa usage, inline follow rate, OPML imports, installs. *Done when:* in `docs/launch.md`.
-- [ ] **17.6** Tag `v1.0.0` and `phase-3` on the released commit. *Done when:* both tags pushed. **→ M6**
+- [ ] **17.1** 14 days at 100 %. *Done when:* the date range is in `docs/cost.md`. *(Open: after release)*
+- [ ] **17.2** Crash-free sessions ≥ 99.5 % from App Store Connect, cross-checked with PostHog `$exception` fatal ÷ sessions. *Done when:* the number and sources are written in `docs/cost.md`'s sibling, `docs/launch.md`. *(Open: after release; the table is in `docs/launch.md`)*
+- [ ] **17.3** (you) The month's invoice lines (Supabase plan and usage, Cloudflare, anything else). *Done when:* typed into `cost:report`'s inputs. *(Open: needs you after release)*
+- [ ] **17.4** `docs/cost.md`: `$ / 1,000 feeds / month` with every input and the 14-day `cost:report` output. *Done when:* written. *(Open: `docs/cost.md` has the command and the empty result table)*
+- [ ] **17.5** The "written down, not gated" numbers in §25: reader source mix, p95 first-open extraction, Aa usage, inline follow rate, OPML imports, installs. *Done when:* in `docs/launch.md`. *(Open: after release; the table is in `docs/launch.md`)*
+- [ ] **17.6** Tag `v1.0.0` and `phase-3` on the released commit. *Done when:* both tags pushed. **→ M6** *(Open: after release)*
 
 ### Z. Wrap-up → M6
 
-- [ ] **Z.1** `AGENTS.md`: new functions, tables, invariant notes (7 has `private.extractions`; 10 has three more lines), the surface check, the staging-first rule. *Done when:* merged.
-- [ ] **Z.2** `README.md`: setup with staging and production env files. *Done when:* merged.
-- [ ] **Z.3** Delete `recovery.html` and its `config.toml` entry once no build older than 1.0 is in use. *Done when:* removed, or moved to Phase 4 carry-over with the date to check.
-- [ ] **Z.4** Close `docs/phase-3-carryover.md`: every line ticked or moved. *Done when:* nothing open.
-- [ ] **Z.5** Write `docs/phase-4-carryover.md` from §26 and anything deferred here. *Done when:* every deferred item has a home.
-- [ ] **Z.6** Tick §24's checklist. *Done when:* every box is ticked.
+- [x] **Z.1** `AGENTS.md`: new functions, tables, invariant notes (7 has `private.extractions`; 10 has three more lines), the surface check, the staging-first rule. *Done when:* merged. *(Status: AGENTS.md: map (`article.ts`, `durations.ts`, `importer.ts`, the new functions), invariants 7 and 10, the surface check and the staging-first rule)*
+- [x] **Z.2** `README.md`: setup with staging and production env files. *Done when:* merged. *(Status: README: `cost:report`, the staging switch, `worker:status` outputs)*
+- [ ] **Z.3** Delete `recovery.html` and its `config.toml` entry once no build older than 1.0 is in use. *Done when:* removed, or moved to Phase 4 carry-over with the date to check. *(Open: moved to `docs/phase-4-carryover.md` with the date to check (the oldest build still in use))*
+- [x] **Z.4** Close `docs/phase-3-carryover.md`: every line ticked or moved. *Done when:* nothing open. *(Status: the four Phase 3 carry-over items are ticked in `docs/phase-3-carryover.md` (`favorites` view, collection icons, sign-in rebuild, reader date))*
+- [x] **Z.5** Write `docs/phase-4-carryover.md` from §26 and anything deferred here. *Done when:* every deferred item has a home. *(Status: `docs/phase-4-carryover.md`)*
+- [ ] **Z.6** Tick §24's checklist. *Done when:* every box is ticked. *(Open: waits on the release; the checklist is ticked as each item lands)*

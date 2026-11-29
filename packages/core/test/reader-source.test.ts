@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { pickReaderSource, shouldExtract, siteMode } from '../src/reader-source.ts';
+import { hasEnoughText, pickReaderSource, shouldExtract, siteMode } from '../src/reader-source.ts';
 
 describe('pickReaderSource', () => {
   const good = { ok: true, words: 900, score: 0.95 };
@@ -50,5 +50,14 @@ describe('spike B labels', () => {
   it('extracts every good page over 300 words', () => {
     const missed = results.filter((r) => labels[r.id] === 'good' && r.words > 300 && choose(r) !== 'extracted').map((r) => r.id);
     expect(missed).toEqual([]);
+  });
+});
+
+describe('hasEnoughText', () => {
+  it('counts words outside tags', () => {
+    expect(hasEnoughText(`<p>${Array.from({ length: 150 }, () => 'w').join(' ')}</p>`)).toBe(true);
+    expect(hasEnoughText(`<p>${Array.from({ length: 149 }, () => 'w').join(' ')}</p>`)).toBe(false);
+    expect(hasEnoughText(`<a href="${'x '.repeat(200)}">short</a>`)).toBe(false);
+    expect(hasEnoughText(null)).toBe(false);
   });
 });

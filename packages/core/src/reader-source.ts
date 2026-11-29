@@ -23,3 +23,9 @@ export function pickReaderSource(mode: SiteMode, feedWords: number, extraction: 
   }
   return feedWords >= FEED_FALLBACK_WORDS ? 'feed' : 'browser';
 }
+
+export function hasEnoughText(html: string | null | undefined): boolean {
+  if (!html) return false;
+  const words = html.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean);
+  return words.length >= READER_MIN_WORDS;
+}
