@@ -3,6 +3,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { useEffect } from 'react';
 import { Linking, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { OfflineSync } from './src/components/OfflineSync.tsx';
 import { registerMutations } from './src/data/mutations.ts';
 import { listenForFeedLinks, openFeedLink } from './src/lib/feed-links.ts';
 import { persistOptions, queryClient } from './src/lib/query.ts';
@@ -45,6 +46,7 @@ export default function App() {
           theme={navigationTheme}
           onReady={() => Linking.getInitialURL().then(openFeedLink)}
         >
+          <OfflineSync />
           <RootNavigator />
         </NavigationContainer>
       </PersistQueryClientProvider>

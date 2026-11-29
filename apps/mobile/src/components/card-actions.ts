@@ -1,33 +1,37 @@
 import type { ItemCard } from '@better-rss/core/api.ts';
-import { ActionSheetIOS, Share } from 'react-native';
+import { Share } from 'react-native';
+import NativeDevice from '../../specs/NativeDevice.ts';
 import { track } from '../lib/analytics.ts';
 import { openInApp } from '../lib/safari.ts';
 
 type Navigation = { navigate(screen: 'FeedPage', params: { feedId: string }): void };
 
-type CardAction = { label: string; run: () => void };
+export type CardActionId = 'share' | 'copy' | 'feed' | 'browser';
+export type CardAction = { id: CardActionId; label: string; symbol: string; run: () => void };
 
 export function cardActions(card: ItemCard, navigation: Navigation): CardAction[] {
   const url = card.url;
   const actions: CardAction[] = [];
   if (url) {
     actions.push({
+      id: 'share',
       label: 'Share',
+      symbol: 'square.and.arrow.up',
       run: () => {
         track('share', {});
         Share.share({ url });
       },
     });
+    actions.push({ id: 'copy', label: 'Copy link', symbol: 'link', run: () => NativeDevice.copy(url) });
   }
-  actions.push({ label: 'View feed', run: () => navigation.navigate('FeedPage', { feedId: card.feed_id }) });
-  if (url && card.reader_ready) actions.push({ label: 'Open in browser', run: () => openInApp(url) });
+  actions.push({
+    id: 'feed',
+    label: 'View feed',
+    symbol: 'dot.radiowaves.up.forward',
+    run: () => navigation.navigate('FeedPage', { feedId: card.feed_id }),
+  });
+  if (url && (card.reader_ready || card.feed_kind === 'article')) {
+    actions.push({ id: 'browser', label: 'Open in browser', symbol: 'safari', run: () => openInApp(url) });
+  }
   return actions;
-}
-
-export function showCardActions(card: ItemCard, navigation: Navigation): void {
-  const actions = cardActions(card, navigation);
-  ActionSheetIOS.showActionSheetWithOptions(
-    { options: [...actions.map((action) => action.label), 'Cancel'], cancelButtonIndex: actions.length },
-    (index) => actions[index]?.run(),
-  );
 }

@@ -12,6 +12,7 @@ export type Theme = (typeof themes)[ThemeName];
 export const accent = '#D9480F';
 export const onAccent = '#FFFFFF';
 export const danger = '#B91C1C';
+export const warning = '#D97706';
 export const placeholderInk = '#3F3F46';
 export const badgeBackground = 'rgba(0,0,0,0.75)';
 

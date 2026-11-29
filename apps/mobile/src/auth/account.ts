@@ -74,35 +74,37 @@ export async function continueWithProvider(credential: ProviderCredential): Prom
   return 'logged_in';
 }
 
-export async function startEmailSignUp(email: string): Promise<void> {
-  const { error } = await supabase.auth.updateUser({ email });
-  if (error) throw error;
+export type EmailStart = { email: string; mode: 'link' | 'login' };
+
+export async function startEmail(raw: string): Promise<EmailStart> {
+  const email = raw.trim().toLowerCase();
+  const linked = await supabase.auth.updateUser({ email });
+  if (!linked.error) return { email, mode: 'link' };
+  if (!isAuthApiError(linked.error) || linked.error.code !== 'email_exists') throw linked.error;
+  const sent = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  if (sent.error) throw sent.error;
+  return { email, mode: 'login' };
 }
 
-export async function finishEmailSignUp(email: string, code: string, password: string): Promise<void> {
-  const age = await guestAgeDays();
-  const verified = await supabase.auth.verifyOtp({ email, token: code, type: 'email_change' });
-  if (verified.error) throw verified.error;
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) throw error;
-  track('signup', { method: 'email', guest_age_days: age });
-}
-
-export async function logInWithEmail(email: string, password: string): Promise<void> {
-  const merged = await withMerge(() => supabase.auth.signInWithPassword({ email, password }));
+export async function finishEmail({ email, mode }: EmailStart, code: string): Promise<Outcome> {
+  if (mode === 'link') {
+    const age = await guestAgeDays();
+    const verified = await supabase.auth.verifyOtp({ email, token: code, type: 'email_change' });
+    if (verified.error) throw verified.error;
+    track('signup', { method: 'email', guest_age_days: age });
+    return 'signed_up';
+  }
+  const merged = await withMerge(() => supabase.auth.verifyOtp({ email, token: code, type: 'email' }));
   track('login', { method: 'email', merged });
+  return 'logged_in';
 }
 
-export async function sendPasswordCode(email: string): Promise<void> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+export async function resendCode({ email, mode }: EmailStart): Promise<void> {
+  const { error } =
+    mode === 'link'
+      ? await supabase.auth.resend({ type: 'email_change', email })
+      : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
   if (error) throw error;
-}
-
-export async function resetPassword(email: string, code: string, password: string): Promise<void> {
-  const merged = await withMerge(() => supabase.auth.verifyOtp({ email, token: code, type: 'recovery' }));
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) throw error;
-  track('login', { method: 'email', merged });
 }
 
 export async function logOut(): Promise<void> {
@@ -123,10 +125,11 @@ export function isCancelled(error: Error): boolean {
 }
 
 const MESSAGES: Record<string, string> = {
-  invalid_credentials: 'Email or password is wrong.',
-  email_exists: 'That email already has an account. Log in instead.',
-  user_already_exists: 'That email already has an account. Log in instead.',
-  weak_password: 'Use at least 8 characters.',
+  invalid_credentials: 'That code is wrong. Check it and try again.',
+  otp_disabled: 'Check the email address.',
+  user_not_found: 'Check the email address.',
+  validation_failed: 'Check the email address.',
+  email_address_invalid: 'Check the email address.',
   otp_expired: 'That code expired. Send a new one.',
   over_email_send_rate_limit: 'Too many emails. Try again in a few minutes.',
 };

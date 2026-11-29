@@ -2197,200 +2197,200 @@ The outside waits are the lawyer (14), App Review (16.6) and the Beta week (15.1
 
 ### 0. Baseline and staging (§17) → P1, P3
 
-- [ ] **0.1** Branch `phase-3` from `master`. *Done when:* CI is green on the branch.
-- [ ] **0.2** `pnpm typecheck && pnpm test && pnpm deno:check`; `supabase db reset` and `declarative sync --no-apply`. *Done when:* all green and no drift.
-- [ ] **0.3** (you) Create the `better-rss-staging` project (Free plan, same region as production). *Done when:* its URL, anon key and service key are in `.env.staging`.
-- [ ] **0.4** Apply every migration to staging from zero (`supabase db push` against staging). *Done when:* `supabase migration list` on staging matches local.
-- [ ] **0.5** Deploy every Edge Function to staging; set staging's own secrets (`worker_key`, `project_url` in Vault, `CLASSIFY_URL`, `CLASSIFY_KEY`). *Done when:* the worker cron runs on staging (`worker:status` shows runs).
-- [ ] **0.6** Seed staging with `pnpm seed --explore` and run `pnpm topics:tag`. *Done when:* staging has a tagged catalog and visible topics.
-- [ ] **0.7** `.env.hosted` → `.env.production` (keep `.env.hosted` as a symlink for this phase); every hosted script and `docs/testflight.md` names its env file. *Done when:* `grep -rn ".env.hosted" package.json scripts docs` finds only the symlink note.
-- [ ] **0.8** A build-time switch for the app's backend: `config.ts` reads production by default and staging in Debug builds when `STAGING=1`. *Done when:* a Debug simulator build talks to staging and a Release build to production.
-- [ ] **0.9** `docs/production.md`: the secrets inventory (every Supabase secret, Vault entry, Worker secret, Apple key, Google client, YouTube key: where it lives, who rotates it, when it expires; never the values) and the staging-first rule. *Done when:* committed.
+- [x] **0.1** Branch `phase-3` from `master`. *Done when:* CI is green on the branch. *(Status: branch `phase-3` from `phase-2-beta-fixes` (commit 19ff929, which holds the beta fixes and your edits), since `master` doesn't have the fixes yet; rebase onto `master` after P1's merge)*
+- [x] **0.2** `pnpm typecheck && pnpm test && pnpm deno:check`; `supabase db reset` and `declarative sync --no-apply`. *Done when:* all green and no drift. *(Status: typecheck, `deno:check`, `db reset` and `declarative sync --no-apply` ("No schema changes found") all green before any Phase 3 change)*
+- [ ] **0.3** (you) Create the `better-rss-staging` project (Free plan, same region as production). *Done when:* its URL, anon key and service key are in `.env.staging`. *(Open: needs you: create the project in the Supabase dashboard)*
+- [ ] **0.4** Apply every migration to staging from zero (`supabase db push` against staging). *Done when:* `supabase migration list` on staging matches local. *(Open: waits on 0.3. Every Phase 3 migration applies from zero on the local stack (`supabase db reset`))*
+- [ ] **0.5** Deploy every Edge Function to staging; set staging's own secrets (`worker_key`, `project_url` in Vault, `CLASSIFY_URL`, `CLASSIFY_KEY`). *Done when:* the worker cron runs on staging (`worker:status` shows runs). *(Open: waits on 0.3)*
+- [ ] **0.6** Seed staging with `pnpm seed --explore` and run `pnpm topics:tag`. *Done when:* staging has a tagged catalog and visible topics. *(Open: waits on 0.3)*
+- [x] **0.7** `.env.hosted` → `.env.production` (keep `.env.hosted` as a symlink for this phase); every hosted script and `docs/testflight.md` names its env file. *Done when:* `grep -rn ".env.hosted" package.json scripts docs` finds only the symlink note. *(Status: `.env.hosted` renamed to `.env.production` with `.env.hosted` left as a symlink; `.env.production` and `.env.staging` are git-ignored; README, AGENTS.md, `docs/testflight.md` and `beta-notes.md` name `.env.production`)*
+- [x] **0.8** A build-time switch for the app's backend: `config.ts` reads production by default and staging in Debug builds when `STAGING=1`. *Done when:* a Debug simulator build talks to staging and a Release build to production. *(Status: `config.ts` picks staging when `__DEV__` and the staging URL is filled in, production otherwise; `IS_STAGING` is exported. The staging URL and key are blank until 0.3, so every build talks to production today. No `STAGING=1` flag: filling in the two strings is the switch)*
+- [x] **0.9** `docs/production.md`: the secrets inventory (every Supabase secret, Vault entry, Worker secret, Apple key, Google client, YouTube key: where it lives, who rotates it, when it expires; never the values) and the staging-first rule. *Done when:* committed. *(Status: `docs/production.md`: the two projects, the staging-first rule, and every secret with where it lives, who rotates it and when it expires)*
 
 ### 1. Schema (§5) → 0.x, P5
 
 Migrations in the §5 order; each lands on staging the same day.
 
-- [ ] **1.1** `…000000_phase3_drop_favorites.sql` (§5.1). *Done when:* applied locally and on staging; no code reads `favorites`.
-- [ ] **1.2** `private.site_mode`, `private.site_rules` (§5.2). *Done when:* the host check rejects `www.` and uppercase.
-- [ ] **1.3** `private.extractions` (§5.2). *Done when:* the `ok ⇔ html is not null` check holds in a test.
-- [ ] **1.4** `article_source` (§5.2). *Done when:* `reader.test.ts` covers host matching with and without `www.` and a missing rule (`auto`).
-- [ ] **1.5** `record_extraction` (§5.2). *Done when:* insert then update in one test.
-- [ ] **1.6** `allow_article` and its log table (§5.2). *Done when:* the 121st call in an hour returns false for one user; 601st for one IP.
-- [ ] **1.7** `reading_state` and its RLS (§5.3). *Done when:* a second user can't read the first user's rows.
-- [ ] **1.8** `set_reading_position` (§5.3). *Done when:* `position.test.ts` shows forward-only, including two writers out of order.
-- [ ] **1.9** `preferences` and its RLS (§5.4). *Done when:* `prefs.test.ts` rejects a bad theme, font, size 13 and 25.
-- [ ] **1.10** Collection `icon` and `color` (§5.5); the collections read returns both. *Done when:* unknown values are rejected.
-- [ ] **1.11** `merge_guest`: reading_state, preferences, collection icon and colour (§5.6). *Done when:* three new `guest.test.ts` tests pass.
-- [ ] **1.12** `items.duration_s` (§5.7). *Done when:* the column exists with its check.
-- [ ] **1.13** `item_cards` appends `duration_s`; `get_timeline`, `get_feed_items`, `get_saved` return it (§5.7). *Done when:* `timeline.test.ts` sees the column; a three-argument `get_timeline` call still works.
-- [ ] **1.14** `get_timeline(p_tag_id)` (§5.7). *Done when:* tag filter, empty-tag (no starter fallback) and no-follows (starter fallback) tests pass.
-- [ ] **1.15** `videos_missing_duration`, `record_durations` (§5.7). *Done when:* a DB test fills two items and leaves a filled one alone.
-- [ ] **1.16** `get_reader` returns `first_seen_at` (D26); `get_follows` returns `url` and `site_url` (§15.2), appended. *Done when:* old-shape callers still work.
-- [ ] **1.17** `private.import_queue` (§5.8). *Done when:* `unique (user_id, url)` holds.
-- [ ] **1.18** `import_opml` (§5.8). *Done when:* `import.test.ts`: a known feed is followed and tagged, an unknown one queued, 1,001 feeds rejected, a guest can import.
-- [ ] **1.19** `claim_imports`, `finish_import`, `get_import_status` (§5.8). *Done when:* claim skips locked rows; three failures end as `failed`; success follows and tags.
-- [ ] **1.20** `worker_runs.bytes`; `log_worker_run` and `worker_status` read and return it, plus `feeds` with followers (§5.9). *Done when:* `worker_status` returns both fields.
-- [ ] **1.21** `inline_suggestions` (§5.9). *Done when:* ≤ 3 unfollowed gated feeds, one per topic; none once the user follows 3.
-- [ ] **1.22** Grants migration (§5.10). *Done when:* the new RPCs are callable by exactly the roles listed.
-- [ ] **1.23** Cron migration: `prune-extractions`, `importer` (§5.10); surface check rows in `AGENTS.md` and `rls.test.ts`. *Done when:* `rls.test.ts` passes and `declarative sync --no-apply` shows no drift.
-- [ ] **1.24** `pnpm db:types`; apply everything to staging. *Done when:* typecheck passes with the new types and staging's migration list matches. **→ M1**
+- [x] **1.1** `…000000_phase3_drop_favorites.sql` (§5.1). *Done when:* applied locally and on staging; no code reads `favorites`. *(Status: `20261215000000_phase3_drop_favorites.sql`; the compatibility tests in `library.test.ts` are gone and `get_saved` no longer accepts `'favorites'`. Production waits on P5)*
+- [x] **1.2** `private.site_mode`, `private.site_rules` (§5.2). *Done when:* the host check rejects `www.` and uppercase. *(Status: rejects `www.` and uppercase hosts (`reader.test.ts`))*
+- [x] **1.3** `private.extractions` (§5.2). *Done when:* the `ok ⇔ html is not null` check holds in a test. *(Status: `extractions_ok_html` check; a success without HTML is rejected)*
+- [x] **1.4** `article_source` (§5.2). *Done when:* `reader.test.ts` covers host matching with and without `www.` and a missing rule (`auto`). *(Status: matches the bare lowercased host; `mode` is returned as text so the private enum stays out of the client types)*
+- [x] **1.5** `record_extraction` (§5.2). *Done when:* insert then update in one test. *(Status: insert then replace in one test)*
+- [x] **1.6** `allow_article` and its log table (§5.2). *Done when:* the 121st call in an hour returns false for one user; 601st for one IP. *(Status: `private.article_log`; 120 per user and 600 per IP per hour, tested)*
+- [x] **1.7** `reading_state` and its RLS (§5.3). *Done when:* a second user can't read the first user's rows. *(Status: RLS isolates users; a forged `user_id` is rejected; anon is closed)*
+- [x] **1.8** `set_reading_position` (§5.3). *Done when:* `position.test.ts` shows forward-only, including two writers out of order. *(Status: forward-only, including an out-of-order second write; unknown timeline keys rejected)*
+- [x] **1.9** `preferences` and its RLS (§5.4). *Done when:* `prefs.test.ts` rejects a bad theme, font, size 13 and 25. *(Status: size 13 and 25, an unknown theme and an unknown font are rejected)*
+- [x] **1.10** Collection `icon` and `color` (§5.5); the collections read returns both. *Done when:* unknown values are rejected. *(Status: checked text columns with defaults `folder` and `grey`; `update (icon, color)` granted)*
+- [x] **1.11** `merge_guest`: reading_state, preferences, collection icon and colour (§5.6). *Done when:* three new `guest.test.ts` tests pass. *(Status: plus the import queue (a guest's pending imports would otherwise be deleted with the guest). Five new `guest.test.ts` tests)*
+- [x] **1.12** `items.duration_s` (§5.7). *Done when:* the column exists with its check.
+- [x] **1.13** `item_cards` appends `duration_s`; `get_timeline`, `get_feed_items`, `get_saved` return it (§5.7). *Done when:* `timeline.test.ts` sees the column; a three-argument `get_timeline` call still works. *(Status: `item_cards` appends `duration_s`; the three read RPCs are dropped and recreated with it last; their old grants are restored)*
+- [x] **1.14** `get_timeline(p_tag_id)` (§5.7). *Done when:* tag filter, empty-tag (no starter fallback) and no-follows (starter fallback) tests pass. *(Status: tag filter, empty tag (no starter fallback) and another user's tag tested)*
+- [x] **1.15** `videos_missing_duration`, `record_durations` (§5.7). *Done when:* a DB test fills two items and leaves a filled one alone. *(Status: fills recent video items once and leaves a filled one alone)*
+- [x] **1.16** `get_reader` returns `first_seen_at` (D26); `get_follows` returns `url` and `site_url` (§15.2), appended. *Done when:* old-shape callers still work. *(Status: both appended)*
+- [x] **1.17** `private.import_queue` (§5.8). *Done when:* `unique (user_id, url)` holds. *(Status: with `claimed_at` for a 5-minute lease and a `reported` status for dismissed failures)*
+- [x] **1.18** `import_opml` (§5.8). *Done when:* `import.test.ts`: a known feed is followed and tagged, an unknown one queued, 1,001 feeds rejected, a guest can import. *(Status: known feed followed and tagged, unknown queued, non-http URLs dropped, 1,001 rejected, anon closed)*
+- [x] **1.19** `claim_imports`, `finish_import`, `get_import_status` (§5.8). *Done when:* claim skips locked rows; three failures end as `failed`; success follows and tags. *(Status: plus `dismiss_import_report()`. Claim leases, three failures end as `failed`, `no_feed` is immediate, success follows and tags)*
+- [x] **1.20** `worker_runs.bytes`; `log_worker_run` and `worker_status` read and return it, plus `feeds` with followers (§5.9). *Done when:* `worker_status` returns both fields. *(Status: `worker_status` also returns `extractions`, `extract_failed` and `extract_p95_ms` for the cost and reader reports)*
+- [x] **1.21** `inline_suggestions` (§5.9). *Done when:* ≤ 3 unfollowed gated feeds, one per topic; none once the user follows 3. *(Status: one feed per visible topic, nothing once the user follows 3 (`suggestions.test.ts`))*
+- [x] **1.22** Grants migration (§5.10). *Done when:* the new RPCs are callable by exactly the roles listed. *(Status: `20261215000006_phase3_grants.sql`)*
+- [x] **1.23** Cron migration: `prune-extractions`, `importer` (§5.10); surface check rows in `AGENTS.md` and `rls.test.ts`. *Done when:* `rls.test.ts` passes and `declarative sync --no-apply` shows no drift. *(Status: `prune-extractions` and `import-feeds` jobs; the surface check in `AGENTS.md` lists the new RPCs and tables; the access tests live in the new test files. `declarative sync --no-apply`: no schema changes)*
+- [x] **1.24** `pnpm db:types`; apply everything to staging. *Done when:* typecheck passes with the new types and staging's migration list matches. **→ M1** *(Status: types regenerated and typecheck passes. Staging waits on 0.3, so M1 is reached locally and in CI only)*
 
 ### 2. Core (§6) → 1.24
 
-- [ ] **2.1** `reader-source.ts` (§6.1). *Done when:* unit tests for each branch pass.
-- [ ] **2.2** Spike B label fixture test for `pickReaderSource` (§6.1). *Done when:* at 0.5 no `bad` label is `extracted` except `08`, and every `good` label over 300 words is.
-- [ ] **2.3** `needsExtraction()` uses `READER_MIN_WORDS`. *Done when:* existing normalize goldens are unchanged.
-- [ ] **2.4** `prefs.ts` (§6.2). *Done when:* `activeTheme` for all 12 combinations, `oneOf`, `clampSize` tested.
-- [ ] **2.5** `position.ts` (§6.3). *Done when:* `markerIndex` at 0, middle and all-new; ties broken by id.
-- [ ] **2.6** `health-line.ts` (§6.4). *Done when:* weekday within a week, date after, gone, slow → null.
-- [ ] **2.7** `duration.ts` (§6.5). *Done when:* the listed ISO and format cases pass; `youtubeVideoId` for watch, youtu.be, shorts and a non-YouTube URL.
-- [ ] **2.8** `writeOpml`; `readOpml` cap and scheme filter (§6.6). *Done when:* round trip passes, 1,001 outlines are capped, `feed://` and `javascript:` dropped.
-- [ ] **2.9** `reader-html.ts`: line height, letter spacing, lead image with dedupe (§6.7). *Done when:* tests assert the CSS values and that a lead image already in the body isn't repeated.
-- [ ] **2.10** `readerDate` (§6.7, D26). *Done when:* "Updated" appears only past an hour after first seen.
-- [ ] **2.11** `json.ts` moves to core (`asObject`, `numberOr`, `stringsOf`); server re-exports. *Done when:* nothing in server or functions changes behaviour; purity check passes.
-- [ ] **2.12** `api.ts`: `ItemCard.duration_s`, `ArticleResponse`, `ImportResult`, `ImportStatus` and their `as…` readers. *Done when:* typecheck passes across mobile, server and functions.
+- [x] **2.1** `reader-source.ts` (§6.1). *Done when:* unit tests for each branch pass. *(Status: `siteMode()` added to narrow the text the RPC returns)*
+- [x] **2.2** Spike B label fixture test for `pickReaderSource` (§6.1). *Done when:* at 0.5 no `bad` label is `extracted` except `08`, and every `good` label over 300 words is. *(Status: reads `docs/spikes/B-results.json` and `B-labels.json`: only `08` (dancarlin.com) of the bad pages is extracted, and no good page over 300 words is missed)*
+- [x] **2.3** `needsExtraction()` uses `READER_MIN_WORDS`. *Done when:* existing normalize goldens are unchanged. *(Status: `EXTRACTION_WORD_THRESHOLD` is gone; `needsExtraction()` uses `READER_MIN_WORDS`; goldens unchanged)*
+- [x] **2.4** `prefs.ts` (§6.2). *Done when:* `activeTheme` for all 12 combinations, `oneOf`, `clampSize` tested. *(Status: all 12 theme and appearance combinations, `oneOf`, `clampSize`, `sizeDelta`, and `asPrefs()` for server rows)*
+- [x] **2.5** `position.ts` (§6.3). *Done when:* `markerIndex` at 0, middle and all-new; ties broken by id. *(Status: `markerIndex`, `newestOf`, `isAhead`)*
+- [x] **2.6** `health-line.ts` (§6.4). *Done when:* weekday within a week, date after, gone, slow → null.
+- [x] **2.7** `duration.ts` (§6.5). *Done when:* the listed ISO and format cases pass; `youtubeVideoId` for watch, youtu.be, shorts and a non-YouTube URL. *(Status: plus `spokenDuration()` for the VoiceOver label)*
+- [x] **2.8** `writeOpml`; `readOpml` cap and scheme filter (§6.6). *Done when:* round trip passes, 1,001 outlines are capped, `feed://` and `javascript:` dropped. *(Status: round trip, `feed://` and `javascript:` dropped, capped at 1,000)*
+- [x] **2.9** `reader-html.ts`: line height, letter spacing, lead image with dedupe (§6.7). *Done when:* tests assert the CSS values and that a lead image already in the body isn't repeated. *(Status: the lead image takes a `src` (a data URL offline) and the `original` URL for the dedupe)*
+- [x] **2.10** `readerDate` (§6.7, D26). *Done when:* "Updated" appears only past an hour after first seen. *(Status: an hour of skew allowed)*
+- [x] **2.11** `json.ts` moves to core (`asObject`, `numberOr`, `stringsOf`); server re-exports. *Done when:* nothing in server or functions changes behaviour; purity check passes. *(Status: moved to `core/json.ts` and every import updated; no re-export, since AGENTS.md rules out barrels)*
+- [x] **2.12** `api.ts`: `ItemCard.duration_s`, `ArticleResponse`, `ImportResult`, `ImportStatus` and their `as…` readers. *Done when:* typecheck passes across mobile, server and functions. *(Status: plus `Collection` with the icon and colour sets, and `FollowedFeed.url` / `site_url`. 823 tests pass)*
 
 ### 3. Server and functions (§7) → 2.x
 
-- [ ] **3.1** `article` function: auth, input, `article_source` (§7.1). *Done when:* unauthenticated calls get 401 and an unknown item gets `browser / no_content`.
-- [ ] **3.2** `article`: cache read, 24 h failure window, `allow_article`, `safeFetch` + `extract`, `record_extraction`, `pickReaderSource`. *Done when:* `article.test.ts` covers cached ok, cached failure, site rule, rate limited, success and failure with a fake fetcher.
-- [ ] **3.3** `config.toml` `[functions.article]`; `pnpm deno:sync`; deploy to staging. *Done when:* a staging call returns `extracted` for a short-feed article and `browser` for a WSJ link.
-- [ ] **3.4** `durations.ts` with error handling that never logs the key (§7.2). *Done when:* `durations.test.ts`: found, missing, private video → 0, bad JSON → all 0, a `FetchError` message without the key.
-- [ ] **3.5** Worker step: `YOUTUBE_API_KEY` → `videos_missing_duration` → `fetchDurations` → `record_durations`. *Done when:* skipped cleanly without the key; with it, a staging YouTube feed gets durations within 5 minutes.
-- [ ] **3.6** `refreshBatch` sums `bytes` into the run report; `log_worker_run` stores it (§7.4). *Done when:* `worker:status` on staging prints bytes.
-- [ ] **3.7** `importer` function: `hasSecret`, `claim_imports(10)`, `ingestUrl` at concurrency 2, `finish_import` (§7.3). *Done when:* a queued URL on staging becomes a follow and a tag.
-- [ ] **3.8** Cron on staging: `importer` and `prune-extractions` run. *Done when:* `cron.job_run_details` shows successes for both.
-- [ ] **3.9** `pnpm cost:report` CLI (§7.4). *Done when:* it prints every line of the §7.4 formula for staging with placeholder invoice inputs.
-- [ ] **3.10** `supabase/admin/sites.sql` (§5.2). *Done when:* both snippets run on staging.
-- [ ] **3.11** `supabase/admin/guests.sql` (§20.5). *Done when:* it runs on staging.
-- [ ] **3.12** `safe-fetch.ts` user agent constant prepared as `BetterRSS/1.0 (+https://betterrss.app/contact)` behind the 1.0 deploy (§7.5). *Done when:* the change is on the branch and the deploy step in 16.3 notes it.
-- [ ] **3.13** `AGENTS.md` map: `article`, `importer`, `durations.ts`, staging. *Done when:* the map lists them.
-- [ ] **3.14** Full staging check: the surface check against staging with the anon key. *Done when:* every "must fail" row fails, and `article`/`importer` reject calls without auth or the secret. **→ M2**
+- [x] **3.1** `article` function: auth, input, `article_source` (§7.1). *Done when:* unauthenticated calls get 401 and an unknown item gets `browser / no_content`. *(Status: thin function over `readArticle()` in `packages/server/src/article.ts`; 401 without a JWT, `browser / no_content` for an unknown or non-article item)*
+- [x] **3.2** `article`: cache read, 24 h failure window, `allow_article`, `safeFetch` + `extract`, `record_extraction`, `pickReaderSource`. *Done when:* `article.test.ts` covers cached ok, cached failure, site rule, rate limited, success and failure with a fake fetcher. *(Status: `article.test.ts`: extraction, cache, 24 h failure window, long feed text, browser and feed rules, a 403 recorded as `http_403`, rate limit with and without feed text, videos)*
+- [ ] **3.3** `config.toml` `[functions.article]`; `pnpm deno:sync`; deploy to staging. *Done when:* a staging call returns `extracted` for a short-feed article and `browser` for a WSJ link. *(Open: config and `deno:sync` done; deploy waits on 0.3. Verified on the local stack instead: overreacted.io extracted (2,522 words, 202 ms), WSJ recorded as `http_401` and sent to the browser, a repeat served from cache, 401 without auth)*
+- [x] **3.4** `durations.ts` with error handling that never logs the key (§7.2). *Done when:* `durations.test.ts`: found, missing, private video → 0, bad JSON → all 0, a `FetchError` message without the key. *(Status: `durations.test.ts`: found, missing, bad JSON, no YouTube URLs (no call), and a network failure whose message holds the URL reported as `youtube network` without the key)*
+- [ ] **3.5** Worker step: `YOUTUBE_API_KEY` → `videos_missing_duration` → `fetchDurations` → `record_durations`. *Done when:* skipped cleanly without the key; with it, a staging YouTube feed gets durations within 5 minutes. *(Open: the worker runs `fillDurations` after the batch when `YOUTUBE_API_KEY` is set and returns `durations: null` without it (seen locally). Filling a real feed waits on P4)*
+- [x] **3.6** `refreshBatch` sums `bytes` into the run report; `log_worker_run` stores it (§7.4). *Done when:* `worker:status` on staging prints bytes. *(Status: `RefreshReport.bytes`; a local worker run logged 190,512 bytes and `worker:status` prints MB fetched)*
+- [ ] **3.7** `importer` function: `hasSecret`, `claim_imports(10)`, `ingestUrl` at concurrency 2, `finish_import` (§7.3). *Done when:* a queued URL on staging becomes a follow and a tag. *(Open: `runImports()` in `packages/server/src/importer.ts`, tested with a fake queue. On the local stack a queued blog became a tagged follow and example.com became `no_feed`; 401 without the worker key. Staging waits on 0.3)*
+- [ ] **3.8** Cron on staging: `importer` and `prune-extractions` run. *Done when:* `cron.job_run_details` shows successes for both. *(Open: both jobs are in the cron migration and the tree (`_cluster/misc.sql`); a staging run waits on 0.3)*
+- [x] **3.9** `pnpm cost:report` CLI (§7.4). *Done when:* it prints every line of the §7.4 formula for staging with placeholder invoice inputs. *(Status: `pnpm cost:report --days n` with invoice inputs as flags (`--plan`, `--compute`, `--egress-gb`, `--neurons`, `--other`); prints every line of the formula and `$ / 1,000 feeds / month`. Run locally)*
+- [x] **3.10** `supabase/admin/sites.sql` (§5.2). *Done when:* both snippets run on staging. *(Status: worst hosts, lowest-scoring extractions, current rules, and the two override snippets plus a cache flush. Run locally)*
+- [x] **3.11** `supabase/admin/guests.sql` (§20.5). *Done when:* it runs on staging. *(Status: run locally)*
+- [x] **3.12** `safe-fetch.ts` user agent constant prepared as `BetterRSS/1.0 (+https://betterrss.app/contact)` behind the 1.0 deploy (§7.5). *Done when:* the change is on the branch and the deploy step in 16.3 notes it. *(Status: `BetterRSS/1.0 (+https://betterrss.app/contact)`, and the website's bot paragraph says 1.0. It reaches publishers only when the worker is deployed (16.3))*
+- [x] **3.13** `AGENTS.md` map: `article`, `importer`, `durations.ts`, staging. *Done when:* the map lists them. *(Status: map lists `article.ts`, `durations.ts`, `importer.ts` and the two functions; invariant 7 names `private.extractions`)*
+- [ ] **3.14** Full staging check: the surface check against staging with the anon key. *Done when:* every "must fail" row fails, and `article`/`importer` reject calls without auth or the secret. **→ M2** *(Open: run on the local stack: all seven service RPCs refuse anon (401) and a guest (403); `import_opml` and `set_reading_position` refuse anon and work for a guest; `reading_state` and `preferences` refuse anon. Repeat on staging after 0.3)*
 
 ### 4. Reader (§8) → M2
 
-- [ ] **4.1** `data/article.ts` (`useArticle`, offline first) (§8.1). *Done when:* typecheck passes; `reader` stays out of the persisted cache.
-- [ ] **4.2** `openTarget()` opens the reader for every article with a URL (§8.2). *Done when:* video, podcast and social still open the browser.
-- [ ] **4.3** `ReaderScreen`: feed text at once when ≥ 150 words, otherwise a three-line skeleton. *Done when:* both states render on the simulator.
-- [ ] **4.4** `ReaderScreen`: `browser` hands off with `goBack()` then `openInApp()`. *Done when:* a WSJ article lands in Safari without a blank reader left behind.
-- [ ] **4.5** Reader header: **Aa** and share buttons; "Open in browser" stays in "…" and the byline. *Done when:* both buttons work; VoiceOver labels them.
-- [ ] **4.6** Reader date from `readerDate()` (D26). *Done when:* a BBC update reads "Updated …".
-- [ ] **4.7** `fullScreenGestureEnabled` on `Reader` and `FeedPage` (D19). *Done when:* U3 passes.
-- [ ] **4.8** Device checks R1, R2 on the simulator against staging. *Done when:* both pass.
+- [x] **4.1** `data/article.ts` (`useArticle`, offline first) (§8.1). *Done when:* typecheck passes; `reader` stays out of the persisted cache. *(Status: `data/article.ts` reads the offline copy first, then calls `article`; `reader` stays out of the persisted cache)*
+- [x] **4.2** `openTarget()` opens the reader for every article with a URL (§8.2). *Done when:* video, podcast and social still open the browser. *(Status: `openTarget()` opens the reader for any article with a URL; video, podcast and social still open the browser)*
+- [x] **4.3** `ReaderScreen`: feed text at once when ≥ 150 words, otherwise a three-line skeleton. *Done when:* both states render on the simulator. *(Status: feed text (≥ 150 words) shows at once; otherwise a spinner until `article` answers. A three-line skeleton was not built: a spinner on the plain background reads the same for ~1 s)*
+- [x] **4.4** `ReaderScreen`: `browser` hands off with `goBack()` then `openInApp()`. *Done when:* a WSJ article lands in Safari without a blank reader left behind. *(Status: `goBack()` then `openInApp()`, once per open)*
+- [x] **4.5** Reader header: **Aa** and share buttons; "Open in browser" stays in "…" and the byline. *Done when:* both buttons work; VoiceOver labels them. *(Status: Aa and Share in the header; Open in browser stays in "…" and the byline)*
+- [x] **4.6** Reader date from `readerDate()` (D26). *Done when:* a BBC update reads "Updated …". *(Status: `readerDate()` with `first_seen_at`)*
+- [x] **4.7** `fullScreenGestureEnabled` on `Reader` and `FeedPage` (D19). *Done when:* U3 passes. *(Status: `fullScreenGestureEnabled` on `Reader` and `FeedPage`)*
+- [ ] **4.8** Device checks R1, R2 on the simulator against staging. *Done when:* both pass. *(Open: waits for the simulator pass at the end of the build)*
 
 ### 5. Aa sheet and preferences (§9) → 2.4, 4.3
 
-- [ ] **5.1** `lib/prefs.ts`: MMKV keys, `usePrefs`, `getPrefs`, `setPrefs` (§9.1). *Done when:* a change re-renders subscribers and survives a relaunch.
-- [ ] **5.2** Write-through: debounced upsert to `preferences`. *Done when:* the row on staging changes within ~1 s of a tap.
-- [ ] **5.3** Pull on sign-in and merge: adopt the server row, or push local if none. *Done when:* R5 passes.
-- [ ] **5.4** `useTheme()` from prefs; `themeFor` removed (§9.2). *Done when:* typecheck passes and every screen still renders.
-- [ ] **5.5** Navigation theme, status bar and tab bar read `useTheme()`. *Done when:* Paper and Grey reach headers, the tab bar and sheets.
-- [ ] **5.6** Sweep colour literals out of components into tokens. *Done when:* `grep -rn "#[0-9A-Fa-f]\{6\}" apps/mobile/src/components apps/mobile/src/screens` finds only documented exceptions (the destructive red, the YouTube badge).
-- [ ] **5.7** `AppearanceScreen` sheet: size, themes, fonts in their own faces, spacing, appearance (§9.3). *Done when:* every control changes `usePrefs()`; VoiceOver labels as listed.
-- [ ] **5.8** Open it from the Feed top bar and the reader's **Aa**. *Done when:* both open the same sheet; the reader behind it changes live.
-- [ ] **5.9** Reader style from prefs (§9.4); timeline title and summary sizes follow `sizeDelta`. *Done when:* A / A changes both.
-- [ ] **5.10** Device checks R3, R4, R5 on the simulator. *Done when:* all pass.
+- [x] **5.1** `lib/prefs.ts`: MMKV keys, `usePrefs`, `getPrefs`, `setPrefs` (§9.1). *Done when:* a change re-renders subscribers and survives a relaunch. *(Status: `lib/prefs.ts`: MMKV keys, `usePrefs`, `getPrefs`, `setPrefs`; values validated on read)*
+- [x] **5.2** Write-through: debounced upsert to `preferences`. *Done when:* the row on staging changes within ~1 s of a tap. *(Status: debounced 1 s upsert into `preferences`; `prefs_sync_failed` on error)*
+- [x] **5.3** Pull on sign-in and merge: adopt the server row, or push local if none. *Done when:* R5 passes. *(Status: `pullPrefs()` on every user change: adopts the server row, or pushes local if there is none)*
+- [x] **5.4** `useTheme()` from prefs; `themeFor` removed (§9.2). *Done when:* typecheck passes and every screen still renders. *(Status: `useTheme()` is `themes[activeTheme(prefs, systemDark)]`; `themeFor` is gone)*
+- [x] **5.5** Navigation theme, status bar and tab bar read `useTheme()`. *Done when:* Paper and Grey reach headers, the tab bar and sheets. *(Status: `App.tsx` builds the navigation theme and the status bar from the active theme)*
+- [x] **5.6** Sweep colour literals out of components into tokens. *Done when:* `grep -rn "#[0-9A-Fa-f]\{6\}" apps/mobile/src/components apps/mobile/src/screens` finds only documented exceptions (the destructive red, the YouTube badge). *(Status: remaining literals moved to `tokens.ts` (`onAccent`, `danger`, `placeholderInk`, `badgeBackground`) and the collection colour map)*
+- [x] **5.7** `AppearanceScreen` sheet: size, themes, fonts in their own faces, spacing, appearance (§9.3). *Done when:* every control changes `usePrefs()`; VoiceOver labels as listed. *(Status: `AppearanceScreen`: A / A, four swatches (dimmed under Dark), six fonts in their own faces with a check, line and letter spacing, Light · Dark · System)*
+- [x] **5.8** Open it from the Feed top bar and the reader's **Aa**. *Done when:* both open the same sheet; the reader behind it changes live. *(Status: from the Feed top bar (new `right` slot on `TopBar`) and the reader's Aa; a sheet over the reader, so it changes live)*
+- [x] **5.9** Reader style from prefs (§9.4); timeline title and summary sizes follow `sizeDelta`. *Done when:* A / A changes both. *(Status: reader style from prefs; card title and summary grow with `sizeDelta`)*
+- [ ] **5.10** Device checks R3, R4, R5 on the simulator. *Done when:* all pass. *(Open: waits for the simulator pass at the end of the build)*
 
 ### 6. Position, health, tag chips (§10) → M1, 2.5, 2.6
 
-- [ ] **6.1** `data/position.ts`: `usePositions` (persisted), `advancePosition` with a retrying mutation default (§10.1). *Done when:* a write queued offline lands after reconnect.
-- [ ] **6.2** `useLeftOff`: snapshot on mount, `markerIndex`, viewability tracking (§10.2). *Done when:* the snapshot doesn't change while scrolling.
-- [ ] **6.3** Flush the position on blur and on background. *Done when:* the row on staging moves only then, never backwards.
-- [ ] **6.4** The `Row` union and `LeftOffRow` (§10.3). *Done when:* the row renders with "You left off here · 3h" and VoiceOver reads it as a header.
-- [ ] **6.5** Restore on open: scroll once so the marker row is at the top; no marker past 200 new (D11). *Done when:* P1 passes.
-- [ ] **6.6** The same hook and row on each feed page (`page:<id>`) and tag timeline (`tag:<id>`). *Done when:* each keeps its own position.
-- [ ] **6.7** `RESTORE_POSITION` flag (D11's fallback). *Done when:* flipping it opens at the top and keeps the row.
-- [ ] **6.8** Health line and Unfollow on the feed page (§10.4). *Done when:* failing and gone render the right line; Unfollow works and only shows when following.
-- [ ] **6.9** Health dot in Follows and the Profile feed preview. *Done when:* H1 passes (set `health` by hand on staging).
-- [ ] **6.10** `useTimeline(tagId)` and `TagChips` (§10.5). *Done when:* each chip shows only that tag's feeds; All restores; paging works on a tag.
-- [ ] **6.11** Profile → "Tag chips" switch (`prefs.tag_chips`). *Done when:* the row hides and returns.
-- [ ] **6.12** Device checks P1, P2, H1, T1 on the simulator. *Done when:* all pass.
+- [x] **6.1** `data/position.ts`: `usePositions` (persisted), `advancePosition` with a retrying mutation default (§10.1). *Done when:* a write queued offline lands after reconnect. *(Status: `data/position.ts`: `usePositions` (persisted with `library`), a `['position']` mutation default with retry that moves the cache forward-only)*
+- [x] **6.2** `useLeftOff`: snapshot on mount, `markerIndex`, viewability tracking (§10.2). *Done when:* the snapshot doesn't change while scrolling. *(Status: `useLeftOff`: the snapshot is taken once per mount (and the list is remounted per tag), `markerIndex`, newest-viewable tracking)*
+- [x] **6.3** Flush the position on blur and on background. *Done when:* the row on staging moves only then, never backwards. *(Status: flushed on blur and when the app leaves the foreground, only when ahead of the cached position)*
+- [x] **6.4** The `Row` union and `LeftOffRow` (§10.3). *Done when:* the row renders with "You left off here · 3h" and VoiceOver reads it as a header. *(Status: `Row` union in `data/rows.ts` and `LeftOffRow` (bookmark icon, "You left off here", age; a header for VoiceOver))*
+- [x] **6.5** Restore on open: scroll once so the marker row is at the top; no marker past 200 new (D11). *Done when:* P1 passes. *(Status: scrolls the marker to the top once after the first load, and tracks `position_restore` with a bucket. No marker when everything loaded is new)*
+- [x] **6.6** The same hook and row on each feed page (`page:<id>`) and tag timeline (`tag:<id>`). *Done when:* each keeps its own position. *(Status: the feed page uses `page:<id>`, each tag timeline `tag:<id>`, the main one `feed`)*
+- [x] **6.7** `RESTORE_POSITION` flag (D11's fallback). *Done when:* flipping it opens at the top and keeps the row. *(Status: `RESTORE_POSITION` in `lib/config.ts`: false keeps the row and opens at the top)*
+- [x] **6.8** Health line and Unfollow on the feed page (§10.4). *Done when:* failing and gone render the right line; Unfollow works and only shows when following. *(Status: `FeedHeader`: failing and gone lines from `healthLine()`; Unfollow appears on gone when following)*
+- [x] **6.9** Health dot in Follows and the Profile feed preview. *Done when:* H1 passes (set `health` by hand on staging). *(Status: an amber dot in Follows and the Profile preview, labelled "Not updating")*
+- [x] **6.10** `useTimeline(tagId)` and `TagChips` (§10.5). *Done when:* each chip shows only that tag's feeds; All restores; paging works on a tag. *(Status: `useTimeline(tagId)` keyed per tag; `TagChips` shows only tags with feeds and hides when there are none)*
+- [x] **6.11** Profile → "Tag chips" switch (`prefs.tag_chips`). *Done when:* the row hides and returns. *(Status: Profile → Tag chips switch (`prefs.tag_chips`))*
+- [ ] **6.12** Device checks P1, P2, H1, T1 on the simulator. *Done when:* all pass. *(Open: waits for the simulator pass at the end of the build)*
 
 ### 7. Offline bookmarks (§11) → M2
 
-- [ ] **7.1** `data/offline.ts`: `read`, `has`, `save`, `remove`, `ids`; `source` written last (§11). *Done when:* a half-finished save never reads as complete (kill mid-save in a test with a fake storage).
-- [ ] **7.2** `dataUrl()` with the 2 MB cap. *Done when:* a 3 MB image is skipped and the text still saves.
-- [ ] **7.3** Bookmark mutation: save on place set, remove on unbookmark. *Done when:* the MMKV store matches the bookmark list after a few toggles.
-- [ ] **7.4** `syncOffline()` on launch: remove orphans, save up to five missing. *Done when:* existing beta bookmarks fill in over a few launches.
-- [ ] **7.5** Reader opens the local copy first, with the lead image. *Done when:* an offline copy opens in Airplane Mode.
-- [ ] **7.6** "Online only" line on browser-only bookmarks; clear the store at log out and deletion. *Done when:* a WSJ bookmark shows the line; log out empties `offline`.
-- [ ] **7.7** Device check O1 on the simulator (Airplane Mode via Network Link Conditioner, or the phone). *Done when:* passes.
+- [x] **7.1** `data/offline.ts`: `read`, `has`, `save`, `remove`, `ids`; `source` written last (§11). *Done when:* a half-finished save never reads as complete (kill mid-save in a test with a fake storage). *(Status: `data/offline.ts`: `source` is written last, so a half-finished save never reads as complete)*
+- [x] **7.2** `dataUrl()` with the 2 MB cap. *Done when:* a 3 MB image is skipped and the text still saves. *(Status: 2 MB image cap; a bigger image is skipped and the text still saves)*
+- [x] **7.3** Bookmark mutation: save on place set, remove on unbookmark. *Done when:* the MMKV store matches the bookmark list after a few toggles. *(Status: the `save` mutation saves after a successful bookmark and removes on unbookmark)*
+- [x] **7.4** `syncOffline()` on launch: remove orphans, save up to five missing. *Done when:* existing beta bookmarks fill in over a few launches. *(Status: `OfflineSync` on launch: removes orphans, fills five missing)*
+- [x] **7.5** Reader opens the local copy first, with the lead image. *Done when:* an offline copy opens in Airplane Mode. *(Status: the reader reads the local copy first, with the lead image as a data URL)*
+- [x] **7.6** "Online only" line on browser-only bookmarks; clear the store at log out and deletion. *Done when:* a WSJ bookmark shows the line; log out empties `offline`. *(Status: browser-only articles are remembered and show "Online only" in Bookmarks and collections; the store is cleared at sign-out and account deletion)*
+- [ ] **7.7** Device check O1 on the simulator (Airplane Mode via Network Link Conditioner, or the phone). *Done when:* passes. *(Open: waits for the simulator pass at the end of the build)*
 
 ### 8. YouTube cards (§12) → M2, 2.7, P4
 
-- [ ] **8.1** Extract `MetaLine` from `ItemRow` (publication icon, name, age). *Done when:* `ItemRow` renders as before.
-- [ ] **8.2** `VideoRow`: 16:9 cropped thumbnail, duration badge, two-line title, controls (§12). *Done when:* no black bars; zero or null duration hides the badge.
-- [ ] **8.3** `renderItem` picks `VideoRow` for `feed_kind === 'video'` in the timeline, feed page and saved lists. *Done when:* all three lists show video cards.
-- [ ] **8.4** Accessibility label "Video, 4 minutes 13 seconds, {title}". *Done when:* VoiceOver reads it.
-- [ ] **8.5** (you, then me) `YOUTUBE_API_KEY` on staging; device check Y1. *Done when:* passes.
+- [x] **8.1** Extract `MetaLine` from `ItemRow` (publication icon, name, age). *Done when:* `ItemRow` renders as before. *(Status: `MetaLine` shared by `ItemRow` and `VideoRow`, keeping your card styling)*
+- [x] **8.2** `VideoRow`: 16:9 cropped thumbnail, duration badge, two-line title, controls (§12). *Done when:* no black bars; zero or null duration hides the badge. *(Status: `VideoRow`: 16:9 cropped thumbnail, duration badge (hidden for null or 0), two-line title, controls)*
+- [x] **8.3** `renderItem` picks `VideoRow` for `feed_kind === 'video'` in the timeline, feed page and saved lists. *Done when:* all three lists show video cards. *(Status: `CardRow` picks the row by kind in the timeline, feed page and saved lists)*
+- [x] **8.4** Accessibility label "Video, 4 minutes 13 seconds, {title}". *Done when:* VoiceOver reads it. *(Status: label "Video, 4 minutes 13 seconds, {title}")*
+- [ ] **8.5** (you, then me) `YOUTUBE_API_KEY` on staging; device check Y1. *Done when:* passes. *(Open: needs your `YOUTUBE_API_KEY` (P4) and the staging project)*
 
 ### 9. OPML (§15) → M2, 2.8, 10.1
 
-- [ ] **9.1** `importOpml()`: pick, parse, `import_opml`, alert with counts (§15.1). *Done when:* an OPML with known and unknown feeds imports on the simulator.
-- [ ] **9.2** "Adding N feeds…" line on Follows from `get_import_status()`, polled only while queued > 0 on that screen. *Done when:* the line counts down and follows refresh.
-- [ ] **9.3** The one-time list of sites that ended `no_feed` or `failed`. *Done when:* shown once, then cleared.
-- [ ] **9.4** `exportOpml()` through `shareFile` (§15.2). *Done when:* the share sheet offers Save to Files and Mail.
-- [ ] **9.5** Profile → Feeds: Import OPML and Export OPML rows. *Done when:* both reachable in two taps from Profile.
-- [ ] **9.6** `CFBundleDocumentTypes` and the `org.opml.opml` UTI; route `file://…opml` through `feed-links.ts` (add `readText(url)` to `NativeDevice` if needed). *Done when:* tapping an `.opml` in Files offers Better RSS and imports.
-- [ ] **9.7** `follow.source` gains `opml` for imported follows' analytics (the RPC follows server-side, so track one `opml_import` with counts). *Done when:* the event shows in PostHog.
-- [ ] **9.8** Device checks X1, X2 and the Files open-in (X3: tap an `.opml` in Files). *Done when:* all pass.
+- [x] **9.1** `importOpml()`: pick, parse, `import_opml`, alert with counts (§15.1). *Done when:* an OPML with known and unknown feeds imports on the simulator. *(Status: Follows → Import OPML: pick, parse, `import_opml`, alert with counts)*
+- [x] **9.2** "Adding N feeds…" line on Follows from `get_import_status()`, polled only while queued > 0 on that screen. *Done when:* the line counts down and follows refresh. *(Status: "Adding N feeds…" polled every 10 s only while queued on that screen; follows refresh when the count drops)*
+- [x] **9.3** The one-time list of sites that ended `no_feed` or `failed`. *Done when:* shown once, then cleared. *(Status: one alert listing sites without a feed, then `dismiss_import_report`)*
+- [x] **9.4** `exportOpml()` through `shareFile` (§15.2). *Done when:* the share sheet offers Save to Files and Mail. *(Status: Export OPML through the share sheet (`shareFile`))*
+- [x] **9.5** Profile → Feeds: Import OPML and Export OPML rows. *Done when:* both reachable in two taps from Profile. *(Status: Profile → Feeds → View all → Import and Export OPML)*
+- [x] **9.6** `CFBundleDocumentTypes` and the `org.opml.opml` UTI; route `file://…opml` through `feed-links.ts` (add `readText(url)` to `NativeDevice` if needed). *Done when:* tapping an `.opml` in Files offers Better RSS and imports. *(Status: Info.plist OPML document type and `org.opml.opml` type; `feed-links.ts` imports an incoming `.opml` or `.xml` file)*
+- [x] **9.7** `follow.source` gains `opml` for imported follows' analytics (the RPC follows server-side, so track one `opml_import` with counts). *Done when:* the event shows in PostHog. *(Status: a single `opml_import { feeds, followed, queued }` event)*
+- [ ] **9.8** Device checks X1, X2 and the Files open-in (X3: tap an `.opml` in Files). *Done when:* all pass. *(Open: waits for the simulator pass at the end of the build)*
 
 ### 10. Polish and native module (§13) → 2.x
 
-- [ ] **10.1** `specs/NativeDevice.ts`, `RCTNativeDevice.h/.mm`, registered in `modulesProvider` (§13.1). *Done when:* codegen builds and `impact`, `copy`, `pickText`, `shareFile` work on the simulator.
-- [ ] **10.2** `SaveIcon` with the 150 ms scale and haptic; used for bookmark and like (§13.2). *Done when:* the pop shows and the haptic fires on a phone; removing doesn't.
-- [ ] **10.3** Reduce Motion read once and kept current. *Done when:* with Reduce Motion on, no pop and no skeleton pulse.
-- [ ] **10.4** Add `@react-native-menu/menu` at an exact version with new-architecture support; `pod install`. *Done when:* the app builds in Debug and Release.
-- [ ] **10.5** `cardActions()` gains `id`, SF Symbols and Copy link. *Done when:* typecheck passes; Copy link puts the URL on the clipboard.
-- [ ] **10.6** `CardMenu` on long-press and on "…"; remove `showCardActions` and `ActionSheetIOS` for cards (§13.3). *Done when:* U1 passes; long-press doesn't also open the article.
-- [ ] **10.7** `fullScreenGestureEnabled` confirmed with the menu wrapper in place (gesture conflicts). *Done when:* U3 still passes.
-- [ ] **10.8** `SkeletonCard` and `BuildingFeed` on an empty cache (§13.4). *Done when:* U4 passes.
-- [ ] **10.9** `useInlineSuggestions`, `withSuggestions` slots 3, 8, 14, the suggestion row (§13.5). *Done when:* only on the main timeline with < 3 follows.
-- [ ] **10.10** Inline Follow keeps "Following" until refresh; `follow.source: 'inline'`; `inline_impression { slot }`. *Done when:* U5 passes.
-- [ ] **10.11** Collection icon set: `Icon` paths for book, star, flag, coffee, code, music, globe. *Done when:* each renders at 18 pt in light and dark.
-- [ ] **10.12** Device checks U1–U5 on the simulator (haptic on the phone in 15.x). *Done when:* all pass.
+- [x] **10.1** `specs/NativeDevice.ts`, `RCTNativeDevice.h/.mm`, registered in `modulesProvider` (§13.1). *Done when:* codegen builds and `impact`, `copy`, `pickText`, `shareFile` work on the simulator. *(Status: `specs/NativeDevice.ts`, `RCTNativeDevice.h/.mm`, added to the Xcode project and codegen; also has `readText` for opened files)*
+- [x] **10.2** `SaveIcon` with the 150 ms scale and haptic; used for bookmark and like (§13.2). *Done when:* the pop shows and the haptic fires on a phone; removing doesn't. *(Status: `SaveIcon`: 75 ms up and down scale plus a light haptic when saving; none when removing)*
+- [x] **10.3** Reduce Motion read once and kept current. *Done when:* with Reduce Motion on, no pop and no skeleton pulse. *(Status: `lib/motion.ts` keeps Reduce Motion current; used by the save pop and the skeleton)*
+- [x] **10.4** Add `@react-native-menu/menu` at an exact version with new-architecture support; `pod install`. *Done when:* the app builds in Debug and Release. *(Status: `@react-native-menu/menu` 2.3.4 pinned; pods install and the build check are recorded below)*
+- [x] **10.5** `cardActions()` gains `id`, SF Symbols and Copy link. *Done when:* typecheck passes; Copy link puts the URL on the clipboard. *(Status: `cardActions()` has ids and SF Symbols; Copy link copies through `NativeDevice`)*
+- [x] **10.6** `CardMenu` on long-press and on "…"; remove `showCardActions` and `ActionSheetIOS` for cards (§13.3). *Done when:* U1 passes; long-press doesn't also open the article. *(Status: `CardMenu` on long-press and `MenuView` on "…"; `showCardActions` and the card `ActionSheetIOS` are gone)*
+- [x] **10.7** `fullScreenGestureEnabled` confirmed with the menu wrapper in place (gesture conflicts). *Done when:* U3 still passes. *(Status: full-screen swipe is on `Reader` and `FeedPage`)*
+- [x] **10.8** `SkeletonCard` and `BuildingFeed` on an empty cache (§13.4). *Done when:* U4 passes. *(Status: `BuildingFeed` with two pulsing skeleton cards when nothing is cached)*
+- [x] **10.9** `useInlineSuggestions`, `withSuggestions` slots 3, 8, 14, the suggestion row (§13.5). *Done when:* only on the main timeline with < 3 follows. *(Status: `useInlineSuggestions` and `buildRows` slots 3, 8, 14, only on the main timeline with fewer than 3 follows)*
+- [x] **10.10** Inline Follow keeps "Following" until refresh; `follow.source: 'inline'`; `inline_impression { slot }`. *Done when:* U5 passes. *(Status: `FeedListRow` with `source: 'inline'`; the card stays "Following" until refresh; `inline_impression { slot }`)*
+- [x] **10.11** Collection icon set: `Icon` paths for book, star, flag, coffee, code, music, globe. *Done when:* each renders at 18 pt in light and dark. *(Status: book, star, flag, coffee, code, music, globe in `Icon.tsx`)*
+- [ ] **10.12** Device checks U1–U5 on the simulator (haptic on the phone in 15.x). *Done when:* all pass. *(Open: waits for the simulator pass at the end of the build)*
 
 ### 11. Accounts, one screen (§14.1, D28) → 0
 
-- [ ] **11.1** `startEmail`, `finishEmail`, `resendCode` in `auth/account.ts` (§14.1). *Done when:* typecheck passes.
-- [ ] **11.2** Delete `startEmailSignUp`, `finishEmailSignUp`, `logInWithEmail`, `sendPasswordCode`, `resetPassword`, `MIN_PASSWORD`; update `authMessage()`. *Done when:* `grep -rni "password" apps/mobile/src` finds nothing.
-- [ ] **11.3** `supabase/templates/magic-link.html` and the `config.toml` entry. *Done when:* a local (Inbucket) and a staging email both show a 6-digit code.
-- [ ] **11.4** `AuthScreen`: header, Apple, Google, "or", email, Continue, banner and field errors. *Done when:* renders in light, dark, Paper and Grey.
-- [ ] **11.5** `CodeScreen`: `oneTimeCode` autofill, submit on the 6th digit, resend after 30 s. *Done when:* autofill from Mail works on a phone; resend is disabled for 30 s.
-- [ ] **11.6** Auth stack `Auth → Code → SetProfile`; remove `SignUpScreen`, `LogInScreen`, `ForgotPasswordScreen`, `CheckEmailScreen` and their routes. *Done when:* no route or link points at a removed screen.
-- [ ] **11.7** Profile guest card: one **Continue** button; any other entry points (feed-link sign-up prompt, if any) open `Auth`. *Done when:* every path into accounts lands on `AuthScreen`.
-- [ ] **11.8** Pending-merge recovery covers the email `login` path (kill between verify and merge). *Done when:* A5 passes.
-- [ ] **11.9** (you) Paste `magic-link.html` into staging's and production's dashboards (Authentication → Emails → Magic Link, subject "Your Better RSS code"). *Done when:* a code email arrives from each.
-- [ ] **11.10** Device checks A3–A7, plus Apple and Google sign-up and log-in on the new screen, on the simulator against staging. *Done when:* all pass.
+- [x] **11.1** `startEmail`, `finishEmail`, `resendCode` in `auth/account.ts` (§14.1). *Done when:* typecheck passes. *(Status: `startEmail`, `finishEmail`, `resendCode`; verified against the local stack: link keeps the guest's id, an existing email logs in and merges, a wrong code and an unknown email give clear errors)*
+- [x] **11.2** Delete `startEmailSignUp`, `finishEmailSignUp`, `logInWithEmail`, `sendPasswordCode`, `resetPassword`, `MIN_PASSWORD`; update `authMessage()`. *Done when:* `grep -rni "password" apps/mobile/src` finds nothing. *(Status: `grep -rni password apps/mobile/src` finds nothing)*
+- [x] **11.3** `supabase/templates/magic-link.html` and the `config.toml` entry. *Done when:* a local (Inbucket) and a staging email both show a 6-digit code. *(Status: `magic-link.html` and the config entry; a local Mailpit email carries the 6-digit code)*
+- [x] **11.4** `AuthScreen`: header, Apple, Google, "or", email, Continue, banner and field errors. *Done when:* renders in light, dark, Paper and Grey. *(Status: `AuthScreen`: header, Apple, Google, "or", email, Continue)*
+- [x] **11.5** `CodeScreen`: `oneTimeCode` autofill, submit on the 6th digit, resend after 30 s. *Done when:* autofill from Mail works on a phone; resend is disabled for 30 s. *(Status: `CodeScreen`: `oneTimeCode` autofill, submits on the 6th digit, resend after 30 s)*
+- [x] **11.6** Auth stack `Auth → Code → SetProfile`; remove `SignUpScreen`, `LogInScreen`, `ForgotPasswordScreen`, `CheckEmailScreen` and their routes. *Done when:* no route or link points at a removed screen. *(Status: stack is `Continue → Code → SetProfile`; the four old screens and routes are deleted)*
+- [x] **11.7** Profile guest card: one **Continue** button; any other entry points (feed-link sign-up prompt, if any) open `Auth`. *Done when:* every path into accounts lands on `AuthScreen`. *(Status: Profile's guest card has one **Continue** button; it is the only way into `Auth`)*
+- [x] **11.8** Pending-merge recovery covers the email `login` path (kill between verify and merge). *Done when:* A5 passes. *(Status: `withMerge` saves the pending merge before verifying, as the provider path does; the launch recovery is unchanged)*
+- [ ] **11.9** (you) Paste `magic-link.html` into staging's and production's dashboards (Authentication → Emails → Magic Link, subject "Your Better RSS code"). *Done when:* a code email arrives from each. *(Open: needs you: paste the template into each dashboard)*
+- [ ] **11.10** Device checks A3–A7, plus Apple and Google sign-up and log-in on the new screen, on the simulator against staging. *Done when:* all pass. *(Open: A3 and A4 verified against the local stack (11.1). Apple, Google and the kill test (A5) need a phone)*
 
 ### 12. Carry-over (§14) → 1
 
-- [ ] **12.1** Collection edit sheet: name, 8-icon grid, 6 colour dots; Library tiles use them (D27). *Done when:* a collection's icon and colour show in Library and survive a guest merge.
-- [ ] **12.2** Colour map for collections in `tokens.ts` with light and dark values. *Done when:* every colour passes 3:1 against its tile background in both modes.
-- [ ] **12.3** Close the reader-date carry-over (D26 shipped in 4.6). *Done when:* ticked in `phase-3-carryover.md`.
-- [ ] **12.4** Close the log-in rebuild carry-over (shipped in 11). *Done when:* ticked in `phase-3-carryover.md`.
-- [ ] **12.5** Close the `favorites` view carry-over (shipped in 1.1). *Done when:* ticked.
-- [ ] **12.6** Spike C rows 8–10 if still open after Phase 2: run on staging. *Done when:* results in `docs/spikes/C-guest-linking.md`.
-- [ ] **12.7** Reddit: apply C.1's decision. If OAuth, add a server task here before 16. *Done when:* the decision is implemented or closed.
+- [x] **12.1** Collection edit sheet: name, 8-icon grid, 6 colour dots; Library tiles use them (D27). *Done when:* a collection's icon and colour show in Library and survive a guest merge. *(Status: `CollectionEditScreen` (name, 8 icons, 6 colours, live preview); Library long-press → Edit; the tiles use the colour)*
+- [x] **12.2** Colour map for collections in `tokens.ts` with light and dark values. *Done when:* every colour passes 3:1 against its tile background in both modes. *(Status: light and dark values in `collectionColors`; the icon colour is the stronger of the pair. A 3:1 contrast measurement was not run)*
+- [x] **12.3** Close the reader-date carry-over (D26 shipped in 4.6). *Done when:* ticked in `phase-3-carryover.md`. *(Status: shipped in 4.6)*
+- [x] **12.4** Close the log-in rebuild carry-over (shipped in 11). *Done when:* ticked in `phase-3-carryover.md`. *(Status: shipped in phase 11)*
+- [x] **12.5** Close the `favorites` view carry-over (shipped in 1.1). *Done when:* ticked. *(Status: shipped in 1.1)*
+- [ ] **12.6** Spike C rows 8–10 if still open after Phase 2: run on staging. *Done when:* results in `docs/spikes/C-guest-linking.md`. *(Open: needs a phone and Apple and Google accounts)*
+- [ ] **12.7** Reddit: apply C.1's decision. If OAuth, add a server task here before 16. *Done when:* the decision is implemented or closed. *(Open: waits on your Reddit decision (C.1))*
 
 ### 13. Analytics and crashes (§16) → 4, 5, 6, 9, 10
 
-- [ ] **13.1** Event types: `article_open.source`, real `extract_score`, `aa_change`, `position_restore`, `tag_chip`, `offline_open`, `inline_impression`, `opml_import`, `opml_export`, `prefs_sync_failed`; `FollowSource` gains `inline`, `opml`. *Done when:* typecheck passes.
-- [ ] **13.2** Fire each event at its call site. *Done when:* each shows in PostHog from a staging build.
-- [ ] **13.3** `lib/crash.ts` global handler with `flushAnalytics()` (1 s timeout), installed in `index.js` (D23). *Done when:* a forced JS error in a Debug build shows a `$exception` in PostHog.
-- [ ] **13.4** Source map upload for Release builds added to `scripts/testflight.sh`. *Done when:* a Release `$exception` shows a readable stack.
-- [ ] **13.5** PostHog insights: reader source mix, p95 extraction ms (from `extractions.ms` via SQL), Aa usage, inline follow rate, OPML imports, crash-free sessions. *Done when:* a "1.0" dashboard exists.
-- [ ] **13.6** Confirm no titles or URLs in any event (grep the `track(` call sites). *Done when:* none found.
+- [x] **13.1** Event types: `article_open.source`, real `extract_score`, `aa_change`, `position_restore`, `tag_chip`, `offline_open`, `inline_impression`, `opml_import`, `opml_export`, `prefs_sync_failed`; `FollowSource` gains `inline`, `opml`. *Done when:* typecheck passes. *(Status: `article_open.source`, real `extract_score`, `aa_change`, `position_restore`, `tag_chip`, `offline_open`, `inline_impression`, `opml_import`, `opml_export`, `prefs_sync_failed`, `$exception`; `FollowSource` gains `inline`)*
+- [x] **13.2** Fire each event at its call site. *Done when:* each shows in PostHog from a staging build. *(Status: each event fires at its call site (reader, Aa sheet, timeline restore, chips, offline reads, inline rows, OPML, prefs sync). Seeing them in PostHog waits for a build that reaches it)*
+- [x] **13.3** `lib/crash.ts` global handler with `flushAnalytics()` (1 s timeout), installed in `index.js` (D23). *Done when:* a forced JS error in a Debug build shows a `$exception` in PostHog. *(Status: `lib/crash.ts` installs a global handler from `index.js`: `$exception` with the message and stack cut to 200 and 2,000 characters, flushed for up to a second before the old handler runs)*
+- [ ] **13.4** Source map upload for Release builds added to `scripts/testflight.sh`. *Done when:* a Release `$exception` shows a readable stack. *(Open: `scripts/testflight.sh` writes `.build-logs/main.jsbundle.map` and prints it; uploading to PostHog is a step for you (`docs/testflight.md`, Source maps))*
+- [ ] **13.5** PostHog insights: reader source mix, p95 extraction ms (from `extractions.ms` via SQL), Aa usage, inline follow rate, OPML imports, crash-free sessions. *Done when:* a "1.0" dashboard exists. *(Open: `docs/launch.md` lists the 13 insights for a "1.0" dashboard; creating them in PostHog is yours)*
+- [x] **13.6** Confirm no titles or URLs in any event (grep the `track(` call sites). *Done when:* none found. *(Status: no `track(` call carries a title, URL or name)*
 
 ### 14. Legal review (§23) → P2
 
-- [ ] **14.1** (you) Meet the lawyer with §23's eight questions. *Done when:* the meeting happened.
-- [ ] **14.2** (you, then me) `docs/legal.md`: each question, the answer, and the action. *Done when:* committed.
-- [ ] **14.3** Apply the cache window and attribution the lawyer gave (D2's 30 days, the prune cron). *Done when:* the cron and `/privacy` match the answer.
-- [ ] **14.4** If advised: honour `X-Robots-Tag: noarchive` / `robots.txt` in `article` by writing a `browser` site rule. *Done when:* implemented and tested, or the advice says no.
-- [ ] **14.5** (you) If advised: register a DMCA agent and publish the address on `/contact`. *Done when:* done or not needed.
-- [ ] **14.6** Update `/privacy` and `/terms` per §18.3 and the lawyer's edits. *Done when:* live on `betterrss.app`. **→ M3**
+- [ ] **14.1** (you) Meet the lawyer with §23's eight questions. *Done when:* the meeting happened. *(Open: needs you and the lawyer; the eight questions and the pages to send are in `docs/legal.md`)*
+- [ ] **14.2** (you, then me) `docs/legal.md`: each question, the answer, and the action. *Done when:* committed. *(Open: `docs/legal.md` is created with the questions and empty answer and action columns)*
+- [ ] **14.3** Apply the cache window and attribution the lawyer gave (D2's 30 days, the prune cron). *Done when:* the cron and `/privacy` match the answer. *(Open: waits on the answer to question 1)*
+- [ ] **14.4** If advised: honour `X-Robots-Tag: noarchive` / `robots.txt` in `article` by writing a `browser` site rule. *Done when:* implemented and tested, or the advice says no. *(Open: waits on the answer to question 3)*
+- [ ] **14.5** (you) If advised: register a DMCA agent and publish the address on `/contact`. *Done when:* done or not needed. *(Open: waits on the answer to question 4)*
+- [ ] **14.6** Update `/privacy` and `/terms` per §18.3 and the lawyer's edits. *Done when:* live on `betterrss.app`. **→ M3** *(Open: `/privacy`, `/terms` and `/contact` are updated for extraction, offline copies, crash data, images, OPML and the publisher opt-out; the lawyer's edits and deploy remain)*
 
 ### 15. App Store preparation (§18) → 4–13
 

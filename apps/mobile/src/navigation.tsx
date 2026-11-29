@@ -1,38 +1,36 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import type { EmailStart } from './auth/account.ts';
 import { createNavigationContainerRef, type NavigatorScreenParams } from '@react-navigation/native';
 import { useEffect } from 'react';
 import { TabBar } from './components/TabBar.tsx';
 import { useProfile } from './data/profile.ts';
 import { useUser } from './lib/session.ts';
 import { ExploreScreen } from './screens/ExploreScreen.tsx';
-import { CheckEmailScreen } from './screens/CheckEmailScreen.tsx';
 import { FeedScreen } from './screens/FeedScreen.tsx';
-import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen.tsx';
 import { FeedListScreen } from './screens/FeedListScreen.tsx';
 import { FeedPageScreen } from './screens/FeedPageScreen.tsx';
 import { AppearanceScreen } from './screens/AppearanceScreen.tsx';
+import { AuthScreen } from './screens/AuthScreen.tsx';
+import { CollectionEditScreen } from './screens/CollectionEditScreen.tsx';
+import { CodeScreen } from './screens/CodeScreen.tsx';
 import { FeedTagsScreen } from './screens/FeedTagsScreen.tsx';
 import { FollowsScreen } from './screens/FollowsScreen.tsx';
 import { LibraryScreen } from './screens/LibraryScreen.tsx';
-import { LogInScreen } from './screens/LogInScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ReaderScreen } from './screens/ReaderScreen.tsx';
 import { SaveToScreen } from './screens/SaveToScreen.tsx';
 import { SavedScreen } from './screens/SavedScreen.tsx';
 import { SetProfileScreen } from './screens/SetProfileScreen.tsx';
-import { SignUpScreen } from './screens/SignUpScreen.tsx';
 import { TopicScreen } from './screens/TopicScreen.tsx';
 import { TopicsScreen } from './screens/TopicsScreen.tsx';
 
 export type TabParams = { Feed: undefined; Explore: { url?: string } | undefined; Library: undefined };
 
 export type AuthParams = {
-  SignUp: undefined;
-  LogIn: undefined;
-  ForgotPassword: undefined;
-  CheckEmail: { email: string; purpose: 'signup' | 'reset' };
+  Continue: undefined;
+  Code: EmailStart;
   SetProfile: undefined;
 };
 
@@ -49,6 +47,7 @@ export type RootStackParams = {
   SaveTo: { itemId: number };
   FeedTags: { feedId: string };
   Appearance: undefined;
+  CollectionEdit: { id: string };
   Profile: undefined;
   Follows: undefined;
   Auth: NavigatorScreenParams<AuthParams>;
@@ -81,10 +80,8 @@ function TabsScreen() {
 function AuthScreens() {
   return (
     <AuthStack.Navigator screenOptions={{ title: '', headerBackButtonDisplayMode: 'minimal' }}>
-      <AuthStack.Screen name="SignUp" component={SignUpScreen} />
-      <AuthStack.Screen name="LogIn" component={LogInScreen} />
-      <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-      <AuthStack.Screen name="CheckEmail" component={CheckEmailScreen} />
+      <AuthStack.Screen name="Continue" component={AuthScreen} />
+      <AuthStack.Screen name="Code" component={CodeScreen} />
       <AuthStack.Screen name="SetProfile" component={SetProfileScreen} options={{ gestureEnabled: false, headerShown: false }} />
     </AuthStack.Navigator>
   );
@@ -121,6 +118,7 @@ export function RootNavigator() {
       <Stack.Screen name="Saved" component={SavedScreen} options={{ title: '' }} />
       <Stack.Screen name="SaveTo" component={SaveToScreen} options={sheet} />
       <Stack.Screen name="FeedTags" component={FeedTagsScreen} options={sheet} />
+      <Stack.Screen name="CollectionEdit" component={CollectionEditScreen} options={{ ...sheet, headerShown: true, title: 'Edit collection', sheetAllowedDetents: [0.75] }} />
       <Stack.Screen name="Appearance" component={AppearanceScreen} options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
       <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
