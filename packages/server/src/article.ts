@@ -1,0 +1,99 @@
+import type { ArticleResponse } from '@better-rss/core/api.ts';
+import { decodeBody } from '@better-rss/core/encoding.ts';
+import { pickReaderSource, shouldExtract, type ExtractionSummary, type SiteMode } from '@better-rss/core/reader-source.ts';
+import { wordCount } from '@better-rss/core/text.ts';
+import { extract } from './extract.ts';
+import { FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
+
+export const FAILED_TTL_MS = 24 * 60 * 60 * 1000;
+
+export type ArticleSource = {
+  url: string | null;
+  kind: string;
+  contentHtml: string | null;
+  mode: SiteMode;
+  cached: (ExtractionSummary & { html: string | null; at: string }) | null;
+};
+
+export type ExtractionRecord = {
+  ok: boolean;
+  html: string | null;
+  words: number;
+  link_density: number;
+  score: number;
+  ms: number;
+  reason: string | null;
+};
+
+export type ArticleStore = {
+  source(itemId: number): Promise<ArticleSource | null>;
+  allow(userId: string, ip: string | null): Promise<boolean>;
+  record(itemId: number, result: ExtractionRecord): Promise<void>;
+};
+
+export type ArticleDeps = { store: ArticleStore; fetcher?: Fetcher; now?: () => number };
+
+type Extracted = ExtractionSummary & { html: string | null };
+
+function fresh(cached: ArticleSource['cached'], now: number): Extracted | null {
+  if (!cached) return null;
+  if (!cached.ok && now - Date.parse(cached.at) >= FAILED_TTL_MS) return null;
+  return cached;
+}
+
+async function run(url: string, fetcher: Fetcher): Promise<ExtractionRecord> {
+  const started = performance.now();
+  try {
+    const page = await fetcher(url);
+    const type = page.headers.get('content-type') ?? '';
+    if (type && !/html|xml/i.test(type)) {
+      return { ok: false, html: null, words: 0, link_density: 1, score: 0, ms: 0, reason: 'not_html' };
+    }
+    const result = await extract(decodeBody(page.bytes, type), page.url);
+    if (result.words === 0) {
+      return { ok: false, html: null, words: 0, link_density: 1, score: 0, ms: Math.round(result.ms), reason: 'empty' };
+    }
+    return {
+      ok: true,
+      html: result.html,
+      words: result.words,
+      link_density: result.linkDensity,
+      score: result.score,
+      ms: Math.round(result.ms),
+      reason: null,
+    };
+  } catch (error) {
+    const reason = error instanceof FetchError ? (error.status ? `http_${error.status}` : error.reason) : 'extract_failed';
+    return { ok: false, html: null, words: 0, link_density: 1, score: 0, ms: Math.round(performance.now() - started), reason };
+  }
+}
+
+function answer(mode: SiteMode, feedHtml: string, feedWords: number, extraction: Extracted | null): ArticleResponse {
+  const source = pickReaderSource(mode, feedWords, extraction);
+  if (source === 'extracted' && extraction?.html) return { source, html: extraction.html, score: extraction.score };
+  if (source === 'feed') return { source, html: feedHtml, score: extraction?.score ?? null };
+  if (mode === 'browser') return { source: 'browser', reason: 'site_rule' };
+  return { source: 'browser', reason: extraction ? 'unreachable' : 'no_content' };
+}
+
+export async function readArticle(itemId: number, userId: string, ip: string | null, deps: ArticleDeps): Promise<ArticleResponse> {
+  const { store, fetcher = safeFetch, now = Date.now } = deps;
+  const item = await store.source(itemId);
+  if (!item?.url) return { source: 'browser', reason: 'no_content' };
+
+  if (item.kind !== 'article') return { source: 'browser', reason: 'no_content' };
+  const feedHtml = item.contentHtml ?? '';
+  const feedWords = wordCount(feedHtml);
+
+  let extraction = fresh(item.cached, now());
+  if (!extraction && shouldExtract(item.mode, feedWords)) {
+    if (!(await store.allow(userId, ip))) {
+      const fallback = answer(item.mode, feedHtml, feedWords, null);
+      return fallback.source === 'browser' ? { source: 'browser', reason: 'rate_limited' } : fallback;
+    }
+    const record = await run(item.url, fetcher);
+    await store.record(itemId, record);
+    extraction = record;
+  }
+  return answer(item.mode, feedHtml, feedWords, extraction);
+}

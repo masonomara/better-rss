@@ -1,52 +1,45 @@
 import type { ItemCard } from '@better-rss/core/api.ts';
+import { MenuView } from '@react-native-menu/menu';
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { rememberCard } from '../data/saved-card.ts';
 import { useBookmarkPlace, useIsSaved, useLikeToggle } from '../data/library.ts';
-import { accent, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
-import { showCardActions } from './card-actions.ts';
+import { useCardMenu } from './CardMenu.tsx';
 import { Icon } from './Icon.tsx';
+import { SaveIcon } from './SaveIcon.tsx';
 
 export function CardControls({ card }: { card: ItemCard }) {
   const theme = useTheme();
   const navigation = useNavigation();
+  const { menu, run } = useCardMenu(card);
   const bookmarked = useBookmarkPlace(card.id) !== undefined;
   const liked = useIsSaved('likes', card.id);
   const toggleLike = useLikeToggle(card);
 
   return (
     <View style={styles.row}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={bookmarked ? 'Change bookmark' : 'Bookmark'}
-        hitSlop={8}
+      <SaveIcon
+        name="bookmark"
+        on={bookmarked}
+        label={bookmarked ? 'Change bookmark' : 'Bookmark'}
         onPress={() => {
           rememberCard(card);
           navigation.navigate('SaveTo', { itemId: card.id });
         }}
-        style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
-      >
-        <Icon name="bookmark" filled={bookmarked} color={bookmarked ? accent : theme.textLow} />
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={liked ? 'Remove like' : 'Like'}
-        hitSlop={8}
-        onPress={() => toggleLike(!liked)}
-        style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
-      >
-        <Icon name="like" filled={liked} color={liked ? accent : theme.textLow} />
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="More"
-        hitSlop={8}
-        onPress={() => showCardActions(card, navigation)}
-        style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
-      >
-        <Icon name="more" filled={false} color={theme.textLow} />
-      </Pressable>
+      />
+      <SaveIcon name="like" on={liked} label={liked ? 'Remove like' : 'Like'} onPress={() => toggleLike(!liked)} />
+      <MenuView actions={menu} onPressAction={({ nativeEvent }) => run(nativeEvent.event)}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="More"
+          hitSlop={8}
+          style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
+        >
+          <Icon name="more" filled={false} color={theme.textLow} />
+        </Pressable>
+      </MenuView>
     </View>
   );
 }

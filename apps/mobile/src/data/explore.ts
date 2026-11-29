@@ -71,3 +71,15 @@ export function useTopicFeeds(topicId: string) {
     select: (data) => data.pages.flat(),
   });
 }
+
+export function useInlineSuggestions(enabled: boolean) {
+  return useQuery({
+    queryKey: ['explore', 'inline'],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('inline_suggestions', { p_limit: 3 });
+      if (error) throw error;
+      return asFeedCards(data);
+    },
+  });
+}

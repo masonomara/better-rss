@@ -5,8 +5,8 @@ import { openInApp } from '../lib/safari.ts';
 
 export type OpenTarget = 'reader' | 'browser' | null;
 
-export function openTarget(card: ItemCard): OpenTarget {
-  if (card.reader_ready) return 'reader';
+export function openTarget(card: Pick<ItemCard, 'feed_kind' | 'reader_ready' | 'url'>): OpenTarget {
+  if (card.feed_kind === 'article' && (card.reader_ready || card.url)) return 'reader';
   return card.url ? 'browser' : null;
 }
 
@@ -15,10 +15,9 @@ export function useOpenItem() {
   return (card: ItemCard) => {
     const target = openTarget(card);
     if (target === 'reader') {
-      track('article_open', { mode: 'reader', extract_score: null });
       navigation.navigate('Reader', { itemId: card.id });
     } else if (target === 'browser' && card.url) {
-      track('article_open', { mode: 'browser', extract_score: null });
+      track('article_open', { mode: 'browser', source: 'browser', extract_score: null });
       openInApp(card.url);
     }
   };

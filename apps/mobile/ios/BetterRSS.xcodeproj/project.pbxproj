@@ -12,6 +12,7 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		A1B2C3D4E5F60718293A4B5C /* RCTNativeDevice.mm in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* RCTNativeDevice.mm */; };
 		C058104286944C54A8561207 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		EE1D8F37BFF3D4C0835484BD /* RCTNativeSafari.mm in Sources */ = {isa = PBXBuildFile; fileRef = 3F986D8C5768D44F7719F812 /* RCTNativeSafari.mm */; };
 /* End PBXBuildFile section */
@@ -29,6 +30,8 @@
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = BetterRSS/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = BetterRSS/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		983694986D719047EE735FA1 /* RCTNativeSafari.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = BetterRSS/RCTNativeSafari.h; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5D /* RCTNativeDevice.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = BetterRSS/RCTNativeDevice.mm; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5E /* RCTNativeDevice.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = BetterRSS/RCTNativeDevice.h; sourceTree = "<group>"; };
 		DE5190CBBD443C6411D239A9 /* BetterRSS.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = BetterRSS.entitlements; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -57,6 +60,8 @@
 				DE5190CBBD443C6411D239A9 /* BetterRSS.entitlements */,
 				983694986D719047EE735FA1 /* RCTNativeSafari.h */,
 				3F986D8C5768D44F7719F812 /* RCTNativeSafari.mm */,
+				A1B2C3D4E5F60718293A4B5E /* RCTNativeDevice.h */,
+				A1B2C3D4E5F60718293A4B5D /* RCTNativeDevice.mm */,
 			);
 			name = BetterRSS;
 			sourceTree = "<group>";
@@ -259,6 +264,7 @@
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
 				EE1D8F37BFF3D4C0835484BD /* RCTNativeSafari.mm in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* RCTNativeDevice.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -281,7 +287,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -312,7 +318,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",

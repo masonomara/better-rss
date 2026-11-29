@@ -5,20 +5,21 @@ import { supabase } from '../lib/supabase.ts';
 export const PAGE_SIZE = 50;
 type Cursor = { sortAt: string; id: number } | null;
 
-async function fetchPage(cursor: Cursor): Promise<ItemCard[]> {
+async function fetchPage(cursor: Cursor, tagId: string | null): Promise<ItemCard[]> {
   const { data, error } = await supabase.rpc('get_timeline', {
     p_before_sort_at: cursor?.sortAt,
     p_before_id: cursor?.id,
     p_limit: PAGE_SIZE,
+    p_tag_id: tagId ?? undefined,
   });
   if (error) throw error;
   return asItemCards(data);
 }
 
-export function useTimeline() {
-  return useInfiniteQuery<ItemCard[], Error, InfiniteData<ItemCard[], Cursor>, ['timeline'], Cursor>({
-    queryKey: ['timeline'],
-    queryFn: ({ pageParam }) => fetchPage(pageParam),
+export function useTimeline(tagId: string | null = null) {
+  return useInfiniteQuery<ItemCard[], Error, InfiniteData<ItemCard[], Cursor>, ['timeline', string], Cursor>({
+    queryKey: ['timeline', tagId ?? 'all'],
+    queryFn: ({ pageParam }) => fetchPage(pageParam, tagId),
     initialPageParam: null,
     getNextPageParam: (last) => {
       const tail = last.at(-1);

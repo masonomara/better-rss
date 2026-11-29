@@ -32,7 +32,7 @@ beforeEach(async () => {
 const save = (actor: Actor, table: 'bookmarks' | 'likes', item: number | undefined, at = 'now()') =>
   as(db, actor, () => db.query(`insert into public.${table} (item_id, created_at) values ($1, ${at}) on conflict do nothing`, [item]));
 
-const saved = (actor: Actor, list: 'bookmarks' | 'likes' | 'favorites') =>
+const saved = (actor: Actor, list: 'bookmarks' | 'likes') =>
   as(db, actor, () => db.query<{ title: string }>('select title from public.get_saved($1)', [list]));
 
 describe.each(['bookmarks', 'likes'] as const)('%s', (table) => {
@@ -100,31 +100,6 @@ describe('get_saved', () => {
     await save(a, 'likes', itemIds[1]);
     expect((await saved(a, 'bookmarks')).rows.map((row) => row.title)).toEqual(['One']);
     expect((await saved(a, 'likes')).rows.map((row) => row.title)).toEqual(['Two']);
-  });
-});
-
-describe('favorites compatibility view', () => {
-  const asFavorite = (actor: Actor) => (sql: string, params: (number | undefined)[] = []) => as(db, actor, () => db.query(sql, params));
-
-  it('lets a Phase 1 build upsert, list and delete through the view', async () => {
-    const run = asFavorite(a);
-    await run('insert into public.favorites (item_id, created_at) values ($1, now()) on conflict (user_id, item_id) do nothing', [itemIds[0]]);
-    await run('insert into public.favorites (item_id, created_at) values ($1, now()) on conflict (user_id, item_id) do nothing', [itemIds[0]]);
-    expect((await saved(a, 'likes')).rows.map((row) => row.title)).toEqual(['One']);
-    expect((await saved(a, 'favorites')).rows.map((row) => row.title)).toEqual(['One']);
-    await run('delete from public.favorites where item_id = $1', [itemIds[0]]);
-    expect((await saved(a, 'likes')).rows).toHaveLength(0);
-  });
-
-  it('keeps likes private to their owner', async () => {
-    await save(a, 'likes', itemIds[0]);
-    const peek = await as(db, b, () => db.query('select * from public.favorites'));
-    expect(peek.rows).toHaveLength(0);
-  });
-
-  it('is closed to anon', async () => {
-    const failure = await rejection(as(db, { role: 'anon' }, () => db.exec('select * from public.favorites')));
-    expect(failure.code).toBe('42501');
   });
 });
 

@@ -36,6 +36,10 @@ otp_expiry = 3600
 subject = "Your Better RSS code"
 content_path = "./supabase/templates/email-change.html"
 
+[auth.email.template.magic_link]
+subject = "Your Better RSS code"
+content_path = "./supabase/templates/magic-link.html"
+
 [auth.email.template.recovery]
 subject = "Your Better RSS code"
 content_path = "./supabase/templates/recovery.html"
@@ -67,6 +71,12 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.delete-account]
+verify_jwt = false
+
+[functions.article]
+verify_jwt = false
+
+[functions.importer]
 verify_jwt = false
 
 [experimental.webhooks]

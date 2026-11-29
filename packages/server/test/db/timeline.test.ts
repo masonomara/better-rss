@@ -171,3 +171,47 @@ describe('get_follows and get_reader', () => {
     expect(rows.rows).toEqual([{ content_html: '<p>hi</p>', feed_title: 'Three' }]);
   });
 });
+
+describe('get_timeline by tag', () => {
+  const TAG = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  const EMPTY = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+  const byTag = (actor: Actor, tag: string) =>
+    as(db, actor, () => db.query<Row>('select id, feed_id, sort_at::text, feed_title from public.get_timeline(p_tag_id => $1)', [tag]));
+
+  beforeEach(async () => {
+    await db.exec(`
+      insert into public.tags (id, user_id, name) values ('${TAG}', '${GUEST}', 'Tech'), ('${EMPTY}', '${GUEST}', 'Empty');
+    `);
+  });
+
+  it('shows only that tag’s feeds', async () => {
+    await follow(GUEST, 3, 4);
+    await db.exec(`insert into public.feed_tags (user_id, feed_id, tag_id) values ('${GUEST}', '${feedId(3)}', '${TAG}')`);
+    await addItems(3, 2);
+    await addItems(4, 2);
+    const feeds = new Set((await byTag(guest, TAG)).rows.map((row) => row.feed_id));
+    expect([...feeds]).toEqual([feedId(3)]);
+  });
+
+  it('returns nothing for an empty tag instead of the starter feeds', async () => {
+    await follow(GUEST, 3);
+    await addItems(1, 2);
+    expect((await byTag(guest, EMPTY)).rows).toHaveLength(0);
+  });
+
+  it('ignores another user’s tag', async () => {
+    await follow(GUEST, 3);
+    await follow(OTHER, 3);
+    await db.exec(`insert into public.feed_tags (user_id, feed_id, tag_id) values ('${GUEST}', '${feedId(3)}', '${TAG}')`);
+    await addItems(3, 2);
+    expect((await byTag(other, TAG)).rows).toHaveLength(0);
+  });
+
+  it('returns duration_s', async () => {
+    await follow(GUEST, 3);
+    await addItems(3, 1);
+    await db.exec(`update public.items set duration_s = 253`);
+    const rows = await as(db, guest, () => db.query<{ duration_s: number }>('select duration_s from public.get_timeline()'));
+    expect(rows.rows).toEqual([{ duration_s: 253 }]);
+  });
+});

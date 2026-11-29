@@ -4,7 +4,7 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View,
 import { appleCredential, googleCredential } from '../auth/credentials.ts';
 import { authMessage, isCancelled, continueWithProvider, type Outcome } from '../auth/account.ts';
 import { pending } from '../auth/pending.ts';
-import { accent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function Field({ error, ...props }: TextInputProps & { error?: string | null }) {
@@ -32,7 +32,7 @@ export function PrimaryButton({ label, busy, onPress }: { label: string; busy?: 
       onPress={onPress}
       style={({ pressed }) => [styles.primary, pressed ? { opacity: pressedOpacity } : null]}
     >
-      {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryLabel}>{label}</Text>}
+      {busy ? <ActivityIndicator color={onAccent} /> : <Text style={styles.primaryLabel}>{label}</Text>}
     </Pressable>
   );
 }
@@ -43,6 +43,29 @@ export function LinkButton({ label, onPress }: { label: string; onPress: () => v
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.link, pressed ? { opacity: pressedOpacity } : null]}>
       <Text style={[styles.linkLabel, { color: theme.textMedium }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+export function AuthHeader({ title, line }: { title: string; line: string }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.heading}>
+      <Text accessibilityRole="header" style={[styles.headingTitle, { color: theme.textHigh }]}>
+        {title}
+      </Text>
+      <Text style={[styles.headingLine, { color: theme.textMedium }]}>{line}</Text>
+    </View>
+  );
+}
+
+export function Divider() {
+  const theme = useTheme();
+  return (
+    <View style={styles.divider}>
+      <View style={[styles.rule, { backgroundColor: theme.border }]} />
+      <Text style={[styles.dividerLabel, { color: theme.textLow }]}>or</Text>
+      <View style={[styles.rule, { backgroundColor: theme.border }]} />
+    </View>
   );
 }
 
@@ -101,14 +124,20 @@ const styles = StyleSheet.create({
   screen: { flex: 1, padding: space.l },
   field: { marginBottom: space.m },
   input: { minHeight: tapTarget, borderRadius: radii.card, paddingHorizontal: space.l, fontSize: 17 },
-  error: { color: '#B91C1C', fontSize: 13, marginTop: space.xs, marginLeft: space.s },
+  error: { color: danger, fontSize: 13, marginTop: space.xs, marginLeft: space.s },
   primary: { minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center', marginTop: space.s },
-  primaryLabel: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  primaryLabel: { color: onAccent, fontSize: 16, fontWeight: '600' },
   link: { minHeight: tapTarget, alignItems: 'center', justifyContent: 'center' },
   linkLabel: { fontSize: 15 },
-  banner: { position: 'absolute', top: space.s, left: space.l, right: space.l, padding: space.m, borderRadius: radii.card, backgroundColor: '#B91C1C', zIndex: 1 },
-  bannerLabel: { color: '#FFFFFF', fontSize: 14, textAlign: 'center' },
-  providers: { marginTop: space.l },
+  banner: { position: 'absolute', top: space.s, left: space.l, right: space.l, padding: space.m, borderRadius: radii.card, backgroundColor: danger, zIndex: 1 },
+  bannerLabel: { color: onAccent, fontSize: 14, textAlign: 'center' },
+  heading: { marginBottom: space.xl },
+  headingTitle: { fontSize: 28, fontWeight: '700' },
+  headingLine: { fontSize: 16, lineHeight: 22, marginTop: space.s },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: space.m, marginVertical: space.l },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth },
+  dividerLabel: { fontSize: 13 },
+  providers: { marginBottom: space.xs },
   dim: { opacity: 0.5 },
   apple: { height: tapTarget, width: '100%', marginBottom: space.m },
   google: { minHeight: tapTarget, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center' },

@@ -16,7 +16,9 @@ const posthog = new PostHog(POSTHOG_KEY, {
   enableSessionReplay: false,
 });
 
-export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'category' | 'feed_page';
+export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'category' | 'feed_page' | 'inline';
+export type AaSetting = 'size' | 'theme' | 'font' | 'line' | 'letters' | 'appearance';
+export type NewCount = '0' | '1-10' | '11-50' | '51-200' | '200+';
 export type AuthMethod = 'apple' | 'google' | 'email';
 
 type Events = {
@@ -26,7 +28,16 @@ type Events = {
   follow: { source: FollowSource };
   unfollow: { source: FollowSource | 'follows' };
   save: { list: 'bookmarks' | 'likes'; on: boolean };
-  article_open: { mode: 'reader' | 'browser'; extract_score: null };
+  article_open: { mode: 'reader' | 'browser'; source: 'feed' | 'extracted' | 'browser' | 'offline'; extract_score: number | null };
+  aa_change: { setting: AaSetting };
+  position_restore: { new_count: NewCount };
+  tag_chip: Record<string, never>;
+  offline_open: Record<string, never>;
+  inline_impression: { slot: number };
+  opml_import: { feeds: number; followed: number; queued: number };
+  opml_export: { feeds: number };
+  prefs_sync_failed: Record<string, never>;
+  $exception: { message: string; stack: string; fatal: boolean };
   reader_to_browser: Record<string, never>;
   share: Record<string, never>;
   search_empty: Record<string, never>;
@@ -46,4 +57,8 @@ export function identify(userId: string): void {
 
 export function resetAnalytics(): void {
   posthog.reset();
+}
+
+export function flushAnalytics(): Promise<void> {
+  return Promise.race([posthog.flush(), new Promise<void>((resolve) => setTimeout(resolve, 1000))]);
 }

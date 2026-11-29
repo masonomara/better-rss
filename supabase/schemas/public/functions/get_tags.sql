@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION public.get_tags ()
+CREATE OR REPLACE FUNCTION public.get_tags()
   RETURNS TABLE (
     id       uuid,
     name     text,
@@ -16,6 +16,12 @@ CREATE OR REPLACE FUNCTION public.get_tags ()
   order by lower(t.name);
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."get_tags"() FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."get_tags"() TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."get_tags"() TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."get_tags"() FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."get_tags"() TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."get_tags"() FROM PUBLIC, "anon";

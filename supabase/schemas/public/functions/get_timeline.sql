@@ -1,7 +1,8 @@
 CREATE OR REPLACE FUNCTION public.get_timeline (
   p_before_sort_at timestamp with time zone DEFAULT NULL::timestamp WITH time zone,
   p_before_id      bigint                   DEFAULT NULL::bigint,
-  p_limit          integer                  DEFAULT 50
+  p_limit          integer                  DEFAULT 50,
+  p_tag_id         uuid                     DEFAULT NULL::uuid
 )
   RETURNS TABLE (
     id             bigint,
@@ -15,7 +16,8 @@ CREATE OR REPLACE FUNCTION public.get_timeline (
     reader_ready   boolean,
     feed_title     text,
     feed_image_url text,
-    feed_kind      public.feed_kind
+    feed_kind      public.feed_kind,
+    duration_s     integer
   )
   LANGUAGE sql
   STABLE
@@ -23,12 +25,17 @@ CREATE OR REPLACE FUNCTION public.get_timeline (
   SET search_path TO ''
   AS $function$
   with mine as (
-    select w.feed_id from public.follows w where w.user_id = (select auth.uid())
+    select w.feed_id from public.follows w
+    where w.user_id = (select auth.uid())
+      and (p_tag_id is null or exists (
+        select 1 from public.feed_tags t
+        where t.tag_id = p_tag_id and t.feed_id = w.feed_id and t.user_id = (select auth.uid())))
   ), sources as (
     select feed_id from mine
     union
     select f.id from public.feeds f
-    where f.starter and f.merged_into is null and not exists (select 1 from mine)
+    where p_tag_id is null and f.starter and f.merged_into is null
+      and not exists (select 1 from public.follows w where w.user_id = (select auth.uid()))
   ), page as (
     select i.id, i.sort_at
     from sources s
@@ -43,15 +50,17 @@ CREATE OR REPLACE FUNCTION public.get_timeline (
     limit least(p_limit, 100)
   )
   select c.id, c.feed_id, c.url, c.title, c.summary, c.image_url, c.published_at, c.sort_at,
-         c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind
+         c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, c.duration_s
   from page p join public.item_cards c on c.id = p.id
   order by c.sort_at desc, c.id desc;
 $function$;
 
-GRANT EXECUTE ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer) TO PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer, uuid) TO "anon", "authenticated";
 
-GRANT EXECUTE ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer) TO "service_role";
+GRANT EXECUTE ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer, uuid) TO "service_role";
 
-REVOKE ALL ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer) FROM "postgres";
+REVOKE ALL ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer, uuid) FROM PUBLIC;
 
-GRANT EXECUTE ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer) TO "postgres";
+REVOKE ALL ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer, uuid) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."get_timeline"(timestamp WITH time zone, bigint, integer, uuid) TO "postgres";

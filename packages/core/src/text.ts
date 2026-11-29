@@ -1,3 +1,4 @@
+import { READER_MIN_WORDS } from './reader-source.ts';
 import { decodeHTML } from 'entities';
 // @ts-types="npm:@types/sanitize-html@2.16.0"
 import sanitizeHtml from 'sanitize-html';
@@ -24,8 +25,7 @@ export function wordCount(html: string | null | undefined): number {
   return spaced + Math.ceil(cjk / 2);
 }
 
-export const EXTRACTION_WORD_THRESHOLD = 150;
 
 export function needsExtraction(contentHtml: string | null | undefined): boolean {
-  return wordCount(contentHtml) < EXTRACTION_WORD_THRESHOLD;
+  return wordCount(contentHtml) < READER_MIN_WORDS;
 }

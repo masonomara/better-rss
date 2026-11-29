@@ -1,6 +1,6 @@
 CREATE OR REPLACE FUNCTION public.search_topics (
   p_query text,
-  p_limit int DEFAULT 5
+  p_limit integer DEFAULT 5
 )
   RETURNS TABLE (
     id   uuid,
@@ -21,6 +21,12 @@ CREATE OR REPLACE FUNCTION public.search_topics (
   limit least(p_limit, 20);
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."search_topics"(text, integer) FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."search_topics"(text, integer) TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."search_topics"(text, integer) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."search_topics"(text, integer) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."search_topics"(text, integer) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."search_topics"(text, integer) FROM PUBLIC, "anon";

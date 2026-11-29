@@ -1,6 +1,6 @@
 import type { Database } from '@better-rss/core/database.types.ts';
 import { createClient } from '@supabase/supabase-js';
-import { asObject, numberOr } from '../json.ts';
+import { asObject, numberOr } from '@better-rss/core/json.ts';
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -34,5 +34,7 @@ console.log(
 );
 console.log(`slowest run ${(n('max_ms') / 1000).toFixed(1)} s (limit 150 s) · worker errors ${n('errors')}`);
 console.log(`overdue     ${n('overdue')} followed feeds more than one interval late`);
+console.log(`fetched     ${(n('bytes') / 1024 / 1024).toFixed(1)} MB from publishers · ${n('feeds')} feeds with followers or starters`);
+console.log(`reader      ${n('extractions')} extractions · failed ${pct(n('extract_failed'), n('extractions'))}% · p95 ${n('extract_p95_ms')} ms`);
 console.log(`items       ${n('items')} rows · ${(n('items_bytes') / 1024 / 1024).toFixed(1)} MB with indexes`);
 console.log(`health      ${['ok', 'slow', 'failing', 'gone'].map((state) => `${state} ${numberOr(health[state], 0)}`).join(' · ')}`);

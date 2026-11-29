@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION public.explore_topics ()
+CREATE OR REPLACE FUNCTION public.explore_topics()
   RETURNS TABLE (
     id   uuid,
     slug text,
@@ -14,6 +14,12 @@ CREATE OR REPLACE FUNCTION public.explore_topics ()
   limit 60;
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."explore_topics"() FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."explore_topics"() TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."explore_topics"() TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."explore_topics"() FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."explore_topics"() TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."explore_topics"() FROM PUBLIC, "anon";

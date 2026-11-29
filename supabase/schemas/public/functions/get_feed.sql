@@ -22,6 +22,12 @@ CREATE OR REPLACE FUNCTION public.get_feed (
   where p.id = coalesce((select f.merged_into from public.feeds f where f.id = p_feed_id), p_feed_id);
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."get_feed"(uuid) FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."get_feed"(uuid) TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."get_feed"(uuid) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."get_feed"(uuid) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."get_feed"(uuid) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."get_feed"(uuid) FROM PUBLIC, "anon";

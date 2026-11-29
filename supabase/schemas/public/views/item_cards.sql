@@ -9,7 +9,8 @@ CREATE VIEW "public"."item_cards" WITH (security_invoker=true) AS  SELECT i.id,
     i.reader_ready,
     f.title AS feed_title,
     f.image_url AS feed_image_url,
-    f.kind AS feed_kind
+    f.kind AS feed_kind,
+    i.duration_s
    FROM (public.items i
      JOIN public.feeds_public f ON ((f.id = i.feed_id)));
 

@@ -1,5 +1,5 @@
 CREATE OR REPLACE FUNCTION public.explore_random (
-  p_limit int DEFAULT 20
+  p_limit integer DEFAULT 20
 )
   RETURNS TABLE (
     id          uuid,
@@ -23,6 +23,12 @@ CREATE OR REPLACE FUNCTION public.explore_random (
   limit least(p_limit, 50);
 $function$;
 
-REVOKE ALL ON FUNCTION "public"."explore_random"(integer) FROM PUBLIC, "anon";
-
 GRANT EXECUTE ON FUNCTION "public"."explore_random"(integer) TO "authenticated";
+
+GRANT EXECUTE ON FUNCTION "public"."explore_random"(integer) TO "service_role";
+
+REVOKE ALL ON FUNCTION "public"."explore_random"(integer) FROM "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."explore_random"(integer) TO "postgres";
+
+REVOKE ALL ON FUNCTION "public"."explore_random"(integer) FROM PUBLIC, "anon";

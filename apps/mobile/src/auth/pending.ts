@@ -1,13 +1,6 @@
-let password = '';
 let name = '';
 
 export const pending = {
-  setPassword(value: string): void {
-    password = value;
-  },
-  takePassword(): string {
-    return password;
-  },
   setName(value: string | undefined): void {
     name = value ?? '';
   },
@@ -15,7 +8,6 @@ export const pending = {
     return name;
   },
   clear(): void {
-    password = '';
     name = '';
   },
 };
