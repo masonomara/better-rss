@@ -98,6 +98,14 @@ export function FollowsScreen() {
       Alert.alert('Could not import', error instanceof Error ? error.message || authMessage(error) : 'Something went wrong. Try again.');
     }
   };
+  const exportFile = async () => {
+    try {
+      await exportOpml(feeds, tags);
+    } catch {
+      Alert.alert('Could not export', 'Something went wrong. Try again.');
+    }
+  };
+
   const sections =
     tagged.length === 0
       ? [{ title: '', data: feeds }]
@@ -129,7 +137,7 @@ export function FollowsScreen() {
               <Pressable
                 accessibilityRole="button"
                 disabled={feeds.length === 0}
-                onPress={() => exportOpml(feeds, tags)}
+                onPress={exportFile}
                 style={({ pressed }) => [styles.action, pressed ? { opacity: pressedOpacity } : null]}
               >
                 <Text style={[styles.actionLabel, { color: feeds.length === 0 ? theme.textLow : theme.textHigh }]}>Export OPML</Text>
