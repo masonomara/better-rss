@@ -4,6 +4,7 @@ import { displaySection } from '@better-rss/core/section.ts';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useRef } from 'react';
 import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { FeedImage } from '../components/FeedImage.tsx';
 import { useFollowToggle, useFollows } from '../data/follows.ts';
 import { dismissImportReport, exportOpml, pickAndImport, useImportStatus, useRefreshAfterImport } from '../data/opml.ts';
 import { useTags } from '../data/tags.ts';
@@ -34,19 +35,22 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
       <Pressable
         accessibilityRole="button"
         onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
-        style={({ pressed }) => [styles.text, pressed ? { opacity: pressedOpacity } : null]}
+        style={({ pressed }) => [styles.main, pressed ? { opacity: pressedOpacity } : null]}
       >
-        <View style={styles.titleRow}>
-          {needsAttention(feed.health) ? <View accessibilityLabel="Not updating" style={styles.dot} /> : null}
-          <Text style={[styles.title, { color: theme.textHigh }]} numberOfLines={1}>
-            {feed.title}
-          </Text>
+        <FeedImage feed={feed} size={32} />
+        <View style={styles.text}>
+          <View style={styles.titleRow}>
+            {needsAttention(feed.health) ? <View accessibilityLabel="Not updating" style={styles.dot} /> : null}
+            <Text style={[styles.title, { color: theme.textHigh }]} numberOfLines={1}>
+              {feed.title}
+            </Text>
+          </View>
+          {section ? (
+            <Text style={[styles.section, { color: theme.textMedium }]} numberOfLines={1}>
+              {section}
+            </Text>
+          ) : null}
         </View>
-        {section ? (
-          <Text style={[styles.section, { color: theme.textMedium }]} numberOfLines={1}>
-            {section}
-          </Text>
-        ) : null}
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -163,7 +167,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { fontSize: 13, fontWeight: '600', paddingHorizontal: space.l, paddingTop: space.l, paddingBottom: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.l, minHeight: tapTarget + space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  text: { flex: 1, minHeight: tapTarget, justifyContent: 'center' },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: tapTarget },
+  text: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: warning },
   title: { flexShrink: 1, fontSize: 17, fontWeight: '600' },
