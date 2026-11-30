@@ -1,10 +1,10 @@
 import type { ItemCard } from '@better-rss/core/api.ts';
 import { formatDuration, spokenDuration } from '@better-rss/core/duration.ts';
-import { sizeDelta } from '@better-rss/core/prefs.ts';
+import { cardText } from '@better-rss/core/prefs.ts';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useOpenItem } from '../data/open-item.ts';
 import { usePrefs } from '../lib/prefs.ts';
-import { badgeBackground, fonts, onAccent, radii, space } from '../theme/tokens.ts';
+import { badgeBackground, onAccent, radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { CardControls } from './CardControls.tsx';
 import { CardMenu } from './CardMenu.tsx';
@@ -13,7 +13,7 @@ import { MetaLine } from './MetaLine.tsx';
 export function VideoRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
   const open = useOpenItem();
   const theme = useTheme();
-  const delta = sizeDelta(usePrefs());
+  const text = cardText(usePrefs());
   const duration = card.duration_s && card.duration_s > 0 ? card.duration_s : null;
   const label = `Video${duration ? `, ${spokenDuration(duration)}` : ''}, ${card.title}`;
 
@@ -29,7 +29,7 @@ export function VideoRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
         ) : null}
       </View>
       {card.title ? (
-        <Text style={[styles.title, { color: theme.textHigh, fontSize: 14 + delta, lineHeight: 18 + delta * 1.25 }]} numberOfLines={2}>
+        <Text style={[styles.title, text, { color: theme.textHigh }]} numberOfLines={2}>
           {card.title}
         </Text>
       ) : null}
@@ -44,5 +44,5 @@ const styles = StyleSheet.create({
   thumb: { width: '100%', height: '100%' },
   badge: { position: 'absolute', right: space.s, bottom: space.s, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: badgeBackground },
   badgeLabel: { color: onAccent, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  title: { fontFamily: fonts.title, fontWeight: '600', marginTop: 12, marginBottom: 6 },
+  title: { fontWeight: '600', marginTop: 12, marginBottom: 6 },
 });

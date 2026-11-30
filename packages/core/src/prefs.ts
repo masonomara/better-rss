@@ -83,3 +83,15 @@ export function asPrefs(row: PrefsRow): Prefs {
     tag_chips: row.tag_chips,
   };
 }
+
+export const CARD_SIZE = 14;
+
+export function cardText(prefs: Pick<Prefs, 'text_size' | 'font' | 'line_spacing' | 'letter_spacing'>) {
+  const fontSize = CARD_SIZE + sizeDelta(prefs);
+  return {
+    fontFamily: FONTS[prefs.font].native,
+    fontSize,
+    lineHeight: Math.round(fontSize * LINE_HEIGHT[prefs.line_spacing]),
+    letterSpacing: fontSize * LETTER_SPACING_EM[prefs.letter_spacing],
+  };
+}
