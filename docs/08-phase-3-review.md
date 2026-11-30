@@ -16,12 +16,16 @@ No screenshots in `docs/screenshots/` match these items. The goal is `00-goal.md
   - Files: `apps/mobile/src/screens/FollowsScreen.tsx` (`FeedRow` shows `FeedImage`).
   - Check: typecheck; Follows screen on a device. (Typecheck passed; the device check hasn't been run.)
 
-- [ ] **4. My collection I made called recipes disappeared from my app, but my other bookmarks stayed - it's like my bookmarks and local and everything else is tied to an account**
+- [x] **4. My collection I made called recipes disappeared from my app, but my other bookmarks stayed - it's like my bookmarks and local and everything else is tied to an account**
   - Findings: guest merge copies collections by name and re-points their bookmarks (`merge_guest`). Deleting a collection (Library, long press, Delete) moves its articles to Bookmarks, which matches "other bookmarks stayed". No code path drops a collection on its own.
   - QUESTION: What happened just before it disappeared? Did you sign in, log out, reinstall, or long-press it in Library? And were the recipe articles still in Bookmarks afterwards? Library data is tied to the signed-in or guest account by design (`00-goal.md`, "a private library").
   - Possible fix: compeltley merge the mason.omara apple and google accounts in supabase, duplicate the feeds, colelctions, likes etc. that shoudl fix it
   - Likely cause, given the fix above: Apple and Google sign-ins created two separate accounts, so "recipes" lives in the other one. The app has no account-to-account merge, only guest to account.
   - QUESTION: Merging two real accounts in production writes to live data and deletes one user, so it can't be undone. Which account should be kept (Apple or Google)? Should I write a one-off SQL script, modelled on `merge_guest`, for you to review and run yourself, rather than running it against production?
+  - Answer: write the script for you to review and run.
+  - Done: `scripts/merge-accounts.sql`. Fill in the two user ids (the lookup query is at the top) and run it in the SQL editor. It ends in ROLLBACK, so the first run only prints what it would move. Change the last line to COMMIT to apply it. It moves follows, tags, collections (by name, so "recipes" comes across), bookmarks, likes, reading position, settings if the kept account has none, the username if the kept account has none, the Apple token and the sign-in identities, then deletes the other account. Afterwards both Apple and Google sign in to the kept account. A phone signed in to the deleted account gets signed out; sign in again.
+  - Files: `scripts/merge-accounts.sql`, `packages/server/test/db/merge-accounts.test.ts`.
+  - Check: `packages/server/test/db/merge-accounts.test.ts` (dry run changes nothing; the commit run moves everything and deletes the other account). Not run against production; that's yours.
 
 - [x] **5. Some of the in-app reading/articles just simply are not showing up or taking forever to load**
   - Cause: when the `article` function fails and the feed's own text is short, the reader shows a spinner forever.
