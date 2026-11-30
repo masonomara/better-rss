@@ -5,8 +5,8 @@ import type { CollectionColor } from '@better-rss/core/api.ts';
 import { TopBar } from '../components/TopBar.tsx';
 import { useCollectionActions } from '../data/collections.ts';
 import { useCollections } from '../data/library.ts';
-import { collectionColors, isDarkTheme, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
-import { useTheme, useThemeName } from '../theme/useTheme.ts';
+import { collectionColors, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { useIsDark, useTheme } from '../theme/useTheme.ts';
 
 function Row({
   icon,
@@ -22,7 +22,7 @@ function Row({
   onLongPress?: () => void;
 }) {
   const theme = useTheme();
-  const dark = isDarkTheme(useThemeName());
+  const dark = useIsDark();
   const palette = color ? collectionColors[color] : null;
   return (
     <Pressable

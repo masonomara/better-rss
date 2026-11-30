@@ -1,13 +1,44 @@
-export const themes = {
-  white: { background: '#FFFFFF', surfaceOne: '#F4F4F5', textHigh: '#18181B', textMedium: '#52525B', textLow: '#A1A1AA', border: '#E4E4E7' },
-  paper: { background: '#F8F3E8', surfaceOne: '#EFE8D8', textHigh: '#2B2620', textMedium: '#5C5346', textLow: '#9A8F7E', border: '#E2D9C6' },
-  grey: { background: '#E9E9EB', surfaceOne: '#DEDEE1', textHigh: '#1C1C1F', textMedium: '#4E4E55', textLow: '#8D8D95', border: '#CFCFD4' },
-  night: { background: '#111113', surfaceOne: '#1C1C1F', textHigh: '#F4F4F5', textMedium: '#B4B4BB', textLow: '#71717A', border: '#2A2A2E' },
-} as const;
+import type { ThemeName } from '@better-rss/core/prefs.ts';
 
-export type ThemeName = keyof typeof themes;
-export const isDarkTheme = (name: ThemeName): boolean => name === 'night';
-export type Theme = (typeof themes)[ThemeName];
+export type Theme = { background: string; surfaceOne: string; textHigh: string; textMedium: string; textLow: string; border: string };
+
+const palette = (background: string, surfaceOne: string, textHigh: string, textMedium: string, textLow: string, border: string): Theme => ({
+  background,
+  surfaceOne,
+  textHigh,
+  textMedium,
+  textLow,
+  border,
+});
+
+// Apple Books' six themes, each with a light and a dark look. Apple publishes no values; these are close
+// approximations (Focus's cream is a measured #FFFCF4).
+export const themes: Record<ThemeName, { light: Theme; dark: Theme }> = {
+  original: {
+    light: palette('#FFFFFF', '#F2F2F7', '#000000', '#3C3C43', '#8E8E93', '#E5E5EA'),
+    dark: palette('#000000', '#1C1C1E', '#FFFFFF', '#D1D1D6', '#8E8E93', '#2C2C2E'),
+  },
+  quiet: {
+    light: palette('#E8E8E8', '#DCDCDC', '#2B2B2B', '#555555', '#8A8A8A', '#CFCFCF'),
+    dark: palette('#3A3A3C', '#48484A', '#D1D1D6', '#AEAEB2', '#8E8E93', '#545458'),
+  },
+  paper: {
+    light: palette('#F6F3EC', '#ECE7DC', '#1C1B19', '#4D4A44', '#8C877D', '#DED8CB'),
+    dark: palette('#1E1E1E', '#2A2A2A', '#E8E4DA', '#B8B3A8', '#7D796F', '#343434'),
+  },
+  bold: {
+    light: palette('#FFFFFF', '#F2F2F7', '#000000', '#1C1C1E', '#6C6C70', '#D1D1D6'),
+    dark: palette('#000000', '#1C1C1E', '#FFFFFF', '#E5E5EA', '#98989D', '#38383A'),
+  },
+  calm: {
+    light: palette('#F3E9D7', '#E9DCC5', '#3B2F23', '#5E4E3D', '#998770', '#DCCDB2'),
+    dark: palette('#2A241C', '#362E24', '#E6D7BF', '#BBA98F', '#857660', '#423829'),
+  },
+  focus: {
+    light: palette('#FFFCF4', '#F4EFE2', '#1A1A1A', '#474540', '#8F8B80', '#E8E2D2'),
+    dark: palette('#1B1A17', '#262420', '#ECE8DE', '#B9B4A8', '#7F7A6F', '#34312B'),
+  },
+};
 
 export const accent = '#D9480F';
 export const onAccent = '#FFFFFF';

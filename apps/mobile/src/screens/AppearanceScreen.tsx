@@ -1,24 +1,26 @@
 import {
   APPEARANCES,
+  clampStep,
   FONT_NAMES,
   FONTS,
-  LETTER_SPACINGS,
-  LINE_SPACINGS,
   MAX_SIZE,
+  MAX_STEP,
   MIN_SIZE,
+  resetTheme,
+  THEME_DEFAULTS,
+  themePatch,
   THEMES,
   type Prefs,
 } from '@better-rss/core/prefs.ts';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { track, type AaSetting } from '../lib/analytics.ts';
 import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { accent, pressedOpacity, radii, space, tapTarget, themes } from '../theme/tokens.ts';
-import { useTheme } from '../theme/useTheme.ts';
+import { useIsDark, useTheme } from '../theme/useTheme.ts';
 
-const THEME_LABELS = { white: 'White', paper: 'Paper', grey: 'Grey', night: 'Night' } as const;
-const SPACING_LABELS = { tight: 'Tight', normal: 'Normal', loose: 'Loose' } as const;
-const TRACKING_LABELS = { tight: 'Tight', normal: 'Normal', wide: 'Wide' } as const;
-const APPEARANCE_LABELS = { light: 'Light', dark: 'Dark', system: 'System' } as const;
+const THEME_LABELS = { original: 'Original', quiet: 'Quiet', paper: 'Paper', bold: 'Bold', calm: 'Calm', focus: 'Focus' } as const;
+const APPEARANCE_LABELS = { light: 'Light', dark: 'Dark', system: 'Auto' } as const;
+const STOPS = Array.from({ length: MAX_STEP + 1 }, (_, step) => step);
 
 function change(setting: AaSetting, patch: Partial<Prefs>): void {
   track('aa_change', { setting });
@@ -40,24 +42,61 @@ function Segments<T extends string>({
 }) {
   const theme = useTheme();
   return (
-    <View style={styles.segmentGroup}>
-      <Text style={[styles.groupLabel, { color: theme.textMedium }]}>{label}</Text>
-      <View style={[styles.segments, { backgroundColor: theme.surfaceOne }]}>
-        {values.map((candidate) => {
-          const active = candidate === value;
-          return (
-            <Pressable
-              key={candidate}
-              accessibilityRole="button"
-              accessibilityLabel={`${label} ${names[candidate]}`}
-              accessibilityState={{ selected: active }}
-              onPress={() => onChange(candidate)}
-              style={[styles.segment, active ? { backgroundColor: theme.background } : null]}
-            >
-              <Text style={[styles.segmentLabel, { color: theme.textHigh, fontWeight: active ? '600' : '400' }]}>{names[candidate]}</Text>
-            </Pressable>
-          );
-        })}
+    <View style={[styles.segments, { backgroundColor: theme.surfaceOne }]}>
+      {values.map((candidate) => {
+        const active = candidate === value;
+        return (
+          <Pressable
+            key={candidate}
+            accessibilityRole="button"
+            accessibilityLabel={`${label} ${names[candidate]}`}
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(candidate)}
+            style={[styles.segment, active ? { backgroundColor: theme.background } : null]}
+          >
+            <Text style={[styles.segmentLabel, { color: theme.textHigh, fontWeight: active ? '600' : '400' }]}>{names[candidate]}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function SwitchRow({ label, value, onChange }: { label: string; value: boolean; onChange: (next: boolean) => void }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.row, { borderColor: theme.border }]}>
+      <Text style={[styles.rowLabel, { color: theme.textHigh }]}>{label}</Text>
+      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: accent }} />
+    </View>
+  );
+}
+
+function StepSlider({ label, value, onChange }: { label: string; value: number; onChange: (next: number) => void }) {
+  const theme = useTheme();
+  const step = (next: number) => {
+    const clamped = clampStep(next, value);
+    if (clamped !== value) onChange(clamped);
+  };
+  return (
+    <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: MAX_STEP, now: value }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={({ nativeEvent }) => step(nativeEvent.actionName === 'increment' ? value + 1 : value - 1)}
+      style={[styles.slider, { borderColor: theme.border }]}
+    >
+      <Text style={[styles.rowLabel, { color: theme.textHigh }]}>{label}</Text>
+      <View style={styles.track}>
+        <View style={[styles.rail, { backgroundColor: theme.border }]} />
+        <View style={[styles.rail, styles.filled, { width: `${(value / MAX_STEP) * 100}%` }]} />
+        {STOPS.map((stop) => (
+          <Pressable key={stop} hitSlop={12} onPress={() => step(stop)} style={styles.stop}>
+            <View style={[styles.dot, { backgroundColor: stop <= value ? accent : theme.border }, stop === value ? styles.thumb : null]} />
+          </Pressable>
+        ))}
       </View>
     </View>
   );
@@ -65,11 +104,14 @@ function Segments<T extends string>({
 
 export function AppearanceScreen() {
   const theme = useTheme();
+  const dark = useIsDark();
   const prefs = usePrefs();
-  const dark = prefs.appearance === 'dark';
 
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={[styles.title, { color: theme.textHigh }]}>
+        Themes & Settings
+      </Text>
       <View style={styles.sizes}>
         <Pressable
           accessibilityRole="button"
@@ -91,28 +133,41 @@ export function AppearanceScreen() {
         </Pressable>
       </View>
 
-      <View style={[styles.swatches, dark ? styles.dim : null]}>
+      <Segments
+        label="Appearance"
+        values={APPEARANCES}
+        names={APPEARANCE_LABELS}
+        value={prefs.appearance}
+        onChange={(next) => change('appearance', { appearance: next })}
+      />
+
+      <View style={styles.tiles}>
         {THEMES.map((name) => {
-          const palette = themes[name];
-          const active = dark ? name === 'night' : prefs.theme === name;
+          const palette = themes[name][dark ? 'dark' : 'light'];
+          const preset = THEME_DEFAULTS[name];
+          const active = prefs.theme === name;
           return (
             <Pressable
               key={name}
               accessibilityRole="radio"
               accessibilityLabel={`${THEME_LABELS[name]} theme`}
               accessibilityState={{ selected: active }}
-              disabled={dark}
-              onPress={() => change('theme', { theme: name })}
-              style={[styles.swatch, { backgroundColor: palette.background, borderColor: active ? accent : palette.border }]}
+              onPress={() => change('theme', themePatch(name))}
+              style={[styles.tile, { backgroundColor: palette.background, borderColor: active ? accent : palette.border }]}
             >
-              <Text style={[styles.swatchLabel, { color: palette.textHigh }]}>Aa</Text>
-              <Text style={[styles.swatchName, { color: palette.textMedium }]}>{THEME_LABELS[name]}</Text>
+              <Text style={[styles.tileSample, { color: palette.textHigh, fontFamily: FONTS[preset.font].native, fontWeight: preset.bold ? '800' : '500' }]}>
+                Aa
+              </Text>
+              <Text style={[styles.tileName, { color: palette.textMedium }]}>{THEME_LABELS[name]}</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <View style={styles.fonts}>
+      <Text accessibilityRole="header" style={[styles.heading, { color: theme.textMedium }]}>
+        Customize Theme
+      </Text>
+      <View style={styles.group}>
         {FONT_NAMES.map((name) => {
           const active = prefs.font === name;
           return (
@@ -122,63 +177,78 @@ export function AppearanceScreen() {
               accessibilityLabel={FONTS[name].label}
               accessibilityState={{ selected: active }}
               onPress={() => change('font', { font: name })}
-              style={({ pressed }) => [styles.fontRow, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+              style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
             >
               <Text style={[styles.fontName, { color: theme.textHigh, fontFamily: FONTS[name].native }]}>{FONTS[name].label}</Text>
-              {active ? <Text style={{ color: accent, fontSize: 17 }}>✓</Text> : null}
+              {active ? <Text style={[styles.check, { color: accent }]}>✓</Text> : null}
             </Pressable>
           );
         })}
+        <SwitchRow label="Bold Text" value={prefs.bold} onChange={(bold) => change('bold', { bold })} />
       </View>
 
-      <Segments
-        label="Line spacing"
-        values={LINE_SPACINGS}
-        names={SPACING_LABELS}
-        value={prefs.line_spacing}
-        onChange={(next) => change('line', { line_spacing: next })}
-      />
-      <Segments
-        label="Letter spacing"
-        values={LETTER_SPACINGS}
-        names={TRACKING_LABELS}
-        value={prefs.letter_spacing}
-        onChange={(next) => change('letters', { letter_spacing: next })}
-      />
-      <Segments
-        label="Appearance"
-        values={APPEARANCES}
-        names={APPEARANCE_LABELS}
-        value={prefs.appearance}
-        onChange={(next) => change('appearance', { appearance: next })}
-      />
+      <View style={styles.group}>
+        <SwitchRow
+          label="Accessibility & Layout Options"
+          value={prefs.customize}
+          onChange={(customize) => change('customize', { customize })}
+        />
+        {prefs.customize ? (
+          <>
+            <StepSlider label="Line Spacing" value={prefs.line_spacing} onChange={(line_spacing) => change('line', { line_spacing })} />
+            <StepSlider label="Character Spacing" value={prefs.letter_spacing} onChange={(letter_spacing) => change('letters', { letter_spacing })} />
+            <StepSlider label="Word Spacing" value={prefs.word_spacing} onChange={(word_spacing) => change('words', { word_spacing })} />
+            <StepSlider label="Margins" value={prefs.margins} onChange={(margins) => change('margins', { margins })} />
+            <SwitchRow label="Justify Text" value={prefs.justify} onChange={(justify) => change('justify', { justify })} />
+          </>
+        ) : null}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Reset Theme"
+        onPress={() => change('reset', resetTheme(prefs.theme))}
+        style={({ pressed }) => [styles.reset, pressed ? { opacity: pressedOpacity } : null]}
+      >
+        <Text style={[styles.resetLabel, { color: accent }]}>Reset Theme</Text>
+      </Pressable>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   content: { padding: space.l, paddingTop: space.xl, gap: space.l },
+  title: { fontSize: 17, fontWeight: '600', textAlign: 'center' },
   sizes: { flexDirection: 'row', gap: space.m },
   size: { flex: 1, minHeight: tapTarget + space.s, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center' },
   smallA: { fontSize: 16, fontWeight: '600' },
   largeA: { fontSize: 26, fontWeight: '600' },
-  swatches: { flexDirection: 'row', gap: space.s },
-  dim: { opacity: 0.5 },
-  swatch: { flex: 1, borderRadius: radii.card, borderWidth: 2, paddingVertical: space.m, alignItems: 'center', gap: 2 },
-  swatchLabel: { fontSize: 22, fontWeight: '600' },
-  swatchName: { fontSize: 12 },
-  fonts: { borderRadius: radii.card, overflow: 'hidden' },
-  fontRow: {
+  segments: { flexDirection: 'row', borderRadius: 12, padding: 3 },
+  segment: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  segmentLabel: { fontSize: 15 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.s },
+  tile: { width: '31.5%', borderRadius: radii.card, borderWidth: 2, paddingVertical: space.m, alignItems: 'center', gap: 2 },
+  tileSample: { fontSize: 26 },
+  tileName: { fontSize: 12 },
+  heading: { fontSize: 13, fontWeight: '600', marginBottom: -space.s },
+  group: { borderRadius: radii.card, overflow: 'hidden' },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: tapTarget,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  rowLabel: { fontSize: 17 },
   fontName: { fontSize: 19 },
-  segmentGroup: { gap: space.s },
-  groupLabel: { fontSize: 13, fontWeight: '600' },
-  segments: { flexDirection: 'row', borderRadius: 12, padding: 3 },
-  segment: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  segmentLabel: { fontSize: 15 },
+  check: { fontSize: 17 },
+  slider: { paddingVertical: space.s, gap: space.s, borderBottomWidth: StyleSheet.hairlineWidth },
+  track: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: tapTarget },
+  rail: { position: 'absolute', left: 6, right: 6, height: 2, borderRadius: 1 },
+  filled: { right: undefined, backgroundColor: accent },
+  stop: { width: 12, height: tapTarget, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  thumb: { width: 22, height: 22, borderRadius: 11 },
+  reset: { minHeight: tapTarget, alignItems: 'center', justifyContent: 'center' },
+  resetLabel: { fontSize: 17, fontWeight: '600' },
 });

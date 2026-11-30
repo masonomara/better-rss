@@ -20,6 +20,10 @@ export type ReaderStyle = {
   size: number;
   lineHeight: number;
   letterSpacingEm: number;
+  wordSpacingEm: number;
+  marginPx: number;
+  bold: boolean;
+  justify: boolean;
 };
 
 const CSP = "default-src 'none'; img-src https: data:; media-src https:; style-src 'unsafe-inline'";
@@ -39,9 +43,10 @@ export function readerHtml(doc: ReaderDoc, style: ReaderStyle): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root { color-scheme: light dark; }
-body { margin: 0; padding: 24px 20px 64px; background: ${style.background}; color: ${style.text};
+body { margin: 0; padding: 24px ${style.marginPx}px 64px; background: ${style.background}; color: ${style.text};
        font: ${style.size}px/${style.lineHeight} ${style.bodyFont}; letter-spacing: ${style.letterSpacingEm}em;
-       -webkit-text-size-adjust: 100%; overflow-wrap: anywhere; }
+       word-spacing: ${style.wordSpacingEm}em; -webkit-text-size-adjust: 100%; overflow-wrap: anywhere; }
+article { font-weight: ${style.bold ? 600 : 400}; text-align: ${style.justify ? 'justify' : 'start'};${style.justify ? ' hyphens: auto; -webkit-hyphens: auto;' : ''} }
 h1 { font: 600 ${Math.round(style.size * 1.5)}px/1.2 ${style.titleFont}; letter-spacing: -0.2px; margin: 0 0 8px; }
 .source { display: block; color: ${style.secondary}; font-size: ${style.size - 3}px; margin-bottom: 24px; text-decoration: none; }
 a { color: ${style.link}; }

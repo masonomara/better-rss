@@ -81,10 +81,10 @@ alter default privileges in schema public grant all on functions to anon, authen
 export type Claims = { sub: string; is_anonymous: boolean };
 export type Actor = { role: 'anon' } | { role: 'authenticated'; claims: Claims } | { role: 'service_role' };
 
-export async function createDb(): Promise<PGlite> {
+export async function createDb(before?: string): Promise<PGlite> {
   const db = new PGlite({ extensions: { pg_trgm } });
   await db.exec(PRELUDE);
-  const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql')).sort();
+  const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql') && (before === undefined || name < before)).sort();
   for (const file of files) {
     const sql = readFileSync(new URL(file, MIGRATIONS), 'utf8').replace(
       /create extension (if not exists )?"?(pgmq|pg_cron|pg_net)"?[^;]*;/gi,

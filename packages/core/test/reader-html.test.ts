@@ -11,6 +11,10 @@ const style: ReaderStyle = {
   size: 17,
   lineHeight: 1.75,
   letterSpacingEm: 0.02,
+  wordSpacingEm: 0,
+  marginPx: 20,
+  bold: false,
+  justify: false,
 };
 
 const doc = (overrides: Partial<ReaderDoc> = {}): ReaderDoc => ({
@@ -25,6 +29,19 @@ const doc = (overrides: Partial<ReaderDoc> = {}): ReaderDoc => ({
 });
 
 describe('readerHtml', () => {
+  it('applies Books layout options: margins, word spacing, bold text and justification', () => {
+    const html = readerHtml(doc(), { ...style, marginPx: 48, wordSpacingEm: 0.3, bold: true, justify: true });
+    expect(html).toContain('padding: 24px 48px 64px');
+    expect(html).toContain('word-spacing: 0.3em');
+    expect(html).toContain('font-weight: 600');
+    expect(html).toContain('text-align: justify');
+  });
+  it('leaves text ragged and regular by default', () => {
+    const html = readerHtml(doc(), style);
+    expect(html).toContain('padding: 24px 20px 64px');
+    expect(html).toContain('text-align: start');
+    expect(html).toContain('font-weight: 400');
+  });
   it('places the article body', () => expect(readerHtml(doc(), style)).toContain('<article><p>Body</p></article>'));
   it('links the byline to the source, escaped', () => {
     expect(readerHtml(doc(), style)).toContain('<a class="source" href="https://pub.test/a?x=1&amp;y=2">Pub · Ann · 1/2/2026</a>');

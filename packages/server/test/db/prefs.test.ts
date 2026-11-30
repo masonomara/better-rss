@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { as, createDb, rejection, resetData, type Actor } from './harness.ts';
@@ -27,17 +28,36 @@ beforeEach(async () => {
 describe('preferences', () => {
   it('stores one row per user with defaults', async () => {
     await upsert(a, `18, 'paper', 'iowan'`);
-    await upsert(a, `19, 'grey', 'sf'`);
-    const rows = await as(db, a, () => db.query<{ text_size: number; theme: string; appearance: string }>('select text_size, theme, appearance from public.preferences'));
-    expect(rows.rows).toEqual([{ text_size: 19, theme: 'grey', appearance: 'system' }]);
+    await upsert(a, `19, 'quiet', 'seravek'`);
+    const rows = await as(db, a, () => db.query('select text_size, theme, appearance, font, bold, customize, line_spacing, letter_spacing, word_spacing, margins, justify from public.preferences'));
+    expect(rows.rows).toEqual([
+      { text_size: 19, theme: 'quiet', appearance: 'system', font: 'seravek', bold: false, customize: false, line_spacing: 2, letter_spacing: 0, word_spacing: 0, margins: 2, justify: false },
+    ]);
   });
 
-  it.each([`13, 'white', 'charter'`, `25, 'white', 'charter'`, `17, 'sepia', 'charter'`, `17, 'white', 'comic'`])(
+  it('defaults to the Original theme', async () => {
+    await as(db, a, () => db.exec('insert into public.preferences default values'));
+    const rows = await as(db, a, () => db.query('select theme, font from public.preferences'));
+    expect(rows.rows).toEqual([{ theme: 'original', font: 'charter' }]);
+  });
+
+  it.each(['original', 'quiet', 'paper', 'bold', 'calm', 'focus'])('accepts the %s theme', async (theme) => {
+    await upsert(a, `17, '${theme}', 'charter'`);
+  });
+
+  it.each([`13, 'original', 'charter'`, `25, 'original', 'charter'`, `17, 'white', 'charter'`, `17, 'night', 'charter'`, `17, 'original', 'helvetica'`])(
     'rejects %s',
     async (values) => {
       expect((await rejection(upsert(a, values))).code).toBe('23514');
     },
   );
+
+  it.each(['line_spacing', 'letter_spacing', 'word_spacing', 'margins'])('keeps %s on the five slider stops', async (column) => {
+    for (const bad of [-1, 5]) {
+      const insert = as(db, a, () => db.exec(`insert into public.preferences (${column}) values (${bad})`));
+      expect((await rejection(insert)).code).toBe('23514');
+    }
+  });
 
   it('isolates users', async () => {
     await upsert(a, `18, 'paper', 'iowan'`);
@@ -46,5 +66,31 @@ describe('preferences', () => {
 
   it('is closed to anon', async () => {
     expect((await rejection(as(db, { role: 'anon' }, () => db.query('select * from public.preferences')))).code).toBe('42501');
+  });
+});
+
+describe('books panel migration', () => {
+  const MIGRATION = '20261215000008_phase3_books_panel.sql';
+
+  it('maps old themes and fonts and resets spacing', async () => {
+    const old = await createDb(MIGRATION);
+    const users = ['11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', '33333333-3333-3333-3333-333333333333', '44444444-4444-4444-4444-444444444444'];
+    await old.exec(`
+      insert into auth.users (id, is_anonymous) values ${users.map((id) => `('${id}', true)`).join(', ')};
+      insert into public.preferences (user_id, theme, font, line_spacing, letter_spacing) values
+        ('${users[0]}', 'white', 'iowan', 'loose', 'wide'),
+        ('${users[1]}', 'paper', 'avenir', 'tight', 'tight'),
+        ('${users[2]}', 'grey', 'helvetica', 'normal', 'normal'),
+        ('${users[3]}', 'night', 'georgia', 'normal', 'normal');
+    `);
+    await old.exec(readFileSync(new URL(`../../../../supabase/migrations/${MIGRATION}`, import.meta.url), 'utf8'));
+    const rows = await old.query('select theme, font, line_spacing, letter_spacing, bold, customize from public.preferences order by user_id');
+    expect(rows.rows).toEqual([
+      { theme: 'original', font: 'iowan', line_spacing: 2, letter_spacing: 0, bold: false, customize: false },
+      { theme: 'paper', font: 'sf', line_spacing: 2, letter_spacing: 0, bold: false, customize: false },
+      { theme: 'quiet', font: 'sf', line_spacing: 2, letter_spacing: 0, bold: false, customize: false },
+      { theme: 'original', font: 'georgia', line_spacing: 2, letter_spacing: 0, bold: false, customize: false },
+    ]);
+    await old.close();
   });
 });

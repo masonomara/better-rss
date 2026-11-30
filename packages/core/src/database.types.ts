@@ -481,37 +481,52 @@ export type Database = {
       preferences: {
         Row: {
           appearance: string;
+          bold: boolean;
+          customize: boolean;
           font: string;
-          letter_spacing: string;
-          line_spacing: string;
+          justify: boolean;
+          letter_spacing: number;
+          line_spacing: number;
+          margins: number;
           tag_chips: boolean;
           text_size: number;
           theme: string;
           updated_at: string;
           user_id: string;
+          word_spacing: number;
         };
         ComputedFields: never;
         Insert: {
           appearance?: string;
+          bold?: boolean;
+          customize?: boolean;
           font?: string;
-          letter_spacing?: string;
-          line_spacing?: string;
+          justify?: boolean;
+          letter_spacing?: number;
+          line_spacing?: number;
+          margins?: number;
           tag_chips?: boolean;
           text_size?: number;
           theme?: string;
           updated_at?: string;
           user_id?: string;
+          word_spacing?: number;
         };
         Update: {
           appearance?: string;
+          bold?: boolean;
+          customize?: boolean;
           font?: string;
-          letter_spacing?: string;
-          line_spacing?: string;
+          justify?: boolean;
+          letter_spacing?: number;
+          line_spacing?: number;
+          margins?: number;
           tag_chips?: boolean;
           text_size?: number;
           theme?: string;
           updated_at?: string;
           user_id?: string;
+          word_spacing?: number;
         };
         Relationships: [];
       };

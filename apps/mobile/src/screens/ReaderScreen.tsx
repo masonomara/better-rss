@@ -1,5 +1,5 @@
 import { readerDate, readerHtml, type ReaderStyle } from '@better-rss/core/reader-html.ts';
-import { FONTS, LETTER_SPACING_EM, LINE_HEIGHT } from '@better-rss/core/prefs.ts';
+import { readingStyle } from '@better-rss/core/prefs.ts';
 import { readerBody } from '@better-rss/core/reader-source.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useLayoutEffect, useRef } from 'react';
@@ -88,17 +88,21 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
     );
   }
 
-  const font = FONTS[prefs.font];
+  const reading = readingStyle(prefs);
   const style: ReaderStyle = {
     background: theme.background,
     text: theme.textHigh,
     secondary: theme.textMedium,
     link: accent,
-    titleFont: font.css,
-    bodyFont: font.css,
-    size: prefs.text_size,
-    lineHeight: LINE_HEIGHT[prefs.line_spacing],
-    letterSpacingEm: LETTER_SPACING_EM[prefs.letter_spacing],
+    titleFont: reading.font.css,
+    bodyFont: reading.font.css,
+    size: reading.size,
+    lineHeight: reading.lineHeight,
+    letterSpacingEm: reading.letterSpacingEm,
+    wordSpacingEm: reading.wordSpacingEm,
+    marginPx: reading.marginPx,
+    bold: reading.bold,
+    justify: reading.justify,
   };
 
   const document = readerHtml(
