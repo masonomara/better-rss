@@ -1,6 +1,6 @@
 import { readerDate, readerHtml, type ReaderStyle } from '@better-rss/core/reader-html.ts';
 import { FONTS, LETTER_SPACING_EM, LINE_HEIGHT } from '@better-rss/core/prefs.ts';
-import { hasEnoughText } from '@better-rss/core/reader-source.ts';
+import { readerBody } from '@better-rss/core/reader-source.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
@@ -25,9 +25,8 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
   const tracked = useRef(false);
   const handedOff = useRef(false);
 
-  const feedHtml = item?.content_html ?? '';
-  const feedReady = hasEnoughText(feedHtml);
   const result = article.data;
+  const body = readerBody(result, article.isError, item?.content_html);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -74,16 +73,14 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
   }, [result, item]);
 
   useEffect(() => {
-    if (!result || result.source !== 'browser' || !item?.url || handedOff.current) return;
+    if (body !== 'browser' || !item?.url || handedOff.current) return;
     handedOff.current = true;
     const url = item.url;
     navigation.goBack();
     openInApp(url);
-  }, [result, item?.url, navigation]);
+  }, [body, item?.url, navigation]);
 
-  const html = result && result.source !== 'browser' ? result.html : feedReady ? feedHtml : null;
-
-  if (!item || html === null) {
+  if (!item || typeof body === 'string') {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator />
@@ -115,7 +112,7 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
         (date) => date.toLocaleDateString(),
       ),
       url: item.url,
-      html,
+      html: body.html,
       image: result?.offline ? result.image : null,
     },
     style,

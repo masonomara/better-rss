@@ -20,7 +20,7 @@ No screenshots in `docs/screenshots/` match these items. The goal is `00-goal.md
   - Findings: guest merge copies collections by name and re-points their bookmarks (`merge_guest`). Deleting a collection (Library, long press, Delete) moves its articles to Bookmarks, which matches "other bookmarks stayed". No code path drops a collection on its own.
   - QUESTION: What happened just before it disappeared? Did you sign in, log out, reinstall, or long-press it in Library? And were the recipe articles still in Bookmarks afterwards? Library data is tied to the signed-in or guest account by design (`00-goal.md`, "a private library").
 
-- [ ] **5. Some of the in-app reading/articles just simply are not showing up or taking forever to load**
+- [x] **5. Some of the in-app reading/articles just simply are not showing up or taking forever to load**
   - Cause: when the `article` function fails and the feed's own text is short, the reader shows a spinner forever.
   - Fix: on failure, show the feed's text if it has any, else open the article in the browser.
   - Files: `packages/core/src/reader-source.ts` (`readerBody`), `apps/mobile/src/screens/ReaderScreen.tsx`.
