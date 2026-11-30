@@ -1,15 +1,25 @@
 import { asCollection, type Collection, type FollowedFeed, type SavedCard, type TagRow } from '@better-rss/core/api.ts';
+import { isAhead } from '@better-rss/core/position.ts';
 import type { QueryClient } from '@tanstack/react-query';
 import { followsKey, setFollow, type FollowContext, type FollowVars } from './follows.ts';
-import { collectionsKey, savedKey, setSaved, type SaveContext, type SaveVars } from './library.ts';
+import { byName, collectionsKey, savedKey, setSaved, type SaveContext, type SaveVars } from './library.ts';
 import { removeOffline, saveOffline } from './offline.ts';
-import { registerPositionMutation } from './position.ts';
+import { positionsKey, savePosition, type Positions, type PositionVars } from './position.ts';
 import { setFeedTag, tagsKey, type TagContext, type TagVars } from './tags.ts';
 
 const retryDelay = (attempt: number) => Math.min(1000 * 2 ** attempt, 8000);
 
 export function registerMutations(queryClient: QueryClient): void {
-  registerPositionMutation(queryClient);
+  queryClient.setMutationDefaults(['position'], {
+    retry: 3,
+    retryDelay,
+    mutationFn: (vars: PositionVars) => savePosition(vars),
+    onMutate: ({ key, position, at }: PositionVars) => {
+      queryClient.setQueryData<Positions>(positionsKey, (known = {}) =>
+        isAhead(position, known[key]) ? { ...known, [key]: { ...position, read_at: at } } : known,
+      );
+    },
+  });
 
   queryClient.setMutationDefaults(['save'], {
     retry: 3,
@@ -27,9 +37,7 @@ export function registerMutations(queryClient: QueryClient): void {
       });
       if (collection?.isNew) {
         queryClient.setQueryData<Collection[]>(collectionsKey, (rows = []) =>
-          [...rows.filter((row) => row.id !== collection.id), asCollection({ id: collection.id, name: collection.name, icon: 'folder', color: 'grey' })].sort((a, b) =>
-            a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-          ),
+          [...rows.filter((row) => row.id !== collection.id), asCollection({ id: collection.id, name: collection.name, icon: 'folder', color: 'grey' })].sort(byName),
         );
       }
       return { previous, previousCollections };
@@ -64,7 +72,7 @@ export function registerMutations(queryClient: QueryClient): void {
           .map((row) =>
             row.id === tag.id ? { ...row, feed_ids: on ? [...row.feed_ids.filter((id) => id !== feedId), feedId] : row.feed_ids.filter((id) => id !== feedId) } : row,
           )
-          .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+          .sort(byName);
       });
       return { previous };
     },

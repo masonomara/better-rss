@@ -15,11 +15,13 @@ function providerPicture(user: User): string | null {
   return null;
 }
 
-export function initialsOf(name: string | null | undefined): string | null {
+const firstLetter = (word: string | undefined): string => [...(word ?? '')][0] ?? '';
+
+function initialsOf(name: string | null | undefined): string | null {
   const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return null;
-  const letters = words.length === 1 ? [...(words[0] ?? '')].slice(0, 1) : [...(words[0] ?? '')].slice(0, 1).concat([...(words.at(-1) ?? '')].slice(0, 1));
-  return letters.join('').toUpperCase();
+  const letters = words.length === 1 ? firstLetter(words[0]) : firstLetter(words[0]) + firstLetter(words.at(-1));
+  return letters.toUpperCase();
 }
 
 export function Avatar({ size }: { size: number }) {

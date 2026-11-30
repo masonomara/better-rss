@@ -1,12 +1,15 @@
 import type { FeedCard } from '@better-rss/core/api.ts';
 import { displaySection } from '@better-rss/core/section.ts';
 import { useNavigation } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
+import type { UseInfiniteQueryResult } from '@tanstack/react-query';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
+import { HelpRow } from './HelpRow.tsx';
 
 export function FeedListRow({ feed, source }: { feed: FeedCard; source: FollowSource }) {
   const theme = useTheme();
@@ -37,7 +40,27 @@ export function FeedListRow({ feed, source }: { feed: FeedCard; source: FollowSo
   );
 }
 
+export function FeedRowList({ feeds, source }: { feeds: UseInfiniteQueryResult<FeedCard[]>; source: FollowSource }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <FlashList
+        data={feeds.data ?? []}
+        keyExtractor={(feed) => feed.id}
+        renderItem={({ item }) => <FeedListRow feed={item} source={source} />}
+        onEndReached={() => {
+          if (feeds.hasNextPage && !feeds.isFetchingNextPage) feeds.fetchNextPage();
+        }}
+        refreshing={feeds.isRefetching}
+        onRefresh={() => feeds.refetch()}
+        ListFooterComponent={<HelpRow />}
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', paddingRight: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: space.l },
   text: { flex: 1, marginLeft: space.m, marginRight: space.s },

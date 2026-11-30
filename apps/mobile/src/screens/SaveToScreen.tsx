@@ -49,9 +49,12 @@ function SaveToRows({
       const name = text.trim();
       if (!name) return;
       const existing = collections.find((collection) => collection.name.toLowerCase() === name.toLowerCase());
-      if (existing) choose(existing.id, { id: existing.id, name: existing.name, isNew: false });
-      else bookmark.save({ id: newId(), name, isNew: true });
-      if (!existing) close();
+      if (existing) {
+        choose(existing.id, { id: existing.id, name: existing.name, isNew: false });
+      } else {
+        bookmark.save({ id: newId(), name, isNew: true });
+        close();
+      }
     });
 
   return (

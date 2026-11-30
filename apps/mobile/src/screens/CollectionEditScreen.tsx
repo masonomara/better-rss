@@ -7,8 +7,7 @@ import { Icon } from '../components/Icon.tsx';
 import { useCollectionActions } from '../data/collections.ts';
 import { useCollections } from '../data/library.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { accent, collectionColors, radii, space, tapTarget } from '../theme/tokens.ts';
-import { isDarkTheme } from '../theme/tokens.ts';
+import { accent, collectionColors, isDarkTheme, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme, useThemeName } from '../theme/useTheme.ts';
 
 export function CollectionEditScreen({ route, navigation }: NativeStackScreenProps<RootStackParams, 'CollectionEdit'>) {

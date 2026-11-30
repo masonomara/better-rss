@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { authMessage, startEmail } from '../auth/account.ts';
-import { AuthHeader, Banner, Divider, Field, PrimaryButton, ProviderButtons } from '../components/AuthParts.tsx';
+import { AuthHeader, Banner, Divider, Field, PrimaryButton, ProviderButtons, useBanner } from '../components/AuthParts.tsx';
 import type { AuthParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -11,22 +11,17 @@ export function AuthScreen({ navigation }: NativeStackScreenProps<AuthParams, 'C
   const theme = useTheme();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const fail = (message: string) => {
-    setError(message);
-    setTimeout(() => setError(null), 5000);
-  };
+  const banner = useBanner();
 
   const submit = async () => {
-    if (!email.includes('@')) return fail('Enter a valid email address.');
-    setError(null);
+    if (!email.includes('@')) return banner.show('Enter a valid email address.');
+    banner.clear();
     setBusy(true);
     try {
       const start = await startEmail(email);
       navigation.navigate('Code', start);
     } catch (caught) {
-      fail(caught instanceof Error ? authMessage(caught) : 'Something went wrong. Try again.');
+      banner.show(authMessage(caught));
     } finally {
       setBusy(false);
     }
@@ -34,12 +29,12 @@ export function AuthScreen({ navigation }: NativeStackScreenProps<AuthParams, 'C
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <Banner message={error} />
+      <Banner message={banner.message} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <AuthHeader title="Keep your feeds" line="Sign up or log in. Your follows, likes and bookmarks come with you." />
         <ProviderButtons
           onDone={(outcome) => (outcome === 'signed_up' ? navigation.navigate('SetProfile') : navigation.getParent()?.goBack())}
-          onError={fail}
+          onError={banner.show}
         />
         <Divider />
         <Field

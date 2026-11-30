@@ -1,6 +1,6 @@
 import { useNavigation, useScrollToTop } from '@react-navigation/native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BuildingFeed } from '../components/BuildingFeed.tsx';
 import { Icon } from '../components/Icon.tsx';
@@ -11,12 +11,11 @@ import { TagChips } from '../components/TagChips.tsx';
 import { TopBar } from '../components/TopBar.tsx';
 import { useInlineSuggestions } from '../data/explore.ts';
 import { useFollows } from '../data/follows.ts';
-import { newCountBucket, useLeftOff, type TimelineKey } from '../data/position.ts';
-import { buildRows, markerRowIndex, type Row } from '../data/rows.ts';
+import { useLeftOff, useRestorePosition, type TimelineKey } from '../data/position.ts';
+import { buildRows, type Row } from '../data/rows.ts';
 import { useTags } from '../data/tags.ts';
 import { useTimeline } from '../data/timeline.ts';
 import { track } from '../lib/analytics.ts';
-import { RESTORE_POSITION } from '../lib/config.ts';
 import { usePrefs } from '../lib/prefs.ts';
 import { supabase } from '../lib/supabase.ts';
 import { space } from '../theme/tokens.ts';
@@ -28,7 +27,6 @@ function Timeline({ tagId }: { tagId: string | null }) {
   const follows = useFollows();
   const [refreshing, setRefreshing] = useState(false);
   const listRef = useRef<FlashListRef<Row>>(null);
-  const restored = useRef(false);
   useScrollToTop(listRef);
 
   const key: TimelineKey = tagId ? `tag:${tagId}` : 'feed';
@@ -41,13 +39,7 @@ function Timeline({ tagId }: { tagId: string | null }) {
     [items, leftOff.marker, leftOff.readAt, suggestions.data, wantsSuggestions],
   );
 
-  useEffect(() => {
-    if (restored.current || !leftOff.ready || timeline.isPending) return;
-    restored.current = true;
-    track('position_restore', { new_count: newCountBucket(leftOff.marker ?? 0) });
-    const index = markerRowIndex(rows);
-    if (RESTORE_POSITION && index > 0) listRef.current?.scrollToIndex({ index, viewPosition: 0, animated: false });
-  }, [leftOff.ready, leftOff.marker, timeline.isPending, rows]);
+  useRestorePosition(listRef, leftOff.ready && !timeline.isPending, leftOff.marker, rows);
 
   const refresh = async () => {
     setRefreshing(true);

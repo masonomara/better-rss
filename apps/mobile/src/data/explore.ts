@@ -2,28 +2,20 @@ import { asFeedCards, asTopics, type FeedCard } from '@better-rss/core/api.ts';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase.ts';
 
-export const ROW_SIZE = 10;
+const ROW_SIZE = 10;
 const PAGE = 30;
 const RANDOM_PAGE = 50;
 
 export type FeedListKind = 'popular' | 'random';
 
-export function usePopularRow() {
+export function useExploreRow(kind: FeedListKind) {
   return useQuery({
-    queryKey: ['explore', 'popular', 'row'],
+    queryKey: ['explore', kind, 'row'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('explore_popular', { p_limit: ROW_SIZE });
-      if (error) throw error;
-      return asFeedCards(data);
-    },
-  });
-}
-
-export function useRandomRow() {
-  return useQuery({
-    queryKey: ['explore', 'random', 'row'],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('explore_random', { p_limit: ROW_SIZE });
+      const { data, error } =
+        kind === 'popular'
+          ? await supabase.rpc('explore_popular', { p_limit: ROW_SIZE })
+          : await supabase.rpc('explore_random', { p_limit: ROW_SIZE });
       if (error) throw error;
       return asFeedCards(data);
     },
