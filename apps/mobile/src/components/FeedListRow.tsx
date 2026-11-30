@@ -5,6 +5,7 @@ import { FlashList } from '@shopify/flash-list';
 import type { UseInfiniteQueryResult } from '@tanstack/react-query';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
+import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { FeedImage } from './FeedImage.tsx';
@@ -42,6 +43,7 @@ export function FeedListRow({ feed, source }: { feed: FeedCard; source: FollowSo
 
 export function FeedRowList({ feeds, source }: { feeds: UseInfiniteQueryResult<FeedCard[]>; source: FollowSource }) {
   const theme = useTheme();
+  const pull = usePullRefresh(() => feeds.refetch());
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <FlashList
@@ -51,8 +53,8 @@ export function FeedRowList({ feeds, source }: { feeds: UseInfiniteQueryResult<F
         onEndReached={() => {
           if (feeds.hasNextPage && !feeds.isFetchingNextPage) feeds.fetchNextPage();
         }}
-        refreshing={feeds.isRefetching}
-        onRefresh={() => feeds.refetch()}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
         ListFooterComponent={<HelpRow />}
       />
     </View>
