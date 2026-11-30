@@ -1,5 +1,5 @@
 import { isAuthApiError, type AuthError } from '@supabase/supabase-js';
-import { track, type AuthMethod } from '../lib/analytics.ts';
+import { track } from '../lib/analytics.ts';
 import { clearPendingMerge, markSigningOut, savePendingMerge } from '../lib/session.ts';
 import { supabase } from '../lib/supabase.ts';
 import type { ProviderCredential } from './credentials.ts';
@@ -48,12 +48,13 @@ async function keepAppleToken(credential: ProviderCredential): Promise<void> {
 
 export async function continueWithProvider(credential: ProviderCredential): Promise<Outcome> {
   const age = await guestAgeDays();
-  const linked = await supabase.auth.linkIdentity({
+  const idToken = {
     provider: credential.provider,
     token: credential.token,
     nonce: credential.nonce,
     access_token: credential.accessToken,
-  });
+  };
+  const linked = await supabase.auth.linkIdentity(idToken);
   if (!linked.error) {
     await supabase.auth.refreshSession();
     await keepAppleToken(credential);
@@ -61,14 +62,7 @@ export async function continueWithProvider(credential: ProviderCredential): Prom
     return 'signed_up';
   }
   if (!isAuthApiError(linked.error) || linked.error.code !== 'identity_already_exists') throw linked.error;
-  const merged = await withMerge(() =>
-    supabase.auth.signInWithIdToken({
-      provider: credential.provider,
-      token: credential.token,
-      nonce: credential.nonce,
-      access_token: credential.accessToken,
-    }),
-  );
+  const merged = await withMerge(() => supabase.auth.signInWithIdToken(idToken));
   await keepAppleToken(credential);
   track('login', { method: credential.provider, merged });
   return 'logged_in';
@@ -134,6 +128,6 @@ const MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: 'Too many emails. Try again in a few minutes.',
 };
 
-export function authMessage(error: Error): string {
+export function authMessage(error: unknown): string {
   return (isAuthApiError(error) && error.code ? MESSAGES[error.code] : undefined) ?? 'Something went wrong. Try again.';
 }
