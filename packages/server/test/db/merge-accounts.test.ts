@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createDb, resetData } from './harness.ts';
+import { createDb, rejection, resetData } from './harness.ts';
 
 const KEEP = '33333333-3333-3333-3333-333333333333';
 const DROP = '44444444-4444-4444-4444-444444444444';
@@ -56,6 +56,12 @@ beforeEach(async () => {
 });
 
 describe('scripts/merge-accounts.sql', () => {
+  it('explains which ids to fill in when run unedited', async () => {
+    const failure = await rejection(db.exec(script));
+    await db.exec('rollback');
+    expect(failure.message).toContain('Replace <KEEP_ID> and <DROP_ID>');
+  });
+
   it('is a dry run as written: it rolls back', async () => {
     await db.exec(run(script));
     expect(await rows('select id from auth.users where id = $1', [DROP])).toHaveLength(1);

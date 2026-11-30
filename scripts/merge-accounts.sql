@@ -1,12 +1,15 @@
 -- One-off: merge two real accounts into one, for a person who signed up twice
 -- (for example once with Apple and once with Google). Modelled on public.merge_guest.
 --
--- 1. Find the two user ids:
---      select id, email, raw_app_meta_data->'providers' as providers, created_at
---      from auth.users where email ilike '%you@example.com%' or id in (
---        select user_id from auth.identities where identity_data->>'email' ilike '%you@example.com%');
--- 2. Replace <KEEP_ID> (the account to keep) and <DROP_ID> (the account to merge in and delete) below.
--- 3. Run as written. It ends in ROLLBACK, so nothing changes; read the NOTICE lines.
+-- 1. Find the two user ids. Run this on its own first; it lists every real account with how it signs in
+--    and its collections, so the one holding "recipes" is easy to spot:
+--      select u.id, u.email, u.raw_app_meta_data->'providers' as providers, u.created_at,
+--             (select string_agg(c.name, ', ') from public.collections c where c.user_id = u.id) as collections,
+--             (select count(*) from public.bookmarks b where b.user_id = u.id) as bookmarks
+--      from auth.users u where not coalesce(u.is_anonymous, false) order by u.created_at;
+-- 2. Paste the two ids over <KEEP_ID> (the account to keep) and <DROP_ID> (the account to merge in and
+--    delete) on the two lines just below "declare", keeping the quotes.
+-- 3. Run the whole script. It ends in ROLLBACK, so nothing changes; read the NOTICE lines.
 -- 4. When the notices look right, change the last line to COMMIT and run again.
 --
 -- The kept account wins where both have something: its username, settings and reading position
@@ -18,11 +21,20 @@ begin;
 
 do $merge$
 declare
-  keep constant uuid := '<KEEP_ID>';
-  drop_id constant uuid := '<DROP_ID>';
+  keep_text constant text := '<KEEP_ID>';
+  drop_text constant text := '<DROP_ID>';
+  keep uuid;
+  drop_id uuid;
   apple_token text;
   n int;
 begin
+  if keep_text !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+     or drop_text !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    raise exception 'Replace <KEEP_ID> and <DROP_ID> near the top of the script with the two user ids (step 1 finds them), keeping the quotes';
+  end if;
+  keep := keep_text::uuid;
+  drop_id := drop_text::uuid;
+
   if keep = drop_id then
     raise exception 'KEEP and DROP are the same account';
   end if;
