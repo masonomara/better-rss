@@ -27,6 +27,6 @@ No screenshots in `docs/screenshots/` match these items. The goal is `00-goal.md
   - Check: `packages/core/test/reader-source.test.ts`, typecheck.
   - Not fixed here: offline, the reader also waits on `get_reader`, which isn't cached, so saved offline articles can't open without a connection. That needs reader metadata stored with the offline copy.
 
-- [ ] **6. The feed pages should have a link to the proper websites**
+- [x] **6. The feed pages should have a link to the proper websites**
   - Files: `apps/mobile/src/components/FeedHeader.tsx` (a website link from `site_url`).
-  - Check: typecheck; feed page on a device.
+  - Check: typecheck; feed page on a device. (Typecheck passed; the device check hasn't been run.)
