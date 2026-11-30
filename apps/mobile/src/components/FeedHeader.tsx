@@ -3,10 +3,13 @@ import { healthLine } from '@better-rss/core/health-line.ts';
 import { displaySection } from '@better-rss/core/section.ts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
+import { openInApp } from '../lib/safari.ts';
 import { accent, danger, fonts, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
+
+const siteLabel = (url: string) => url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
 export function FeedHeader({ feed }: { feed: FeedPage }) {
   const theme = useTheme();
@@ -23,6 +26,18 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
         <Text style={[styles.description, { color: theme.textMedium }]} numberOfLines={4}>
           {feed.description}
         </Text>
+      ) : null}
+      {feed.site_url ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityHint="Opens the website"
+          onPress={() => feed.site_url && openInApp(feed.site_url)}
+          style={({ pressed }) => [styles.site, pressed ? { opacity: pressedOpacity } : null]}
+        >
+          <Text style={[styles.siteLabel, { color: accent }]} numberOfLines={1}>
+            {siteLabel(feed.site_url)} ›
+          </Text>
+        </Pressable>
       ) : null}
       {health ? (
         <View style={styles.health}>
@@ -63,5 +78,7 @@ const styles = StyleSheet.create({
   unfollow: { minHeight: tapTarget, justifyContent: 'center', paddingLeft: space.m },
   unfollowLabel: { fontSize: 15, fontWeight: '600' },
   description: { fontSize: 15, lineHeight: 21, marginTop: space.m },
+  site: { minHeight: tapTarget, justifyContent: 'center', alignSelf: 'flex-start', marginTop: space.xs },
+  siteLabel: { fontSize: 15, fontWeight: '600' },
   skeleton: { width: 64, height: 64, borderRadius: 14 },
 });
