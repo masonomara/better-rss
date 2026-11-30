@@ -1,9 +1,7 @@
 import { asFeedPage, asItemCards, type ItemCard } from '@better-rss/core/api.ts';
 import { useInfiniteQuery, useQuery, type InfiniteData } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase.ts';
-
-const PAGE_SIZE = 50;
-type Cursor = { sortAt: string; id: number } | null;
+import { nextCursor, PAGE_SIZE, type Cursor } from './timeline.ts';
 
 export function useFeed(feedId: string) {
   return useQuery({
@@ -30,10 +28,7 @@ export function useFeedItems(feedId: string) {
       if (error) throw error;
       return asItemCards(data);
     },
-    getNextPageParam: (last) => {
-      const tail = last.at(-1);
-      return tail && last.length === PAGE_SIZE ? { sortAt: tail.sort_at, id: tail.id } : undefined;
-    },
+    getNextPageParam: nextCursor,
     maxPages: 4,
   });
 }

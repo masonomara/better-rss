@@ -44,10 +44,12 @@ export async function setSaved(vars: SaveVars): Promise<void> {
   if (error) throw error;
 }
 
+export const byName = (a: { name: string }, b: { name: string }): number => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+
 export async function fetchCollections(): Promise<Collection[]> {
   const { data, error } = await supabase.from('collections').select('id, name, icon, color');
   if (error) throw error;
-  return data.map(asCollection).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+  return data.map(asCollection).sort(byName);
 }
 
 const idsOf = (rows: SavedCard[]) => new Set(rows.map((row) => row.id));

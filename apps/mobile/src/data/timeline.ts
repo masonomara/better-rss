@@ -3,7 +3,12 @@ import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase.ts';
 
 export const PAGE_SIZE = 50;
-type Cursor = { sortAt: string; id: number } | null;
+export type Cursor = { sortAt: string; id: number } | null;
+
+export function nextCursor(last: readonly ItemCard[]): Cursor | undefined {
+  const tail = last.at(-1);
+  return tail && last.length === PAGE_SIZE ? { sortAt: tail.sort_at, id: tail.id } : undefined;
+}
 
 async function fetchPage(cursor: Cursor, tagId: string | null): Promise<ItemCard[]> {
   const { data, error } = await supabase.rpc('get_timeline', {
@@ -21,10 +26,7 @@ export function useTimeline(tagId: string | null = null) {
     queryKey: ['timeline', tagId ?? 'all'],
     queryFn: ({ pageParam }) => fetchPage(pageParam, tagId),
     initialPageParam: null,
-    getNextPageParam: (last) => {
-      const tail = last.at(-1);
-      return tail && last.length === PAGE_SIZE ? { sortAt: tail.sort_at, id: tail.id } : undefined;
-    },
+    getNextPageParam: nextCursor,
     maxPages: 4,
   });
 }

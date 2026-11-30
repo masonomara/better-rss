@@ -7,7 +7,7 @@ import { useTheme } from '../theme/useTheme.ts';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
 
-export const TILE_WIDTH = 150;
+const TILE_WIDTH = 150;
 
 export function FeedTile({ feed, source }: { feed: FeedCard; source: FollowSource }) {
   const theme = useTheme();

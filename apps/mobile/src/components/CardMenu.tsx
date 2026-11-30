@@ -20,6 +20,24 @@ export function useCardMenu(card: ItemCard) {
   }, [card, navigation]);
 }
 
+export function useSaveActions(card: ItemCard) {
+  const navigation = useNavigation();
+  const bookmarked = useBookmarkPlace(card.id) !== undefined;
+  const liked = useIsSaved('likes', card.id);
+  const toggleLike = useLikeToggle(card);
+  return {
+    bookmarked,
+    liked,
+    bookmarkLabel: bookmarked ? 'Change bookmark' : 'Bookmark',
+    likeLabel: liked ? 'Remove like' : 'Like',
+    bookmark() {
+      rememberCard(card);
+      navigation.navigate('SaveTo', { itemId: card.id });
+    },
+    like: () => toggleLike(!liked),
+  };
+}
+
 export function CardMenu({
   card,
   onPress,
@@ -36,26 +54,18 @@ export function CardMenu({
   children: ReactNode;
 }) {
   const theme = useTheme();
-  const navigation = useNavigation();
   const { actions, menu, run } = useCardMenu(card);
-  const bookmarked = useBookmarkPlace(card.id) !== undefined;
-  const liked = useIsSaved('likes', card.id);
-  const toggleLike = useLikeToggle(card);
+  const save = useSaveActions(card);
   const accessibilityActions = [
-    { name: 'bookmark', label: bookmarked ? 'Change bookmark' : 'Bookmark' },
-    { name: 'like', label: liked ? 'Remove like' : 'Like' },
+    { name: 'bookmark', label: save.bookmarkLabel },
+    { name: 'like', label: save.likeLabel },
     ...actions.map((action) => ({ name: action.id, label: action.label })),
   ];
 
   const onAccessibilityAction = (name: string) => {
-    if (name === 'bookmark') {
-      rememberCard(card);
-      navigation.navigate('SaveTo', { itemId: card.id });
-    } else if (name === 'like') {
-      toggleLike(!liked);
-    } else {
-      run(name);
-    }
+    if (name === 'bookmark') save.bookmark();
+    else if (name === 'like') save.like();
+    else run(name);
   };
 
   return (

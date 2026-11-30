@@ -1,11 +1,13 @@
 import { isAhead, markerIndex, newestOf, type Position } from '@better-rss/core/position.ts';
 import { useFocusEffect } from '@react-navigation/native';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { AppState } from 'react-native';
-import type { ViewToken } from '@shopify/flash-list';
+import type { FlashListRef, ViewToken } from '@shopify/flash-list';
+import { track, type NewCount } from '../lib/analytics.ts';
+import { RESTORE_POSITION } from '../lib/config.ts';
 import { supabase } from '../lib/supabase.ts';
-import type { Row } from './rows.ts';
+import { markerRowIndex, type Row } from './rows.ts';
 
 export type TimelineKey = 'feed' | `tag:${string}` | `page:${string}`;
 export type SavedPosition = Position & { read_at: string };
@@ -13,7 +15,7 @@ export type PositionVars = { key: TimelineKey; position: Position; at: string };
 
 export const positionsKey = ['library', 'positions'] as const;
 
-type Positions = Record<string, SavedPosition>;
+export type Positions = Record<string, SavedPosition>;
 
 export function usePositions() {
   return useQuery({
@@ -37,20 +39,7 @@ export async function savePosition({ key, position }: PositionVars): Promise<voi
   if (error) throw error;
 }
 
-export function registerPositionMutation(queryClient: QueryClient): void {
-  queryClient.setMutationDefaults(['position'], {
-    retry: 3,
-    retryDelay: (attempt: number) => Math.min(1000 * 2 ** attempt, 8000),
-    mutationFn: (vars: PositionVars) => savePosition(vars),
-    onMutate: ({ key, position, at }: PositionVars) => {
-      queryClient.setQueryData<Positions>(positionsKey, (known = {}) =>
-        isAhead(position, known[key]) ? { ...known, [key]: { ...position, read_at: at } } : known,
-      );
-    },
-  });
-}
-
-export function newCountBucket(count: number): '0' | '1-10' | '11-50' | '51-200' | '200+' {
+function newCountBucket(count: number): NewCount {
   if (count === 0) return '0';
   if (count <= 10) return '1-10';
   if (count <= 50) return '11-50';
@@ -98,4 +87,20 @@ export function useLeftOff(key: TimelineKey, items: readonly Position[]) {
   }, []);
 
   return { marker, readAt: snapshot?.read_at ?? null, ready: snapshot !== undefined, onViewableItemsChanged };
+}
+
+export function useRestorePosition(
+  listRef: RefObject<FlashListRef<Row> | null>,
+  ready: boolean,
+  marker: number | null,
+  rows: readonly Row[],
+): void {
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || !ready) return;
+    restored.current = true;
+    track('position_restore', { new_count: newCountBucket(marker ?? 0) });
+    const index = markerRowIndex(rows);
+    if (RESTORE_POSITION && index > 0) listRef.current?.scrollToIndex({ index, viewPosition: 0, animated: false });
+  }, [listRef, ready, marker, rows]);
 }

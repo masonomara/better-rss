@@ -24,8 +24,6 @@ export const pressedOpacity = 0.5;
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 
-export const type = { letterSpacingSerif: -0.2, baseSize: 17, step: 1 } as const;
-
 export const collectionColors = {
   grey: { light: '#E4E4E7', dark: '#2A2A2E', icon: '#52525B' },
   orange: { light: '#FDE3D4', dark: '#4A2412', icon: '#D9480F' },
@@ -34,7 +32,6 @@ export const collectionColors = {
   purple: { light: '#E6DCF7', dark: '#2E2147', icon: '#7C4DBA' },
   pink: { light: '#F8DAE6', dark: '#4A1C32', icon: '#C2477A' },
 } as const;
-
 
 export const fonts = { title: undefined, body: undefined } as const;
 

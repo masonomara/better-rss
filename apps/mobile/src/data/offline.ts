@@ -8,7 +8,8 @@ const FILL_PER_LAUNCH = 5;
 
 export type OfflineArticle = { source: 'feed' | 'extracted'; html: string; image: { src: string; original: string } | null };
 
-const key = (id: number, part: 'source' | 'html' | 'image' | 'image_url' | 'online') => `${id}:${part}`;
+const PARTS = ['source', 'html', 'image', 'image_url', 'online'] as const;
+const key = (id: number, part: (typeof PARTS)[number]) => `${id}:${part}`;
 
 function asSource(value: string | undefined): OfflineArticle['source'] | null {
   return value === 'feed' || value === 'extracted' ? value : null;
@@ -69,7 +70,7 @@ export async function saveOffline(id: number, imageUrl: string | null): Promise<
 export const isOnlineOnly = (id: number): boolean => storage.getBoolean(key(id, 'online')) === true;
 
 export function removeOffline(id: number): void {
-  for (const part of ['source', 'html', 'image', 'image_url', 'online'] as const) storage.remove(key(id, part));
+  for (const part of PARTS) storage.remove(key(id, part));
 }
 
 export const offlineIds = (): number[] =>

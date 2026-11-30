@@ -1,5 +1,5 @@
 import { appleAuth, AppleButton } from '@invertase/react-native-apple-authentication';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { appleCredential, googleCredential } from '../auth/credentials.ts';
 import { authMessage, isCancelled, continueWithProvider, type Outcome } from '../auth/account.ts';
@@ -77,9 +77,18 @@ export function Banner({ message }: { message: string | null }) {
   ) : null;
 }
 
-export function Screen({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  return <View style={[styles.screen, { backgroundColor: theme.background }]}>{children}</View>;
+const BANNER_MS = 5000;
+
+export function useBanner() {
+  const [message, setMessage] = useState<string | null>(null);
+  return {
+    message,
+    show(next: string) {
+      setMessage(next);
+      setTimeout(() => setMessage(null), BANNER_MS);
+    },
+    clear: () => setMessage(null),
+  };
 }
 
 export function ProviderButtons({ onDone, onError }: { onDone: (outcome: Outcome) => void; onError?: (message: string) => void }) {
@@ -121,7 +130,6 @@ export function ProviderButtons({ onDone, onError }: { onDone: (outcome: Outcome
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: space.l },
   field: { marginBottom: space.m },
   input: { minHeight: tapTarget, borderRadius: radii.card, paddingHorizontal: space.l, fontSize: 17 },
   error: { color: danger, fontSize: 13, marginTop: space.xs, marginLeft: space.s },

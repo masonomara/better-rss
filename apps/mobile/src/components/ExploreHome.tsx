@@ -3,7 +3,8 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { usePopularRow, useRandomRow, useTopics, type FeedListKind } from '../data/explore.ts';
+import { useExploreRow, useTopics, type FeedListKind } from '../data/explore.ts';
+import { followsKey } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -43,12 +44,12 @@ export function ExploreHome() {
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const topics = useTopics().data ?? [];
-  const popular = usePopularRow().data ?? [];
-  const random = useRandomRow().data ?? [];
+  const popular = useExploreRow('popular').data ?? [];
+  const random = useExploreRow('random').data ?? [];
 
   const refresh = async () => {
     setRefreshing(true);
-    await Promise.all([queryClient.invalidateQueries({ queryKey: ['explore'] }), queryClient.invalidateQueries({ queryKey: ['library', 'follows'] })]);
+    await Promise.all([queryClient.invalidateQueries({ queryKey: ['explore'] }), queryClient.invalidateQueries({ queryKey: followsKey })]);
     setRefreshing(false);
   };
 
