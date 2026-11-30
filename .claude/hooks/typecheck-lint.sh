@@ -1,19 +1,17 @@
 #!/bin/sh
-# PostToolUse hook: run typecheck + lint after a code edit and show the result to the user.
+# Stop hook: run typecheck + lint once when Claude finishes; on failure, block the stop and send errors back.
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 
-case "$(jq -r '.tool_input.file_path // empty')" in
-  *.ts|*.tsx|*.js|*.jsx) ;;
-  *) exit 0 ;;
-esac
+# Already continuing because of this hook: let Claude stop, so it can't loop forever.
+[ "$(jq -r '.stop_hook_active')" = "true" ] && exit 0
 
 tc=$(pnpm typecheck 2>&1); tc_rc=$?
 lint=$(pnpm --filter @better-rss/mobile lint 2>&1); lint_rc=$?
 
-status() { [ "$1" -eq 0 ] && echo pass || echo FAIL; }
+[ $tc_rc -eq 0 ] && [ $lint_rc -eq 0 ] && exit 0
+
 {
-  echo "typecheck: $(status $tc_rc)"
-  [ $tc_rc -ne 0 ] && echo "$tc" | tail -30
-  echo "lint: $(status $lint_rc)"
-  [ $lint_rc -ne 0 ] && echo "$lint" | tail -30
-} | jq -Rs '{systemMessage: .}'
+  echo "Typecheck/lint failed. Fix these errors before handing back."
+  [ $tc_rc -ne 0 ] && printf '\n## pnpm typecheck\n%s\n' "$(echo "$tc" | tail -60)"
+  [ $lint_rc -ne 0 ] && printf '\n## pnpm --filter @better-rss/mobile lint\n%s\n' "$(echo "$lint" | tail -60)"
+} | jq -Rs '{decision: "block", reason: .}'
