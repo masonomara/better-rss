@@ -248,19 +248,19 @@ describe('merge_guest reading position, preferences and imports', () => {
   });
 
   it('keeps the account’s preferences, or takes the guest’s when it has none', async () => {
-    await db.exec(`insert into public.preferences (user_id, theme) values ('${GUEST}', 'paper')`);
+    await db.exec(`insert into public.preferences (user_id, theme, bold, customize, margins, justify) values ('${GUEST}', 'paper', true, true, 4, true)`);
     await merge(await mintToken());
-    const first = await db.query<{ theme: string }>('select theme from public.preferences where user_id = $1', [ACCOUNT]);
-    expect(first.rows).toEqual([{ theme: 'paper' }]);
+    const first = await db.query('select theme, bold, customize, margins, justify from public.preferences where user_id = $1', [ACCOUNT]);
+    expect(first.rows).toEqual([{ theme: 'paper', bold: true, customize: true, margins: 4, justify: true }]);
   });
 
   it('does not overwrite an account’s own preferences', async () => {
     await db.exec(`
-      insert into public.preferences (user_id, theme) values ('${GUEST}', 'paper'), ('${ACCOUNT}', 'grey');
+      insert into public.preferences (user_id, theme) values ('${GUEST}', 'paper'), ('${ACCOUNT}', 'quiet');
     `);
     await merge(await mintToken());
     const rows = await db.query<{ theme: string }>('select theme from public.preferences where user_id = $1', [ACCOUNT]);
-    expect(rows.rows).toEqual([{ theme: 'grey' }]);
+    expect(rows.rows).toEqual([{ theme: 'quiet' }]);
   });
 
   it('moves queued imports to the account', async () => {

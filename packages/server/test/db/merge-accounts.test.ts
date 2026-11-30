@@ -50,7 +50,7 @@ beforeEach(async () => {
     insert into public.tags (user_id, name) values ('${DROP}', 'News');
     insert into public.feed_tags (user_id, feed_id, tag_id) select '${DROP}', '${FEED_B}', id from public.tags where user_id = '${DROP}';
     insert into public.profiles (user_id, username) values ('${DROP}', 'mason');
-    insert into public.preferences (user_id, font) values ('${DROP}', 'georgia');
+    insert into public.preferences (user_id, font, word_spacing) values ('${DROP}', 'georgia', 3);
     select vault.create_secret('apple-refresh', 'apple_refresh:${DROP}');
   `);
 });
@@ -83,7 +83,7 @@ describe('scripts/merge-accounts.sql', () => {
     expect(await rows('select item_id from public.likes where user_id = $1', [KEEP])).toEqual([{ item_id: 2 }]);
     expect(await rows('select feed_id from public.feed_tags where user_id = $1', [KEEP])).toEqual([{ feed_id: FEED_B }]);
     expect(await rows('select username from public.profiles where user_id = $1', [KEEP])).toEqual([{ username: 'mason' }]);
-    expect(await rows('select font from public.preferences where user_id = $1', [KEEP])).toEqual([{ font: 'georgia' }]);
+    expect(await rows('select font, word_spacing from public.preferences where user_id = $1', [KEEP])).toEqual([{ font: 'georgia', word_spacing: 3 }]);
   });
 
   it('lets both providers sign in to the kept account', async () => {

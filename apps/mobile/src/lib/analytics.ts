@@ -17,7 +17,7 @@ const posthog = new PostHog(POSTHOG_KEY, {
 });
 
 export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'category' | 'feed_page' | 'inline';
-export type AaSetting = 'size' | 'theme' | 'font' | 'line' | 'letters' | 'appearance';
+export type AaSetting = 'size' | 'theme' | 'font' | 'bold' | 'customize' | 'line' | 'letters' | 'words' | 'margins' | 'justify' | 'appearance' | 'reset';
 export type NewCount = '0' | '1-10' | '11-50' | '51-200' | '200+';
 export type AuthMethod = 'apple' | 'google' | 'email';
 

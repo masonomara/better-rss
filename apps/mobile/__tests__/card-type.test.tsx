@@ -2,7 +2,7 @@ import { Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
 jest.mock('../src/lib/prefs.ts', () => ({
-  usePrefs: () => ({ text_size: 17, theme: 'white', appearance: 'light', font: 'georgia', line_spacing: 'normal', letter_spacing: 'normal', tag_chips: true }),
+  usePrefs: () => ({ ...jest.requireActual('@better-rss/core/prefs.ts').DEFAULT_PREFS, font: 'georgia' }),
 }));
 jest.mock('../src/theme/useTheme.ts', () => ({
   useTheme: () => ({ background: '#fff', surfaceOne: '#eee', textHigh: '#000', textMedium: '#333', textLow: '#999', border: '#ddd' }),

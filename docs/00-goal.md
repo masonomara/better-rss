@@ -10,7 +10,7 @@ Users sign up, follow feeds and read one merged, newest-first timeline of everyt
 
 There's no algorithm beyond one simple idea: you subscribe to this feed and this feed and this feed, and that gives you a similarity score with users who subscribe to the same ones. The top 100 feeds those users follow become your recommendations, rotated and weighted toward higher similarity. Ignore a suggestion and it never shows again.
 
-Setting up an account is as easy as can be: email, Google or Apple. Then a user sets a username and a nickname (think Twitter handle and display name) and picks from a few intentional customizations: about six fonts, four colors, and light, dark or system mode. Nothing crazy. More user features are welcome as long as they take nothing away from the simplicity.
+Setting up an account is as easy as can be: email, Google or Apple. Then a user sets a username and a nickname (think Twitter handle and display name) and picks from a few intentional customizations, modelled on Apple Books: six themes with light and dark looks, a choice of fonts, and spacing and margins. Nothing crazy. More user features are welcome as long as they take nothing away from the simplicity.
 
 ## Users
 
@@ -51,13 +51,14 @@ Setting up an account is as easy as can be: email, Google or Apple. Then a user 
 
 Tapping an article opens the in-app reader. One control opens the original in the in-app browser. Media items (YouTube, podcasts) open to a player card instead of extracted text.
 
-The Aa sheet copies Apple Books' panel: A/A size buttons, then themes (Original, Quiet, Paper, Bold, Calm, Focus), then a Customize section with font, bold text, and sliders for line, character and word spacing, margins and justification. Fitted to six fonts and four colors:
+The Aa sheet copies Apple Books' Themes & Settings panel (decided in `08-phase-3-review.md`, item 8):
 
 - Size: A / A, one point per step  
-- Theme: White, Paper, Grey, Night. Night follows dark mode when System is on.  
-- Font: three serif and three sans, previewed in place  
-- Spacing: one row with line and letter spacing; word spacing and margins stay automatic  
-- Appearance: Light · Dark · System
+- Appearance: Light · Dark · Auto  
+- Themes: Original, Quiet, Paper, Bold, Calm, Focus, each with a light and a dark look and its own font (Bold turns on bold text)  
+- Customize Theme: font (Athelas, Charter, Georgia, Iowan, Palatino, San Francisco, Seravek, Times New Roman, previewed in place) and Bold Text  
+- Accessibility & Layout Options: sliders for line, character and word spacing and margins, plus Justify Text  
+- Reset Theme
 
 The sheet sets the timeline's text size too, as Current's font size setting does.
 
@@ -424,7 +425,7 @@ Exit test: guests sign up, most pasted URLs resolve to a feed, and new users fin
 ## Phase 3: Public launch, iOS 1.0
 
 - Reader extraction. Defuddle with a quality score, fallback to the feed’s own text, and per-site overrides. Get a legal review before launch.  
-- Aa sheet. Size, 4 themes, 6 fonts, spacing and appearance. It also sets the timeline’s text size.  
+- Aa sheet. Apple Books' Themes & Settings: size, 6 themes with light and dark looks, 8 fonts, bold text, spacing, margins, justification and appearance. It also sets the cards' type.  
 - New since last time. A saved reading position plus a divider line. No unread counts.  
 - Feed health UI. Failing and Gone on the feed page, a warning dot in Library.  
 - Tag chips above the timeline.  

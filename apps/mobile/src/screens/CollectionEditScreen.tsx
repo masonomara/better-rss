@@ -7,12 +7,12 @@ import { Icon } from '../components/Icon.tsx';
 import { useCollectionActions } from '../data/collections.ts';
 import { useCollections } from '../data/library.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { accent, collectionColors, isDarkTheme, radii, space, tapTarget } from '../theme/tokens.ts';
-import { useTheme, useThemeName } from '../theme/useTheme.ts';
+import { accent, collectionColors, radii, space, tapTarget } from '../theme/tokens.ts';
+import { useIsDark, useTheme } from '../theme/useTheme.ts';
 
 export function CollectionEditScreen({ route, navigation }: NativeStackScreenProps<RootStackParams, 'CollectionEdit'>) {
   const theme = useTheme();
-  const dark = isDarkTheme(useThemeName());
+  const dark = useIsDark();
   const actions = useCollectionActions();
   const collection = useCollections().data?.find((candidate) => candidate.id === route.params.id);
   const [name, setName] = useState(collection?.name ?? '');

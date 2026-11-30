@@ -1,51 +1,70 @@
-export const THEMES = ['white', 'paper', 'grey', 'night'] as const;
+// Modelled on Apple Books' Themes & Settings. Apple publishes no slider values, so the steps are close approximations.
+export const THEMES = ['original', 'quiet', 'paper', 'bold', 'calm', 'focus'] as const;
 export const APPEARANCES = ['light', 'dark', 'system'] as const;
-export const LINE_SPACINGS = ['tight', 'normal', 'loose'] as const;
-export const LETTER_SPACINGS = ['tight', 'normal', 'wide'] as const;
-export const FONT_NAMES = ['charter', 'iowan', 'georgia', 'sf', 'avenir', 'helvetica'] as const;
+export const FONT_NAMES = ['athelas', 'charter', 'georgia', 'iowan', 'palatino', 'sf', 'seravek', 'times'] as const;
 export const MIN_SIZE = 14;
 export const MAX_SIZE = 24;
 export const BASE_SIZE = 17;
 
 export type ThemeName = (typeof THEMES)[number];
 export type Appearance = (typeof APPEARANCES)[number];
-export type LineSpacing = (typeof LINE_SPACINGS)[number];
-export type LetterSpacing = (typeof LETTER_SPACINGS)[number];
 export type FontName = (typeof FONT_NAMES)[number];
 
 export type Font = { label: string; css: string; native: string; serif: boolean };
 
 export const FONTS: Record<FontName, Font> = {
+  athelas: { label: 'Athelas', css: 'Athelas, Georgia, serif', native: 'Athelas', serif: true },
   charter: { label: 'Charter', css: 'Charter, Georgia, serif', native: 'Charter', serif: true },
-  iowan: { label: 'Iowan', css: '"Iowan Old Style", Georgia, serif', native: 'Iowan Old Style', serif: true },
   georgia: { label: 'Georgia', css: 'Georgia, serif', native: 'Georgia', serif: true },
+  iowan: { label: 'Iowan', css: '"Iowan Old Style", Georgia, serif', native: 'Iowan Old Style', serif: true },
+  palatino: { label: 'Palatino', css: 'Palatino, "Palatino Linotype", Georgia, serif', native: 'Palatino', serif: true },
   sf: { label: 'San Francisco', css: '-apple-system, system-ui, sans-serif', native: 'System', serif: false },
-  avenir: { label: 'Avenir Next', css: '"Avenir Next", -apple-system, sans-serif', native: 'Avenir Next', serif: false },
-  helvetica: { label: 'Helvetica', css: '"Helvetica Neue", -apple-system, sans-serif', native: 'Helvetica Neue', serif: false },
+  seravek: { label: 'Seravek', css: 'Seravek, -apple-system, sans-serif', native: 'Seravek', serif: false },
+  times: { label: 'Times New Roman', css: '"Times New Roman", Times, serif', native: 'Times New Roman', serif: true },
 };
+
+export const THEME_DEFAULTS: Record<ThemeName, { font: FontName; bold: boolean }> = {
+  original: { font: 'charter', bold: false },
+  quiet: { font: 'athelas', bold: false },
+  paper: { font: 'iowan', bold: false },
+  bold: { font: 'sf', bold: true },
+  calm: { font: 'palatino', bold: false },
+  focus: { font: 'seravek', bold: false },
+};
+
+// Each slider has five stops, 0–4.
+export const LINE_HEIGHTS = [1.3, 1.45, 1.6, 1.8, 2] as const;
+export const LETTER_SPACINGS_EM = [0, 0.02, 0.04, 0.06, 0.08] as const;
+export const WORD_SPACINGS_EM = [0, 0.1, 0.2, 0.3, 0.4] as const;
+export const MARGINS_PX = [8, 14, 20, 32, 48] as const;
+export const MAX_STEP = 4;
+
+export const LAYOUT_DEFAULTS = { line_spacing: 2, letter_spacing: 0, word_spacing: 0, margins: 2, justify: false } as const;
 
 export type Prefs = {
   text_size: number;
   theme: ThemeName;
   appearance: Appearance;
   font: FontName;
-  line_spacing: LineSpacing;
-  letter_spacing: LetterSpacing;
+  bold: boolean;
+  customize: boolean;
+  line_spacing: number;
+  letter_spacing: number;
+  word_spacing: number;
+  margins: number;
+  justify: boolean;
   tag_chips: boolean;
 };
 
 export const DEFAULT_PREFS: Prefs = {
   text_size: BASE_SIZE,
-  theme: 'white',
+  theme: 'original',
   appearance: 'system',
-  font: 'charter',
-  line_spacing: 'normal',
-  letter_spacing: 'normal',
+  ...THEME_DEFAULTS.original,
+  customize: false,
+  ...LAYOUT_DEFAULTS,
   tag_chips: true,
 };
-
-export const LINE_HEIGHT: Record<LineSpacing, number> = { tight: 1.4, normal: 1.55, loose: 1.75 };
-export const LETTER_SPACING_EM: Record<LetterSpacing, number> = { tight: -0.01, normal: 0, wide: 0.02 };
 
 export function oneOf<T extends string>(values: readonly T[], value: string | null | undefined, fallback: T): T {
   return values.find((candidate) => candidate === value) ?? fallback;
@@ -54,21 +73,56 @@ export function oneOf<T extends string>(values: readonly T[], value: string | nu
 export const clampSize = (size: number): number =>
   Number.isFinite(size) ? Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(size))) : BASE_SIZE;
 
-export function activeTheme(prefs: Pick<Prefs, 'theme' | 'appearance'>, systemDark: boolean): ThemeName {
-  const dark = prefs.appearance === 'dark' || (prefs.appearance === 'system' && systemDark);
-  if (dark) return 'night';
-  return prefs.theme === 'night' ? 'white' : prefs.theme;
-}
+export const clampStep = (step: number, fallback: number): number =>
+  Number.isFinite(step) ? Math.min(MAX_STEP, Math.max(0, Math.round(step))) : fallback;
+
+export const isDark = (prefs: Pick<Prefs, 'appearance'>, systemDark: boolean): boolean =>
+  prefs.appearance === 'dark' || (prefs.appearance === 'system' && systemDark);
+
+export const themePatch = (theme: ThemeName): Pick<Prefs, 'theme' | 'font' | 'bold'> => ({ theme, ...THEME_DEFAULTS[theme] });
+
+export const resetTheme = (theme: ThemeName) => ({ ...THEME_DEFAULTS[theme], customize: false, ...LAYOUT_DEFAULTS });
 
 export const sizeDelta = (prefs: Pick<Prefs, 'text_size'>): number => prefs.text_size - BASE_SIZE;
+
+export type ReadingStyle = {
+  font: Font;
+  bold: boolean;
+  size: number;
+  lineHeight: number;
+  letterSpacingEm: number;
+  wordSpacingEm: number;
+  marginPx: number;
+  justify: boolean;
+};
+
+// Books ignores the layout sliders until "Accessibility & Layout Options" (customize) is on.
+export function readingStyle(prefs: Omit<Prefs, 'theme' | 'appearance' | 'tag_chips'>): ReadingStyle {
+  const layout = prefs.customize ? prefs : LAYOUT_DEFAULTS;
+  return {
+    font: FONTS[prefs.font],
+    bold: prefs.bold,
+    size: prefs.text_size,
+    lineHeight: LINE_HEIGHTS[clampStep(layout.line_spacing, LAYOUT_DEFAULTS.line_spacing)] ?? LINE_HEIGHTS[2],
+    letterSpacingEm: LETTER_SPACINGS_EM[clampStep(layout.letter_spacing, 0)] ?? 0,
+    wordSpacingEm: WORD_SPACINGS_EM[clampStep(layout.word_spacing, 0)] ?? 0,
+    marginPx: MARGINS_PX[clampStep(layout.margins, LAYOUT_DEFAULTS.margins)] ?? MARGINS_PX[2],
+    justify: layout.justify,
+  };
+}
 
 export type PrefsRow = {
   text_size: number;
   theme: string;
   appearance: string;
   font: string;
-  line_spacing: string;
-  letter_spacing: string;
+  bold: boolean;
+  customize: boolean;
+  line_spacing: number;
+  letter_spacing: number;
+  word_spacing: number;
+  margins: number;
+  justify: boolean;
   tag_chips: boolean;
 };
 
@@ -78,20 +132,26 @@ export function asPrefs(row: PrefsRow): Prefs {
     theme: oneOf(THEMES, row.theme, DEFAULT_PREFS.theme),
     appearance: oneOf(APPEARANCES, row.appearance, DEFAULT_PREFS.appearance),
     font: oneOf(FONT_NAMES, row.font, DEFAULT_PREFS.font),
-    line_spacing: oneOf(LINE_SPACINGS, row.line_spacing, DEFAULT_PREFS.line_spacing),
-    letter_spacing: oneOf(LETTER_SPACINGS, row.letter_spacing, DEFAULT_PREFS.letter_spacing),
+    bold: row.bold,
+    customize: row.customize,
+    line_spacing: clampStep(row.line_spacing, LAYOUT_DEFAULTS.line_spacing),
+    letter_spacing: clampStep(row.letter_spacing, LAYOUT_DEFAULTS.letter_spacing),
+    word_spacing: clampStep(row.word_spacing, LAYOUT_DEFAULTS.word_spacing),
+    margins: clampStep(row.margins, LAYOUT_DEFAULTS.margins),
+    justify: row.justify,
     tag_chips: row.tag_chips,
   };
 }
 
 export const CARD_SIZE = 14;
 
-export function cardText(prefs: Pick<Prefs, 'text_size' | 'font' | 'line_spacing' | 'letter_spacing'>) {
-  const fontSize = CARD_SIZE + sizeDelta(prefs);
+export function cardText(prefs: Omit<Prefs, 'theme' | 'appearance' | 'tag_chips'>) {
+  const style = readingStyle({ ...prefs, text_size: CARD_SIZE + sizeDelta(prefs) });
   return {
-    fontFamily: FONTS[prefs.font].native,
-    fontSize,
-    lineHeight: Math.round(fontSize * LINE_HEIGHT[prefs.line_spacing]),
-    letterSpacing: fontSize * LETTER_SPACING_EM[prefs.letter_spacing],
+    fontFamily: style.font.native,
+    fontSize: style.size,
+    lineHeight: Math.round(style.size * style.lineHeight),
+    letterSpacing: style.size * style.letterSpacingEm,
+    ...(style.bold ? { fontWeight: '700' as const } : {}),
   };
 }

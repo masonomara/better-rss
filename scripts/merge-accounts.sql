@@ -80,9 +80,10 @@ begin
     set top_sort_at = excluded.top_sort_at, top_item_id = excluded.top_item_id, updated_at = now()
     where (excluded.top_sort_at, excluded.top_item_id) > (r.top_sort_at, r.top_item_id);
 
-  insert into public.preferences (user_id, text_size, theme, appearance, font, line_spacing,
-                                  letter_spacing, tag_chips, updated_at)
-  select keep, text_size, theme, appearance, font, line_spacing, letter_spacing, tag_chips, updated_at
+  insert into public.preferences (user_id, text_size, theme, appearance, font, bold, customize, line_spacing,
+                                  letter_spacing, word_spacing, margins, justify, tag_chips, updated_at)
+  select keep, text_size, theme, appearance, font, bold, customize, line_spacing,
+         letter_spacing, word_spacing, margins, justify, tag_chips, updated_at
   from public.preferences where user_id = drop_id
   on conflict (user_id) do nothing;
 

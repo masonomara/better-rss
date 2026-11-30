@@ -9,16 +9,16 @@ import { listenForFeedLinks, openFeedLink } from './src/lib/feed-links.ts';
 import { persistOptions, queryClient } from './src/lib/query.ts';
 import { startSession } from './src/lib/session.ts';
 import { RootNavigator, navigationRef } from './src/navigation.tsx';
-import { accent, isDarkTheme, themes } from './src/theme/tokens.ts';
-import { useThemeName } from './src/theme/useTheme.ts';
+import { accent } from './src/theme/tokens.ts';
+import { useIsDark, useTheme } from './src/theme/useTheme.ts';
 
 registerMutations(queryClient);
 
 export default function App() {
-  const name = useThemeName();
-  const palette = themes[name];
+  const dark = useIsDark();
+  const palette = useTheme();
   const navigationTheme: NavigationTheme = {
-    dark: isDarkTheme(name),
+    dark,
     colors: {
       ...DefaultTheme.colors,
       primary: accent,
@@ -35,7 +35,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkTheme(name) ? 'light-content' : 'dark-content'} />
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <PersistQueryClientProvider
         client={queryClient}
         persistOptions={persistOptions}
