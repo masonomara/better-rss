@@ -7,6 +7,7 @@ import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, Text, View }
 import { useFollowToggle, useFollows } from '../data/follows.ts';
 import { dismissImportReport, exportOpml, pickAndImport, useImportStatus, useRefreshAfterImport } from '../data/opml.ts';
 import { useTags } from '../data/tags.ts';
+import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { authMessage } from '../auth/account.ts';
 import { pressedOpacity, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -62,6 +63,7 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
 export function FollowsScreen() {
   const theme = useTheme();
   const follows = useFollows();
+  const pull = usePullRefresh(() => follows.refetch());
   const tags = useTags().data ?? [];
   const feeds = follows.data ?? [];
   const tagged = tags.filter((tag) => tag.feed_ids.length > 0);
@@ -145,8 +147,8 @@ export function FollowsScreen() {
             </View>
           </View>
         }
-        refreshing={follows.isRefetching}
-        onRefresh={() => follows.refetch()}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
         ListEmptyComponent={
           follows.isPending ? undefined : (
             <Text style={[styles.empty, { color: theme.textMedium }]}>You don't follow anything yet. Find feeds in Explore.</Text>

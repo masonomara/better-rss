@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CardRow } from '../components/CardRow.tsx';
 import { useCollections, useSaved } from '../data/library.ts';
 import { isOnlineOnly } from '../data/offline.ts';
+import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -14,6 +15,7 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
   const { place } = route.params;
   const saved = useSaved(place.kind === 'liked' ? 'likes' : 'bookmarks');
   const collections = useCollections().data ?? [];
+  const pull = usePullRefresh(() => saved.refetch());
   const title =
     place.kind === 'liked' ? 'Liked' : place.kind === 'bookmarks' ? 'Bookmarks' : (collections.find((collection) => collection.id === place.id)?.name ?? '');
   const rows = (saved.data ?? []).filter((row) =>
@@ -41,8 +43,8 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
           </View>
         )}
         getItemType={(item) => item.feed_kind}
-        refreshing={saved.isRefetching}
-        onRefresh={() => saved.refetch()}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
         ListEmptyComponent={saved.isPending ? null : <Text style={[styles.empty, { color: theme.textMedium }]}>{empty}</Text>}
       />
     </View>

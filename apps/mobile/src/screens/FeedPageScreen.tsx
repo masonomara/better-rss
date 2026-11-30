@@ -9,6 +9,7 @@ import { LeftOffRow } from '../components/LeftOffRow.tsx';
 import { useFeed, useFeedItems } from '../data/feed-page.ts';
 import { useLeftOff, useRestorePosition } from '../data/position.ts';
 import { buildRows, type Row } from '../data/rows.ts';
+import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -25,6 +26,7 @@ export function FeedPageScreen({ route, navigation }: NativeStackScreenProps<Roo
   const [heroHeight, setHeroHeight] = useState<number | null>(null);
   const [pastHero, setPastHero] = useState(false);
   const feedData = feed.data;
+  const pull = usePullRefresh(() => Promise.all([feed.refetch(), items.refetch()]));
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -62,8 +64,8 @@ export function FeedPageScreen({ route, navigation }: NativeStackScreenProps<Roo
         onEndReached={() => {
           if (items.hasNextPage && !items.isFetchingNextPage) items.fetchNextPage();
         }}
-        refreshing={items.isRefetching}
-        onRefresh={() => Promise.all([feed.refetch(), items.refetch()])}
+        refreshing={pull.refreshing}
+        onRefresh={pull.onRefresh}
         ListEmptyComponent={items.isPending ? null : <Text style={[styles.empty, { color: theme.textMedium }]}>No articles yet.</Text>}
       />
     </View>

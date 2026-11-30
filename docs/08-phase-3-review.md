@@ -7,10 +7,10 @@ No screenshots in `docs/screenshots/` match these items. The goal is `00-goal.md
   - Files: `apps/mobile/src/lib/query.ts` (buster), `apps/mobile/src/screens/FollowsScreen.tsx` (show failures).
   - Check: `apps/mobile/__tests__/export-opml.test.tsx` (pressing Export when export fails shows an alert), typecheck.
 
-- [ ] **2. There's a weird refresh/flicker whenever I go to a page, like it was just pulled down to refresh**
+- [x] **2. There's a weird refresh/flicker whenever I go to a page, like it was just pulled down to refresh**
   - Cause: lists pass `refreshing={query.isRefetching}`, which is true for every background refetch on mount, so the pull-to-refresh spinner shows on arrival.
   - Files: `apps/mobile/src/lib/use-pull-refresh.ts` (new), `components/FeedListRow.tsx` (`FeedRowList`), `screens/FeedPageScreen.tsx`, `screens/FollowsScreen.tsx`, `screens/SavedScreen.tsx`.
-  - Check: `apps/mobile/__tests__/use-pull-refresh.test.tsx` (spinner only while a pull is running), typecheck.
+  - Check: `apps/mobile/__tests__/pull-refresh.test.tsx` (spinner only while a pull is running), typecheck.
 
 - [ ] **3. The feeds page with the export and import OPML should have the logos/icons**
   - Files: `apps/mobile/src/screens/FollowsScreen.tsx` (`FeedRow` shows `FeedImage`).
