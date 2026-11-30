@@ -19,6 +19,9 @@ No screenshots in `docs/screenshots/` match these items. The goal is `00-goal.md
 - [ ] **4. My collection I made called recipes disappeared from my app, but my other bookmarks stayed - it's like my bookmarks and local and everything else is tied to an account**
   - Findings: guest merge copies collections by name and re-points their bookmarks (`merge_guest`). Deleting a collection (Library, long press, Delete) moves its articles to Bookmarks, which matches "other bookmarks stayed". No code path drops a collection on its own.
   - QUESTION: What happened just before it disappeared? Did you sign in, log out, reinstall, or long-press it in Library? And were the recipe articles still in Bookmarks afterwards? Library data is tied to the signed-in or guest account by design (`00-goal.md`, "a private library").
+  - Possible fix: compeltley merge the mason.omara apple and google accounts in supabase, duplicate the feeds, colelctions, likes etc. that shoudl fix it
+  - Likely cause, given the fix above: Apple and Google sign-ins created two separate accounts, so "recipes" lives in the other one. The app has no account-to-account merge, only guest to account.
+  - QUESTION: Merging two real accounts in production writes to live data and deletes one user, so it can't be undone. Which account should be kept (Apple or Google)? Should I write a one-off SQL script, modelled on `merge_guest`, for you to review and run yourself, rather than running it against production?
 
 - [x] **5. Some of the in-app reading/articles just simply are not showing up or taking forever to load**
   - Cause: when the `article` function fails and the feed's own text is short, the reader shows a spinner forever.
@@ -30,3 +33,14 @@ No screenshots in `docs/screenshots/` match these items. The goal is `00-goal.md
 - [x] **6. The feed pages should have a link to the proper websites**
   - Files: `apps/mobile/src/components/FeedHeader.tsx` (a website link from `site_url`).
   - Check: typecheck; feed page on a device. (Typecheck passed; the device check hasn't been run.)
+
+- [x] **7. The article card type is not at all reflective of the user's customizations, make sure the type aligns with the rest of the app**
+  - Cause: cards read only the text size (`14 + delta`). Font, line spacing and letter spacing from the Aa sheet reach the reader but not the cards.
+  - Fix: `cardText(prefs)` in core gives cards the chosen font, size, line height and letter spacing, the same values the reader uses. Title and summary use it in `ItemRow` and `VideoRow`.
+  - Files: `packages/core/src/prefs.ts` (`cardText`), `apps/mobile/src/components/ItemRow.tsx`, `apps/mobile/src/components/VideoRow.tsx`.
+  - Check: `packages/core/test/prefs.test.ts`, `apps/mobile/__tests__/card-type.test.tsx` (a card title uses the chosen font), typecheck.
+
+- [ ] **8. There should be 6 color options for light mode: Original, Quiet, Paper, Bold, Calm, and Focus, and then 6 for dark mode. The customizations should match Apple Books perfectly**
+  - Conflict: `00-goal.md` (Reader and the Aa sheet) copies Apple Books' panel but is "fitted to six fonts and four colors": White, Paper, Grey, Night, with Night following dark mode. It also says "four colors" in the intro. Matching Books "perfectly" would also bring back what the goal left out: bold text, word spacing, margins and justification.
+  - Files if approved: `packages/core/src/prefs.ts` (themes), a migration for the `preferences.theme` values, `apps/mobile/src/theme/tokens.ts` (12 palettes), `apps/mobile/src/screens/AppearanceScreen.tsx`, `packages/core/src/reader-html.ts`.
+  - QUESTION: Should this replace the goal's four colors? If yes: themes only (6 light + 6 dark), or the full Books panel too (bold text, word spacing, margins, justification)? Existing White, Paper, Grey and Night users need a mapping. Is White → Original, Paper → Paper, Grey → Quiet, Night → dark Original right?

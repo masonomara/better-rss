@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeTheme, APPEARANCES, asPrefs, clampSize, DEFAULT_PREFS, oneOf, sizeDelta, THEMES } from '../src/prefs.ts';
+import { activeTheme, APPEARANCES, asPrefs, cardText, clampSize, DEFAULT_PREFS, oneOf, sizeDelta, THEMES } from '../src/prefs.ts';
 
 describe('activeTheme', () => {
   const cases = THEMES.flatMap((theme) => APPEARANCES.map((appearance) => ({ theme, appearance })));
@@ -38,4 +38,16 @@ describe('helpers', () => {
   it('asPrefs repairs unknown values from a row', () => {
     expect(asPrefs({ ...DEFAULT_PREFS, theme: 'sepia', font: 'comic', text_size: 99 })).toEqual({ ...DEFAULT_PREFS, text_size: 24 });
   });
+});
+
+describe('cardText', () => {
+  it('uses the chosen font, line and letter spacing at the card size', () => {
+    expect(cardText({ ...DEFAULT_PREFS, font: 'georgia', line_spacing: 'loose', letter_spacing: 'wide' })).toEqual({
+      fontFamily: 'Georgia',
+      fontSize: 14,
+      lineHeight: 25,
+      letterSpacing: 0.28,
+    });
+  });
+  it('follows the text size', () => expect(cardText({ ...DEFAULT_PREFS, text_size: DEFAULT_PREFS.text_size + 2 }).fontSize).toBe(16));
 });
