@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { hasEnoughText, pickReaderSource, shouldExtract, siteMode } from '../src/reader-source.ts';
+import { hasEnoughText, pickReaderSource, readerBody, shouldExtract, siteMode } from '../src/reader-source.ts';
 
 describe('pickReaderSource', () => {
   const good = { ok: true, words: 900, score: 0.95 };
@@ -60,4 +60,16 @@ describe('hasEnoughText', () => {
     expect(hasEnoughText(`<a href="${'x '.repeat(200)}">short</a>`)).toBe(false);
     expect(hasEnoughText(null)).toBe(false);
   });
+});
+
+describe('readerBody', () => {
+  const long = `<p>${'word '.repeat(200)}</p>`;
+  const short = '<p>A short summary from the feed.</p>';
+
+  it('shows the article once it loads', () => expect(readerBody({ source: 'extracted', html: '<p>full</p>' }, false, short)).toEqual({ html: '<p>full</p>' }));
+  it('shows long feed text while the article loads', () => expect(readerBody(undefined, false, long)).toEqual({ html: long }));
+  it('waits for the article when the feed text is short', () => expect(readerBody(undefined, false, short)).toBe('loading'));
+  it('hands off to the browser when the article says so', () => expect(readerBody({ source: 'browser' }, false, short)).toBe('browser'));
+  it('falls back to short feed text when the article fails', () => expect(readerBody(undefined, true, short)).toEqual({ html: short }));
+  it('opens the browser when the article fails and the feed has no text', () => expect(readerBody(undefined, true, '<p> </p>')).toBe('browser'));
 });
