@@ -12,9 +12,9 @@ No screenshots in `docs/screenshots/` match these items. The goal is `00-goal.md
   - Files: `apps/mobile/src/lib/use-pull-refresh.ts` (new), `components/FeedListRow.tsx` (`FeedRowList`), `screens/FeedPageScreen.tsx`, `screens/FollowsScreen.tsx`, `screens/SavedScreen.tsx`.
   - Check: `apps/mobile/__tests__/pull-refresh.test.tsx` (spinner only while a pull is running), typecheck.
 
-- [ ] **3. The feeds page with the export and import OPML should have the logos/icons**
+- [x] **3. The feeds page with the export and import OPML should have the logos/icons**
   - Files: `apps/mobile/src/screens/FollowsScreen.tsx` (`FeedRow` shows `FeedImage`).
-  - Check: typecheck; Follows screen on a device.
+  - Check: typecheck; Follows screen on a device. (Typecheck passed; the device check hasn't been run.)
 
 - [ ] **4. My collection I made called recipes disappeared from my app, but my other bookmarks stayed - it's like my bookmarks and local and everything else is tied to an account**
   - Findings: guest merge copies collections by name and re-points their bookmarks (`merge_guest`). Deleting a collection (Library, long press, Delete) moves its articles to Bookmarks, which matches "other bookmarks stayed". No code path drops a collection on its own.
