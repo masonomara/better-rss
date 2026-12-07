@@ -1,12 +1,13 @@
 import type { FeedPage } from '@better-rss/core/api.ts';
 import { healthLine } from '@better-rss/core/health-line.ts';
 import { displaySection } from '@better-rss/core/section.ts';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import { accent, danger, fonts, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
+import { Icon } from './Icon.tsx';
 
 export function FeedHeader({ feed }: { feed: FeedPage }) {
   const theme = useTheme();
@@ -40,6 +41,17 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
           ) : null}
         </View>
       ) : null}
+      {feed.site_url ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Visit website"
+          hitSlop={8}
+          onPress={() => Linking.openURL(feed.site_url!)}
+          style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
+        >
+          <Icon name="external" filled={false} color={theme.textHigh} />
+        </Pressable>
+      ) : null}
       <FollowButton feed={feed} source="feed_page" />
     </View>
   );
@@ -64,4 +76,5 @@ const styles = StyleSheet.create({
   unfollowLabel: { fontSize: 15, fontWeight: '600' },
   description: { fontSize: 15, lineHeight: 21, marginTop: space.m },
   skeleton: { width: 64, height: 64, borderRadius: 14 },
+  button: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center' },
 });
