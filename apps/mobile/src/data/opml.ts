@@ -3,7 +3,6 @@ import { readOpml, writeOpml } from '@better-rss/core/opml.ts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert } from 'react-native';
 import NativeDevice from '../../specs/NativeDevice.ts';
-import { authMessage } from '../auth/account.ts';
 import { track } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';
 import { followsKey } from './follows.ts';
