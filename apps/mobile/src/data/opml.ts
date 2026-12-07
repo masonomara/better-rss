@@ -1,7 +1,9 @@
 import { asImportResult, asImportStatus, type FollowedFeed, type ImportResult, type TagRow } from '@better-rss/core/api.ts';
 import { readOpml, writeOpml } from '@better-rss/core/opml.ts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert } from 'react-native';
 import NativeDevice from '../../specs/NativeDevice.ts';
+import { authMessage } from '../auth/account.ts';
 import { track } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';
 import { followsKey } from './follows.ts';
@@ -32,13 +34,17 @@ export async function importFromFile(url: string): Promise<ImportResult | null> 
 }
 
 export async function exportOpml(follows: readonly FollowedFeed[], tags: readonly TagRow[]): Promise<void> {
-  const tagsOf = (feedId: string) => tags.filter((tag) => tag.feed_ids.includes(feedId)).map((tag) => tag.name);
-  const xml = writeOpml(
-    follows.map((feed) => ({ title: feed.title, url: feed.url, site_url: feed.site_url, tags: tagsOf(feed.id) })),
-    new Date(),
-  );
-  await NativeDevice.shareFile('Better RSS.opml', xml);
-  track('opml_export', { feeds: follows.length });
+  try {
+    const tagsOf = (feedId: string) => tags.filter((tag) => tag.feed_ids.includes(feedId)).map((tag) => tag.name);
+    const xml = writeOpml(
+      follows.map((feed) => ({ title: feed.title, url: feed.url, site_url: feed.site_url, tags: tagsOf(feed.id) })),
+      new Date(),
+    );
+    await NativeDevice.shareFile('Better RSS.opml', xml);
+    track('opml_export', { feeds: follows.length });
+  } catch (error) {
+    Alert.alert('Export failed', error instanceof Error ? error.message : 'Something went wrong. Try again.');
+  }
 }
 
 export function useImportStatus(enabled: boolean) {
