@@ -3,6 +3,7 @@ import { healthLine } from '@better-rss/core/health-line.ts';
 import { displaySection } from '@better-rss/core/section.ts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
+import { openInApp } from '../lib/safari.ts';
 import { accent, danger, fonts, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { FeedImage } from './FeedImage.tsx';
@@ -24,6 +25,21 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
           {feed.description}
         </Text>
       ) : null}
+      {(() => {
+        const url = feed.site_url;
+        if (!url) return null;
+        return (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Visit ${feed.title} website`}
+            hitSlop={8}
+            onPress={() => openInApp(url)}
+            style={({ pressed }) => [styles.visitLink, pressed ? { opacity: pressedOpacity } : null]}
+          >
+            <Text style={[styles.visitLabel, { color: accent }]}>Visit website</Text>
+          </Pressable>
+        );
+      })()}
       {health ? (
         <View style={styles.health}>
           <Text style={[styles.healthText, { color: health.gone ? danger : theme.textMedium }]}>{health.text}</Text>
@@ -63,5 +79,7 @@ const styles = StyleSheet.create({
   unfollow: { minHeight: tapTarget, justifyContent: 'center', paddingLeft: space.m },
   unfollowLabel: { fontSize: 15, fontWeight: '600' },
   description: { fontSize: 15, lineHeight: 21, marginTop: space.m },
+  visitLink: { paddingVertical: space.xs, minHeight: tapTarget },
+  visitLabel: { fontSize: 15, fontWeight: '600' },
   skeleton: { width: 64, height: 64, borderRadius: 14 },
 });
