@@ -89,16 +89,41 @@ RCT_EXPORT_MODULE(NativeDevice)
 - (void)shareFile:(NSString *)name text:(NSString *)text resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
 {
   NSURL *file = [NSFileManager.defaultManager.temporaryDirectory URLByAppendingPathComponent:name];
-  if (![text writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil]) {
-    resolve(@NO);
+  NSError *error = nil;
+  if (![text writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:&error]) {
+    reject(@"E_WRITE", error.localizedDescription, error);
     return;
   }
   dispatch_async(dispatch_get_main_queue(), ^{
+    UIViewController *presenter = RCTPresentedViewController();
+    if (presenter == nil || presenter.view.window == nil) {
+      reject(@"E_PRESENT", @"Couldn't open the share sheet.", nil);
+      return;
+    }
     UIActivityViewController *sheet = [[UIActivityViewController alloc] initWithActivityItems:@[ file ] applicationActivities:nil];
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+      sheet.popoverPresentationController.sourceView = presenter.view;
+      sheet.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(presenter.view.bounds), CGRectGetMidY(presenter.view.bounds), 0, 0);
+      sheet.popoverPresentationController.permittedArrowDirections = 0;
+    }
+    __block BOOL settled = NO;
     sheet.completionWithItemsHandler = ^(UIActivityType type, BOOL completed, NSArray *items, NSError *error) {
-      resolve(@(completed));
+      if (settled) return;
+      if (sheet.presentingViewController == nil) {
+        settled = YES;
+        reject(@"E_PRESENT", @"Couldn't open the share sheet.", nil);
+        return;
+      }
     };
-    [RCTPresentedViewController() presentViewController:sheet animated:YES completion:nil];
+    [presenter presentViewController:sheet animated:YES completion:^{
+      if (settled) return;
+      settled = YES;
+      if (sheet.presentingViewController == nil) {
+        reject(@"E_PRESENT", @"Couldn't open the share sheet.", nil);
+      } else {
+        resolve(@(completed));
+      }
+    }];
   });
 }
 
