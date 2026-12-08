@@ -120,8 +120,6 @@ RCT_EXPORT_MODULE(NativeDevice)
       settled = YES;
       if (sheet.presentingViewController == nil) {
         reject(@"E_PRESENT", @"Couldn't open the share sheet.", nil);
-      } else {
-        resolve(@(completed));
       }
     }];
   });
