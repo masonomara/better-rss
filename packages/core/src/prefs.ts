@@ -62,6 +62,18 @@ export function activeTheme(prefs: Pick<Prefs, 'theme' | 'appearance'>, systemDa
 
 export const sizeDelta = (prefs: Pick<Prefs, 'text_size'>): number => prefs.text_size - BASE_SIZE;
 
+export type CardType = { fontFamily: string; fontSize: number; lineHeight: number; letterSpacing: number };
+
+export function cardType(prefs: Pick<Prefs, 'font' | 'text_size' | 'line_spacing' | 'letter_spacing'>, base: number): CardType {
+  const fontSize = base + sizeDelta(prefs);
+  return {
+    fontFamily: FONTS[prefs.font].native,
+    fontSize,
+    lineHeight: fontSize * LINE_HEIGHT[prefs.line_spacing],
+    letterSpacing: fontSize * LETTER_SPACING_EM[prefs.letter_spacing],
+  };
+}
+
 export type PrefsRow = {
   text_size: number;
   theme: string;
