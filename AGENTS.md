@@ -1,4 +1,4 @@
-# AGENTS.md
+# Project facts for agents
 
 ## Map
 
@@ -49,3 +49,31 @@ Database tests run the real migrations on PGlite with stubs for Supabase's `auth
 ## Surface check
 
 With the anon key, `GET /rest/v1/feeds` and `GET /rest/v1/feeds_public` work. These must fail: `POST /rest/v1/feeds`, `POST /rest/v1/rpc/ingest_feed`, `POST /rest/v1/rpc/claim_due_feeds`, `POST /rest/v1/rpc/record_fetch`, `POST /rest/v1/rpc/move_feed_url`, `POST /rest/v1/rpc/allow_discover`, `POST /rest/v1/rpc/worker_status`, `GET /rest/v1/feed_aliases`, `GET /rest/v1/requested_domains`, `GET /rest/v1/bookmarks`, `GET /rest/v1/profiles`, `GET /rest/v1/topics`, `GET /rest/v1/feed_topics`, `GET /rest/v1/tags`, `GET /rest/v1/collections`, `POST /rest/v1/rpc/search_feeds`, `POST /rest/v1/rpc/explore_popular`, `POST /rest/v1/rpc/record_tagging`, `POST /rest/v1/rpc/claim_untagged_feeds`, `POST /rest/v1/rpc/prune_guests`, `POST /rest/v1/rpc/article_source`, `POST /rest/v1/rpc/record_extraction`, `POST /rest/v1/rpc/allow_article`, `POST /rest/v1/rpc/videos_missing_duration`, `POST /rest/v1/rpc/record_durations`, `POST /rest/v1/rpc/claim_imports`, `POST /rest/v1/rpc/finish_import`, `POST /rest/v1/rpc/import_opml`, `GET /rest/v1/reading_state`, `GET /rest/v1/preferences`. The same facts are asserted in `packages/server/test/db/rls.test.ts`, `reader.test.ts`, `import.test.ts`, `position.test.ts` and `prefs.test.ts`.
+
+## Stack
+- <e.g. Expo + TypeScript, Supabase (Postgres, auth, storage), pnpm workspaces>
+
+## Commands
+Run these from the repo root. Use only the ones that exist.
+- Install: `<pnpm install --frozen-lockfile>`
+- Typecheck: `<pnpm -s typecheck>`
+- Lint: `<pnpm -s lint>`
+- Test one file: `<pnpm -s test path/to/file.test.ts>`
+- Test all: `<pnpm -s test>`
+- Native build (only when native files change): `<command, or none>`
+- Package manager: `<pnpm>` (never use another)
+- Check deployed state: `<e.g. supabase migration list --remote, or none>`
+
+## Layout
+- `<apps/mobile/>`: <what lives here>
+- `<packages/core/>`: <shared logic; has tests>
+- `docs/`: planning docs. Read only the plan file a task card names.
+
+## Conventions
+- TypeScript: no `any`. Use `unknown` only at system boundaries, and narrow it right away.
+- Validate only at system boundaries: user input and external APIs.
+- Don't add comments or docstrings to code you didn't change.
+- <project-specific rules, e.g. "writes that touch several tables go through a Postgres function called by RPC">
+
+## No test setup
+- <folders with no tests, e.g. apps/mobile/app/. Use the typecheck and the named screen as the check.>
