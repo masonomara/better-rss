@@ -109,11 +109,13 @@ UX and UI feedback from using the app on the simulator or your phone. Add one nu
 
 ### Feed and cards
 
-1.
+1. 12-8-26 - I dont like the bookmark flow, when i bookmark soemthing it shoudl be added to bookmarks autoamticlaly. the modal shoudl still pop up but shoudl be auto-added to bookmarks.
+2. 12-8-26 - swap teh bookmark and eharts, hearts should go first. 
+3. 12-8-26 - add a share button to that bottom row
 
 ### Reader and Aa sheet
 
-1.
+1. 12-8-26 - soemthign is seriously wrong with the reaader, marginal revolution and ahcker news take forever and jsut never appear in-app, jsut indefintiate waiting and theres no easy way to go to teh webpage in case it takes to long to load. shoudl have the webpage view on the top right to toggle at all times
 
 ### Explore, search and feed pages
 
