@@ -19,11 +19,17 @@ js() {
 run() {
   js typecheck || return 1
   js test || return 1
-  # EDIT PER PROJECT: add checks outside package.json here, e.g.
-  # python3 -m unittest discover -s measure/tests || return 1
-  # if git diff --cached --name-only | grep -q '^apps/mobile/ios/'; then
-  #   xcodebuild ... build > /dev/null 2>&1 || return 1
-  # fi
+  # EDIT PER PROJECT
+  pnpm -s --filter @better-rss/mobile test --passWithNoTests || return 1
+  if git diff --cached --name-only | grep -q '^apps/mobile/ios/'; then
+    echo "pre-commit: native files changed, compiling iOS..." >&2
+    log=$(mktemp)
+    if ! xcodebuild -workspace apps/mobile/ios/BetterRSS.xcworkspace -scheme BetterRSS \
+         -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO -quiet build > "$log" 2>&1; then
+      grep -E "error:" "$log" >&2; rm -f "$log"; return 1
+    fi
+    rm -f "$log"
+  fi
 }
 
 run; status=$?
