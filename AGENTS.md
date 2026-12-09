@@ -51,29 +51,40 @@ Database tests run the real migrations on PGlite with stubs for Supabase's `auth
 With the anon key, `GET /rest/v1/feeds` and `GET /rest/v1/feeds_public` work. These must fail: `POST /rest/v1/feeds`, `POST /rest/v1/rpc/ingest_feed`, `POST /rest/v1/rpc/claim_due_feeds`, `POST /rest/v1/rpc/record_fetch`, `POST /rest/v1/rpc/move_feed_url`, `POST /rest/v1/rpc/allow_discover`, `POST /rest/v1/rpc/worker_status`, `GET /rest/v1/feed_aliases`, `GET /rest/v1/requested_domains`, `GET /rest/v1/bookmarks`, `GET /rest/v1/profiles`, `GET /rest/v1/topics`, `GET /rest/v1/feed_topics`, `GET /rest/v1/tags`, `GET /rest/v1/collections`, `POST /rest/v1/rpc/search_feeds`, `POST /rest/v1/rpc/explore_popular`, `POST /rest/v1/rpc/record_tagging`, `POST /rest/v1/rpc/claim_untagged_feeds`, `POST /rest/v1/rpc/prune_guests`, `POST /rest/v1/rpc/article_source`, `POST /rest/v1/rpc/record_extraction`, `POST /rest/v1/rpc/allow_article`, `POST /rest/v1/rpc/videos_missing_duration`, `POST /rest/v1/rpc/record_durations`, `POST /rest/v1/rpc/claim_imports`, `POST /rest/v1/rpc/finish_import`, `POST /rest/v1/rpc/import_opml`, `GET /rest/v1/reading_state`, `GET /rest/v1/preferences`. The same facts are asserted in `packages/server/test/db/rls.test.ts`, `reader.test.ts`, `import.test.ts`, `position.test.ts` and `prefs.test.ts`.
 
 ## Stack
-- <e.g. Expo + TypeScript, Supabase (Postgres, auth, storage), pnpm workspaces>
+- TypeScript everywhere, pnpm workspaces (`apps/*`, `packages/*`, `workers/*`), Node 24.
+- Mobile: bare React Native (not Expo), iOS first; MMKV, TanStack Query, PostHog.
+- Supabase: Postgres with RLS, auth (guests are anonymous users), Edge Functions on Deno, pgmq, pg_cron.
+- Cloudflare Worker with Workers AI for classification. Next.js for the public site.
+- Tests: Vitest for `packages/*` (database tests on PGlite), Jest for `apps/mobile`.
 
 ## Commands
 Run these from the repo root. Use only the ones that exist.
-- Install: `<pnpm install --frozen-lockfile>`
-- Typecheck: `<pnpm -s typecheck>`
-- Lint: `<pnpm -s lint>`
-- Test one file: `<pnpm -s test path/to/file.test.ts>`
-- Test all: `<pnpm -s test>`
-- Native build (only when native files change): `<command, or none>`
-- Package manager: `<pnpm>` (never use another)
-- Check deployed state: `<e.g. supabase migration list --remote, or none>`
+- Install: `pnpm install --frozen-lockfile`
+- Typecheck: `pnpm -s typecheck` (core, server, scripts, classify worker, mobile, plus the core purity check)
+- Lint: `pnpm -s --filter @better-rss/mobile lint` (mobile only)
+- Test one file: `pnpm -s test packages/core/test/<file>.test.ts`; mobile: `pnpm -s --filter @better-rss/mobile test __tests__/<file>.test.tsx`
+- Test all: `pnpm -s test && pnpm -s --filter @better-rss/mobile test`
+- Edge Functions: `pnpm -s deno:check`
+- Native build (only when `apps/mobile/ios/` changes): `xcodebuild -workspace apps/mobile/ios/BetterRSS.xcworkspace -scheme BetterRSS -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO -quiet build`
+- Package manager: `pnpm` (never use another)
+- Check deployed state: `supabase migration list --remote` (the linked project is production; staging takes `--remote=<staging ref>`), and `ENV_FILE=.env.staging pnpm worker:status --days 1` for the worker
 
 ## Layout
-- `<apps/mobile/>`: <what lives here>
-- `<packages/core/>`: <shared logic; has tests>
+See Map above. In short:
+- `apps/mobile/`: the iOS app. `src/screens` and `src/components` render, `src/data` holds queries and mutations, `src/lib` holds clients and prefs. Tests in `__tests__/`.
+- `apps/web/`: the public Next.js site (contact, privacy, terms, delete account).
+- `packages/core/`: pure shared logic; tests in `packages/core/test`.
+- `packages/server/`: network I/O and ingest; tests in `packages/server/test` (database tests in `test/db`).
+- `supabase/`: `schemas` (source of truth), `migrations`, `functions`, `admin` SQL.
+- `workers/classify/`: the Cloudflare classify Worker.
 - `docs/`: planning docs. Read only the plan file a task card names.
 
-## Conventions
+## Rules for task cards
 - TypeScript: no `any`. Use `unknown` only at system boundaries, and narrow it right away.
 - Validate only at system boundaries: user input and external APIs.
 - Don't add comments or docstrings to code you didn't change.
-- <project-specific rules, e.g. "writes that touch several tables go through a Postgres function called by RPC">
+- Follow the Invariants and Conventions above. Most often hit: a write spanning two tables is one RPC; clients read `feeds_public` and `item_cards`, not base tables; outbound HTTP goes through `safe-fetch.ts`; colours come from `useTheme()`.
 
 ## No test setup
-- <folders with no tests, e.g. apps/mobile/app/. Use the typecheck and the named screen as the check.>
+- `apps/web/`, `workers/classify/`, `supabase/functions/`: use the typecheck (`pnpm -s deno:check` for functions) and the named page or call as the check.
+- Most of `apps/mobile/src/screens` and `src/components` have no test. Use the typecheck and the named screen; add a Jest test in `apps/mobile/__tests__/` only when the card asks.
