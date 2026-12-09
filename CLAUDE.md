@@ -10,9 +10,15 @@
 ## Verification
 When you change code that can be run, built, or type-checked, run a real check that exercises the change before you report it done: the project's tests, the type-checker, the build, or the changed command itself. A syntax-only check, or a check command that failed to start, doesn't count. If the only thing missing is the project's declared dependencies, install them with the project's own package manager and lockfile. Never use sudo or the system package manager. If no real check can run, say which one you didn't run and why, instead of reporting the change as done.
 
+A change to native code (Objective-C, Swift, Kotlin) isn't checked until the native build compiles.
+
 ## Tests
-- When fixing a bug, first write a test that fails because of the bug, then fix the code until it passes.
+- When fixing a bug, first write a test that fails because of the bug, then fix the code until it passes. If no test setup exists for that code, say so. Move the logic into a tested package if that's natural; otherwise use the typecheck and the named screen as the check. Don't build a test harness unless asked.
 - Never delete, skip, or weaken a test to make it pass. If a test looks wrong, say so and leave it alone.
+
+## Debugging
+- If a bug depends on stored or server data, get the device or server error before diagnosing. Code alone can't show it.
+- If a correct code fix doesn't change the symptom, check what's deployed (migrations, server functions, config) before writing another fix.
 
 ## Docs
 - Planning docs live in docs/, as described in docs/README.md.
