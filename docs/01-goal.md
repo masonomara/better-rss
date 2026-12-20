@@ -2,7 +2,7 @@
 
 ## Project Context (core)
 
-Better RSS is a mobile RSS reader with a shared feed catalog and a discovery tab. The app is React Native and the bundle is `BetterRSS` at version 1.0.0 (code). It ships on iOS (inferred: the app uses `ActionSheetIOS`, `Alert.prompt` and native Safari and Device modules, and the README says "iOS first"). Supabase is the backend (code).
+Better RSS is a mobile RSS reader with a shared feed catalog and a discovery tab. The app is React Native and the bundle is `BetterRSS` at version 1.0.0 (code). It ships on iOS (the app uses `ActionSheetIOS`, `Alert.prompt` and native Safari and Device modules, and the README says "iOS first"). iOS comes first. Android and a web app are the same lower priority, and nobody works on them until iOS is up and running. Supabase is the backend (code).
 
 People use it to:
 
@@ -26,21 +26,21 @@ How data moves (code):
 
 ## Non-Goals (core)
 
-The code shows none of these:
-
-- No social features. Profiles hold a username and nickname, but nothing reads another user's profile; the `profiles` RLS policy is select-own only (code).
+- No social features and no public identity. Users don't get usernames, nicknames or avatars (see Planned Changes: profiles are cut).
 - No user-run feed fetching on the device. All fetching happens on the server (code).
 - No in-app admin UI. Operator work is CLI scripts and SQL files in `supabase/admin/` (code).
 - No push notifications (inferred: there's no notification library or code).
-- No paid tier or payments (inferred: there's no payment code).
+- No paid tier, payments or per-user plans in 1.0. The app is free. The existing rate limits and `pnpm cost:report` keep costs in check.
+- No Android or web app until iOS is up and running.
+- No in-app view for `social` items. They keep opening in the in-app browser.
 
 ## User Roles (core)
 
-- **Guest**: created automatically with `signInAnonymously` the first time the app launches without a session (code). A guest can follow, tag, like, bookmark, create collections, change reading preferences and import or export OPML; all of these are RLS-scoped to `auth.uid()` (code). A guest can't set a profile (`set_profile` rejects anonymous users) and doesn't see Log out or Delete account (code). Guests older than 365 days with no follows, bookmarks, likes or recent session are pruned every week (code).
-- **Account**: a guest becomes an account by signing up with Apple, Google or an emailed 6-digit code (code). If the identity is new, it's linked to the guest user, so the data stays in place (code). If the identity already belongs to an account, the app mints a 15-minute merge token, signs in, and calls `merge_guest`, which copies the guest's follows, tags, collections, bookmarks, likes, reading positions, preferences and import queue into the account (code). After signing up, the user must pick a username: 3–20 characters of `[a-z0-9_]`, unique, and not on a reserved list. A nickname of up to 50 characters is optional (code). An account can log out and delete itself; deletion also revokes the stored Apple refresh token (code).
-- **Operator**: not a user role in the app. This is whoever holds the service-role key and runs `pnpm catalog:seed`, `topics:tag`, `worker:status`, `cost:report` and the SQL in `supabase/admin/` to set title overrides, site rules, topic status and Explore overrides (code for the tools; that this is one person is inferred).
+- **Guest**: created automatically with `signInAnonymously` the first time the app launches without a session (code). A guest can follow, tag, like, bookmark, create collections, change reading preferences and import or export OPML; all of these are RLS-scoped to `auth.uid()` (code). A guest doesn't see Log out or Delete account (code). Guests older than 365 days with no follows, bookmarks, likes or recent session are pruned every week (code).
+- **Account**: a guest becomes an account by signing up with Apple, Google or an emailed 6-digit code (code). If the identity is new, it's linked to the guest user, so the data stays in place (code). If the identity already belongs to an account, the app mints a 15-minute merge token, signs in, and calls `merge_guest`, which copies the guest's follows, tags, collections, bookmarks, likes, reading positions, preferences and import queue into the account (code). An account can log out and delete itself; deletion also revokes the stored Apple refresh token (code).
+- **Operator**: not a user role in the app. This is whoever holds the service-role key and runs `pnpm catalog:seed`, `topics:tag`, `worker:status`, `cost:report` and the SQL in `supabase/admin/` to set title overrides, site rules, topic status and Explore overrides (code for the tools). The operator is always one person. There will be no other admins and no in-app admin.
 
-Account fields: email or provider identity (from Supabase Auth), `username`, `nickname` (code). An Avatar component exists (code); where its image comes from isn't clear (see Open Questions).
+Account fields: email or provider identity, from Supabase Auth. Nothing else. Today the code also has `username`, `nickname` and an avatar (the Google profile photo if there is one, otherwise initials of the nickname or username). All of these go (see Planned Changes).
 
 ## User Flows (core)
 
@@ -90,9 +90,8 @@ Failure: "No feeds in that file." or "Could not import" (code). The import limit
 **Sign up / log in**
 1. Profile → Continue → "Keep your feeds" (code).
 2. Apple, Google, or email + Continue → "Check your email" → 6-digit code; resend is allowed after 30 s (code).
-3. A new account goes to "Choose a username". An existing account merges the guest's data and closes the modal (code).
-4. If a signed-in account has no profile, the app sends it to the username screen (code).
-Failure: wrong or expired code, too many emails, or a taken or invalid username, each with its own message (code).
+3. A new account closes the modal, with the guest's data already in place. An existing account merges the guest's data and closes the modal (code).
+Failure: wrong or expired code, or too many emails, each with its own message (code).
 
 **Delete account**
 1. Profile → Delete account → confirm "Your feeds, bookmarks and likes are deleted. This can't be undone." (code)
@@ -102,7 +101,7 @@ Failure: wrong or expired code, too many emails, or a taken or invalid username,
 
 Navigation is three bottom tabs plus a root stack (code). There are no web routes in the app; the website is separate.
 
-- **Feed (tab)**: timeline of item cards (article rows or video rows with duration), the left-off marker, and inline suggestions. Top bar: Profile avatar, title, Aa button. Optional tag chips (code).
+- **Feed (tab)**: timeline of item cards (article rows or video rows with duration), the left-off marker, and inline suggestions. Top bar: Profile button, title, Aa button. Optional tag chips (code).
 - **Explore (tab)**: search/URL field. When empty: Categories chips, Popular row, Random row, each with "See all". When typing: a discovered-feed preview, matching feeds, matching topics, and a "What is RSS?" row (code).
 - **Library (tab)**: Liked, Bookmarks, the user's collections with icon and colour, and "New collection". Long-press a collection to Edit or Delete; deleting moves its items to Bookmarks (code).
 - **Reader** `{ itemId }`: article WebView, Aa and Share (code).
@@ -114,13 +113,12 @@ Navigation is three bottom tabs plus a root stack (code). There are no web route
 - **FeedTags** (sheet) `{ feedId }`: the user's tags as checkboxes, plus New tag (code).
 - **CollectionEdit** (sheet) `{ id }`: name (1–60 characters, unique per user, case-insensitive), 8 icons, 6 colours (code).
 - **Appearance** (sheet): text size 14–24; theme (original, quiet, paper, bold, calm, focus); appearance (light, dark, system); 8 fonts; Bold Text; and under "Accessibility & Layout Options", line, character and word spacing, margins (steps 0–4) and Justify Text (code).
-- **Profile**: account header or guest "Keep your feeds" card; first 6 follows plus "View all"; Tag chips switch; What is RSS? / Privacy / Terms (open betterrss.app); Log out and Delete account for accounts (code).
+- **Profile**: the account's email (or nothing) as the header, or the guest "Keep your feeds" card; first 6 follows plus "View all"; Tag chips switch; What is RSS? / Privacy / Terms (open betterrss.app); Log out and Delete account for accounts (code).
 - **Follows**: Import/Export OPML, import progress, follows grouped by tag (code).
-- **Auth modal**: Continue (Apple, Google, email) → Code (6 digits) → SetProfile (username, optional nickname) (code).
+- **Auth modal**: Continue (Apple, Google, email) → Code (6 digits) (code).
+- **Podcast view** (planned, see Planned Changes): a podcast's episodes, played in the in-app player.
 
 Field constraints (code):
-- Username: `^[a-z0-9_]{3,20}$`, unique, not reserved (admin, support, rss, and others)
-- Nickname: optional, ≤ 50 characters
 - Tag name: 1–40 characters trimmed, unique per user, case-insensitive
 - Collection name: 1–60 characters trimmed, unique per user, case-insensitive
 
@@ -136,7 +134,6 @@ User writes (code):
 - Tag / untag a feed: `ensure_tag` + `feed_tags`.
 - Save reading position: `set_reading_position` (only moves forward).
 - Preferences: upsert on `preferences`, 1 s after the last change.
-- Set profile: `set_profile`.
 - Request refresh: `request_refresh`.
 - **Import OPML: `import_opml` writes `follows`, `tags`, `feed_tags` and `private.import_queue` in one function call (atomic).**
 - **Merge guest: `merge_guest` copies 8 tables in one function call and burns the token (atomic).**
@@ -158,7 +155,15 @@ Server writes (code):
 
 ## First Release (core)
 
-Every flow above is in the code, and the marketing version is 1.0.0 (code). The code doesn't say which parts have shipped or what's held back (see Open Questions).
+Every flow above is in the code, and the marketing version is 1.0.0 (code). Only TestFlight demo builds have gone out. Nothing is on the App Store yet. 1.0 is the first App Store release, on iOS only.
+
+### Planned Changes
+
+- **Cut profiles.** Remove the `profiles` table, `set_profile`, `username_available`, the reserved-name list, the SetProfile screen, the check that sends new accounts to it, and the Avatar. The Profile header becomes the account's email, or nothing. Merge, account deletion and RLS don't use profiles. `scripts/merge-accounts.sql` moves the `profiles` row, so that step goes too.
+- **Cut unused topic states.** Drop `crowd` from `topic_source` and `merged` from `topic_status`, plus `topics.merged_into` and the `coalesce(t.merged_into, t.id)` in the topic views. Remove the commented-out merge recipe in `supabase/admin/topics.sql`. Keep `rejected`, because hiding a bad topic is a real operator action and `feed_topic_weights` already filters it out. This is only about topics: `feeds.merged_into` handles feed redirects and stays.
+- **Remove the app's staging switch.** Delete the empty `staging` block in `apps/mobile/src/lib/config.ts`. The app talks to production, and development uses local Supabase. `.env.staging` for the server scripts isn't affected.
+- **In-app player and podcast view.** Podcast items play in an in-app player instead of the browser, and a podcast view lists a podcast's episodes. Which release they go in is up to scope.
+- **Maybe fold the classifier into the tagger.** If Workers AI can be called over its REST API straight from the `tagger` Edge Function, `workers/classify` goes away, along with its deploy and its `x-classify-key` secret. Check the current API before planning this (see Open Questions).
 
 ## Stack and Conventions (core)
 
@@ -167,12 +172,13 @@ Every flow above is in the code, and the marketing version is 1.0.0 (code). The 
 - **`packages/server`**: fetch, discovery, ingest, refresh, extraction (Defuddle + linkedom), import, tagging, all behind store interfaces. It runs as a Node CLI and inside Deno Edge Functions (code).
 - **Database**: Supabase Postgres. The declarative schemas in `supabase/schemas/` are the source of truth, with migrations next to them (code, per README). User tables are RLS-scoped to `auth.uid()`; the catalog (`feeds`, `items`) is readable by everyone; reads and multi-table writes go through `SECURITY DEFINER` functions called over RPC; internal tables live in the `private` schema (code).
 - **Jobs**: pg_cron + pg_net call Edge Functions with a shared `x-worker-key`. The cron jobs are worker (every minute), importer (every minute), tagger (every 10 min) and cleanup jobs (code).
-- **Classification**: a Cloudflare Worker on Workers AI, called with `x-classify-key` (code).
+- **Classification**: a Cloudflare Worker on Workers AI, called with `x-classify-key` (code). This is the one choice that could change (see Planned Changes).
 - **Mobile**: React Native 0.88, React 19, React Navigation (native stack + bottom tabs), TanStack Query with a persisted cache and offline mutation replay, FlashList, MMKV, WebView (code). Mutations have defaults registered centrally and use optimistic updates (code).
 - **Auth**: Supabase anonymous auth, Apple, Google, email OTP (code).
 - **Analytics**: PostHog with a typed event list. Session replay is off. JS crashes are sent as `$exception` (code).
 - **Tests**: Vitest. Real feed fixtures with golden outputs, plus database tests on PGlite (code).
-- Which choices are fixed and which are open isn't stated in code (see Open Questions).
+- **Environments**: development uses local Supabase. The app talks only to production.
+- Everything above is fixed for 1.0: Supabase, React Native, TanStack Query, the pure core package, and Postgres functions for writes. Classification is the one exception.
 
 ## Experience Principles (bonus)
 
@@ -194,7 +200,7 @@ All from code:
 - Fetch scheduling: the interval comes from posts in the last 7 days, clamped from 5 min (or 15 min under 3 followers) up to 24 h, with ±10% jitter. Health is `failing` after 3 consecutive errors, `slow` when the average fetch takes over 10 s, and `gone` 7 days after `gone_since`. A 429 or 503 pauses the rest of that host's batch. Only feeds that are followed or starter are fetched.
 - Refresh requests: once per user per 5 min. They only move feeds not fetched in the last 10 min.
 - Discovery is limited to 30 per user and 120 per IP per hour. Extraction is limited to 120 per user and 600 per IP per hour.
-- Explore eligibility: not merged, not gone, and either `explore_override`, or safety `ok` with ≥ 2 followers. A topic is visible if it's `active`, or `proposed` with ≥ 3 eligible feeds at weight ≥ 0.5.
+- Explore eligibility: not merged, not gone, and either `explore_override`, or safety `ok` with ≥ 2 followers. A topic is visible if it's `active`, or `proposed` with ≥ 3 eligible feeds at weight ≥ 0.5. A `rejected` topic never shows.
 - Extraction cache: successes are kept for 30 days and failures retried after 1 day.
 - Merge tokens expire after 15 minutes and work once.
 - Guests are pruned after 365 days if inactive and empty.
@@ -217,13 +223,5 @@ All from code:
 
 ## Open Questions (core)
 
-- [ ] Is Android in scope? An `android/` project exists, but the UI uses iOS-only APIs. Blocks: Stack, First Release.
-- [ ] What has shipped (TestFlight or App Store), and what's the next release? Blocks: First Release.
-- [ ] Is the operator always one person, or will there be more admins, possibly in-app? Blocks: User Roles.
-- [ ] `topic_source` includes `crowd`, and `topic_status` includes `rejected` and `merged`, but nothing in the app writes them. Are crowd topics planned? Blocks: Non-Goals, schema.
-- [ ] `feed_kind` includes `podcast` and `social`, and both open in the browser. Is an in-app player or podcast view planned? Blocks: Non-Goals.
-- [ ] Where does the Avatar image come from, and can users set one? Blocks: User Roles (account fields).
-- [ ] Profiles have public-looking usernames but no public read. What is the username for? Blocks: User Roles, Non-Goals.
-- [ ] `staging` in `apps/mobile/src/lib/config.ts` is empty. Is a staging backend in use? Blocks: Stack.
-- [ ] Which stack choices are fixed and which are open to change? Blocks: Stack and Conventions.
-- [ ] Is there a business model (paid tier, limits per user)? None appears in code. Blocks: Non-Goals.
+- [ ] Can the `tagger` Edge Function call Workers AI (Llama Guard and Llama 3.1 8B) over the REST API, so `workers/classify` can go? Check the current API before planning. Blocks: Stack (classification), Planned Changes.
+- [ ] Does the in-app player cover only podcasts, or video items too? Blocks: Planned Changes, Screens.
