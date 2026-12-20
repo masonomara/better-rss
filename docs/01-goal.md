@@ -1,8 +1,8 @@
 # Better RSS Goal
 
-[NOTE: I want this to be as perfect as linear’s website or apple notes. Simple purpose, simple design, simple architecture, simple implementation.  Every decision should elevate the user experience (UX), the developer experience (DX), and agent experience (AX) at once, without breaking anything]
-
 ## Project Context (core)
+
+**The bar**: as polished as Linear's website or Apple Notes. That means a simple purpose, simple design, simple architecture and simple implementation. Every decision should make things better for the user (UX), the developer (DX) and coding agents (AX) together, without breaking anything. When a choice helps one and costs another, pick something simpler.
 
 Better RSS is a mobile RSS reader with a shared feed catalog and a discovery tab. The app is React Native and the bundle is `BetterRSS` at version 1.0.0 (code). It ships on iOS (the app uses `ActionSheetIOS`, `Alert.prompt` and native Safari and Device modules, and the README says "iOS first"). iOS comes first. Android and a web app are the same lower priority, and nobody works on them until iOS is up and running. Supabase is the backend (code).
 
@@ -164,8 +164,8 @@ Every flow above is in the code, and the marketing version is 1.0.0 (code). Only
 - **Cut profiles.** Remove the `profiles` table, `set_profile`, `username_available`, the reserved-name list, the SetProfile screen, the check that sends new accounts to it, and the Avatar. The Profile header becomes the account's email, or nothing. Merge, account deletion and RLS don't use profiles. `scripts/merge-accounts.sql` moves the `profiles` row, so that step goes too.
 - **Cut unused topic states.** Drop `crowd` from `topic_source` and `merged` from `topic_status`, plus `topics.merged_into` and the `coalesce(t.merged_into, t.id)` in the topic views. Remove the commented-out merge recipe in `supabase/admin/topics.sql`. Keep `rejected`, because hiding a bad topic is a real operator action and `feed_topic_weights` already filters it out. This is only about topics: `feeds.merged_into` handles feed redirects and stays.
 - **Remove the app's staging switch.** Delete the empty `staging` block in `apps/mobile/src/lib/config.ts`. The app talks to production, and development uses local Supabase. `.env.staging` for the server scripts isn't affected.
-- **In-app player and podcast view.** Podcast items play in an in-app player instead of the browser, and a podcast view lists a podcast's episodes. Which release they go in is up to scope.
-- **Maybe fold the classifier into the tagger.** If Workers AI can be called over its REST API straight from the `tagger` Edge Function, `workers/classify` goes away, along with its deploy and its `x-classify-key` secret. Check the current API before planning this (see Open Questions).
+- **In-app player and podcast view.** Podcast and video items play in an in-app player instead of the browser, and a podcast view lists a podcast's episodes. Which release they go in is up to scope.
+- **Fold the classifier into the tagger.** The `tagger` Edge Function calls Workers AI directly over its REST API: `POST https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}` with a bearer token. That token needs `Workers AI - Read` and `Workers AI - Edit`. The request body is the same as today's `env.AI.run` call (`messages`, `max_tokens`, `temperature`, and `response_format` with `json_schema`), and the answer comes wrapped in `{ result, success, errors }`. With this change `workers/classify` goes, along with its Wrangler deploy, its `CLASSIFY_KEY` and the `x-classify-key` header. The tagger gets two secrets in its place: the account ID and the API token. Both models stay: `@cf/meta/llama-guard-3-8b` and `@cf/meta/llama-3.1-8b-instruct-fp8-fast`. In Cloudflare's May 2026 deprecations the plain `llama-3.1-8b-instruct` and `-fp8` variants were retired, but `-fast` variants stay active. Check the model page again before building (Cloudflare docs, checked 2026-12-20).
 
 ## Stack and Conventions (core)
 
@@ -174,13 +174,13 @@ Every flow above is in the code, and the marketing version is 1.0.0 (code). Only
 - **`packages/server`**: fetch, discovery, ingest, refresh, extraction (Defuddle + linkedom), import, tagging, all behind store interfaces. It runs as a Node CLI and inside Deno Edge Functions (code).
 - **Database**: Supabase Postgres. The declarative schemas in `supabase/schemas/` are the source of truth, with migrations next to them (code, per README). User tables are RLS-scoped to `auth.uid()`; the catalog (`feeds`, `items`) is readable by everyone; reads and multi-table writes go through `SECURITY DEFINER` functions called over RPC; internal tables live in the `private` schema (code).
 - **Jobs**: pg_cron + pg_net call Edge Functions with a shared `x-worker-key`. The cron jobs are worker (every minute), importer (every minute), tagger (every 10 min) and cleanup jobs (code).
-- **Classification**: a Cloudflare Worker on Workers AI, called with `x-classify-key` (code). This is the one choice that could change (see Planned Changes).
+- **Classification**: Workers AI, today through a Cloudflare Worker called with `x-classify-key` (code). This moves to the REST API, called straight from the `tagger` Edge Function (see Planned Changes).
 - **Mobile**: React Native 0.88, React 19, React Navigation (native stack + bottom tabs), TanStack Query with a persisted cache and offline mutation replay, FlashList, MMKV, WebView (code). Mutations have defaults registered centrally and use optimistic updates (code).
 - **Auth**: Supabase anonymous auth, Apple, Google, email OTP (code).
 - **Analytics**: PostHog with a typed event list. Session replay is off. JS crashes are sent as `$exception` (code).
 - **Tests**: Vitest. Real feed fixtures with golden outputs, plus database tests on PGlite (code).
 - **Environments**: development uses local Supabase. The app talks only to production.
-- Everything above is fixed for 1.0: Supabase, React Native, TanStack Query, the pure core package, and Postgres functions for writes. Classification is the one exception.
+- Everything above is fixed for 1.0: Supabase, React Native, TanStack Query, the pure core package, and Postgres functions for writes. The one change is that classification moves from the Worker to the REST API.
 
 ## Experience Principles (bonus)
 
@@ -216,7 +216,7 @@ All from code:
 ## Third-Party Integrations (bonus)
 
 - **Supabase**: database, auth, Edge Functions, cron (code).
-- **Cloudflare Workers AI**: feed safety and topic tagging (code). If it's down, the tagger counts failures and leaves feeds untagged, so they stay out of Explore (code + inferred).
+- **Cloudflare Workers AI**: feed safety and topic tagging (code). This is moving to the REST API (see Planned Changes). If it's down, the tagger counts failures and leaves feeds untagged, so they stay out of Explore (code + inferred).
 - **Apple Sign In**: sign-in, plus refresh token storage for revocation on delete (code). If the revoke fails, the error is logged and deletion continues (code).
 - **Google Sign-In** (code).
 - **YouTube Data API**: video durations (code). Without a key, or on error, durations stay empty and the worker carries on (code).
@@ -225,5 +225,4 @@ All from code:
 
 ## Open Questions (core)
 
-- [ ] Can the `tagger` Edge Function call Workers AI (Llama Guard and Llama 3.1 8B) over the REST API, so `workers/classify` can go? Check the current API before planning. Blocks: Stack (classification), Planned Changes.
-- [ ] Does the in-app player cover only podcasts, or video items too? Blocks: Planned Changes, Screens.
+None right now.
