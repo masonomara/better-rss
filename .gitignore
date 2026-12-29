@@ -14,5 +14,3 @@ supabase/.branches/
 supabase/functions/.env
 
 .watchman-cookie-*
-
-docs/archive/*

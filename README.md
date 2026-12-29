@@ -19,7 +19,7 @@ Topic tagging runs on Cloudflare Workers AI over its REST API. Set `CLOUDFLARE_A
     supabase/         schemas (source of truth), migrations, Edge Functions
     apps/mobile       React Native app (iOS first)
     apps/web          the public site: bot contact page and privacy
-    docs/             goal, research, plans, spike write-ups
+    docs/             goal, research, plans
 
 ## Commands
 
