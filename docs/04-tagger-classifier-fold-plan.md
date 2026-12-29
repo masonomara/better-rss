@@ -377,3 +377,4 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
   - `ENV_FILE=.env.production pnpm cost:report --neurons 5500` (est. ~16 neurons/feed across 328 feeds vs. 300,000 free/mo): `monthly $25.01` (`plan $25.00`, `function invocations $0.01`, `Workers AI over the free allocation $0.00`).
   - Unset `CLASSIFY_URL` and `CLASSIFY_KEY` on production and removed both lines from local `.env` and `.env.production`.
   - Deleted the `better-rss-classify` Worker in Cloudflare Dashboard and the retired Free-plan Supabase test project (confirmed by user 2026-12-29).
+  - Post-teardown scheduled `pg_cron` check (`2026-12-29 15:20:00 UTC`): `tag-feeds` (`*/10 * * * *`) ran with `status = succeeded` (`0 rows`, 0 untagged feeds remaining) after `CLASSIFY_URL`/`CLASSIFY_KEY` were unset and `better-rss-classify` was deleted.
