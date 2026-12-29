@@ -15,32 +15,32 @@ select cron.schedule('feed-worker', '* * * * *', $$
                   and (f.starter or exists (select 1 from public.follows w where w.feed_id = f.id)))
 $$);
 
-select cron.schedule_in_database('import-feeds', '* * * * *', '
+select cron.schedule('import-feeds', '* * * * *', $$
   select net.http_post(
-    url     := (select decrypted_secret from vault.decrypted_secrets where name = ''project_url'')
-               || ''/functions/v1/worker/importer'',
+    url     := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
+               || '/functions/v1/worker/importer',
     headers := jsonb_build_object(
-                 ''content-type'', ''application/json'',
-                 ''x-worker-key'', (select decrypted_secret from vault.decrypted_secrets
-                                  where name = ''worker_key'')),
-    body    := ''{}''::jsonb,
+                 'content-type', 'application/json',
+                 'x-worker-key', (select decrypted_secret from vault.decrypted_secrets
+                                  where name = 'worker_key')),
+    body    := '{}'::jsonb,
     timeout_milliseconds := 1000)
-  where exists (select 1 from private.import_queue q where q.status = ''queued'' and q.attempts < 3)
-', 'postgres', NULL, true);
+  where exists (select 1 from private.import_queue q where q.status = 'queued' and q.attempts < 3)
+$$);
 
-select cron.schedule_in_database('tag-feeds', '*/10 * * * *', '
+select cron.schedule('tag-feeds', '*/10 * * * *', $$
   select net.http_post(
-    url     := (select decrypted_secret from vault.decrypted_secrets where name = ''project_url'')
-               || ''/functions/v1/worker/tagger'',
+    url     := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
+               || '/functions/v1/worker/tagger',
     headers := jsonb_build_object(
-                 ''content-type'', ''application/json'',
-                 ''x-worker-key'', (select decrypted_secret from vault.decrypted_secrets
-                                  where name = ''worker_key'')),
-    body    := ''{}''::jsonb,
+                 'content-type', 'application/json',
+                 'x-worker-key', (select decrypted_secret from vault.decrypted_secrets
+                                  where name = 'worker_key')),
+    body    := '{}'::jsonb,
     timeout_milliseconds := 1000)
   where exists (select 1 from public.feeds f
                 where f.tagged_at is null and f.merged_into is null and f.last_success_at is not null)
-', 'postgres', NULL, true);
+$$);
 
 select cron.schedule('prune-worker-runs', '17 3 * * *', $$
   delete from private.worker_runs where started_at < now() - interval '30 days'
@@ -50,8 +50,8 @@ select cron.schedule('prune-guests', '23 4 * * 0', $$
   select public.prune_guests()
 $$);
 
-select cron.schedule_in_database('prune-extractions', '41 4 * * *', '
+select cron.schedule('prune-extractions', '41 4 * * *', $$
   delete from private.extractions
-  where (ok and extracted_at < now() - interval ''30 days'')
-     or (not ok and extracted_at < now() - interval ''1 day'')
-', 'postgres', NULL, true);
+  where (ok and extracted_at < now() - interval '30 days')
+     or (not ok and extracted_at < now() - interval '1 day')
+$$);

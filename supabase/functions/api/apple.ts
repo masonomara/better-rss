@@ -2,11 +2,11 @@ import { SignJWT, importPKCS8 } from 'jose';
 
 const APPLE_AUDIENCE = 'https://appleid.apple.com';
 
-export type AppleConfig = { teamId: string; keyId: string; clientId: string; privateKey: string };
+type AppleConfig = { teamId: string; keyId: string; clientId: string; privateKey: string };
 
-export function appleConfigFromEnv(env: { get(name: string): string | undefined }): AppleConfig {
+function appleConfig(): AppleConfig {
   const read = (name: string) => {
-    const value = env.get(name);
+    const value = Deno.env.get(name);
     if (!value) throw new Error(`${name} is not set`);
     return value;
   };
@@ -29,11 +29,8 @@ async function appleClientSecret(config: AppleConfig): Promise<string> {
     .sign(await importPKCS8(config.privateKey, 'ES256'));
 }
 
-async function postAppleForm(
-  config: AppleConfig,
-  path: string,
-  params: Record<string, string>,
-): Promise<Response> {
+async function postAppleForm(path: string, params: Record<string, string>): Promise<Response> {
+  const config = appleConfig();
   return fetch(`${APPLE_AUDIENCE}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -45,10 +42,10 @@ async function postAppleForm(
   });
 }
 
-export function exchangeAuthorizationCode(config: AppleConfig, code: string): Promise<Response> {
-  return postAppleForm(config, '/auth/token', { code, grant_type: 'authorization_code' });
+export function exchangeAuthorizationCode(code: string): Promise<Response> {
+  return postAppleForm('/auth/token', { code, grant_type: 'authorization_code' });
 }
 
-export function revokeRefreshToken(config: AppleConfig, token: string): Promise<Response> {
-  return postAppleForm(config, '/auth/revoke', { token, token_type_hint: 'refresh_token' });
+export function revokeRefreshToken(token: string): Promise<Response> {
+  return postAppleForm('/auth/revoke', { token, token_type_hint: 'refresh_token' });
 }

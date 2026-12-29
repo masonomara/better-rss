@@ -5,7 +5,7 @@ import { readArticle } from '@better-rss/server/article.ts';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
 import { supabaseArticleStore, supabaseStore } from '@better-rss/server/store.ts';
 import { routeOf, serviceClient, type ServiceClient } from '../_shared/edge.ts';
-import { appleConfigFromEnv, exchangeAuthorizationCode, revokeRefreshToken } from './apple.ts';
+import { exchangeAuthorizationCode, revokeRefreshToken } from './apple.ts';
 
 const unauthorized = () => new Response('unauthorized', { status: 401 });
 const replyFeed = (body: AddFeedResponse) => Response.json(body);
@@ -79,7 +79,7 @@ async function handleAppleToken(req: Request, admin: ServiceClient, jwt: string)
   const code = (await readBody(req))?.code;
   if (typeof code !== 'string' || !code) return new Response('code is required', { status: 400 });
 
-  const exchanged = await exchangeAuthorizationCode(appleConfigFromEnv(Deno.env), code);
+  const exchanged = await exchangeAuthorizationCode(code);
   if (!exchanged.ok) return new Response(await exchanged.text(), { status: 502 });
 
   const tokens: Json = await exchanged.json();
@@ -98,7 +98,7 @@ async function handleDeleteAccount(admin: ServiceClient, jwt: string): Promise<R
   const stored = await admin.rpc('read_apple_refresh_token', { p_user_id: user.id });
   if (stored.data) {
     try {
-      const revoked = await revokeRefreshToken(appleConfigFromEnv(Deno.env), stored.data);
+      const revoked = await revokeRefreshToken(stored.data);
       if (!revoked.ok) console.error('apple revoke failed', user.id, revoked.status);
     } catch (error) {
       console.error('apple revoke failed', user.id, error instanceof Error ? error.message : String(error));

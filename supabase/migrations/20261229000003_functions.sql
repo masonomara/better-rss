@@ -2,12 +2,12 @@
 
 -- Reading, timelines, and library
 
-CREATE OR REPLACE FUNCTION public.get_timeline(p_before_sort_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_before_id bigint DEFAULT NULL::bigint, p_limit integer DEFAULT 50, p_tag_id uuid DEFAULT NULL::uuid)
- RETURNS TABLE(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamp with time zone, sort_at timestamp with time zone, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, duration_s integer)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.get_timeline(p_before_sort_at timestamptz default null, p_before_id bigint default null, p_limit integer default 50, p_tag_id uuid default null)
+ returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, duration_s integer)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   with mine as (
     select w.feed_id from public.follows w
     where w.user_id = (select auth.uid())
@@ -37,26 +37,26 @@ AS $function$
          c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, c.duration_s
   from page p join public.item_cards c on c.id = p.id
   order by c.sort_at desc, c.id desc;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.get_feed(p_feed_id uuid)
- RETURNS TABLE(id uuid, title text, section text, description text, image_url text, kind feed_kind, site_url text, health feed_health, last_success_at timestamp with time zone)
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$
+create or replace function public.get_feed(p_feed_id uuid)
+ returns table(id uuid, title text, section text, description text, image_url text, kind feed_kind, site_url text, health feed_health, last_success_at timestamptz)
+ language sql
+ stable
+ set search_path = ''
+as $$
   select p.id, p.title, p.section, p.description, p.image_url, p.kind, p.site_url, p.health,
          p.last_success_at
   from public.feeds_public p
   where p.id = coalesce((select f.merged_into from public.feeds f where f.id = p_feed_id), p_feed_id);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.get_feed_items(p_feed_id uuid, p_before_sort_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_before_id bigint DEFAULT NULL::bigint, p_limit integer DEFAULT 50)
- RETURNS TABLE(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamp with time zone, sort_at timestamp with time zone, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, duration_s integer)
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$
+create or replace function public.get_feed_items(p_feed_id uuid, p_before_sort_at timestamptz default null, p_before_id bigint default null, p_limit integer default 50)
+ returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, duration_s integer)
+ language sql
+ stable
+ set search_path = ''
+as $$
   select c.id, c.feed_id, c.url, c.title, c.summary, c.image_url, c.published_at, c.sort_at,
          c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, c.duration_s
   from public.item_cards c
@@ -64,37 +64,37 @@ AS $function$
     and (p_before_sort_at is null or (c.sort_at, c.id) < (p_before_sort_at, p_before_id))
   order by c.sort_at desc, c.id desc
   limit least(p_limit, 100);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.get_follows()
- RETURNS TABLE(id uuid, title text, section text, image_url text, kind feed_kind, health feed_health, followed_at timestamp with time zone, url text, site_url text)
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$
+create or replace function public.get_follows()
+ returns table(id uuid, title text, section text, image_url text, kind feed_kind, health feed_health, followed_at timestamptz, url text, site_url text)
+ language sql
+ stable
+ set search_path = ''
+as $$
   select f.id, f.title, f.section, f.image_url, f.kind, f.health, w.created_at, f.url, f.site_url
   from public.follows w join public.feeds_public f on f.id = w.feed_id
   where w.user_id = (select auth.uid())
   order by lower(f.title);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.get_reader(p_item_id bigint)
- RETURNS TABLE(id bigint, url text, title text, author text, published_at timestamp with time zone, content_html text, feed_title text, first_seen_at timestamp with time zone)
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$
+create or replace function public.get_reader(p_item_id bigint)
+ returns table(id bigint, url text, title text, author text, published_at timestamptz, content_html text, feed_title text, first_seen_at timestamptz)
+ language sql
+ stable
+ set search_path = ''
+as $$
   select i.id, i.url, i.title, i.author, i.published_at, i.content_html, f.title, i.first_seen_at
   from public.items i join public.feeds_public f on f.id = i.feed_id
   where i.id = p_item_id;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.get_saved(p_list text)
- RETURNS TABLE(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamp with time zone, sort_at timestamp with time zone, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, saved_at timestamp with time zone, collection_id uuid, duration_s integer)
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$
+create or replace function public.get_saved(p_list text)
+ returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, saved_at timestamptz, collection_id uuid, duration_s integer)
+ language sql
+ stable
+ set search_path = ''
+as $$
   select c.id, c.feed_id, c.url, c.title, c.summary, c.image_url, c.published_at, c.sort_at,
          c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, s.created_at, s.collection_id,
          c.duration_s
@@ -108,60 +108,60 @@ AS $function$
   join public.item_cards c on c.id = s.item_id
   order by s.created_at desc
   limit 500;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.get_tags()
- RETURNS TABLE(id uuid, name text, feed_ids uuid[])
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$
+create or replace function public.get_tags()
+ returns table(id uuid, name text, feed_ids uuid[])
+ language sql
+ stable
+ set search_path = ''
+as $$
   select t.id, t.name, coalesce(array_agg(ft.feed_id) filter (where ft.feed_id is not null), '{}')
   from public.tags t
   left join public.feed_tags ft on ft.tag_id = t.id
   where t.user_id = (select auth.uid())
   group by t.id
   order by lower(t.name);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.set_reading_position(p_timeline text, p_sort_at timestamp with time zone, p_item_id bigint)
- RETURNS void
- LANGUAGE sql
- SET search_path TO ''
-AS $function$
+create or replace function public.set_reading_position(p_timeline text, p_sort_at timestamptz, p_item_id bigint)
+ returns void
+ language sql
+ set search_path = ''
+as $$
   insert into public.reading_state as r (user_id, timeline, top_sort_at, top_item_id)
   values ((select auth.uid()), p_timeline, p_sort_at, p_item_id)
   on conflict (user_id, timeline) do update
     set top_sort_at = excluded.top_sort_at, top_item_id = excluded.top_item_id, updated_at = now()
     where (excluded.top_sort_at, excluded.top_item_id) > (r.top_sort_at, r.top_item_id);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.ensure_collection(p_id uuid, p_name text)
- RETURNS uuid
- LANGUAGE sql
- SET search_path TO ''
-AS $function$
+create or replace function public.ensure_collection(p_id uuid, p_name text)
+ returns uuid
+ language sql
+ set search_path = ''
+as $$
   insert into public.collections as c (id, name) values (p_id, trim(p_name))
   on conflict (user_id, lower(name)) do update set name = c.name
   returning c.id;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.ensure_tag(p_id uuid, p_name text)
- RETURNS uuid
- LANGUAGE sql
- SET search_path TO ''
-AS $function$
+create or replace function public.ensure_tag(p_id uuid, p_name text)
+ returns uuid
+ language sql
+ set search_path = ''
+as $$
   insert into public.tags as t (id, name) values (p_id, trim(p_name))
   on conflict (user_id, lower(name)) do update set name = t.name
   returning t.id;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.request_refresh()
- RETURNS integer
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.request_refresh()
+ returns integer
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 declare v_count int;
 begin
   if auth.uid() is null then return 0; end if;
@@ -178,16 +178,16 @@ begin
     and coalesce(f.last_fetched_at, '-infinity') < now() - interval '10 minutes';
   get diagnostics v_count = row_count;
   return v_count;
-end $function$;
+end $$;
 
 -- Explore and search
 
-CREATE OR REPLACE FUNCTION public.explore_popular(p_limit integer DEFAULT 20, p_offset integer DEFAULT 0)
- RETURNS TABLE(id uuid, title text, section text, description text, image_url text, kind feed_kind)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.explore_popular(p_limit integer default 20, p_offset integer default 0)
+ returns table(id uuid, title text, section text, description text, image_url text, kind feed_kind)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   select p.id, p.title, p.section, p.description, p.image_url, p.kind
   from private.explore_feeds e
   join public.feeds_public p on p.id = e.id
@@ -195,14 +195,14 @@ AS $function$
                     where w.user_id = (select auth.uid()) and w.feed_id = e.id)
   order by e.followers desc, lower(p.title), p.id
   limit least(p_limit, 50) offset greatest(p_offset, 0);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.explore_random(p_limit integer DEFAULT 20)
- RETURNS TABLE(id uuid, title text, section text, description text, image_url text, kind feed_kind)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.explore_random(p_limit integer default 20)
+ returns table(id uuid, title text, section text, description text, image_url text, kind feed_kind)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   select p.id, p.title, p.section, p.description, p.image_url, p.kind
   from private.explore_feeds e
   join public.feeds_public p on p.id = e.id
@@ -210,25 +210,25 @@ AS $function$
                     where w.user_id = (select auth.uid()) and w.feed_id = e.id)
   order by md5(e.id::text || coalesce((select auth.uid())::text, '') || current_date::text)
   limit least(p_limit, 50);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.explore_topics()
- RETURNS TABLE(id uuid, slug text, name text)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.explore_topics()
+ returns table(id uuid, slug text, name text)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   select v.id, v.slug, v.name from private.visible_topics v
   order by v.followers desc, v.feeds desc, v.name
   limit 60;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.topic_feeds(p_topic_id uuid, p_limit integer DEFAULT 30, p_offset integer DEFAULT 0)
- RETURNS TABLE(id uuid, title text, section text, description text, image_url text, kind feed_kind)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.topic_feeds(p_topic_id uuid, p_limit integer default 30, p_offset integer default 0)
+ returns table(id uuid, title text, section text, description text, image_url text, kind feed_kind)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   select p.id, p.title, p.section, p.description, p.image_url, p.kind
   from private.feed_topic_weights w
   join private.explore_feeds e on e.id = w.feed_id
@@ -236,14 +236,14 @@ AS $function$
   where w.topic_id = p_topic_id and w.weight >= 0.3
   order by e.followers desc, w.weight desc, lower(p.title), p.id
   limit least(p_limit, 50) offset greatest(p_offset, 0);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.inline_suggestions(p_limit integer DEFAULT 3)
- RETURNS TABLE(id uuid, title text, section text, description text, image_url text, kind feed_kind)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.inline_suggestions(p_limit integer default 3)
+ returns table(id uuid, title text, section text, description text, image_url text, kind feed_kind)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   with mine as (
     select feed_id from public.follows where user_id = (select auth.uid())
   ), best as (
@@ -261,14 +261,14 @@ AS $function$
   from best b
   order by b.followers desc, b.id
   limit least(p_limit, 3);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.search_feeds(p_query text, p_limit integer DEFAULT 20)
- RETURNS TABLE(id uuid, title text, section text, description text, image_url text, kind feed_kind)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.search_feeds(p_query text, p_limit integer default 20)
+ returns table(id uuid, title text, section text, description text, image_url text, kind feed_kind)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   with q as (
     select lower(trim(p_query)) as text,
            websearch_to_tsquery('simple', p_query) || websearch_to_tsquery('english', p_query) as ts
@@ -299,31 +299,32 @@ AS $function$
   left join private.feed_followers c on c.feed_id = h.id
   order by h.score desc, coalesce(c.followers, 0) desc, p.id
   limit least(p_limit, 50);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.search_topics(p_query text, p_limit integer DEFAULT 5)
- RETURNS TABLE(id uuid, slug text, name text)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.search_topics(p_query text, p_limit integer default 5)
+ returns table(id uuid, slug text, name text)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
+  with q as (select lower(trim(p_query)) as text)
   select v.id, v.slug, v.name
-  from private.visible_topics v
-  where char_length(trim(p_query)) >= 2
-    and (strpos(lower(v.name), lower(trim(p_query))) > 0
-         or extensions.similarity(lower(v.name), lower(trim(p_query))) > 0.3)
-  order by extensions.similarity(lower(v.name), lower(trim(p_query))) desc, v.followers desc
+  from private.visible_topics v, q
+  where char_length(q.text) >= 2
+    and (strpos(lower(v.name), q.text) > 0
+         or extensions.similarity(lower(v.name), q.text) > 0.3)
+  order by extensions.similarity(lower(v.name), q.text) desc, v.followers desc
   limit least(p_limit, 20);
-$function$;
+$$;
 
 -- Accounts, guest merging, and Apple tokens
 
-CREATE OR REPLACE FUNCTION public.set_profile(p_username text, p_nickname text)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.set_profile(p_username text, p_nickname text)
+ returns void
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 declare v_name text := lower(trim(p_username));
 begin
   if coalesce((auth.jwt()->>'is_anonymous')::boolean, true) then
@@ -337,23 +338,23 @@ begin
   insert into public.profiles (user_id, username, nickname)
   values (auth.uid(), v_name, nullif(trim(p_nickname), ''))
   on conflict (user_id) do update set username = excluded.username, nickname = excluded.nickname;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.username_available(p_username text)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.username_available(p_username text)
+ returns boolean
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   select not exists (select 1 from public.profiles where username = lower(trim(p_username)));
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.create_merge_token()
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.create_merge_token()
+ returns uuid
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 declare v_token uuid;
 begin
   if coalesce((auth.jwt()->>'is_anonymous')::boolean, false) is not true then
@@ -362,14 +363,14 @@ begin
   delete from private.merge_tokens where guest_id = auth.uid() or expires_at < now();
   insert into private.merge_tokens (guest_id) values (auth.uid()) returning token into v_token;
   return v_token;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.merge_guest(p_token uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.merge_guest(p_token uuid)
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 declare
   v_guest uuid;
   v_moved int;
@@ -447,14 +448,14 @@ begin
 
   delete from auth.users where id = v_guest and is_anonymous;
   return jsonb_build_object('moved', v_moved);
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.prune_guests()
- RETURNS integer
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.prune_guests()
+ returns integer
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 declare v_count int;
 begin
   delete from auth.users u
@@ -467,45 +468,45 @@ begin
                     and greatest(s.updated_at, s.refreshed_at::timestamptz) > now() - interval '365 days');
   get diagnostics v_count = row_count;
   return v_count;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.store_apple_refresh_token(p_user_id uuid, p_token text)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.store_apple_refresh_token(p_user_id uuid, p_token text)
+ returns void
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 begin
   delete from vault.secrets where name = 'apple_refresh:' || p_user_id;
   perform vault.create_secret(p_token, 'apple_refresh:' || p_user_id);
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.read_apple_refresh_token(p_user_id uuid)
- RETURNS text
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.read_apple_refresh_token(p_user_id uuid)
+ returns text
+ language sql
+ security definer
+ set search_path = ''
+as $$
   select decrypted_secret from vault.decrypted_secrets where name = 'apple_refresh:' || p_user_id
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.delete_apple_refresh_token(p_user_id uuid)
- RETURNS void
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.delete_apple_refresh_token(p_user_id uuid)
+ returns void
+ language sql
+ security definer
+ set search_path = ''
+as $$
   delete from vault.secrets where name = 'apple_refresh:' || p_user_id;
-$function$;
+$$;
 
 -- OPML imports
 
-CREATE OR REPLACE FUNCTION public.import_opml(p_feeds jsonb)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.import_opml(p_feeds jsonb)
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 declare
   v_user     uuid := (select auth.uid());
   v_followed int := 0;
@@ -549,14 +550,14 @@ begin
   end loop;
 
   return jsonb_build_object('followed', v_followed, 'queued', v_queued);
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.get_import_status()
- RETURNS TABLE(queued integer, followed integer, no_feed integer, failed integer, unresolved text[])
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.get_import_status()
+ returns table(queued integer, followed integer, no_feed integer, failed integer, unresolved text[])
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   select count(*) filter (where status = 'queued')::int,
          count(*) filter (where status = 'followed')::int,
          count(*) filter (where status = 'no_feed')::int,
@@ -564,24 +565,24 @@ AS $function$
          coalesce(array_agg(url order by url) filter (where status in ('no_feed', 'failed')), '{}')
   from private.import_queue
   where user_id = (select auth.uid());
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.dismiss_import_report()
- RETURNS void
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.dismiss_import_report()
+ returns void
+ language sql
+ security definer
+ set search_path = ''
+as $$
   update private.import_queue set status = 'reported'
   where user_id = (select auth.uid()) and status in ('no_feed', 'failed');
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.claim_imports(p_limit integer DEFAULT 10)
- RETURNS TABLE(id bigint, user_id uuid, url text, tag text)
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.claim_imports(p_limit integer default 10)
+ returns table(id bigint, user_id uuid, url text, tag text)
+ language sql
+ security definer
+ set search_path = ''
+as $$
   update private.import_queue q
   set attempts = q.attempts + 1, claimed_at = now()
   where q.id in (
@@ -593,14 +594,14 @@ AS $function$
     for update skip locked
   )
   returning q.id, q.user_id, q.url, q.tag;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.finish_import(p_id bigint, p_status text, p_feed_id uuid DEFAULT NULL::uuid)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.finish_import(p_id bigint, p_status text, p_feed_id uuid default null)
+ returns void
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 declare
   v_row private.import_queue;
   v_tag uuid;
@@ -626,16 +627,16 @@ begin
   else
     update private.import_queue set claimed_at = null where id = p_id;
   end if;
-end $function$;
+end $$;
 
 -- Feed ingestion, tagging, extraction, and workers
 
-CREATE OR REPLACE FUNCTION public.find_feed(p_url text)
- RETURNS TABLE(id uuid, url text, etag text, last_modified text, content_hash text, last_fetched_at timestamp with time zone, fetch_interval_s integer, consecutive_errors integer, gone_since timestamp with time zone, fetch_ms_avg integer, redirect_url text, redirect_hits integer, followers bigint)
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$
+create or replace function public.find_feed(p_url text)
+ returns table(id uuid, url text, etag text, last_modified text, content_hash text, last_fetched_at timestamptz, fetch_interval_s integer, consecutive_errors integer, gone_since timestamptz, fetch_ms_avg integer, redirect_url text, redirect_hits integer, followers bigint)
+ language sql
+ stable
+ set search_path = ''
+as $$
   select f.id, f.url, f.etag, f.last_modified, f.content_hash, f.last_fetched_at,
          f.fetch_interval_s, f.consecutive_errors, f.gone_since, f.fetch_ms_avg,
          f.redirect_url, f.redirect_hits,
@@ -646,13 +647,13 @@ AS $function$
          or f.id = (select a.feed_id from public.feed_aliases a where a.url = p_url))
   order by f.url = p_url desc
   limit 1;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.claim_due_feeds(p_limit integer, p_lease_seconds integer DEFAULT 300)
- RETURNS TABLE(id uuid, url text, etag text, last_modified text, content_hash text, last_fetched_at timestamp with time zone, fetch_interval_s integer, consecutive_errors integer, gone_since timestamp with time zone, fetch_ms_avg integer, redirect_url text, redirect_hits integer, followers bigint)
- LANGUAGE sql
- SET search_path TO ''
-AS $function$
+create or replace function public.claim_due_feeds(p_limit integer, p_lease_seconds integer default 300)
+ returns table(id uuid, url text, etag text, last_modified text, content_hash text, last_fetched_at timestamptz, fetch_interval_s integer, consecutive_errors integer, gone_since timestamptz, fetch_ms_avg integer, redirect_url text, redirect_hits integer, followers bigint)
+ language sql
+ set search_path = ''
+as $$
   with due as (
     select f.id
     from public.feeds f
@@ -671,17 +672,18 @@ AS $function$
             f.fetch_interval_s, f.consecutive_errors, f.gone_since, f.fetch_ms_avg,
             f.redirect_url, f.redirect_hits,
             (select count(*) from public.follows w where w.feed_id = f.id);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.ingest_feed(p_feed jsonb, p_items jsonb, p_aliases text[] DEFAULT '{}'::text[], p_feed_id uuid DEFAULT NULL::uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
+create or replace function public.ingest_feed(p_feed jsonb, p_items jsonb, p_aliases text[] default '{}', p_feed_id uuid default null)
+ returns jsonb
+ language plpgsql
+ set search_path = ''
+as $$
 declare
-  v_feed_id  uuid := p_feed_id;
-  v_inserted int;
-  v_updated  int;
+  v_feed_id    uuid := p_feed_id;
+  v_categories text[] := coalesce((select array_agg(c) from jsonb_array_elements_text(p_feed->'categories') c), '{}');
+  v_inserted   int;
+  v_updated    int;
 begin
   if v_feed_id is null then
     insert into public.feeds as f (url, site_url, kind, title_raw, title, section, description,
@@ -689,8 +691,7 @@ begin
     values (p_feed->>'url', p_feed->>'site_url', (p_feed->>'kind')::public.feed_kind,
             coalesce(p_feed->>'title_raw', ''), p_feed->>'title', p_feed->>'section',
             p_feed->>'description', p_feed->>'image_url', p_feed->>'etag',
-            p_feed->>'last_modified', p_feed->>'content_hash',
-            coalesce((select array_agg(c) from jsonb_array_elements_text(p_feed->'categories') c), '{}'))
+            p_feed->>'last_modified', p_feed->>'content_hash', v_categories)
     on conflict (url) do update set
       site_url = excluded.site_url, kind = excluded.kind, title_raw = excluded.title_raw,
       title = excluded.title, section = excluded.section, description = excluded.description,
@@ -705,8 +706,7 @@ begin
       section = p_feed->>'section', description = p_feed->>'description',
       image_url = coalesce(p_feed->>'image_url', f.image_url),
       etag = p_feed->>'etag', last_modified = p_feed->>'last_modified',
-      content_hash = p_feed->>'content_hash',
-      categories = coalesce((select array_agg(c) from jsonb_array_elements_text(p_feed->'categories') c), '{}')
+      content_hash = p_feed->>'content_hash', categories = v_categories
     where f.id = v_feed_id;
   end if;
 
@@ -744,13 +744,13 @@ begin
     into v_inserted, v_updated from upserted;
 
   return jsonb_build_object('feed_id', v_feed_id, 'inserted', v_inserted, 'updated', v_updated);
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.record_fetch(p_feed_id uuid, p_update jsonb)
- RETURNS void
- LANGUAGE sql
- SET search_path TO ''
-AS $function$
+create or replace function public.record_fetch(p_feed_id uuid, p_update jsonb)
+ returns void
+ language sql
+ set search_path = ''
+as $$
   update public.feeds set
     last_fetched_at    = now(),
     last_success_at    = case when (p_update->>'success')::boolean then now() else last_success_at end,
@@ -765,13 +765,13 @@ AS $function$
     redirect_url       = p_update->>'redirect_url',
     redirect_hits      = (p_update->>'redirect_hits')::int
   where id = p_feed_id;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.move_feed_url(p_feed_id uuid, p_new_url text)
- RETURNS uuid
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
+create or replace function public.move_feed_url(p_feed_id uuid, p_new_url text)
+ returns uuid
+ language plpgsql
+ set search_path = ''
+as $$
 declare
   v_old_url text;
   v_target  uuid;
@@ -807,14 +807,14 @@ begin
                           redirect_hits = 0
   where id = p_feed_id;
   return v_target;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.allow_discover(p_user_id uuid, p_ip inet)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.allow_discover(p_user_id uuid, p_ip inet)
+ returns boolean
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 begin
   delete from private.discover_log where at < now() - interval '1 day';
   if (select count(*) from private.discover_log
@@ -827,23 +827,23 @@ begin
   end if;
   insert into private.discover_log (user_id, ip) values (p_user_id, p_ip);
   return true;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.note_requested_domain(p_domain text)
- RETURNS void
- LANGUAGE sql
- SET search_path TO ''
-AS $function$
+create or replace function public.note_requested_domain(p_domain text)
+ returns void
+ language sql
+ set search_path = ''
+as $$
   insert into public.requested_domains as r (domain) values (lower(p_domain))
   on conflict (domain) do update
   set requests = r.requests + 1, last_requested_at = now();
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.claim_untagged_feeds(p_limit integer)
- RETURNS TABLE(id uuid, url text, site_host text, kind feed_kind, title text, section text, description text, categories text[], item_titles text[])
- LANGUAGE sql
- SET search_path TO ''
-AS $function$
+create or replace function public.claim_untagged_feeds(p_limit integer)
+ returns table(id uuid, url text, site_host text, kind feed_kind, title text, section text, description text, categories text[], item_titles text[])
+ language sql
+ set search_path = ''
+as $$
   with due as (
     select f.id from public.feeds f
     where f.tagged_at is null and f.merged_into is null and f.last_success_at is not null
@@ -859,23 +859,23 @@ AS $function$
             array(select i.title from public.items i
                   where i.feed_id = f.id and i.title <> ''
                   order by i.sort_at desc, i.id desc limit 10);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.topic_names()
- RETURNS TABLE(slug text, name text)
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$
+create or replace function public.topic_names()
+ returns table(slug text, name text)
+ language sql
+ stable
+ set search_path = ''
+as $$
   select slug, name from public.topics where status in ('active', 'proposed') order by name;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.record_tagging(p_feed_id uuid, p_result jsonb)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.record_tagging(p_feed_id uuid, p_result jsonb)
+ returns void
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 declare v_topic jsonb; v_topic_id uuid;
 begin
   insert into private.feed_reviews (feed_id, safety, categories, model)
@@ -896,14 +896,14 @@ begin
   end loop;
 
   update public.feeds set tagged_at = now(), tag_claimed_at = null where id = p_feed_id;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.article_source(p_item_id bigint)
- RETURNS TABLE(url text, kind feed_kind, content_html text, mode text, cached_ok boolean, cached_html text, cached_words integer, cached_score real, cached_at timestamp with time zone)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.article_source(p_item_id bigint)
+ returns table(url text, kind feed_kind, content_html text, mode text, cached_ok boolean, cached_html text, cached_words integer, cached_score real, cached_at timestamptz)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   select i.url, f.kind, i.content_html,
          coalesce(r.mode, 'auto'::private.site_mode)::text,
          e.ok, e.html, e.words, e.score, e.extracted_at
@@ -913,14 +913,14 @@ AS $function$
     on r.host = regexp_replace(lower(substring(i.url from '^https?://([^/:?#]+)')), '^www\.', '')
   left join private.extractions e on e.item_id = i.id
   where i.id = p_item_id;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.allow_article(p_user_id uuid, p_ip inet)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.allow_article(p_user_id uuid, p_ip inet)
+ returns boolean
+ language plpgsql
+ security definer
+ set search_path = ''
+as $$
 begin
   delete from private.article_log where at < now() - interval '1 day';
   if (select count(*) from private.article_log
@@ -933,14 +933,14 @@ begin
   end if;
   insert into private.article_log (user_id, ip) values (p_user_id, p_ip);
   return true;
-end $function$;
+end $$;
 
-CREATE OR REPLACE FUNCTION public.record_extraction(p_item_id bigint, p_result jsonb)
- RETURNS void
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.record_extraction(p_item_id bigint, p_result jsonb)
+ returns void
+ language sql
+ security definer
+ set search_path = ''
+as $$
   insert into private.extractions as e (item_id, ok, html, words, link_density, score, ms, reason)
   values (p_item_id, (p_result->>'ok')::boolean, p_result->>'html',
           coalesce((p_result->>'words')::int, 0), coalesce((p_result->>'link_density')::real, 1),
@@ -950,40 +950,40 @@ AS $function$
     ok = excluded.ok, html = excluded.html, words = excluded.words,
     link_density = excluded.link_density, score = excluded.score, ms = excluded.ms,
     reason = excluded.reason, extracted_at = now();
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.videos_missing_duration(p_limit integer DEFAULT 50)
- RETURNS TABLE(id bigint, url text)
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.videos_missing_duration(p_limit integer default 50)
+ returns table(id bigint, url text)
+ language sql
+ stable security definer
+ set search_path = ''
+as $$
   select i.id, i.url from public.items i join public.feeds f on f.id = i.feed_id
   where f.kind = 'video' and i.duration_s is null and i.url is not null
     and i.first_seen_at > now() - interval '7 days'
   order by i.first_seen_at desc
   limit least(p_limit, 50);
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.record_durations(p_rows jsonb)
- RETURNS void
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.record_durations(p_rows jsonb)
+ returns void
+ language sql
+ security definer
+ set search_path = ''
+as $$
   update public.items i set duration_s = (r->>'duration_s')::int
   from jsonb_array_elements(p_rows) r
   where i.id = (r->>'id')::bigint and i.duration_s is null;
-$function$;
+$$;
 
-CREATE OR REPLACE FUNCTION public.log_worker_run(p_run jsonb)
- RETURNS void
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function public.log_worker_run(p_run jsonb)
+ returns void
+ language sql
+ security definer
+ set search_path = ''
+as $$
   insert into private.worker_runs (claimed, fetched, unchanged, failed, throttled, errors, ms, bytes)
   values ((p_run->>'claimed')::int, (p_run->>'fetched')::int, (p_run->>'unchanged')::int,
           (p_run->>'failed')::int, (p_run->>'throttled')::int, (p_run->>'errors')::int,
           (p_run->>'ms')::int, coalesce((p_run->>'bytes')::bigint, 0));
-$function$;
+$$;

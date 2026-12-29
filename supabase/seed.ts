@@ -1,10 +1,31 @@
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import type { Database } from '../packages/core/src/database.types.ts';
-import { readOpml } from '../packages/core/src/opml.ts';
+import { parseOpml } from 'feedsmith';
+import type { Database } from '../packages/server/src/database.types.ts';
 import { ingestUrl } from '../packages/server/src/ingest.ts';
 import { mapPool } from '../packages/server/src/pool.ts';
 import { supabaseStore } from '../packages/server/src/store.ts';
+
+const MAX_OPML_FEEDS = 1000;
+
+type Outline = NonNullable<NonNullable<ReturnType<typeof parseOpml>['body']>['outlines']>[number];
+
+function readOpml(xml: string): { url: string; group: string | null }[] {
+  const out: { url: string; group: string | null }[] = [];
+  const walk = (outlines: Outline[] | undefined, group: string | null) => {
+    for (const outline of outlines ?? []) {
+      if (out.length >= MAX_OPML_FEEDS) return;
+      if (outline.xmlUrl) {
+        const url = outline.xmlUrl.trim();
+        if (/^https?:\/\//i.test(url)) out.push({ url, group });
+      } else {
+        walk(outline.outlines, outline.title ?? outline.text ?? group);
+      }
+    }
+  };
+  walk(parseOpml(xml).body?.outlines, null);
+  return out;
+}
 
 const TITLE_OVERRIDES: Record<string, string> = {
   'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml': 'The New York Times',
