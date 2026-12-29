@@ -1,4 +1,4 @@
-import type { FeedKind } from './types.ts';
+import type { FeedKind } from '@better-rss/core/types.ts';
 
 export const MAX_TOPICS_PER_FEED = 3;
 

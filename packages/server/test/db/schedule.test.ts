@@ -1,5 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { NEW_FEED, nextUpdate } from '@better-rss/core/schedule.ts';
+import { NEW_FEED, nextUpdate } from '../../src/schedule.ts';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import { as, createDb, resetData, type Actor } from './harness.ts';

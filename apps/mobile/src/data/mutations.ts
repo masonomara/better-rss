@@ -1,5 +1,5 @@
 import { asCollection, type Collection, type FollowedFeed, type SavedCard, type TagRow } from '@better-rss/core/api.ts';
-import { isAhead } from '@better-rss/core/position.ts';
+import { isAhead } from '../lib/position.ts';
 import type { QueryClient } from '@tanstack/react-query';
 import { followsKey, setFollow, type FollowContext, type FollowVars } from './follows.ts';
 import { byName, collectionsKey, savedKey, setSaved, type SaveContext, type SaveVars } from './library.ts';

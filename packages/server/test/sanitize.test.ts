@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { sanitizeContent } from '@better-rss/core/sanitize.ts';
+import { sanitizeContent } from '../src/sanitize.ts';
 
 const base = 'https://example.com/post/1';
 

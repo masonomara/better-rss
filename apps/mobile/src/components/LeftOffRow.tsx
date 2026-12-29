@@ -1,4 +1,4 @@
-import { relativeAge } from '@better-rss/core/relative-age.ts';
+import { relativeAge } from '../lib/relative-age.ts';
 import { StyleSheet, Text, View } from 'react-native';
 import { accent, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';

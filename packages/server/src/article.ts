@@ -1,8 +1,8 @@
 import type { ArticleResponse } from '@better-rss/core/api.ts';
-import { decodeBody } from '@better-rss/core/encoding.ts';
+import { decodeBody } from './encoding.ts';
 import { pickReaderSource, shouldExtract, type ExtractionSummary, type SiteMode } from '@better-rss/core/reader-source.ts';
-import { sanitizeContent } from '@better-rss/core/sanitize.ts';
-import { plainText, wordCount } from '@better-rss/core/text.ts';
+import { sanitizeContent } from './sanitize.ts';
+import { plainText, wordCount } from './text.ts';
 import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
 import { FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';

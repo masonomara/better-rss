@@ -1,5 +1,5 @@
 import { Parser } from 'htmlparser2';
-import { absoluteUrl } from './url.ts';
+import { absoluteUrl } from '@better-rss/core/url.ts';
 
 const FEED_TYPES = new Set([
   'application/rss+xml',

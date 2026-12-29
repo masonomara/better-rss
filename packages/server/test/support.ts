@@ -12,7 +12,7 @@ export type Route = {
 };
 
 export const fixture = (path: string): Uint8Array =>
-  new Uint8Array(readFileSync(new URL(`../../core/fixtures/${path}`, import.meta.url)));
+  new Uint8Array(readFileSync(new URL(`../fixtures/${path}`, import.meta.url)));
 
 export type FixtureFetcher = Fetcher & { calls: string[]; validators: (Validators | undefined)[] };
 

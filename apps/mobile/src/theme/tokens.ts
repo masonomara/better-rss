@@ -1,4 +1,4 @@
-import type { ThemeName } from '@better-rss/core/prefs.ts';
+import type { ThemeName } from '../lib/prefs-model.ts';
 
 export type Theme = { background: string; surfaceOne: string; textHigh: string; textMedium: string; textLow: string; border: string };
 

@@ -1,6 +1,6 @@
 // @ts-types="npm:@types/sanitize-html@2.16.0"
 import sanitizeHtml from 'sanitize-html';
-import { absoluteUrl } from './url.ts';
+import { absoluteUrl } from '@better-rss/core/url.ts';
 
 const isPixel = (attribs: Record<string, string>) => attribs.width === '1' || attribs.height === '1';
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
 import type { Json } from '@better-rss/core/database.types.ts';
-import { guardPrompt, TAGGING_SCHEMA, TAGGING_SYSTEM, taggingPrompt, type ClassifyRequest } from '@better-rss/core/topics.ts';
+import { guardPrompt, TAGGING_SCHEMA, TAGGING_SYSTEM, taggingPrompt, type ClassifyRequest } from '../src/topics.ts';
 import {
   asGuardVerdict,
   asTaggerOutput,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BACKFILL_WINDOW_MS, parseDate, sortAt } from '@better-rss/core/dates.ts';
+import { BACKFILL_WINDOW_MS, parseDate, sortAt } from '../src/dates.ts';
 
 const now = new Date('2026-11-20T12:00:00Z');
 

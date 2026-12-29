@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { healthLine, needsAttention } from '../src/health-line.ts';
+import { healthLine, needsAttention } from '../src/lib/health-line.ts';
 
 const now = new Date(2026, 10, 28, 12);
 

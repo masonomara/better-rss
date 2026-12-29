@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { assignItemKeys } from '@better-rss/core/item-key.ts';
+import { assignItemKeys } from '../src/item-key.ts';
 import type { RawItem } from '@better-rss/core/types.ts';
 
 const base = 'https://example.com';

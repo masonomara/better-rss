@@ -1,6 +1,6 @@
 import type { ItemCard } from '@better-rss/core/api.ts';
 import { formatDuration, spokenDuration } from '@better-rss/core/duration.ts';
-import { cardText } from '@better-rss/core/prefs.ts';
+import { cardText } from '../lib/prefs-model.ts';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useOpenItem } from '../data/open-item.ts';
 import { usePrefs } from '../lib/prefs.ts';

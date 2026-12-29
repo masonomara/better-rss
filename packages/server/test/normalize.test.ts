@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_FEED_CATEGORIES, MAX_ITEMS_PER_INGEST, MAX_SUMMARY_CHARS, normalizeFeed, topCategories } from '@better-rss/core/normalize.ts';
+import { MAX_FEED_CATEGORIES, MAX_ITEMS_PER_INGEST, MAX_SUMMARY_CHARS, normalizeFeed, topCategories } from '../src/normalize.ts';
 import type { RawFeed, RawItem } from '@better-rss/core/types.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');

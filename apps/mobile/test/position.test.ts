@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { comparePosition, isAhead, markerIndex, newestOf } from '../src/position.ts';
+import { comparePosition, isAhead, markerIndex, newestOf } from '../src/lib/position.ts';
 
 const at = (hour: number, id: number) => ({ sort_at: `2026-11-20T${String(hour).padStart(2, '0')}:00:00Z`, id });
 const items = [at(12, 5), at(11, 4), at(10, 3), at(10, 2), at(9, 1)];

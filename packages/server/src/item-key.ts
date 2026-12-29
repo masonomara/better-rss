@@ -1,6 +1,6 @@
 import { sha256Hex } from './hash.ts';
-import type { RawItem } from './types.ts';
-import { normalizeUrl } from './url.ts';
+import type { RawItem } from '@better-rss/core/types.ts';
+import { normalizeUrl } from '@better-rss/core/url.ts';
 
 function tally(values: (string | null | undefined)[]): Map<string, number> {
   const counts = new Map<string, number>();

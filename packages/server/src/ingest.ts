@@ -1,9 +1,9 @@
 import type { InputKind } from '@better-rss/core/api.ts';
-import { sha256Hex } from '@better-rss/core/hash.ts';
-import { maxAgeSeconds } from '@better-rss/core/http.ts';
-import { normalizeFeed } from '@better-rss/core/normalize.ts';
-import { directFeedUrl } from '@better-rss/core/platforms.ts';
-import { NEW_FEED, nextUpdate } from '@better-rss/core/schedule.ts';
+import { sha256Hex } from './hash.ts';
+import { maxAgeSeconds } from './http.ts';
+import { normalizeFeed } from './normalize.ts';
+import { directFeedUrl } from './platforms.ts';
+import { NEW_FEED, nextUpdate } from './schedule.ts';
 import { normalizeUrl } from '@better-rss/core/url.ts';
 import { discover } from './discover.ts';
 import { refreshFeed } from './refresh.ts';

@@ -1,4 +1,4 @@
-import { isDark } from '@better-rss/core/prefs.ts';
+import { isDark } from '../lib/prefs-model.ts';
 import { useColorScheme } from 'react-native';
 import { usePrefs } from '../lib/prefs.ts';
 import { themes, type Theme } from './tokens.ts';

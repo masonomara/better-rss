@@ -4,8 +4,8 @@ import { assignItemKeys } from './item-key.ts';
 import { sanitizeContent } from './sanitize.ts';
 import { needsExtraction, plainText, truncate } from './text.ts';
 import { cleanFeedTitle } from './title.ts';
-import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from './types.ts';
-import { absoluteUrl } from './url.ts';
+import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from '@better-rss/core/types.ts';
+import { absoluteUrl } from '@better-rss/core/url.ts';
 
 export const MAX_ITEMS_PER_INGEST = 200;
 export const MAX_SUMMARY_CHARS = 300;

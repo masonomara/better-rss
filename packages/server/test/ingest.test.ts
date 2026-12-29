@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { sha256Hex } from '@better-rss/core/hash.ts';
-import type { FeedUpdate } from '@better-rss/core/schedule.ts';
+import { sha256Hex } from '../src/hash.ts';
+import type { FeedUpdate } from '../src/schedule.ts';
 import type { ItemRow } from '@better-rss/core/types.ts';
 import { FRESH_MS, ingestUrl } from '@better-rss/server/ingest.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';

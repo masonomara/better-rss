@@ -13,7 +13,7 @@ import {
   type TaggerOutput,
   type TaggingInput,
   type TaggingResult,
-} from '@better-rss/core/topics.ts';
+} from './topics.ts';
 
 export type Classify = (request: ClassifyRequest) => Promise<ClassifyResponse>;
 

@@ -16,7 +16,7 @@ import {
   THEME_DEFAULTS,
   themePatch,
   THEMES,
-} from '../src/prefs.ts';
+} from '../src/lib/prefs-model.ts';
 
 describe('themes', () => {
   it('are the six Apple Books themes', () => assert.deepStrictEqual(THEMES, ['original', 'quiet', 'paper', 'bold', 'calm', 'focus']));

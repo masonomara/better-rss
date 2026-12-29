@@ -1,6 +1,6 @@
 import type { FollowedFeed } from '@better-rss/core/api.ts';
-import { needsAttention } from '@better-rss/core/health-line.ts';
-import { displaySection } from '@better-rss/core/section.ts';
+import { needsAttention } from '../lib/health-line.ts';
+import { displaySection } from '../lib/section.ts';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useRef } from 'react';
 import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';

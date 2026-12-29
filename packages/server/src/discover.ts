@@ -1,7 +1,7 @@
-import { decodeBody } from '@better-rss/core/encoding.ts';
-import { FEED_PROBES, readHtmlHead } from '@better-rss/core/html-head.ts';
-import { NotAFeedError, parseFeedBody } from '@better-rss/core/parse.ts';
-import { pageFeedCandidates } from '@better-rss/core/platforms.ts';
+import { decodeBody } from './encoding.ts';
+import { FEED_PROBES, readHtmlHead } from './html-head.ts';
+import { NotAFeedError, parseFeedBody } from './parse.ts';
+import { pageFeedCandidates } from './platforms.ts';
 import type { RawFeed } from '@better-rss/core/types.ts';
 import { FetchError, type FetchResult, type Fetcher, type Validators } from './safe-fetch.ts';
 

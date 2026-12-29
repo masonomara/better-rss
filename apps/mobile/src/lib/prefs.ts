@@ -1,4 +1,4 @@
-import { APPEARANCES, asPrefs, clampSize, clampStep, DEFAULT_PREFS, FONT_NAMES, oneOf, THEMES, type Prefs } from '@better-rss/core/prefs.ts';
+import { APPEARANCES, asPrefs, clampSize, clampStep, DEFAULT_PREFS, FONT_NAMES, oneOf, THEMES, type Prefs } from './prefs-model.ts';
 import { useSyncExternalStore } from 'react';
 import { createMMKV } from 'react-native-mmkv';
 import { track } from './analytics.ts';

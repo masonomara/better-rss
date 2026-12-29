@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { pickItemImage } from '@better-rss/core/images.ts';
+import { pickItemImage } from '../src/images.ts';
 
 describe('pickItemImage', () => {
   const order = ['mediaImage', 'mediaThumbnail', 'enclosureImage', 'firstContentImage'] as const;

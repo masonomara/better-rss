@@ -8,7 +8,7 @@ import {
   topicSlug,
   type ClassifyResponse,
   type TaggingInput,
-} from '@better-rss/core/topics.ts';
+} from '../src/topics.ts';
 
 const feed: TaggingInput = {
   title: 'Cosmos Weekly',

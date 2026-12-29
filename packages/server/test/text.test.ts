@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { needsExtraction, plainText, truncate, wordCount } from '@better-rss/core/text.ts';
+import { needsExtraction, plainText, truncate, wordCount } from '../src/text.ts';
 
 describe('plainText', () => {
   it('decodes numeric and named entities once', () => {

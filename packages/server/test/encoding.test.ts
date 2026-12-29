@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decodeBody } from '@better-rss/core/encoding.ts';
+import { decodeBody } from '../src/encoding.ts';
 
 const bytes = (...values: number[]) => new Uint8Array(values);
 const ascii = (text: string) => Array.from(text, (c) => c.charCodeAt(0));

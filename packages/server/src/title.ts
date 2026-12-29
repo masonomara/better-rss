@@ -1,5 +1,5 @@
 import { plainText } from './text.ts';
-import { hostLabel } from './url.ts';
+import { hostLabel } from '@better-rss/core/url.ts';
 
 const SPLIT = /\s*[|–—»]\s*|\s+-{1,2}\s+|\s+>\s+|:\s+/;
 const NOISE = /^(rss|atom|xml|feeds?)(\s+(rss|atom|xml|feeds?))*$/i;

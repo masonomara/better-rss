@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FEED_PROBES, readHtmlHead } from '@better-rss/core/html-head.ts';
+import { FEED_PROBES, readHtmlHead } from '../src/html-head.ts';
 
 const base = 'https://example.com/blog/';
 

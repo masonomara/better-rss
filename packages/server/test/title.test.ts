@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { cleanFeedTitle } from '@better-rss/core/title.ts';
+import { cleanFeedTitle } from '../src/title.ts';
 
 describe('cleanFeedTitle', () => {
   for (const [raw, site, publication, section] of [

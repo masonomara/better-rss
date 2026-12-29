@@ -150,16 +150,6 @@ importers:
       feedsmith:
         specifier: 3.1.0
         version: 3.1.0
-      htmlparser2:
-        specifier: 10.1.0
-        version: 10.1.0
-      sanitize-html:
-        specifier: 2.18.2
-        version: 2.18.2
-    devDependencies:
-      '@types/sanitize-html':
-        specifier: 2.16.0
-        version: 2.16.0
 
   packages/server:
     dependencies:
@@ -172,12 +162,28 @@ importers:
       defuddle:
         specifier: 0.19.6
         version: 0.19.6
+      entities:
+        specifier: 6.0.1
+        version: 6.0.1
+      feedsmith:
+        specifier: 3.1.0
+        version: 3.1.0
+      htmlparser2:
+        specifier: 10.1.0
+        version: 10.1.0
       jose:
         specifier: 6.2.18
         version: 6.2.18
       linkedom:
         specifier: 0.18.15
         version: 0.18.15
+      sanitize-html:
+        specifier: 2.18.2
+        version: 2.18.2
+    devDependencies:
+      '@types/sanitize-html':
+        specifier: 2.16.0
+        version: 2.16.0
 
 packages:
 

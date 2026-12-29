@@ -1,7 +1,6 @@
 import type { Database, Json } from './database.types.ts';
 import { asObject, numberOr } from './json.ts';
-import type { FeedHealth } from './schedule.ts';
-import type { FeedKind } from './types.ts';
+import type { FeedHealth, FeedKind } from './types.ts';
 
 type Fn = Database['public']['Functions'];
 

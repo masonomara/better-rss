@@ -1,9 +1,9 @@
-import { decodeBody } from '@better-rss/core/encoding.ts';
-import { sha256Hex } from '@better-rss/core/hash.ts';
-import { maxAgeSeconds, retryAfterSeconds } from '@better-rss/core/http.ts';
-import { normalizeFeed } from '@better-rss/core/normalize.ts';
-import { NotAFeedError, parseFeedBody } from '@better-rss/core/parse.ts';
-import { nextUpdate, type FetchOutcome } from '@better-rss/core/schedule.ts';
+import { decodeBody } from './encoding.ts';
+import { sha256Hex } from './hash.ts';
+import { maxAgeSeconds, retryAfterSeconds } from './http.ts';
+import { normalizeFeed } from './normalize.ts';
+import { NotAFeedError, parseFeedBody } from './parse.ts';
+import { nextUpdate, type FetchOutcome } from './schedule.ts';
 import { mapPool } from './pool.ts';
 import { FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
 import type { DueFeed, FeedStore } from './store.ts';

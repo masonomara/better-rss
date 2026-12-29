@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { displaySection } from '@better-rss/core/section.ts';
+import { displaySection } from '../src/lib/section.ts';
 
 describe('displaySection', () => {
   it('keeps a section of four words or fewer', () => {

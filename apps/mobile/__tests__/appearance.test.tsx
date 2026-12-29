@@ -1,4 +1,4 @@
-import { DEFAULT_PREFS, resetTheme, themePatch, type Prefs } from '@better-rss/core/prefs.ts';
+import { DEFAULT_PREFS, resetTheme, themePatch, type Prefs } from '../src/lib/prefs-model.ts';
 import { Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 
