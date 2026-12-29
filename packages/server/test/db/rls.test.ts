@@ -237,3 +237,155 @@ describe('phase 2 surface', () => {
     });
   });
 });
+
+describe('default-deny surface', () => {
+  it('blocks anon and authenticated from the entire private schema', async () => {
+    const schema = await db.query<{ anon: boolean; auth: boolean }>(`
+      select
+        has_schema_privilege('anon', 'private', 'USAGE') as anon,
+        has_schema_privilege('authenticated', 'private', 'USAGE') as auth
+    `);
+    assert.deepStrictEqual(schema.rows[0], { anon: false, auth: false });
+
+    const rels = await db.query<{ relname: string }>(`
+      select c.relname
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'private'
+        and c.relkind in ('r', 'p', 'v', 'm')
+        and (
+          has_any_column_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE')
+          or has_table_privilege('anon', c.oid, 'DELETE')
+          or has_any_column_privilege('authenticated', c.oid, 'SELECT, INSERT, UPDATE')
+          or has_table_privilege('authenticated', c.oid, 'DELETE')
+        )
+      order by c.relname
+    `);
+    assert.deepStrictEqual(rels.rows, []);
+
+    const funcs = await db.query<{ proname: string }>(`
+      select p.proname
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'private'
+        and (
+          has_function_privilege('anon', p.oid, 'EXECUTE')
+          or has_function_privilege('authenticated', p.oid, 'EXECUTE')
+        )
+      order by p.proname
+    `);
+    assert.deepStrictEqual(funcs.rows, []);
+  });
+
+  it('restricts public tables and views to the explicit allowlist and requires RLS on user tables', async () => {
+    const result = await db.query<{
+      name: string;
+      relkind: string;
+      rls: boolean;
+      security_invoker: boolean;
+      policies: number;
+      anon_read: boolean;
+      anon_write: boolean;
+      auth_read: boolean;
+      auth_write: boolean;
+    }>(`
+      select
+        c.relname as name,
+        c.relkind::text as relkind,
+        c.relrowsecurity as rls,
+        coalesce('security_invoker=true' = any(c.reloptions), false) as security_invoker,
+        (select count(*)::int from pg_policies pol where pol.schemaname = 'public' and pol.tablename = c.relname) as policies,
+        has_any_column_privilege('anon', c.oid, 'SELECT') as anon_read,
+        (has_any_column_privilege('anon', c.oid, 'INSERT, UPDATE') or has_table_privilege('anon', c.oid, 'DELETE')) as anon_write,
+        has_any_column_privilege('authenticated', c.oid, 'SELECT') as auth_read,
+        (has_any_column_privilege('authenticated', c.oid, 'INSERT, UPDATE') or has_table_privilege('authenticated', c.oid, 'DELETE')) as auth_write
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public'
+        and c.relkind in ('r', 'p', 'v', 'm')
+      order by c.relname
+    `);
+
+    const tables = result.rows.filter((r) => r.relkind === 'r' || r.relkind === 'p');
+    const views = result.rows.filter((r) => r.relkind === 'v' || r.relkind === 'm');
+
+    assert.deepStrictEqual(tables.filter((r) => r.anon_read).map((r) => r.name), ['feeds', 'items']);
+    assert.deepStrictEqual(tables.filter((r) => r.anon_write).map((r) => r.name), []);
+    assert.deepStrictEqual(tables.filter((r) => r.auth_read).map((r) => r.name), [
+      'bookmarks',
+      'collections',
+      'feed_tags',
+      'feeds',
+      'follows',
+      'items',
+      'likes',
+      'preferences',
+      'profiles',
+      'reading_state',
+      'tags',
+    ]);
+    assert.deepStrictEqual(tables.filter((r) => r.auth_write).map((r) => r.name), [
+      'bookmarks',
+      'collections',
+      'feed_tags',
+      'follows',
+      'likes',
+      'preferences',
+      'reading_state',
+      'tags',
+    ]);
+
+    const catalogTables = new Set(['feeds', 'items']);
+    const missingRls = tables
+      .filter((r) => (r.auth_read || r.auth_write) && !catalogTables.has(r.name))
+      .filter((r) => !r.rls || r.policies === 0)
+      .map((r) => r.name);
+    assert.deepStrictEqual(missingRls, []);
+
+    assert.deepStrictEqual(views.filter((r) => r.anon_read || r.auth_read).map((r) => r.name), ['feeds_public', 'item_cards']);
+    assert.deepStrictEqual(views.filter((r) => !r.security_invoker).map((r) => r.name), []);
+  });
+
+  it('restricts public functions callable by anon or authenticated to the explicit allowlist', async () => {
+    const result = await db.query<{ name: string; anon: boolean; auth: boolean }>(`
+      select distinct
+        p.proname as name,
+        has_function_privilege('anon', p.oid, 'EXECUTE') as anon,
+        has_function_privilege('authenticated', p.oid, 'EXECUTE') as auth
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public'
+        and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
+      order by p.proname
+    `);
+
+    assert.deepStrictEqual(result.rows.filter((r) => r.anon).map((r) => r.name), ['get_reader', 'get_timeline']);
+    assert.deepStrictEqual(result.rows.filter((r) => r.auth).map((r) => r.name), [
+      'create_merge_token',
+      'dismiss_import_report',
+      'ensure_collection',
+      'ensure_tag',
+      'explore_popular',
+      'explore_random',
+      'explore_topics',
+      'get_feed',
+      'get_feed_items',
+      'get_follows',
+      'get_import_status',
+      'get_reader',
+      'get_saved',
+      'get_tags',
+      'get_timeline',
+      'import_opml',
+      'inline_suggestions',
+      'merge_guest',
+      'request_refresh',
+      'search_feeds',
+      'search_topics',
+      'set_profile',
+      'set_reading_position',
+      'topic_feeds',
+      'username_available',
+    ]);
+  });
+});
