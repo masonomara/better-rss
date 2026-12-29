@@ -1,7 +1,7 @@
 # Better RSS Research (Merged)
 
 Merged 2026-12-28 from two inputs researched 2026-12-20 against [01-goal.md](01-goal.md):
-- **Goal Research** (prior `docs/02-research.md`, preserved in git commit `7f54f86`)
+- **Goal Research** ([02-goal-research.md](02-goal-research.md), left unchanged)
 - **Competitors Research** ([02-competitors-research.md](02-competitors-research.md), left unchanged)
 
 Evidence tags: **(verified)** with a source link, **(third-party)** for secondary sources, **(code)** for facts read from this repo, and **(inferred)** for judgment.
@@ -58,7 +58,7 @@ Evidence tags: **(verified)** with a source link, **(third-party)** for secondar
 
 ## 4. Facts and findings that appear in only one input
 
-### 4.1 Only in Goal Research (prior `docs/02-research.md`, commit `7f54f86`)
+### 4.1 Only in Goal Research ([02-goal-research.md](02-goal-research.md))
 
 #### Tagger model deprecation & classifier REST fold
 - `@cf/meta/llama-3.1-8b-instruct-fp8-fast` model page says "deprecated, removed, or not found" **(verified, [model page](https://developers.cloudflare.com/workers-ai/models/llama-3.1-8b-instruct-fp8-fast/))**, though the pricing page still lists it at $0.045/M input tokens and $0.384/M output tokens **(verified, [pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/))**, and one developer reported HTTP 200 on 2026-11-17 **(third-party, [search summary](https://github.com/decolua/9router/issues/5735))**.
