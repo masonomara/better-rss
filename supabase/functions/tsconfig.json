@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@better-rss/core/*": ["../../packages/core/src/*"],
+      "@better-rss/server/*": ["../../packages/server/src/*"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}
