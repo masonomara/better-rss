@@ -32,7 +32,7 @@ How data moves (code):
 - No user-run feed fetching on the device. All fetching happens on the server (code).
 - No in-app admin UI. Operator work is CLI scripts and SQL files in `supabase/admin/` (code).
 - No push notifications (inferred: there's no notification library or code).
-- No paid tier, payments or per-user plans in 1.0. The app is free. The existing rate limits and `pnpm cost:report` keep costs in check.
+- No paid tier, payments or per-user plans in 1.0. The app is free. The existing rate limits keep costs in check.
 - No Android or web app until iOS is up and running.
 - No in-app view for `social` items. They keep opening in the in-app browser.
 
@@ -40,7 +40,7 @@ How data moves (code):
 
 - **Guest**: created automatically with `signInAnonymously` the first time the app launches without a session (code). A guest can follow, tag, like, bookmark, create collections, change reading preferences and import or export OPML; all of these are RLS-scoped to `auth.uid()` (code). A guest doesn't see Log out or Delete account (code). Guests older than 365 days with no follows, bookmarks, likes or recent session are pruned every week (code).
 - **Account**: a guest becomes an account by signing up with Apple, Google or an emailed 6-digit code (code). If the identity is new, it's linked to the guest user, so the data stays in place (code). If the identity already belongs to an account, the app mints a 15-minute merge token, signs in, and calls `merge_guest`, which copies the guest's follows, tags, collections, bookmarks, likes, reading positions, preferences and import queue into the account (code). An account can log out and delete itself; deletion also revokes the stored Apple refresh token (code).
-- **Operator**: not a user role in the app. This is whoever holds the service-role key and runs `pnpm catalog:seed`, `topics:tag`, `worker:status`, `cost:report` and the SQL in `supabase/admin/` to set title overrides, site rules, topic status and Explore overrides (code for the tools). The operator is always one person. There will be no other admins and no in-app admin.
+- **Operator**: not a user role in the app. This is whoever holds the service-role key and runs `pnpm catalog:seed`, `topics:tag`, `worker:status` and the SQL in `supabase/admin/` to set title overrides, site rules, topic status and Explore overrides (code for the tools). The operator is always one person. There will be no other admins and no in-app admin.
 
 Account fields: email or provider identity from Supabase Auth, plus an optional private preferred name ("what Better RSS calls you") and profile photo editable in Settings. Today the code also has public `username`, `nickname`, a post-signup `SetProfile` screen, and a Google-photo/initials avatar; public usernames and `SetProfile` go, while private preferred name and profile photo move to Settings (see Planned Changes).
 
