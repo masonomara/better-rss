@@ -42,7 +42,7 @@ Topic tagging runs on Cloudflare Workers AI over its REST API. Set `CLOUDFLARE_A
     pnpm --filter @better-rss/mobile start
     pnpm --filter @better-rss/mobile ios
 
-Sign in with Apple and Google need a physical iPhone. To ship a TestFlight build, run `sh scripts/testflight.sh`, or archive from Xcode the first time.
+Sign in with Apple and Google need a physical iPhone. To ship a TestFlight build, archive and upload from Xcode.
 
 ## Fixtures
 
