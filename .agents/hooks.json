@@ -1,0 +1,11 @@
+{
+  "verify-before-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "../scripts/stop-check.sh",
+        "timeout": 120
+      }
+    ]
+  }
+}
