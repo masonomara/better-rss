@@ -1,11 +1,28 @@
 import type { AddFeedResponse } from '@better-rss/server/api.ts';
-import type { Json } from '@better-rss/server/database.types.ts';
+import type { Database, Json } from '@better-rss/server/database.types.ts';
 import { asObject, numberOr } from '@better-rss/server/json.ts';
 import { readArticle } from '@better-rss/server/article.ts';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
 import { supabaseArticleStore, supabaseStore } from '@better-rss/server/store.ts';
-import { routeOf, serviceClient, type ServiceClient } from '../_shared/edge.ts';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { exchangeAuthorizationCode, revokeRefreshToken } from './apple.ts';
+
+type ServiceClient = SupabaseClient<Database>;
+
+function serviceClient(): ServiceClient {
+  return createClient<Database>(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    { auth: { persistSession: false } },
+  );
+}
+
+function routeOf(req: Request): string {
+  const path = new URL(req.url).pathname.replace(/\/+$/, '');
+  if (path.endsWith('/api')) return '/';
+  const idx = path.indexOf('/api/');
+  return idx === -1 ? path || '/' : path.slice(idx + '/api'.length);
+}
 
 const unauthorized = () => new Response('unauthorized', { status: 401 });
 const replyFeed = (body: AddFeedResponse) => Response.json(body);
@@ -119,7 +136,7 @@ export default {
 
     const admin = serviceClient();
 
-    switch (routeOf(req, 'api')) {
+    switch (routeOf(req)) {
       case '/add-feed':
         return handleAddFeed(req, admin, jwt);
       case '/article':

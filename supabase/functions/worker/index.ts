@@ -10,7 +10,25 @@ import {
   supabaseStore,
   supabaseTaggerStore,
 } from '@better-rss/server/store.ts';
-import { routeOf, serviceClient, type ServiceClient } from '../_shared/edge.ts';
+import type { Database } from '@better-rss/server/database.types.ts';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+type ServiceClient = SupabaseClient<Database>;
+
+function serviceClient(): ServiceClient {
+  return createClient<Database>(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    { auth: { persistSession: false } },
+  );
+}
+
+function routeOf(req: Request): string {
+  const path = new URL(req.url).pathname.replace(/\/+$/, '');
+  if (path.endsWith('/worker')) return '/';
+  const idx = path.indexOf('/worker/');
+  return idx === -1 ? path || '/' : path.slice(idx + '/worker'.length);
+}
 
 const REFRESH_BATCH = 40;
 const TAG_BATCH = 10;
@@ -80,7 +98,7 @@ export default {
 
     const db = serviceClient();
 
-    switch (routeOf(req, 'worker')) {
+    switch (routeOf(req)) {
       case '/':
       case '/refresh':
         return handleRefresh(db);
