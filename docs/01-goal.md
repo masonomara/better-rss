@@ -30,7 +30,7 @@ How data moves (code):
 
 - No social features and no public identity. Users don't get public usernames (see Planned Changes: public usernames are cut, leaving only an optional private preferred name and profile photo in Settings).
 - No user-run feed fetching on the device. All fetching happens on the server (code).
-- No in-app admin UI. Operator work is CLI scripts and SQL files in `supabase/admin/` (code).
+- No in-app admin UI. Operator work is `pnpm catalog:seed` (`supabase/seed.ts`) and ad-hoc SQL in Supabase Studio (code).
 - No push notifications (inferred: there's no notification library or code).
 - No paid tier, payments or per-user plans in 1.0. The app is free. The existing rate limits keep costs in check.
 - No Android or web app until iOS is up and running.
@@ -40,7 +40,7 @@ How data moves (code):
 
 - **Guest**: created automatically with `signInAnonymously` the first time the app launches without a session (code). A guest can follow, tag, like, bookmark, create collections, change reading preferences and import or export OPML; all of these are RLS-scoped to `auth.uid()` (code). A guest doesn't see Log out or Delete account (code). Guests older than 365 days with no follows, bookmarks, likes or recent session are pruned every week (code).
 - **Account**: a guest becomes an account by signing up with Apple, Google or an emailed 6-digit code (code). If the identity is new, it's linked to the guest user, so the data stays in place (code). If the identity already belongs to an account, the app mints a 15-minute merge token, signs in, and calls `merge_guest`, which copies the guest's follows, tags, collections, bookmarks, likes, reading positions, preferences and import queue into the account (code). An account can log out and delete itself; deletion also revokes the stored Apple refresh token (code).
-- **Operator**: not a user role in the app. This is whoever holds the service-role key and runs `pnpm catalog:seed`, `topics:tag`, and the SQL in `supabase/admin/` to set title overrides, site rules, topic status and Explore overrides (code for the tools). The operator is always one person. There will be no other admins and no in-app admin.
+- **Operator**: not a user role in the app. This is whoever holds the service-role key and runs `pnpm catalog:seed` or ad-hoc SQL in Supabase Studio to set title overrides, site rules, topic status and Explore overrides (code for the tools). The operator is always one person. There will be no other admins and no in-app admin.
 
 Account fields: email or provider identity from Supabase Auth, plus an optional private preferred name ("what Better RSS calls you") and profile photo editable in Settings. Today the code also has public `username`, `nickname`, a post-signup `SetProfile` screen, and a Google-photo/initials avatar; public usernames and `SetProfile` go, while private preferred name and profile photo move to Settings (see Planned Changes).
 
@@ -163,7 +163,7 @@ Every flow above is in the code, and the marketing version is 1.0.0 (code). Only
 ### Planned Changes
 
 - **Simplify profiles to private preferred name & photo (cut public usernames).** Remove public `@username`s, `username_available`, the reserved-name list, the `SetProfile` screen, and the check that sends new accounts to it. Accounts (`auth.users` + `merge_guest`) continue handling cross-device and reinstall sync for subscriptions and library data; replace the username flow with optional private Settings for a profile photo and preferred name ("what Better RSS calls you"), paired with the account's email in the Profile header. Keep account deletion cascading cleanly and update `merge_guest` to match.
-- **Cut unused topic states.** Drop `crowd` from `topic_source` and `merged` from `topic_status`, plus `topics.merged_into` and the `coalesce(t.merged_into, t.id)` in the topic views. Remove the commented-out merge recipe in `supabase/admin/topics.sql`. Keep `rejected`, because hiding a bad topic is a real operator action and `feed_topic_weights` already filters it out. This is only about topics: `feeds.merged_into` handles feed redirects and stays.
+- **Cut unused topic states.** Drop `crowd` from `topic_source` and `merged` from `topic_status`, plus `topics.merged_into` and the `coalesce(t.merged_into, t.id)` in the topic views. Keep `rejected`, because hiding a bad topic is a real operator action and `feed_topic_weights` already filters it out. This is only about topics: `feeds.merged_into` handles feed redirects and stays.
 - **Fix in-app Reader loading failures (1.0).** Diagnose and fix sites that fail to load properly in the in-app Reader view (notably Marginal Revolution and Y Combinator) before public release.
 - **In-app podcast and video players (1.0).** Ship both before the first public release:
   - **Podcast player & podcast view**: Persist enclosure media URLs/MIME types and `itunes:duration`, sync per-user episode playback positions across devices (merged on guest sign-up and deleted with the account), play audio in the background with lock-screen controls, and list episodes with play controls inside the podcast's feed screen.
