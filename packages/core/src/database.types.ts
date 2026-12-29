@@ -1058,7 +1058,6 @@ export type Database = {
           url: string;
         }[];
       };
-      worker_status: { Args: { p_days?: number }; Returns: Json };
     };
     Enums: {
       feed_health: "ok" | "slow" | "failing" | "gone";

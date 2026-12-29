@@ -101,7 +101,6 @@ describe('function surface', () => {
     `select public.allow_discover('${GUEST}', null)`,
     `select public.note_requested_domain('x.test')`,
     `select public.log_worker_run('{}'::jsonb)`,
-    `select public.worker_status(1)`,
     `select public.ingest_feed('{}'::jsonb, '[]'::jsonb)`,
     `select public.store_apple_refresh_token('${GUEST}', 't')`,
     `select public.read_apple_refresh_token('${GUEST}')`,

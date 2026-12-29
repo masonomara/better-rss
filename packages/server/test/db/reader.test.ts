@@ -145,18 +145,3 @@ describe('durations', () => {
     assert.deepStrictEqual(row.rows, [{ duration_s: 253 }]);
   });
 });
-
-describe('worker_status', () => {
-  it('sums run bytes and counts extractions', async () => {
-    await as(db, { role: 'service_role' }, () =>
-      db.query('select public.log_worker_run($1)', [
-        JSON.stringify({ claimed: 1, fetched: 1, unchanged: 0, failed: 0, throttled: 0, errors: 0, ms: 10, bytes: 2048 }),
-      ]),
-    );
-    await record(itemId, { ok: true, html: '<p>x</p>', words: 300, score: 1, ms: 400 });
-    const result = await as(db, { role: 'service_role' }, () =>
-      db.query<{ worker_status: { bytes: number; extractions: number; extract_p95_ms: number } }>('select public.worker_status(1)'),
-    );
-    assert.partialDeepStrictEqual(result.rows[0]?.worker_status, { bytes: 2048, extractions: 1, extract_p95_ms: 400 });
-  });
-});

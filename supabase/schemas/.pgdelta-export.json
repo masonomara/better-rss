@@ -93,7 +93,6 @@
     "public/functions/topic_names.sql",
     "public/functions/username_available.sql",
     "public/functions/videos_missing_duration.sql",
-    "public/functions/worker_status.sql",
     "public/default_privileges.sql",
     "_cluster/misc.sql"
   ],
@@ -170,7 +169,6 @@
     "public/functions/topic_names.sql",
     "public/functions/username_available.sql",
     "public/functions/videos_missing_duration.sql",
-    "public/functions/worker_status.sql",
     "public/schema.sql",
     "public/tables/bookmarks.sql",
     "public/tables/collections.sql",
