@@ -1,6 +1,6 @@
 import { SignJWT, importPKCS8 } from 'jose';
 
-export const APPLE_AUDIENCE = 'https://appleid.apple.com';
+const APPLE_AUDIENCE = 'https://appleid.apple.com';
 
 export type AppleConfig = { teamId: string; keyId: string; clientId: string; privateKey: string };
 
@@ -18,7 +18,7 @@ export function appleConfigFromEnv(env: { get(name: string): string | undefined 
   };
 }
 
-export async function appleClientSecret(config: AppleConfig): Promise<string> {
+async function appleClientSecret(config: AppleConfig): Promise<string> {
   return new SignJWT({})
     .setProtectedHeader({ alg: 'ES256', kid: config.keyId })
     .setIssuer(config.teamId)
@@ -29,28 +29,26 @@ export async function appleClientSecret(config: AppleConfig): Promise<string> {
     .sign(await importPKCS8(config.privateKey, 'ES256'));
 }
 
-export async function exchangeAuthorizationCode(config: AppleConfig, code: string): Promise<Response> {
-  return fetch(`${APPLE_AUDIENCE}/auth/token`, {
+async function postAppleForm(
+  config: AppleConfig,
+  path: string,
+  params: Record<string, string>,
+): Promise<Response> {
+  return fetch(`${APPLE_AUDIENCE}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       client_id: config.clientId,
       client_secret: await appleClientSecret(config),
-      code,
-      grant_type: 'authorization_code',
+      ...params,
     }),
   });
 }
 
-export async function revokeRefreshToken(config: AppleConfig, token: string): Promise<Response> {
-  return fetch(`${APPLE_AUDIENCE}/auth/revoke`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: config.clientId,
-      client_secret: await appleClientSecret(config),
-      token,
-      token_type_hint: 'refresh_token',
-    }),
-  });
+export function exchangeAuthorizationCode(config: AppleConfig, code: string): Promise<Response> {
+  return postAppleForm(config, '/auth/token', { code, grant_type: 'authorization_code' });
+}
+
+export function revokeRefreshToken(config: AppleConfig, token: string): Promise<Response> {
+  return postAppleForm(config, '/auth/revoke', { token, token_type_hint: 'refresh_token' });
 }

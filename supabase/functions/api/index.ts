@@ -1,48 +1,38 @@
-import type { AddFeedResponse, FeedCard } from '@better-rss/core/api.ts';
-import type { Database, Json } from '@better-rss/core/database.types.ts';
+import type { AddFeedResponse } from '@better-rss/core/api.ts';
+import type { Json } from '@better-rss/core/database.types.ts';
 import { asObject, numberOr } from '@better-rss/core/json.ts';
 import { readArticle } from '@better-rss/server/article.ts';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
 import { supabaseArticleStore, supabaseStore } from '@better-rss/server/store.ts';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { routeOf, serviceClient, type ServiceClient } from '../_shared/edge.ts';
 import { appleConfigFromEnv, exchangeAuthorizationCode, revokeRefreshToken } from './apple.ts';
 
-type Admin = SupabaseClient<Database>;
-type FeedRow = Pick<
-  Database['public']['Views']['feeds_public']['Row'],
-  'id' | 'title' | 'section' | 'description' | 'image_url' | 'kind'
->;
-
+const unauthorized = () => new Response('unauthorized', { status: 401 });
 const replyFeed = (body: AddFeedResponse) => Response.json(body);
 const domainOf = (input: string) => URL.parse(input.includes('://') ? input : `https://${input}`)?.hostname ?? null;
 const clientIp = (req: Request) => req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
 
-function routeOf(req: Request, name: string): string {
-  const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  const segment = `/${name}`;
-  if (path === segment || path.endsWith(segment)) return '/';
-  const idx = path.indexOf(`${segment}/`);
-  return idx === -1 ? path || '/' : path.slice(idx + segment.length);
-}
-
-function feedCard(row: FeedRow): FeedCard {
-  return {
-    id: row.id,
-    title: row.title ?? '',
-    section: row.section,
-    description: row.description,
-    image_url: row.image_url,
-    kind: row.kind,
-  };
-}
-
-async function handleAddFeed(req: Request, admin: Admin, jwt: string): Promise<Response> {
-  const { data: auth } = await admin.auth.getClaims(jwt);
-  const userId = auth?.claims.sub;
-  if (!userId) return new Response('unauthorized', { status: 401 });
-
+async function readBody(req: Request) {
   const body: Json = await req.json().catch(() => null);
-  const input = asObject(body)?.url;
+  return asObject(body);
+}
+
+async function claimsUserId(admin: ServiceClient, jwt: string): Promise<string | null> {
+  const { data } = await admin.auth.getClaims(jwt);
+  return data?.claims.sub ?? null;
+}
+
+function addFeedErrorReason(reason: string): 'invalid_url' | 'blocked' | 'unreachable' {
+  if (reason === 'invalid_url') return 'invalid_url';
+  if (reason.startsWith('blocked')) return 'blocked';
+  return 'unreachable';
+}
+
+async function handleAddFeed(req: Request, admin: ServiceClient, jwt: string): Promise<Response> {
+  const userId = await claimsUserId(admin, jwt);
+  if (!userId) return unauthorized();
+
+  const input = (await readBody(req))?.url;
   if (typeof input !== 'string') return replyFeed({ result: 'error', reason: 'invalid_url', domain: null });
   const domain = domainOf(input);
 
@@ -55,16 +45,7 @@ async function handleAddFeed(req: Request, admin: Admin, jwt: string): Promise<R
       await admin.rpc('note_requested_domain', { p_domain: outcome.domain });
       return replyFeed({ result: 'no_feed', input_kind: outcome.inputKind, domain: outcome.domain });
     case 'error':
-      return replyFeed({
-        result: 'error',
-        reason:
-          outcome.reason === 'invalid_url'
-            ? 'invalid_url'
-            : outcome.reason.startsWith('blocked')
-              ? 'blocked'
-              : 'unreachable',
-        domain,
-      });
+      return replyFeed({ result: 'error', reason: addFeedErrorReason(outcome.reason), domain });
     default: {
       const { data: feed, error } = await admin
         .from('feeds_public')
@@ -72,29 +53,30 @@ async function handleAddFeed(req: Request, admin: Admin, jwt: string): Promise<R
         .eq('id', outcome.feedId)
         .single();
       if (error) return replyFeed({ result: 'error', reason: 'unreachable', domain });
-      return replyFeed({ result: outcome.result, input_kind: outcome.inputKind, feed: feedCard(feed) });
+      return replyFeed({
+        result: outcome.result,
+        input_kind: outcome.inputKind,
+        feed: { ...feed, title: feed.title ?? '' },
+      });
     }
   }
 }
 
-async function handleArticle(req: Request, admin: Admin, jwt: string): Promise<Response> {
-  const { data: auth } = await admin.auth.getClaims(jwt);
-  const userId = auth?.claims.sub;
-  if (!userId) return new Response('unauthorized', { status: 401 });
+async function handleArticle(req: Request, admin: ServiceClient, jwt: string): Promise<Response> {
+  const userId = await claimsUserId(admin, jwt);
+  if (!userId) return unauthorized();
 
-  const body: Json = await req.json().catch(() => null);
-  const itemId = numberOr(asObject(body)?.item_id, 0);
+  const itemId = numberOr((await readBody(req))?.item_id, 0);
   if (!Number.isInteger(itemId) || itemId <= 0) return Response.json({ source: 'browser', reason: 'no_content' });
 
   return Response.json(await readArticle(itemId, userId, clientIp(req), { store: supabaseArticleStore(admin) }));
 }
 
-async function handleAppleToken(req: Request, admin: Admin, jwt: string): Promise<Response> {
+async function handleAppleToken(req: Request, admin: ServiceClient, jwt: string): Promise<Response> {
   const { data } = await admin.auth.getUser(jwt);
-  if (!data.user || data.user.is_anonymous) return new Response('unauthorized', { status: 401 });
+  if (!data.user || data.user.is_anonymous) return unauthorized();
 
-  const body: Json = await req.json().catch(() => null);
-  const code = asObject(body)?.code;
+  const code = (await readBody(req))?.code;
   if (typeof code !== 'string' || !code) return new Response('code is required', { status: 400 });
 
   const exchanged = await exchangeAuthorizationCode(appleConfigFromEnv(Deno.env), code);
@@ -108,10 +90,10 @@ async function handleAppleToken(req: Request, admin: Admin, jwt: string): Promis
   return stored.error ? new Response(stored.error.message, { status: 500 }) : new Response(null, { status: 204 });
 }
 
-async function handleDeleteAccount(admin: Admin, jwt: string): Promise<Response> {
+async function handleDeleteAccount(admin: ServiceClient, jwt: string): Promise<Response> {
   const { data } = await admin.auth.getUser(jwt);
   const user = data.user;
-  if (!user) return new Response('unauthorized', { status: 401 });
+  if (!user) return unauthorized();
 
   const stored = await admin.rpc('read_apple_refresh_token', { p_user_id: user.id });
   if (stored.data) {
@@ -133,13 +115,9 @@ export default {
   async fetch(req: Request): Promise<Response> {
     if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
     const jwt = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
-    if (!jwt) return new Response('unauthorized', { status: 401 });
+    if (!jwt) return unauthorized();
 
-    const admin = createClient<Database>(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-      { auth: { persistSession: false } },
-    );
+    const admin = serviceClient();
 
     switch (routeOf(req, 'api')) {
       case '/add-feed':
