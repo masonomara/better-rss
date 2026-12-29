@@ -122,7 +122,8 @@ export function cloudflareClassifier(accountId: string, apiToken: string): Class
     const guard = guardRaw === null ? null : asGuardVerdict(guardRaw);
     const topicJson = topicRaw === null ? null : parseJsonString(topicRaw);
     const tagger = topicJson === null ? null : asTaggerOutput(topicJson);
-    if (!guard || !tagger) throw new Error(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
+    if (!guard) throw new Error(`workers ai returned unreadable output for ${GUARD_MODEL}`);
+    if (!tagger) throw new Error(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
     return { guard, tagger, model: TOPIC_MODEL };
   };
 }

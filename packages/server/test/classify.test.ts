@@ -182,7 +182,7 @@ describe('cloudflareClassifier', () => {
       return cfOk({ choices: [{ message: { content: JSON.stringify({ spam: false, topics: [] }) } }] });
     });
 
-    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
+    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai returned unreadable output for ${GUARD_MODEL}`);
 
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'safe' });
