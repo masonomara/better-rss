@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ClassifyRequest, ClassifyResponse } from '@better-rss/core/topics.ts';
-import { asClassifyRequest, asClassifyResponse, asTaggerOutput, workerClassifier } from '@better-rss/server/classify.ts';
+import { guardPrompt, TAGGING_SCHEMA, TAGGING_SYSTEM, taggingPrompt, type ClassifyRequest } from '@better-rss/core/topics.ts';
+import {
+  asGuardVerdict,
+  asTaggerOutput,
+  cloudflareClassifier,
+  GUARD_MODEL,
+  TOPIC_MODEL,
+} from '@better-rss/server/classify.ts';
 
 const request: ClassifyRequest = {
   existing: ['Space'],
@@ -15,11 +21,7 @@ const request: ClassifyRequest = {
   },
 };
 
-const response: ClassifyResponse = {
-  guard: { safe: false, categories: ['S1'] },
-  tagger: { spam: false, topics: [{ name: 'Space', weight: 0.9 }] },
-  model: '@cf/meta/llama-3.1-8b-instruct',
-};
+const cfOk = (result: object) => Response.json({ result, success: true, errors: [], messages: [] });
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,67 +40,162 @@ describe('asTaggerOutput', () => {
   });
 });
 
-describe('asClassifyRequest', () => {
-  it('accepts the documented shape', () => {
-    expect(asClassifyRequest(JSON.parse(JSON.stringify(request)))).toEqual(request);
+describe('asGuardVerdict', () => {
+  it.each([
+    ['safe', { safe: true, categories: [] }],
+    ['\n\nsafe', { safe: true, categories: [] }],
+    ['unsafe\nS1, S9', { safe: false, categories: ['S1', 'S9'] }],
+    [{ safe: true, categories: [] }, { safe: true, categories: [] }],
+    [{ safe: false, categories: ['S1', 2] }, { safe: false, categories: ['S1'] }],
+  ])('parses %j', (input, expected) => {
+    expect(asGuardVerdict(input)).toEqual(expected);
   });
 
-  it('fills the optional fields with null or empty lists', () => {
-    expect(asClassifyRequest({ feed: { title: 'T', kind: 'podcast' } })).toEqual({
-      existing: [],
-      feed: { title: 'T', section: null, description: null, site_host: null, kind: 'podcast', categories: [], item_titles: [] },
+  it.each([null, 'maybe', {}, { safe: 'yes' }])('rejects %j', (value) => {
+    expect(asGuardVerdict(value)).toBeNull();
+  });
+});
+
+describe('cloudflareClassifier', () => {
+  it('calls both Workers AI REST endpoints with bearer auth and parses Gemma 4 choices output', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith(GUARD_MODEL)) return cfOk({ response: '\n\nsafe' });
+      return cfOk({
+        choices: [
+          {
+            message: {
+              role: 'assistant',
+              content: JSON.stringify({ spam: false, topics: [{ name: 'Space', weight: 0.9 }] }),
+            },
+          },
+        ],
+      });
+    });
+
+    const result = await cloudflareClassifier('acct id', 'secret-token')(request);
+    expect(result).toEqual({
+      guard: { safe: true, categories: [] },
+      tagger: { spam: false, topics: [{ name: 'Space', weight: 0.9 }] },
+      model: TOPIC_MODEL,
+    });
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const [guardUrl, guardInit] = fetch.mock.calls[0] ?? [];
+    expect(guardUrl).toBe(`https://api.cloudflare.com/client/v4/accounts/acct%20id/ai/run/${GUARD_MODEL}`);
+    expect(guardInit?.method).toBe('POST');
+    expect(new Headers(guardInit?.headers).get('authorization')).toBe('Bearer secret-token');
+    expect(new Headers(guardInit?.headers).get('content-type')).toBe('application/json');
+    expect(JSON.parse(String(guardInit?.body))).toEqual({
+      messages: [{ role: 'user', content: guardPrompt(request.feed) }],
+      max_tokens: 32,
+      temperature: 0,
+    });
+
+    const [topicUrl, topicInit] = fetch.mock.calls[1] ?? [];
+    expect(topicUrl).toBe(`https://api.cloudflare.com/client/v4/accounts/acct%20id/ai/run/${TOPIC_MODEL}`);
+    expect(topicInit?.method).toBe('POST');
+    expect(new Headers(topicInit?.headers).get('authorization')).toBe('Bearer secret-token');
+    expect(new Headers(topicInit?.headers).get('content-type')).toBe('application/json');
+    expect(JSON.parse(String(topicInit?.body))).toEqual({
+      messages: [
+        { role: 'system', content: TAGGING_SYSTEM },
+        { role: 'user', content: taggingPrompt(request.feed, request.existing) },
+      ],
+      response_format: { type: 'json_schema', json_schema: TAGGING_SCHEMA },
+      chat_template_kwargs: { enable_thinking: false },
+      max_tokens: 400,
+      temperature: 0,
     });
   });
 
-  it.each([null, [], {}, { feed: {} }, { feed: { title: 'T' } }, { feed: { title: 'T', kind: 'blog' } }, { feed: { title: 5, kind: 'article' } }])(
-    'rejects %j',
-    (value) => {
-      expect(asClassifyRequest(value)).toBeNull();
-    },
-  );
+  it('parses unsafe guard text and legacy result.response objects for both models', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith(GUARD_MODEL)) return cfOk({ response: 'unsafe\nS1' });
+      return cfOk({ response: { spam: true, topics: [{ name: 'Space', weight: 0.5 }] } });
+    });
 
-  it('drops non-string entries from the lists', () => {
-    const parsed = asClassifyRequest({ existing: ['A', 3, null], feed: { title: 'T', kind: 'article', item_titles: ['x', 1] } });
-    expect(parsed?.existing).toEqual(['A']);
-    expect(parsed?.feed.item_titles).toEqual(['x']);
-  });
-});
+    expect(await cloudflareClassifier('acct', 'tok')(request)).toEqual({
+      guard: { safe: false, categories: ['S1'] },
+      tagger: { spam: true, topics: [{ name: 'Space', weight: 0.5 }] },
+      model: TOPIC_MODEL,
+    });
 
-describe('asClassifyResponse', () => {
-  it('accepts the documented shape', () => {
-    expect(asClassifyResponse(JSON.parse(JSON.stringify(response)))).toEqual(response);
-  });
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith(GUARD_MODEL)) return cfOk({ response: { safe: true, categories: [] } });
+      return cfOk({ response: { spam: false, topics: [] } });
+    });
 
-  it.each([
-    null,
-    {},
-    { guard: { safe: 'yes', categories: [] }, tagger: { spam: false, topics: [] }, model: 'm' },
-    { guard: { safe: true, categories: [] }, tagger: { spam: false }, model: 'm' },
-    { guard: { safe: true, categories: [] }, tagger: { spam: false, topics: [] } },
-  ])('rejects %j', (value) => {
-    expect(asClassifyResponse(value)).toBeNull();
-  });
-});
-
-describe('workerClassifier', () => {
-  it('posts the request with the key and returns the parsed answer', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(response));
-    const result = await workerClassifier('https://classify.test/', 'secret')(request);
-    expect(result).toEqual(response);
-    const [url, init] = fetch.mock.calls[0] ?? [];
-    expect(url).toBe('https://classify.test/');
-    expect(init?.method).toBe('POST');
-    expect(new Headers(init?.headers).get('x-classify-key')).toBe('secret');
-    expect(JSON.parse(String(init?.body))).toEqual(request);
+    expect(await cloudflareClassifier('acct', 'tok')(request)).toEqual({
+      guard: { safe: true, categories: [] },
+      tagger: { spam: false, topics: [] },
+      model: TOPIC_MODEL,
+    });
   });
 
-  it('throws on a non-2xx answer', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('no', { status: 401 }));
-    await expect(workerClassifier('https://classify.test/', 'bad')(request)).rejects.toThrow('classify answered 401');
+  it('throws with status and Cloudflare error code/message on non-2xx JSON response', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith(TOPIC_MODEL)) {
+        return Response.json(
+          { success: false, errors: [{ code: 5028, message: 'model deprecated' }], result: null },
+          { status: 410 },
+        );
+      }
+      return cfOk({ response: 'safe' });
+    });
+
+    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai ${TOPIC_MODEL} answered 410 (5028: model deprecated)`);
   });
 
-  it('throws on a body that is not a ClassifyResponse', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ error: 'unreadable model output' }));
-    await expect(workerClassifier('https://classify.test/', 'k')(request)).rejects.toThrow('unexpected body');
+  it('throws with HTTP status on non-JSON error body', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith(GUARD_MODEL)) return new Response('bad gateway', { status: 502 });
+      return cfOk({ choices: [{ message: { content: JSON.stringify({ spam: false, topics: [] }) } }] });
+    });
+
+    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai ${GUARD_MODEL} answered 502`);
+  });
+
+  it('throws when HTTP 200 has success: false or null result', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith(TOPIC_MODEL)) {
+        return Response.json({ success: false, errors: [{ code: 3001, message: 'rate limit' }], result: null });
+      }
+      return cfOk({ response: 'safe' });
+    });
+
+    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai ${TOPIC_MODEL} failed (3001: rate limit)`);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith(TOPIC_MODEL)) return Response.json({ success: true, errors: [], result: null });
+      return cfOk({ response: 'safe' });
+    });
+
+    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai ${TOPIC_MODEL} failed`);
+  });
+
+  it('throws on unreadable guard output or invalid/unparseable topic JSON', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'unknown' });
+      return cfOk({ choices: [{ message: { content: JSON.stringify({ spam: false, topics: [] }) } }] });
+    });
+
+    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'safe' });
+      return cfOk({ choices: [{ message: { content: 'not json' } }] });
+    });
+
+    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'safe' });
+      return cfOk({ choices: [{ message: { content: JSON.stringify({ spam: 'no', topics: [] }) } }] });
+    });
+
+    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
   });
 });

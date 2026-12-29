@@ -34,6 +34,7 @@ Moving the Workers AI REST call directly into `cloudflareClassifier(accountId, a
 
 ### 3. Expand-then-contract rollout
 We add `cloudflareClassifier` beside `workerClassifier` first, switch callers (`tagger` and `cli/tag.ts`), delete `workers/classify` (whose `src/index.ts` imports `asClassifyRequest`) before deleting the legacy helpers from `classify.ts`, and finally clean up docs/gitignore and retire the live Cloudflare Worker only after staging and production tagging succeed. Every commit passes `pnpm typecheck && pnpm test && pnpm deno:check`. [NOTE: if you feel confident (and only if you feel 100% CONFIDENT) you can skip teh churn and just fully repalce this]
+*(Implemented directly as a full replacement for Phases 2 & 3; the live Cloudflare Worker remains untouched until Phase 4.)*
 
 ---
 
@@ -249,13 +250,13 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
 - [x] Task 1.1 — Verify production tagger status and live Cloudflare REST model behavior
 
 ### Phase 2: Expand — Add Workers AI REST Classifier & Switch Callers
-- [ ] Task 2.1 — Add `cloudflareClassifier` beside `workerClassifier` in `packages/server/src/classify.ts`
-- [ ] Task 2.2 — Switch `tagger` Edge Function, `cli/tag.ts`, and `.env.example` to `cloudflareClassifier`
+- [x] Task 2.1 — Add `cloudflareClassifier` beside `workerClassifier` in `packages/server/src/classify.ts`
+- [x] Task 2.2 — Switch `tagger` Edge Function, `cli/tag.ts`, and `.env.example` to `cloudflareClassifier`
 
 ### Phase 3: Contract — Remove `workers/classify` & Legacy Worker Client
-- [ ] Task 3.1 — Remove `workers/classify` from the repo, `package.json`, `pnpm-workspace.yaml`, and `pnpm-lock.yaml`
-- [ ] Task 3.2 — Remove `workerClassifier`, `asClassifyRequest`, and `asClassifyResponse` from `packages/server/src/classify.ts`
-- [ ] Task 3.3 — Clean up `.gitignore`, `README.md`, and `AGENTS.md`
+- [x] Task 3.1 — Remove `workers/classify` from the repo, `package.json`, `pnpm-workspace.yaml`, and `pnpm-lock.yaml`
+- [x] Task 3.2 — Remove `workerClassifier`, `asClassifyRequest`, and `asClassifyResponse` from `packages/server/src/classify.ts`
+- [x] Task 3.3 — Clean up `.gitignore`, `README.md`, and `AGENTS.md`
 
 ### Phase 4: Staging Rollout, Production Rollout, Cost Report & Teardown
 - [ ] Task 4.1 — Configure staging secrets, deploy staging `tagger`, and verify end-to-end tagging
