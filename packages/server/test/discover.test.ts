@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { directFeedUrl, discover, FEED_PROBES, MAX_CANDIDATES, pageFeedCandidates, readHtmlHead } from '@better-rss/server/discover.ts';
@@ -17,7 +16,15 @@ describe('discover', () => {
 
   it('follows advertised alternates and skips comment and wp-json feeds', async () => {
     const fetcher = fixtureFetcher({
-      'https://blog.test/': { body: fixture('pages/wordpress.html') },
+      'https://blog.test/': {
+        body: `<!doctype html><html><head>
+<title>WP Blog &#8211; Just another site</title>
+<meta property="og:image" content="https://blog.test/wp-content/og.png">
+<link rel="alternate" type="application/rss+xml" title="WP Blog &raquo; Feed" href="https://blog.test/feed/">
+<link rel="alternate" type="application/rss+xml" title="WP Blog &raquo; Comments Feed" href="https://blog.test/comments/feed/">
+<link rel="alternate" type="application/json" href="https://blog.test/wp-json/wp/v2/posts">
+</head></html>`,
+      },
       'https://blog.test/feed/': { body: fixture('cases/nyt-pipes.xml'), type: rss },
     });
     const found = await discover('https://blog.test/', fetcher);
@@ -29,7 +36,7 @@ describe('discover', () => {
 
   it('falls back to probe paths in order', async () => {
     const fetcher = fixtureFetcher({
-      'https://plain.test/': { body: fixture('pages/no-alternate.html') },
+      'https://plain.test/': { body: '<html></html>' },
       'https://plain.test/feed.xml': { body: fixture('cases/atom-xhtml.xml'), type: 'application/atom+xml' },
     });
     const found = await discover('https://plain.test/', fetcher);
@@ -45,14 +52,14 @@ describe('discover', () => {
   });
 
   it('reports no_feed when nothing parses', async () => {
-    const fetcher = fixtureFetcher({ 'https://example.test/': { body: fixture('pages/no-feed.html') } });
+    const fetcher = fixtureFetcher({ 'https://example.test/': { body: '<html></html>' } });
     assert.strictEqual((await discover('https://example.test/', fetcher)).kind, 'no_feed');
   });
 
   it('skips soft-404 HTML candidates', async () => {
     const fetcher = fixtureFetcher({
-      'https://soft.test/': { body: fixture('pages/no-alternate.html') },
-      'https://soft.test/feed': { body: fixture('pages/no-feed.html') },
+      'https://soft.test/': { body: '<html></html>' },
+      'https://soft.test/feed': { body: '<html></html>' },
       'https://soft.test/rss': { body: fixture('cases/nyt-pipes.xml'), type: rss },
     });
     const found = await discover('https://soft.test/', fetcher);
@@ -84,7 +91,7 @@ describe('discover', () => {
 
   it('keeps going after non-blocking candidate failures', async () => {
     const fetcher = fixtureFetcher({
-      'https://flaky.test/': { body: fixture('pages/no-alternate.html') },
+      'https://flaky.test/': { body: '<html></html>' },
       'https://flaky.test/feed': { error: new FetchError('timeout') },
       'https://flaky.test/rss': { body: fixture('cases/nyt-pipes.xml'), type: rss },
     });
@@ -175,7 +182,7 @@ describe('directFeedUrl', () => {
 });
 
 describe('pageFeedCandidates', () => {
-  const page = readFileSync(new URL('../fixtures/pages/youtube-handle.html', import.meta.url), 'utf8');
+  const page = `<!doctype html><html><head><link rel="canonical" href="https://www.youtube.com/channel/${CHANNEL}"><title>Veritasium - YouTube</title></head><body><script>var ytInitialData = {"metadata":{"channelMetadataRenderer":{"title":"Veritasium","externalId":"${CHANNEL}"}}};</script></body></html>`;
 
   it('finds the channel feed on a handle page', () => {
     assert.deepStrictEqual(pageFeedCandidates('https://www.youtube.com/@veritasium', page), [channelFeed]);

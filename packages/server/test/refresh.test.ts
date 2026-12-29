@@ -98,7 +98,7 @@ describe('refreshFeed: content', () => {
 
   it('fails a feed URL that now serves HTML with not_a_feed', async () => {
     const feed = await seed();
-    const fetcher = fixtureFetcher({ [FEED]: { body: fixture('pages/no-feed.html'), type: 'text/html' } });
+    const fetcher = fixtureFetcher({ [FEED]: { body: '<html></html>', type: 'text/html' } });
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
     assert.strictEqual(report.outcome, 'failed');
     assert.partialDeepStrictEqual((await row())[0], { last_error: 'not_a_feed', consecutive_errors: 1 });

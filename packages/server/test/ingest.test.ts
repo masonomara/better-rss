@@ -59,14 +59,14 @@ describe('ingestUrl', () => {
 
   it('reports no_feed with the domain and input kind', async () => {
     const { store } = fakeStore();
-    const fetcher = fixtureFetcher({ 'https://example.test/': { body: fixture('pages/no-feed.html') } });
+    const fetcher = fixtureFetcher({ 'https://example.test/': { body: '<html></html>' } });
     assert.deepStrictEqual(await ingestUrl('example.test', { store, fetcher, now }), { result: 'no_feed', inputKind: 'page', domain: 'example.test' });
   });
 
   it('discovers a new feed, saving validators, hash and deduplicated aliases, and schedules it', async () => {
     const { store, saves, records } = fakeStore();
     const fetcher = fixtureFetcher({
-      'https://blog.test/': { body: fixture('pages/wordpress.html') },
+      'https://blog.test/': { body: '<link rel="alternate" type="application/rss+xml" href="https://blog.test/feed/">' },
       'https://blog.test/feed/': { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"abc"', lastModified: 'Fri, 20 Nov 2026 09:00:00 GMT' },
     });
     const result = await ingestUrl('blog.test', { store, fetcher, now, random: () => 0.5 });

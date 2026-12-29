@@ -19,7 +19,7 @@ describe('ingestUrl against the real schema', () => {
   it('discovers once, then finds with nothing new', async () => {
     const store = pgliteStore(db);
     const routes = {
-      'https://blog.test/': { body: fixture('pages/wordpress.html') },
+      'https://blog.test/': { body: '<link rel="alternate" type="application/rss+xml" href="https://blog.test/feed/">' },
       'https://blog.test/feed/': { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"v1"' },
     };
 
