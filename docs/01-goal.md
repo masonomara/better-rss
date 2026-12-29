@@ -28,7 +28,7 @@ How data moves (code):
 
 ## Non-Goals (core)
 
-- No social features and no public identity. Users don't get usernames, nicknames or avatars (see Planned Changes: profiles are cut).
+- No social features and no public identity. Users don't get public usernames (see Planned Changes: public usernames are cut, leaving only an optional private preferred name and profile photo in Settings).
 - No user-run feed fetching on the device. All fetching happens on the server (code).
 - No in-app admin UI. Operator work is CLI scripts and SQL files in `supabase/admin/` (code).
 - No push notifications (inferred: there's no notification library or code).
@@ -42,7 +42,7 @@ How data moves (code):
 - **Account**: a guest becomes an account by signing up with Apple, Google or an emailed 6-digit code (code). If the identity is new, it's linked to the guest user, so the data stays in place (code). If the identity already belongs to an account, the app mints a 15-minute merge token, signs in, and calls `merge_guest`, which copies the guest's follows, tags, collections, bookmarks, likes, reading positions, preferences and import queue into the account (code). An account can log out and delete itself; deletion also revokes the stored Apple refresh token (code).
 - **Operator**: not a user role in the app. This is whoever holds the service-role key and runs `pnpm catalog:seed`, `topics:tag`, `worker:status`, `cost:report` and the SQL in `supabase/admin/` to set title overrides, site rules, topic status and Explore overrides (code for the tools). The operator is always one person. There will be no other admins and no in-app admin.
 
-Account fields: email or provider identity, from Supabase Auth. Nothing else. Today the code also has `username`, `nickname` and an avatar (the Google profile photo if there is one, otherwise initials of the nickname or username). All of these go (see Planned Changes).
+Account fields: email or provider identity from Supabase Auth, plus an optional private preferred name ("what Better RSS calls you") and profile photo editable in Settings. Today the code also has public `username`, `nickname`, a post-signup `SetProfile` screen, and a Google-photo/initials avatar; public usernames and `SetProfile` go, while private preferred name and profile photo move to Settings (see Planned Changes).
 
 ## User Flows (core)
 
@@ -115,10 +115,11 @@ Navigation is three bottom tabs plus a root stack (code). There are no web route
 - **FeedTags** (sheet) `{ feedId }`: the user's tags as checkboxes, plus New tag (code).
 - **CollectionEdit** (sheet) `{ id }`: name (1–60 characters, unique per user, case-insensitive), 8 icons, 6 colours (code).
 - **Appearance** (sheet): text size 14–24; theme (original, quiet, paper, bold, calm, focus); appearance (light, dark, system); 8 fonts; Bold Text; and under "Accessibility & Layout Options", line, character and word spacing, margins (steps 0–4) and Justify Text (code).
-- **Profile**: the account's email (or nothing) as the header, or the guest "Keep your feeds" card; first 6 follows plus "View all"; Tag chips switch; What is RSS? / Privacy / Terms (open betterrss.app); Log out and Delete account for accounts (code).
+- **Profile**: the account's profile photo, preferred name, and email, with Settings to edit preferred name and photo (planned; today shows Avatar, nickname, and `@username` in code), or the guest "Keep your feeds" card; first 6 follows plus "View all"; Tag chips switch; What is RSS? / Privacy / Terms (open betterrss.app); Log out and Delete account for accounts (code).
 - **Follows**: Import/Export OPML, import progress, follows grouped by tag (code).
 - **Auth modal**: Continue (Apple, Google, email) → Code (6 digits) (code).
-- **Podcast view** (planned, see Planned Changes): a podcast's episodes, played in the in-app player.
+- **Podcast view** (planned for 1.0, see Planned Changes): a podcast's episodes with durations and play controls, played in the in-app background audio player.
+- **Video player** (planned for 1.0, see Planned Changes): foreground in-app YouTube player opened on tap, paused on blur and app background.
 
 Field constraints (code):
 - Tag name: 1–40 characters trimmed, unique per user, case-insensitive
@@ -161,10 +162,14 @@ Every flow above is in the code, and the marketing version is 1.0.0 (code). Only
 
 ### Planned Changes
 
-- **Cut profiles.** Remove the `profiles` table, `set_profile`, `username_available`, the reserved-name list, the SetProfile screen, the check that sends new accounts to it, and the Avatar. The Profile header becomes the account's email, or nothing. Merge, account deletion and RLS don't use profiles. `scripts/merge-accounts.sql` moves the `profiles` row, so that step goes too.
+- **Simplify profiles to private preferred name & photo (cut public usernames).** Remove public `@username`s, `username_available`, the reserved-name list, the `SetProfile` screen, and the check that sends new accounts to it. Accounts (`auth.users` + `merge_guest`) continue handling cross-device and reinstall sync for subscriptions and library data; replace the username flow with optional private Settings for a profile photo and preferred name ("what Better RSS calls you"), paired with the account's email in the Profile header. Keep account deletion cascading cleanly and update `merge_guest` / `scripts/merge-accounts.sql` to match.
 - **Cut unused topic states.** Drop `crowd` from `topic_source` and `merged` from `topic_status`, plus `topics.merged_into` and the `coalesce(t.merged_into, t.id)` in the topic views. Remove the commented-out merge recipe in `supabase/admin/topics.sql`. Keep `rejected`, because hiding a bad topic is a real operator action and `feed_topic_weights` already filters it out. This is only about topics: `feeds.merged_into` handles feed redirects and stays.
 - **Remove the app's staging switch.** Delete the empty `staging` block in `apps/mobile/src/lib/config.ts`. The app talks to production, and development uses local Supabase. `.env.staging` for the server scripts isn't affected.
-- **In-app player and podcast view.** Podcast and video items play in an in-app player instead of the browser, and a podcast view lists a podcast's episodes. Which release they go in is up to scope.
+- **Fix in-app Reader loading failures (1.0).** Diagnose and fix sites that fail to load properly in the in-app Reader view (notably Marginal Revolution and Y Combinator) before public release.
+- **In-app podcast and video players (1.0).** Ship both before the first public release:
+  - **Podcast player & podcast view**: Persist enclosure media URLs/MIME types and `itunes:duration`, sync per-user episode playback positions across devices (merged on guest sign-up and deleted with the account), play audio in the background with lock-screen controls, and list episodes with play controls inside the podcast's feed screen.
+  - **Foreground video player & YouTube Shorts filter**: Exclude YouTube Shorts from timelines by default (with a preference to show them) and play YouTube items on tap in a foreground in-app player that pauses on blur and app background.
+- **UX audit & Figma design system overhaul (1.0).** Before public release, run a design system and screen-by-screen UX audit, recreate the system and screens in Figma, and implement the mockups incrementally while preserving the Apple Books-style Appearance settings (themes, light/dark/system, font size, font family, bold text, spacing, margins, and justification).
 - **Fold the classifier into the tagger.** The `tagger` Edge Function calls Workers AI directly over its REST API: `POST https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}` with a bearer token. That token needs `Workers AI - Read` and `Workers AI - Edit`. The request body is the same as today's `env.AI.run` call (`messages`, `max_tokens`, `temperature`, and `response_format` with `json_schema`), and the answer comes wrapped in `{ result, success, errors }`. With this change `workers/classify` goes, along with its Wrangler deploy, its `CLASSIFY_KEY` and the `x-classify-key` header. The tagger gets two secrets in its place: the account ID and the API token. Both models stay: `@cf/meta/llama-guard-3-8b` and `@cf/meta/llama-3.1-8b-instruct-fp8-fast`. In Cloudflare's May 2026 deprecations the plain `llama-3.1-8b-instruct` and `-fp8` variants were retired, but `-fast` variants stay active. Check the model page again before building (Cloudflare docs, checked 2026-12-20).
 
 ## Stack and Conventions (core)
