@@ -1,5 +1,5 @@
-import type { ArticleResponse } from '@better-rss/core/api.ts';
-import { pickReaderSource, shouldExtract, type ExtractionSummary, type SiteMode } from '@better-rss/core/reader-source.ts';
+import type { ArticleResponse } from './api.ts';
+import { pickReaderSource, shouldExtract, type ExtractionSummary, type SiteMode } from './reader-source.ts';
 import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
 import { decodeBody, FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';

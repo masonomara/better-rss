@@ -1,4 +1,4 @@
-import { looksLikeUrl } from '@better-rss/core/url.ts';
+import { looksLikeUrl } from '../lib/url.ts';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useEffect, useState } from 'react';

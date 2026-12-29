@@ -9,7 +9,6 @@
     "noEmit": true,
     "skipLibCheck": true,
     "paths": {
-      "@better-rss/core/*": ["../../packages/core/src/*"],
       "@better-rss/server/*": ["../../packages/server/src/*"]
     }
   },

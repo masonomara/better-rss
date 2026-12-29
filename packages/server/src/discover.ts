@@ -1,5 +1,5 @@
-import type { RawFeed } from '@better-rss/core/types.ts';
-import { absoluteUrl } from '@better-rss/core/url.ts';
+import type { RawFeed } from './types.ts';
+import { absoluteUrl } from './url.ts';
 import { Parser } from 'htmlparser2';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
 import { decodeBody, FetchError, type FetchResult, type Fetcher, type Validators } from './safe-fetch.ts';

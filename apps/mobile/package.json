@@ -9,7 +9,6 @@
     "test": "jest"
   },
   "dependencies": {
-    "@better-rss/core": "workspace:*",
     "@invertase/react-native-apple-authentication": "2.5.1",
     "@react-native-community/netinfo": "12.0.1",
     "@react-native-google-signin/google-signin": "17.0.0",
@@ -22,6 +21,8 @@
     "@tanstack/query-sync-storage-persister": "5.108.4",
     "@tanstack/react-query": "5.108.4",
     "@tanstack/react-query-persist-client": "5.108.4",
+    "entities": "6.0.1",
+    "feedsmith": "3.1.0",
     "posthog-react-native": "4.87.2",
     "react": "19.3.0",
     "react-native": "0.88.1",

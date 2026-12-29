@@ -1,6 +1,6 @@
-import type { Json } from '@better-rss/core/database.types.ts';
-import { asObject, stringsOf } from '@better-rss/core/json.ts';
-import type { FeedKind } from '@better-rss/core/types.ts';
+import type { Json } from './database.types.ts';
+import { asObject, stringsOf } from './json.ts';
+import type { FeedKind } from './types.ts';
 
 export const MAX_TOPICS_PER_FEED = 3;
 

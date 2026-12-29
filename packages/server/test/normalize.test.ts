@@ -13,7 +13,7 @@ import {
   sortAt,
   topCategories,
 } from '@better-rss/server/normalize.ts';
-import type { RawFeed, RawItem } from '@better-rss/core/types.ts';
+import type { RawFeed, RawItem } from '../src/types.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');
 const feedUrl = 'https://example.com/feed';

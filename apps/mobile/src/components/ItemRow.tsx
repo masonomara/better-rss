@@ -1,4 +1,4 @@
-import type { ItemCard } from '@better-rss/core/api.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { cardText } from '../lib/prefs-model.ts';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { openTarget, useOpenItem } from '../data/open-item.ts';

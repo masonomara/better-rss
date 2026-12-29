@@ -1,4 +1,4 @@
-import type { FeedCard, ItemCard } from '@better-rss/core/api.ts';
+import type { FeedCard, ItemCard } from '../lib/api.ts';
 
 export type Row =
   | { type: 'item'; card: ItemCard }

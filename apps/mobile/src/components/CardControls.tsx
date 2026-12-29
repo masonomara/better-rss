@@ -1,4 +1,4 @@
-import type { ItemCard } from '@better-rss/core/api.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { MenuView } from '@react-native-menu/menu';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';

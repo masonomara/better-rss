@@ -1,4 +1,4 @@
-import type { FeedPage } from '@better-rss/core/api.ts';
+import type { FeedPage } from '../lib/api.ts';
 import { healthLine } from '../lib/health-line.ts';
 import { displaySection } from '../lib/section.ts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';

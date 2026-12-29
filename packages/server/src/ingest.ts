@@ -1,5 +1,5 @@
-import type { InputKind } from '@better-rss/core/api.ts';
-import { normalizeUrl } from '@better-rss/core/url.ts';
+import type { InputKind } from './api.ts';
+import { normalizeUrl } from './url.ts';
 import { directFeedUrl, discover } from './discover.ts';
 import { sha256Hex } from './hash.ts';
 import { normalizeFeed } from './normalize.ts';

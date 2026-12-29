@@ -1,5 +1,5 @@
-import type { ItemCard } from '@better-rss/core/api.ts';
-import { formatDuration, spokenDuration } from '@better-rss/core/duration.ts';
+import type { ItemCard } from '../lib/api.ts';
+import { formatDuration, spokenDuration } from '../lib/duration.ts';
 import { cardText } from '../lib/prefs-model.ts';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useOpenItem } from '../data/open-item.ts';

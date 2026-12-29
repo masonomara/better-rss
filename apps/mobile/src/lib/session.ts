@@ -1,4 +1,4 @@
-import type { Json } from '@better-rss/core/database.types.ts';
+import type { Json } from './database.types.ts';
 import type { User } from '@supabase/supabase-js';
 import type { QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';

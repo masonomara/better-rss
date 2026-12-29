@@ -1,4 +1,4 @@
-import { asTagRows, type TagRow } from '@better-rss/core/api.ts';
+import { asTagRows, type TagRow } from '../lib/api.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase.ts';
 

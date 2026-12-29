@@ -1,4 +1,4 @@
-import type { ItemCard } from '@better-rss/core/api.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { MenuView, type MenuAction } from '@react-native-menu/menu';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, type ReactNode } from 'react';

@@ -1,4 +1,4 @@
-import { asFollowedFeeds, type FeedCard, type FollowedFeed } from '@better-rss/core/api.ts';
+import { asFollowedFeeds, type FeedCard, type FollowedFeed } from '../lib/api.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { track, type FollowSource } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';

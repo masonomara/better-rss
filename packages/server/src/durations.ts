@@ -1,7 +1,29 @@
-import { parseIsoDuration, youtubeVideoId } from '@better-rss/core/duration.ts';
-import type { Json } from '@better-rss/core/database.types.ts';
-import { asObject } from '@better-rss/core/json.ts';
+import type { Json } from './database.types.ts';
+import { asObject } from './json.ts';
 import { FetchError, type Fetcher } from './safe-fetch.ts';
+
+const ISO_DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/;
+
+export function parseIsoDuration(value: string): number | null {
+  const match = ISO_DURATION.exec(value);
+  if (!match || value === 'P' || value.endsWith('T')) return null;
+  const part = (index: number) => Number(match[index] ?? 0);
+  return ((part(1) * 24 + part(2)) * 60 + part(3)) * 60 + part(4);
+}
+
+export function youtubeVideoId(url: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = parsed.hostname.replace(/^www\./, '');
+  if (host === 'youtu.be') return parsed.pathname.slice(1) || null;
+  if (host !== 'youtube.com' && host !== 'm.youtube.com') return null;
+  if (parsed.pathname.startsWith('/shorts/')) return parsed.pathname.split('/')[2] || null;
+  return parsed.searchParams.get('v');
+}
 
 export type VideoRow = { id: number; url: string };
 export type DurationRow = { id: number; duration_s: number };

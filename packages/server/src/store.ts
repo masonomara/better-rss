@@ -1,9 +1,9 @@
-import type { Database, Json } from '@better-rss/core/database.types.ts';
-import type { FeedRow, ItemRow } from '@better-rss/core/types.ts';
+import type { Database, Json } from './database.types.ts';
+import type { FeedRow, ItemRow } from './types.ts';
 import type { FeedUpdate } from './schedule.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { asObject } from '@better-rss/core/json.ts';
-import { siteMode } from '@better-rss/core/reader-source.ts';
+import { asObject } from './json.ts';
+import { siteMode } from './reader-source.ts';
 import type { ArticleStore } from './article.ts';
 import type { DurationStore } from './durations.ts';
 import type { ImportStore } from './importer.ts';

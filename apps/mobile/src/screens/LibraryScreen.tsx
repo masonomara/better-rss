@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { ActionSheetIOS, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '../components/Icon.tsx';
-import type { CollectionColor } from '@better-rss/core/api.ts';
+import type { CollectionColor } from '../lib/api.ts';
 import { TopBar } from '../components/TopBar.tsx';
 import { useCollectionActions } from '../data/collections.ts';
 import { useCollections } from '../data/library.ts';

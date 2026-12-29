@@ -1,6 +1,7 @@
 import type { Database, Json } from './database.types.ts';
-import { asObject, numberOr } from './json.ts';
-import type { FeedHealth, FeedKind } from './types.ts';
+
+export type FeedHealth = Database['public']['Enums']['feed_health'];
+export type FeedKind = 'article' | 'video' | 'podcast' | 'social';
 
 type Fn = Database['public']['Functions'];
 
@@ -96,8 +97,11 @@ export type ArticleResponse =
 export type ImportResult = { followed: number; queued: number };
 
 export const asImportResult = (value: Json): ImportResult => {
-  const object = asObject(value);
-  return { followed: numberOr(object?.followed, 0), queued: numberOr(object?.queued, 0) };
+  const object = typeof value === 'object' && value !== null && !Array.isArray(value) ? value : null;
+  return {
+    followed: typeof object?.followed === 'number' ? object.followed : 0,
+    queued: typeof object?.queued === 'number' ? object.queued : 0,
+  };
 };
 
 export type ImportStatus = { queued: number; followed: number; no_feed: number; failed: number; unresolved: string[] };

@@ -1,5 +1,5 @@
-import { READER_MIN_WORDS } from '@better-rss/core/reader-source.ts';
-import { absoluteUrl } from '@better-rss/core/url.ts';
+import { READER_MIN_WORDS } from './reader-source.ts';
+import { absoluteUrl } from './url.ts';
 import { decodeHTML } from 'entities';
 // @ts-types="npm:@types/sanitize-html@2.16.0"
 import sanitizeHtml from 'sanitize-html';

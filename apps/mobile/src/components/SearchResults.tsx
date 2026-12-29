@@ -1,4 +1,4 @@
-import type { AddFeedResponse, FeedCard, Topic } from '@better-rss/core/api.ts';
+import type { AddFeedResponse, FeedCard, Topic } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import type { UseQueryResult } from '@tanstack/react-query';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import type { Json } from '@better-rss/core/database.types.ts';
+import type { Json } from '../src/database.types.ts';
 import {
   acceptTagging,
   asGuardVerdict,

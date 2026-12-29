@@ -1,4 +1,4 @@
-import type { ItemCard } from '@better-rss/core/api.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { track } from '../lib/analytics.ts';
 import { openInApp } from '../lib/safari.ts';

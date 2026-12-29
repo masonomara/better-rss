@@ -1,5 +1,5 @@
-import type { AddFeedResponse } from '@better-rss/core/api.ts';
-import { normalizeUrl } from '@better-rss/core/url.ts';
+import type { AddFeedResponse } from '../lib/api.ts';
+import { normalizeUrl } from '../lib/url.ts';
 import { useQuery } from '@tanstack/react-query';
 import { track } from '../lib/analytics.ts';
 import { whenSignedIn } from '../lib/session.ts';

@@ -1,4 +1,4 @@
-import type { Database } from '@better-rss/core/database.types.ts';
+import type { Database } from '@better-rss/server/database.types.ts';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 export type ServiceClient = SupabaseClient<Database>;

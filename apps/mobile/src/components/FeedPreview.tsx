@@ -1,4 +1,4 @@
-import type { FeedCard } from '@better-rss/core/api.ts';
+import type { FeedCard } from '../lib/api.ts';
 import { displaySection } from '../lib/section.ts';
 import { StyleSheet, Text, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';

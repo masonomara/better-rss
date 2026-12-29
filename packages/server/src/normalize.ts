@@ -1,5 +1,5 @@
-import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from '@better-rss/core/types.ts';
-import { absoluteUrl, hostLabel, normalizeUrl } from '@better-rss/core/url.ts';
+import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from './types.ts';
+import { absoluteUrl, hostLabel, normalizeUrl } from './url.ts';
 import { sha256Hex } from './hash.ts';
 import { needsExtraction, plainText, sanitizeContent, truncate } from './sanitize.ts';
 

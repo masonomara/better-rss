@@ -1,4 +1,4 @@
-import type { FeedCard } from '@better-rss/core/api.ts';
+import type { FeedCard } from '../lib/api.ts';
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { fonts, placeholderColor, placeholderInk } from '../theme/tokens.ts';

@@ -1,4 +1,4 @@
-import type { ItemCard } from '@better-rss/core/api.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { Share } from 'react-native';
 import NativeDevice from '../../specs/NativeDevice.ts';
 import { track } from '../lib/analytics.ts';

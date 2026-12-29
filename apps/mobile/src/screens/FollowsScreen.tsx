@@ -1,4 +1,4 @@
-import type { FollowedFeed } from '@better-rss/core/api.ts';
+import type { FollowedFeed } from '../lib/api.ts';
 import { needsAttention } from '../lib/health-line.ts';
 import { displaySection } from '../lib/section.ts';
 import { useNavigation } from '@react-navigation/native';
