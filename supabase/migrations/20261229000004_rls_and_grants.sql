@@ -67,6 +67,7 @@ grant update (item_id, collection_id, created_at) on public.bookmarks to authent
 
 -- Function execute grants (revoke default privileges first, then allowlist explicitly)
 revoke all on all functions in schema public from public, anon, authenticated;
+revoke all on all functions in schema private from public, anon, authenticated;
 grant execute on all functions in schema public to service_role;
 
 -- Callable by anon and authenticated

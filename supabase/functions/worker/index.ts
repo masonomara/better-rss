@@ -4,7 +4,6 @@ import { runImports } from '@better-rss/server/importer.ts';
 import { refreshBatch, type RefreshReport } from '@better-rss/server/refresh.ts';
 import { safeFetch } from '@better-rss/server/safe-fetch.ts';
 import {
-  asDueFeeds,
   supabaseDurationStore,
   supabaseImportStore,
   supabaseStore,
@@ -50,9 +49,8 @@ async function hasSecret(req: Request, header: string, secret: string | undefine
 
 async function handleRefresh(db: ServiceClient): Promise<Response> {
   const started = Date.now();
-  const { data, error } = await db.rpc('claim_due_feeds', { p_limit: REFRESH_BATCH });
+  const { data: due, error } = await db.rpc('claim_due_feeds', { p_limit: REFRESH_BATCH });
   if (error) return new Response(error.message, { status: 500 });
-  const due = asDueFeeds(data);
 
   const { reports, errors } = await refreshBatch(due, { store: supabaseStore(db) });
   for (const failure of errors) console.error(failure.feedId, failure.message);

@@ -272,14 +272,17 @@ as $$
   with q as (
     select lower(trim(p_query)) as text,
            websearch_to_tsquery('simple', p_query) || websearch_to_tsquery('english', p_query) as ts
+  ), topic_hits as (
+    select distinct w.feed_id
+    from private.feed_topic_weights w
+    join public.topics t on t.id = w.topic_id, q
+    where char_length(q.text) >= 2 and w.weight >= 0.5 and lower(t.name) = q.text
   ), hits as (
     select f.id,
            ts_rank(f.search_doc, q.ts) * 2
              + extensions.similarity(lower(coalesce(f.title_override, f.title)), q.text)
              + case when starts_with(f.site_host, q.text) then 1 else 0 end
-             + case when exists (
-                 select 1 from private.feed_topic_weights w join public.topics t on t.id = w.topic_id
-                 where w.feed_id = f.id and w.weight >= 0.5 and lower(t.name) = q.text) then 0.5 else 0 end
+             + case when f.id in (select feed_id from topic_hits) then 0.5 else 0 end
              as score
     from public.feeds f, q
     where char_length(q.text) >= 2
@@ -287,8 +290,7 @@ as $$
       and (f.search_doc @@ q.ts
            or lower(coalesce(f.title_override, f.title)) operator(extensions.%) q.text
            or starts_with(f.site_host, q.text)
-           or exists (select 1 from private.feed_topic_weights w join public.topics t on t.id = w.topic_id
-                      where w.feed_id = f.id and w.weight >= 0.5 and lower(t.name) = q.text))
+           or f.id in (select feed_id from topic_hits))
       and (exists (select 1 from private.explore_feeds e where e.id = f.id)
            or exists (select 1 from public.follows w
                       where w.feed_id = f.id and w.user_id = (select auth.uid())))
@@ -501,6 +503,23 @@ $$;
 
 -- OPML imports
 
+create or replace function private.follow_with_tag(p_user_id uuid, p_feed_id uuid, p_tag text)
+ returns void
+ language plpgsql
+ set search_path = ''
+as $$
+declare v_tag uuid;
+begin
+  insert into public.follows (user_id, feed_id) values (p_user_id, p_feed_id) on conflict do nothing;
+  if p_tag is not null then
+    insert into public.tags as t (user_id, name) values (p_user_id, left(p_tag, 40))
+    on conflict (user_id, lower(name)) do update set name = t.name
+    returning t.id into v_tag;
+    insert into public.feed_tags (user_id, feed_id, tag_id) values (p_user_id, p_feed_id, v_tag)
+    on conflict do nothing;
+  end if;
+end $$;
+
 create or replace function public.import_opml(p_feeds jsonb)
  returns jsonb
  language plpgsql
@@ -512,7 +531,6 @@ declare
   v_followed int := 0;
   v_queued   int := 0;
   v_feed     uuid;
-  v_tag      uuid;
   r          record;
 begin
   if v_user is null then
@@ -538,14 +556,7 @@ begin
       v_queued := v_queued + 1;
       continue;
     end if;
-    insert into public.follows (user_id, feed_id) values (v_user, v_feed) on conflict do nothing;
-    if r.tag is not null then
-      insert into public.tags as t (user_id, name) values (v_user, left(r.tag, 40))
-      on conflict (user_id, lower(name)) do update set name = t.name
-      returning t.id into v_tag;
-      insert into public.feed_tags (user_id, feed_id, tag_id) values (v_user, v_feed, v_tag)
-      on conflict do nothing;
-    end if;
+    perform private.follow_with_tag(v_user, v_feed, r.tag);
     v_followed := v_followed + 1;
   end loop;
 
@@ -604,21 +615,13 @@ create or replace function public.finish_import(p_id bigint, p_status text, p_fe
 as $$
 declare
   v_row private.import_queue;
-  v_tag uuid;
 begin
   select * into v_row from private.import_queue where id = p_id;
   if v_row.id is null then
     return;
   end if;
   if p_status = 'followed' and p_feed_id is not null then
-    insert into public.follows (user_id, feed_id) values (v_row.user_id, p_feed_id) on conflict do nothing;
-    if v_row.tag is not null then
-      insert into public.tags as t (user_id, name) values (v_row.user_id, v_row.tag)
-      on conflict (user_id, lower(name)) do update set name = t.name
-      returning t.id into v_tag;
-      insert into public.feed_tags (user_id, feed_id, tag_id) values (v_row.user_id, p_feed_id, v_tag)
-      on conflict do nothing;
-    end if;
+    perform private.follow_with_tag(v_row.user_id, p_feed_id, v_row.tag);
     update private.import_queue set status = 'followed', done_at = now() where id = p_id;
   elsif p_status = 'no_feed' or v_row.attempts >= 3 then
     update private.import_queue
@@ -681,7 +684,7 @@ create or replace function public.ingest_feed(p_feed jsonb, p_items jsonb, p_ali
 as $$
 declare
   v_feed_id    uuid := p_feed_id;
-  v_categories text[] := coalesce((select array_agg(c) from jsonb_array_elements_text(p_feed->'categories') c), '{}');
+  v_categories text[] := array(select jsonb_array_elements_text(coalesce(p_feed->'categories', '[]'::jsonb)));
   v_inserted   int;
   v_updated    int;
 begin
@@ -986,4 +989,20 @@ as $$
   values ((p_run->>'claimed')::int, (p_run->>'fetched')::int, (p_run->>'unchanged')::int,
           (p_run->>'failed')::int, (p_run->>'throttled')::int, (p_run->>'errors')::int,
           (p_run->>'ms')::int, coalesce((p_run->>'bytes')::bigint, 0));
+$$;
+
+create or replace function private.call_worker(p_path text default '')
+ returns bigint
+ language sql
+ set search_path = ''
+as $$
+  select net.http_post(
+    url     := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
+               || '/functions/v1/worker' || p_path,
+    headers := jsonb_build_object(
+                 'content-type', 'application/json',
+                 'x-worker-key', (select decrypted_secret from vault.decrypted_secrets
+                                  where name = 'worker_key')),
+    body    := '{}'::jsonb,
+    timeout_milliseconds := 1000);
 $$;
