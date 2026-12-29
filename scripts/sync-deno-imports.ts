@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -29,18 +30,26 @@ for (const [name, version] of Object.entries(dependencies)) {
 }
 
 let drift = false;
+const functions: { entry: string; config: string }[] = [];
 for (const name of readdirSync(functionsDir)) {
-  if (!existsSync(join(functionsDir, name, 'index.ts'))) continue;
+  const entry = join(functionsDir, name, 'index.ts');
+  if (!existsSync(entry)) continue;
   const target = join(functionsDir, name, 'deno.json');
   const next = JSON.stringify({ compilerOptions: COMPILER_OPTIONS, imports: shared }, null, 2) + '\n';
   if (check) {
     if (!existsSync(target) || readFileSync(target, 'utf8') !== next) drift = true;
+    functions.push({ entry, config: target });
   } else {
     writeFileSync(target, next);
   }
 }
 
-if (check && drift) {
-  console.error('supabase/functions/*/deno.json is out of date: run pnpm deno:sync');
-  process.exit(1);
+if (check) {
+  if (drift) {
+    console.error('supabase/functions/*/deno.json is out of date: run pnpm deno:sync');
+    process.exit(1);
+  }
+  for (const { entry, config } of functions) {
+    execFileSync('deno', ['check', '--config', config, entry], { stdio: 'inherit' });
+  }
 }
