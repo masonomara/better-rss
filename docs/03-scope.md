@@ -5,7 +5,7 @@ Every core reader flow in [01-goal.md](01-goal.md) is already built in code. The
 ## Phase 1: Tagger Reliability & Classifier Fold
 Delivers: New feeds reliably pass safety review and topic classification into Explore without a separate Cloudflare Worker to deploy or maintain.
 
-- [ ] **Production tagger check & model update**: Verify whether the current Workers AI topic model still serves in production; if deprecated or failing, switch to a supported model and verify per-feed cost with `pnpm cost:report`.
+- [x] **Production tagger check & model update**: Verify whether the current Workers AI topic model still serves in production; if deprecated or failing, switch to a supported model and verify per-feed cost with `pnpm cost:report`.
   - Depends on: none (independent of Phase 2)
   - Size: S
   - First release: yes
