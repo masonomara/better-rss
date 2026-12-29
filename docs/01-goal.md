@@ -175,7 +175,7 @@ Every flow above is in the code, and the marketing version is 1.0.0 (code). Only
 
 - **Monorepo**: pnpm workspaces, Node ≥ 24, TypeScript 5.9 (code).
 - **`packages/core`**: pure functions (parsing, normalization, dedupe, dates, OPML, scheduling, reader source choice, topic rules). A script enforces no I/O (code).
-- **`packages/server`**: fetch, discovery, ingest, refresh, extraction (Defuddle + linkedom), import, tagging, all behind store interfaces. It runs as a Node CLI and inside Deno Edge Functions (code).
+- **`server`**: fetch, discovery, ingest, refresh, extraction (Defuddle + linkedom), import, tagging, all behind store interfaces. It runs as a Node CLI and inside Deno Edge Functions (code).
 - **Database**: Supabase Postgres, defined by the SQL migrations in `supabase/migrations/`. User tables are RLS-scoped to `auth.uid()`; the catalog (`feeds`, `items`) is readable by everyone; reads and multi-table writes go through `SECURITY DEFINER` functions called over RPC; internal tables live in the `private` schema (code).
 - **Jobs**: pg_cron + pg_net call Edge Functions with a shared `x-worker-key`. The cron jobs are worker (every minute), importer (every minute), tagger (every 10 min) and cleanup jobs (code).
 - **Classification**: Workers AI, today through a Cloudflare Worker called with `x-classify-key` (code). This moves to the REST API, called straight from the `tagger` Edge Function (see Planned Changes).

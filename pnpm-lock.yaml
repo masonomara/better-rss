@@ -23,9 +23,6 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@better-rss/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       '@invertase/react-native-apple-authentication':
         specifier: 2.5.1
         version: 2.5.1
@@ -62,6 +59,12 @@ importers:
       '@tanstack/react-query-persist-client':
         specifier: 5.108.4
         version: 5.108.4(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.0))(@types/react@19.3.0)(react@19.3.0)
+      entities:
+        specifier: 6.0.1
+        version: 6.0.1
+      feedsmith:
+        specifier: 3.1.0
+        version: 3.1.0
       posthog-react-native:
         specifier: 4.87.2
         version: 4.87.2(@react-navigation/native@7.5.2(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native-svg@15.16.1(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))
@@ -142,20 +145,8 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
-  packages/core:
+  server:
     dependencies:
-      entities:
-        specifier: 6.0.1
-        version: 6.0.1
-      feedsmith:
-        specifier: 3.1.0
-        version: 3.1.0
-
-  packages/server:
-    dependencies:
-      '@better-rss/core':
-        specifier: workspace:*
-        version: link:../core
       '@supabase/supabase-js':
         specifier: 2.119.2
         version: 2.119.2

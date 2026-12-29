@@ -9,7 +9,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "paths": {
-      "@better-rss/server/*": ["../../packages/server/src/*"]
+      "@better-rss/server/*": ["../../server/src/*"]
     }
   },
   "include": ["./**/*.ts"]

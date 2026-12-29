@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 const FETCH_ALLOWLIST = new Set([
-  'packages/server/src/safe-fetch.ts',
-  'packages/server/src/classify.ts',
+  'server/src/safe-fetch.ts',
+  'server/src/classify.ts',
   'supabase/functions/api/apple.ts',
 ]);
 
@@ -31,7 +31,7 @@ const FUNCTION_AUTH = /\bhasSecret\s*\(|\.\s*auth\s*\.\s*(?:getClaims|getUser)\s
 
 describe('security invariants', () => {
   it('only calls outbound fetch() from safe-fetch or allowlisted fixed-service clients', () => {
-    const dirs = ['packages/server/src', 'supabase/functions'];
+    const dirs = ['server/src', 'supabase/functions'];
     const offenders: string[] = [];
 
     for (const dir of dirs) {
