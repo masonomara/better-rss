@@ -20,7 +20,7 @@ run() {
   js typecheck || return 1
   js test || return 1
   # EDIT PER PROJECT
-  pnpm -s --filter @better-rss/mobile test --passWithNoTests || return 1
+  pnpm -s --filter @better-rss/mobile test --watchman=false --passWithNoTests || return 1
   if git diff --cached --name-only | grep -q '^apps/mobile/ios/'; then
     echo "pre-commit: native files changed, compiling iOS..." >&2
     log=$(mktemp)
