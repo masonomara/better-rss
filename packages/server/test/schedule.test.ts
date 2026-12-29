@@ -8,7 +8,7 @@ import {
   nextUpdate,
   type FetchOutcome,
   type ScheduleState,
-} from '../src/schedule.ts';
+} from '@better-rss/server/schedule.ts';
 
 const now = new Date('2026-11-23T12:00:00.000Z');
 const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3600_000).toISOString();

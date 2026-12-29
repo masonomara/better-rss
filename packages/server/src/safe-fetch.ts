@@ -202,3 +202,30 @@ export function createSafeFetch(overrides: Partial<FetchDeps> = {}): Fetcher {
 }
 
 export const safeFetch: Fetcher = createSafeFetch();
+
+export function decodeBody(bytes: Uint8Array, contentType: string | null): string {
+  const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+  const label =
+    contentType?.match(/charset=["']?([\w-]+)/i)?.[1] ??
+    head.match(/<\?xml[^>]*encoding=["']([\w-]+)["']/i)?.[1] ??
+    head.match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] ??
+    'utf-8';
+  try {
+    return new TextDecoder(label).decode(bytes);
+  } catch {
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+}
+
+export function maxAgeSeconds(cacheControl: string | null): number | null {
+  const match = cacheControl?.match(/(?:^|,)\s*max-age=(\d+)/i);
+  return match?.[1] ? Number(match[1]) : null;
+}
+
+export function retryAfterSeconds(value: string | null, now: Date): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) return Number(trimmed);
+  const at = Date.parse(trimmed);
+  return Number.isNaN(at) ? null : Math.max(0, Math.round((at - now.getTime()) / 1000));
+}

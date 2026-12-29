@@ -1,8 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import type { ClassifyRequest, ClassifyResponse } from '../src/topics.ts';
-import { tagBatch, type Classify } from '@better-rss/server/classify.ts';
+import { tagBatch, type Classify, type ClassifyRequest, type ClassifyResponse } from '@better-rss/server/classify.ts';
 import { createDb, resetData } from './db/harness.ts';
 import { pgliteTaggerStore } from './db/pglite-store.ts';
 

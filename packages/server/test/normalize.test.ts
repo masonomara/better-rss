@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_FEED_CATEGORIES, MAX_ITEMS_PER_INGEST, MAX_SUMMARY_CHARS, normalizeFeed, topCategories } from '../src/normalize.ts';
+import {
+  assignItemKeys,
+  BACKFILL_WINDOW_MS,
+  cleanFeedTitle,
+  MAX_FEED_CATEGORIES,
+  MAX_ITEMS_PER_INGEST,
+  MAX_SUMMARY_CHARS,
+  normalizeFeed,
+  parseDate,
+  pickItemImage,
+  sortAt,
+  topCategories,
+} from '@better-rss/server/normalize.ts';
 import type { RawFeed, RawItem } from '@better-rss/core/types.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');
@@ -150,5 +162,142 @@ describe('topCategories', () => {
   it('lands on the feed row', async () => {
     const out = await normalizeFeed(withItems([['Space'], ['Space', 'Film']]), { feedUrl, fetchedAt });
     assert.deepStrictEqual(out.feed.categories, ['Space', 'Film']);
+  });
+});
+
+describe('parseDate', () => {
+  it('parses RFC 822 with named zones and ISO 8601', () => {
+    assert.strictEqual(parseDate('Mon, 15 Jan 2024 12:00:00 EST')?.toISOString(), '2024-01-15T17:00:00.000Z');
+    assert.strictEqual(parseDate('2024-01-15T12:00:00Z')?.toISOString(), '2024-01-15T12:00:00.000Z');
+    assert.strictEqual(parseDate('2024-01-15T12:00:00+02:00')?.toISOString(), '2024-01-15T10:00:00.000Z');
+  });
+  it('accepts Date input', () => {
+    assert.strictEqual(parseDate(new Date('2024-01-15T12:00:00Z'))?.toISOString(), '2024-01-15T12:00:00.000Z');
+  });
+  it('returns null for garbage and placeholder dates', () => {
+    assert.strictEqual(parseDate('Tuesday'), null);
+    assert.strictEqual(parseDate('Thu, 01 Jan 1970 00:00:00 GMT'), null);
+    assert.strictEqual(parseDate(''), null);
+    assert.strictEqual(parseDate(undefined), null);
+  });
+});
+
+describe('sortAt', () => {
+  const now = new Date('2026-11-20T12:00:00Z');
+
+  it('uses arrival time for late fetches', () => {
+    assert.deepStrictEqual(sortAt(new Date('2026-11-20T06:00:00Z'), now), now);
+  });
+  it('clamps future-dated items to arrival', () => {
+    assert.deepStrictEqual(sortAt(new Date('2099-01-01T00:00:00Z'), now), now);
+  });
+  it('uses arrival when there is no date', () => {
+    assert.deepStrictEqual(sortAt(null, now), now);
+  });
+  it('keeps the publish date for a back catalog', () => {
+    const old = new Date('2019-03-01T00:00:00Z');
+    assert.deepStrictEqual(sortAt(old, now), old);
+  });
+  it('switches at the window boundary', () => {
+    const edge = new Date(now.getTime() - BACKFILL_WINDOW_MS);
+    assert.deepStrictEqual(sortAt(edge, now), now);
+    const justOlder = new Date(edge.getTime() - 1);
+    assert.deepStrictEqual(sortAt(justOlder, now), justOlder);
+  });
+  it('reproduces least(coalesce(published, first_seen), first_seen) with a zero window', () => {
+    const offsets = [-10 * 86_400_000, -86_400_000, -1000, 0, 1000, 86_400_000, 10 * 86_400_000];
+    for (const offset of offsets) {
+      const published = new Date(now.getTime() + offset);
+      const expected = new Date(Math.min(published.getTime(), now.getTime()));
+      assert.deepStrictEqual(sortAt(published, now, 0), expected);
+    }
+    assert.deepStrictEqual(sortAt(null, now, 0), now);
+  });
+});
+
+describe('pickItemImage', () => {
+  const order = ['mediaImage', 'mediaThumbnail', 'enclosureImage', 'firstContentImage'] as const;
+
+  it('follows the precedence for every subset of candidates', () => {
+    for (let mask = 0; mask < 16; mask++) {
+      const candidates: Partial<Record<(typeof order)[number], string>> = {};
+      order.forEach((key, bit) => {
+        if (mask & (1 << bit)) candidates[key] = key;
+      });
+      const expected = order.find((key) => candidates[key]) ?? null;
+      assert.strictEqual(pickItemImage(candidates), expected);
+    }
+  });
+});
+
+describe('assignItemKeys', () => {
+  const base = 'https://example.com';
+
+  it('uses a unique GUID', async () => {
+    assert.deepStrictEqual(await assignItemKeys([item({ guid: 'a' }), item({ guid: 'b' })], base), ['g:a', 'g:b']);
+  });
+  it('falls back to the link when every GUID is the same', async () => {
+    const keys = await assignItemKeys(
+      [item({ guid: '1', link: '/a' }), item({ guid: '1', link: '/b' })],
+      base,
+    );
+    assert.deepStrictEqual(keys, ['l:https://example.com/a', 'l:https://example.com/b']);
+  });
+  it('falls back to a hash when GUID and link both repeat', async () => {
+    const keys = await assignItemKeys(
+      [item({ guid: '1', link: '/a', title: 'x' }), item({ guid: '1', link: '/a', title: 'y' })],
+      base,
+    );
+    assert.strictEqual(keys.every((key) => key.startsWith('h:')), true);
+    assert.strictEqual(new Set(keys).size, 2);
+  });
+  it('normalizes relative and tracked links before counting', async () => {
+    const keys = await assignItemKeys(
+      [item({ link: '/a?utm_source=x' }), item({ link: 'https://example.com/a' })],
+      base,
+    );
+    assert.match(keys[0] ?? '', /^h:/);
+    assert.match(keys[1] ?? '', /^h:/);
+  });
+  it('is stable across runs', async () => {
+    const items = [item({ title: 'x', published: 'p', summaryHtml: 's' })];
+    assert.deepStrictEqual(await assignItemKeys(items, base), await assignItemKeys(items, base));
+  });
+  it('hashes items with neither GUID nor link', async () => {
+    const [key] = await assignItemKeys([item({ title: 'only title' })], base);
+    assert.match(key ?? '', /^h:[0-9a-f]{64}$/);
+  });
+});
+
+describe('cleanFeedTitle', () => {
+  for (const [raw, site, publication, section] of [
+    ['newyorktimes.com | New York Times | RSS Feeds | Most Popular', 'https://www.newyorktimes.com', 'New York Times', 'Most Popular'],
+    ['The Verge - All Posts', 'https://www.theverge.com', 'The Verge', 'All Posts'],
+    ['Daring Fireball', 'https://daringfireball.net', 'Daring Fireball', null],
+    ['RSS', 'https://example.com', 'example.com', null],
+    ['RSS Feed', 'https://example.com', 'example.com', null],
+    ['Atom XHTML', 'https://atom.example', 'Atom XHTML', null],
+    ['Feed Me Weekly', 'https://feedme.example', 'Feed Me Weekly', null],
+    ['example.com | Feed', 'https://example.com', 'example.com', null],
+    ['Blog – Jane Doe', 'https://janedoe.com', 'Jane Doe', 'Blog'],
+    ['WSJ.com: World News', 'https://www.wsj.com/news/world', 'WSJ.com', 'World News'],
+    ['Phys.org - latest science and technology news stories', 'https://phys.org/', 'Phys.org', 'latest science and technology news stories'],
+    ['WSJ.com: World News', 'http://online.wsj.com/page/2_0006.html', 'WSJ.com', 'World News'],
+    ['web.dev: Blog', 'https://web.dev/blog', 'web.dev', 'Blog'],
+    ['Latest Science News -- ScienceDaily', 'https://www.sciencedaily.com', 'ScienceDaily', 'Latest Science News'],
+    ['feeds.other.net | Some Blog Name', 'https://blogname.example', 'Some Blog Name', null],
+    ['NYT > Technology', 'https://www.nytimes.com', 'NYT', 'Technology'],
+    ['Ben &amp; Jerry&#8217;s Blog', 'https://benjerry.com', 'Ben & Jerry’s Blog', null],
+  ] as const) {
+    it(`${raw}`, () => {
+      assert.deepStrictEqual(cleanFeedTitle(raw, site), { publication, section });
+    });
+  }
+
+  it('splits colon titles at the first segment (recorded behavior)', () => {
+    assert.deepStrictEqual(cleanFeedTitle('Star Wars: News', 'https://starwars.com'), {
+      publication: 'Star Wars',
+      section: 'News',
+    });
   });
 });

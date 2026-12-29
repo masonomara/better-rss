@@ -1,13 +1,11 @@
 import type { InputKind } from '@better-rss/core/api.ts';
-import { sha256Hex } from './hash.ts';
-import { maxAgeSeconds } from './http.ts';
-import { normalizeFeed } from './normalize.ts';
-import { directFeedUrl } from './platforms.ts';
-import { NEW_FEED, nextUpdate } from './schedule.ts';
 import { normalizeUrl } from '@better-rss/core/url.ts';
-import { discover } from './discover.ts';
+import { directFeedUrl, discover } from './discover.ts';
+import { sha256Hex } from './hash.ts';
+import { normalizeFeed } from './normalize.ts';
 import { refreshFeed } from './refresh.ts';
-import { FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
+import { FetchError, maxAgeSeconds, safeFetch, type Fetcher } from './safe-fetch.ts';
+import { NEW_FEED, nextUpdate } from './schedule.ts';
 import type { FeedStore } from './store.ts';
 
 export const FRESH_MS = 15 * 60 * 1000;

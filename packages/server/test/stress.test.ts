@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_ITEMS_PER_INGEST, normalizeFeed } from '../src/normalize.ts';
-import { parseFeedBody } from '../src/parse.ts';
+import { MAX_ITEMS_PER_INGEST, normalizeFeed } from '@better-rss/server/normalize.ts';
+import { parseFeedBody } from '@better-rss/server/parse.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');
 const FEED_URL = 'https://stress.example/feed';

@@ -1,11 +1,9 @@
-import { decodeBody } from './encoding.ts';
 import { sha256Hex } from './hash.ts';
-import { maxAgeSeconds, retryAfterSeconds } from './http.ts';
 import { normalizeFeed } from './normalize.ts';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
-import { nextUpdate, type FetchOutcome } from './schedule.ts';
 import { mapPool } from './pool.ts';
-import { FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
+import { decodeBody, FetchError, maxAgeSeconds, retryAfterSeconds, safeFetch, type Fetcher } from './safe-fetch.ts';
+import { nextUpdate, type FetchOutcome } from './schedule.ts';
 import type { DueFeed, FeedStore } from './store.ts';
 
 export type RefreshDeps = { store: FeedStore; fetcher?: Fetcher; now?: () => Date; random?: () => number };

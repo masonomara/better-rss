@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_CANDIDATES, discover } from '@better-rss/server/discover.ts';
+import { directFeedUrl, discover, FEED_PROBES, MAX_CANDIDATES, pageFeedCandidates, readHtmlHead } from '@better-rss/server/discover.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import { fixture, fixtureFetcher } from './support.ts';
 
@@ -100,5 +101,91 @@ describe('discover', () => {
   it('treats a non-feed non-HTML response as no_feed', async () => {
     const fetcher = fixtureFetcher({ 'https://json.test/': { body: '{"hello":"world"}', type: 'application/json' } });
     assert.strictEqual((await discover('https://json.test/', fetcher)).kind, 'no_feed');
+  });
+});
+
+describe('readHtmlHead', () => {
+  const base = 'https://example.com/blog/';
+
+  it('finds RSS, Atom and JSON alternates in order and resolves relative hrefs', () => {
+    const html = `<head>
+      <link rel="alternate" type="application/rss+xml" href="/rss">
+      <link rel="alternate" type="application/atom+xml" href="atom.xml">
+      <link rel="alternate" type="application/feed+json" href="https://example.com/feed.json">
+    </head>`;
+    assert.deepStrictEqual(readHtmlHead(html, base).feeds, [
+      'https://example.com/rss',
+      'https://example.com/blog/atom.xml',
+      'https://example.com/feed.json',
+    ]);
+  });
+  it('skips comment feeds, wp-json and duplicates', () => {
+    const html = `
+      <link rel="alternate" type="application/rss+xml" href="/feed">
+      <link rel="alternate" type="application/rss+xml" href="/feed">
+      <link rel="alternate" type="application/rss+xml" href="/comments/feed/">
+      <link rel="alternate" type="application/json" href="/wp-json/wp/v2/posts">`;
+    assert.deepStrictEqual(readHtmlHead(html, base).feeds, ['https://example.com/feed']);
+  });
+  it('prefers og:image over twitter:image and falls back to it', () => {
+    const both = '<meta name="twitter:image" content="/t.png"><meta property="og:image" content="/o.png">';
+    assert.strictEqual(readHtmlHead(both, base).ogImage, 'https://example.com/o.png');
+    assert.strictEqual(readHtmlHead('<meta name="twitter:image" content="/t.png">', base).ogImage, 'https://example.com/t.png');
+  });
+  it('decodes entities in the title', () => {
+    assert.strictEqual(readHtmlHead('<title> Ben &amp; Jerry&#8217;s </title>', base).title, 'Ben & Jerry’s');
+  });
+  it('still works on a page longer than the head cap', () => {
+    const html = `<link rel="alternate" type="application/rss+xml" href="/feed">${'x'.repeat(600_000)}`;
+    assert.deepStrictEqual(readHtmlHead(html, base).feeds, ['https://example.com/feed']);
+  });
+  it('exposes probe paths', () => {
+    assert.ok(FEED_PROBES.includes('/feed'));
+  });
+});
+
+const CHANNEL = 'UCHnyfMqiRRG1u-2MsSQLbXA';
+const channelFeed = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL}`;
+
+describe('directFeedUrl', () => {
+  for (const [input, expected] of [
+    [`https://www.youtube.com/channel/${CHANNEL}`, channelFeed],
+    [`https://m.youtube.com/channel/${CHANNEL}/videos`, channelFeed],
+    ['https://www.youtube.com/playlist?list=PL123', 'https://www.youtube.com/feeds/videos.xml?playlist_id=PL123'],
+    ['https://www.reddit.com/r/programming/', 'https://www.reddit.com/r/programming/.rss'],
+    ['https://old.reddit.com/r/technology/top', 'https://www.reddit.com/r/technology/.rss'],
+    ['https://reddit.com/user/spez', 'https://www.reddit.com/user/spez/.rss'],
+    ['https://astralcodexten.substack.com/p/some-post', 'https://astralcodexten.substack.com/feed'],
+    ['https://substack.com/@someone', 'https://someone.substack.com/feed'],
+  ] as const) {
+    it(`${input} → ${expected}`, () => assert.strictEqual(directFeedUrl(input), expected));
+  }
+
+  for (const input of [
+    'https://www.youtube.com/@veritasium',
+    'https://www.reddit.com/r/programming/.rss',
+    'https://www.reddit.com/',
+    'https://example.com/channel/abc',
+    'https://substack.com/',
+    'not a url',
+    '',
+  ]) {
+    it(`leaves ${input} alone`, () => assert.strictEqual(directFeedUrl(input), null));
+  }
+});
+
+describe('pageFeedCandidates', () => {
+  const page = readFileSync(new URL('../fixtures/pages/youtube-handle.html', import.meta.url), 'utf8');
+
+  it('finds the channel feed on a handle page', () => {
+    assert.deepStrictEqual(pageFeedCandidates('https://www.youtube.com/@veritasium', page), [channelFeed]);
+  });
+  it('falls back to the canonical link', () => {
+    const html = `<link rel="canonical" href="https://www.youtube.com/channel/${CHANNEL}">`;
+    assert.deepStrictEqual(pageFeedCandidates('https://youtube.com/@x', html), [channelFeed]);
+  });
+  it('ignores other sites and pages without an id', () => {
+    assert.deepStrictEqual(pageFeedCandidates('https://example.com/', page), []);
+    assert.deepStrictEqual(pageFeedCandidates('https://www.youtube.com/@x', '<html></html>'), []);
   });
 });

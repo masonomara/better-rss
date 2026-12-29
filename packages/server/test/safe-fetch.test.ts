@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FetchError, MAX_BYTES, createSafeFetch } from '@better-rss/server/safe-fetch.ts';
+import { createSafeFetch, decodeBody, FetchError, MAX_BYTES, maxAgeSeconds, retryAfterSeconds } from '@better-rss/server/safe-fetch.ts';
 
 type Route = (url: URL, init: RequestInit | undefined) => Response | Promise<Response>;
 
@@ -165,5 +165,53 @@ describe('safeFetch', () => {
         }),
     });
     assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'timeout');
+  });
+});
+
+describe('decodeBody', () => {
+  const bytes = (...values: number[]) => new Uint8Array(values);
+  const ascii = (text: string) => Array.from(text, (c) => c.charCodeAt(0));
+
+  it('honors the Content-Type charset', () => {
+    assert.strictEqual(decodeBody(bytes(0xe9), 'text/xml; charset=ISO-8859-1'), 'é');
+  });
+  it('honors the XML declaration', () => {
+    const body = bytes(...ascii('<?xml version="1.0" encoding="ISO-8859-1"?><t>'), 0xe9, ...ascii('</t>'));
+    assert.ok(decodeBody(body, null).includes('<t>é</t>'));
+  });
+  it('honors a meta charset', () => {
+    const body = bytes(...ascii('<html><meta charset="windows-1252"><p>'), 0x93, ...ascii('</p>'));
+    assert.ok(decodeBody(body, 'text/html').includes('“'));
+  });
+  it('defaults to UTF-8 and keeps multibyte characters', () => {
+    assert.strictEqual(decodeBody(new TextEncoder().encode('é—'), null), 'é—');
+  });
+  it('falls back to UTF-8 for an unknown label', () => {
+    assert.strictEqual(decodeBody(new TextEncoder().encode('abc'), 'text/xml; charset=nonsense-9'), 'abc');
+  });
+});
+
+describe('maxAgeSeconds', () => {
+  it('reads max-age among other directives', () => {
+    assert.strictEqual(maxAgeSeconds('public, max-age=600'), 600);
+    assert.strictEqual(maxAgeSeconds('max-age=60, must-revalidate'), 60);
+    assert.strictEqual(maxAgeSeconds('public, s-maxage=900, max-age=30'), 30);
+  });
+  it('is null without max-age', () => {
+    assert.strictEqual(maxAgeSeconds('no-cache'), null);
+    assert.strictEqual(maxAgeSeconds('s-maxage=900'), null);
+    assert.strictEqual(maxAgeSeconds(null), null);
+  });
+});
+
+describe('retryAfterSeconds', () => {
+  const now = new Date('2026-11-23T12:00:00Z');
+  it('reads seconds', () => assert.strictEqual(retryAfterSeconds('120', now), 120));
+  it('reads an HTTP date', () => assert.strictEqual(retryAfterSeconds('Mon, 23 Nov 2026 12:05:00 GMT', now), 300));
+  it('clamps a date in the past to zero', () => assert.strictEqual(retryAfterSeconds('Mon, 23 Nov 2026 11:00:00 GMT', now), 0));
+  it('is null for garbage or nothing', () => {
+    assert.strictEqual(retryAfterSeconds('soon', now), null);
+    assert.strictEqual(retryAfterSeconds(null, now), null);
+    assert.strictEqual(retryAfterSeconds('', now), null);
   });
 });

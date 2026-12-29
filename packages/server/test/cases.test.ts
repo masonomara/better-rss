@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decodeBody } from '../src/encoding.ts';
-import { normalizeFeed } from '../src/normalize.ts';
-import { parseFeedBody } from '../src/parse.ts';
+import { normalizeFeed } from '@better-rss/server/normalize.ts';
+import { parseFeedBody } from '@better-rss/server/parse.ts';
+import { decodeBody } from '@better-rss/server/safe-fetch.ts';
 import type { FeedRow, ItemRow } from '@better-rss/core/types.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');

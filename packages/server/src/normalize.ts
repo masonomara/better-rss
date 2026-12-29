@@ -1,11 +1,104 @@
-import { BACKFILL_WINDOW_MS, parseDate, sortAt } from './dates.ts';
-import { pickItemImage } from './images.ts';
-import { assignItemKeys } from './item-key.ts';
-import { sanitizeContent } from './sanitize.ts';
-import { needsExtraction, plainText, truncate } from './text.ts';
-import { cleanFeedTitle } from './title.ts';
 import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from '@better-rss/core/types.ts';
-import { absoluteUrl } from '@better-rss/core/url.ts';
+import { absoluteUrl, hostLabel, normalizeUrl } from '@better-rss/core/url.ts';
+import { sha256Hex } from './hash.ts';
+import { needsExtraction, plainText, sanitizeContent, truncate } from './sanitize.ts';
+
+export const BACKFILL_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+export function parseDate(raw: string | Date | undefined | null): Date | null {
+  if (!raw) return null;
+  const time = raw instanceof Date ? raw.getTime() : Date.parse(String(raw).trim());
+  if (Number.isNaN(time)) return null;
+  const date = new Date(time);
+  return date.getUTCFullYear() < 1995 ? null : date;
+}
+
+export function sortAt(publishedAt: Date | null, firstSeenAt: Date, windowMs = BACKFILL_WINDOW_MS): Date {
+  if (publishedAt && publishedAt.getTime() < firstSeenAt.getTime() - windowMs) return publishedAt;
+  return firstSeenAt;
+}
+
+export function pickItemImage(candidates: {
+  mediaImage?: string | null;
+  mediaThumbnail?: string | null;
+  enclosureImage?: string | null;
+  firstContentImage?: string | null;
+}): string | null {
+  return (
+    candidates.mediaImage ||
+    candidates.mediaThumbnail ||
+    candidates.enclosureImage ||
+    candidates.firstContentImage ||
+    null
+  );
+}
+
+function tally(values: (string | null | undefined)[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function resolveLink(link: string | undefined, baseUrl: string): string | null {
+  if (!link) return null;
+  try {
+    return normalizeUrl(new URL(link, baseUrl).toString());
+  } catch {
+    return null;
+  }
+}
+
+export async function assignItemKeys(items: RawItem[], baseUrl: string): Promise<string[]> {
+  const links = items.map((item) => resolveLink(item.link, baseUrl));
+  const guidCounts = tally(items.map((item) => item.guid?.trim()));
+  const linkCounts = tally(links);
+  return Promise.all(
+    items.map(async (item, index) => {
+      const guid = item.guid?.trim();
+      if (guid && guidCounts.get(guid) === 1) return `g:${guid}`;
+      const link = links[index];
+      if (link && linkCounts.get(link) === 1) return `l:${link}`;
+      const material = [item.title ?? '', item.published ?? '', item.summaryHtml ?? ''].join('\u0000');
+      return `h:${await sha256Hex(material)}`;
+    }),
+  );
+}
+
+const SPLIT = /\s*[|–—»]\s*|\s+-{1,2}\s+|\s+>\s+|:\s+/;
+const NOISE = /^(rss|atom|xml|feeds?)(\s+(rss|atom|xml|feeds?))*$/i;
+const BARE_DOMAIN = /^[\w-]+(\.[\w-]+)+$/;
+const compact = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+export function cleanFeedTitle(raw: string, siteUrl: string): { publication: string; section: string | null } {
+  const text = plainText(raw);
+  const host = hostLabel(siteUrl);
+  const namesSite = (segment: string) => {
+    const c = compact(segment);
+    return c.length > 2 && (c === host || host.includes(c) || c.includes(host));
+  };
+
+  const segments = text
+    .split(SPLIT)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const kept = segments.filter((s) => !NOISE.test(s) && !BARE_DOMAIN.test(s));
+
+  if (kept.length === 0) {
+    return { publication: new URL(siteUrl).hostname.replace(/^www\./, ''), section: null };
+  }
+
+  const named = kept.findIndex(namesSite);
+  if (named === -1) {
+    const domain = segments.find((s) => BARE_DOMAIN.test(s) && namesSite(s));
+    if (domain) return { publication: domain, section: kept.join(' · ') };
+  }
+
+  const pubIndex = named === -1 ? 0 : named;
+  const section = kept.filter((_, i) => i !== pubIndex).join(' · ') || null;
+  return { publication: kept[pubIndex] ?? text, section };
+}
 
 export const MAX_ITEMS_PER_INGEST = 200;
 export const MAX_SUMMARY_CHARS = 300;
