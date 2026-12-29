@@ -1,5 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite';
-import type { TaggerStore, UntaggedFeed } from '@better-rss/server/tagger.ts';
+import type { TaggerStore, UntaggedFeed } from '@better-rss/server/classify.ts';
 import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
 import { as } from './harness.ts';
 

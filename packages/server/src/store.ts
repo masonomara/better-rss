@@ -7,7 +7,7 @@ import { siteMode } from '@better-rss/core/reader-source.ts';
 import type { ArticleStore } from './article.ts';
 import type { DurationStore } from './durations.ts';
 import type { ImportStore } from './importer.ts';
-import type { TaggerStore } from './tagger.ts';
+import type { TaggerStore } from './classify.ts';
 
 export type DueFeed = {
   id: string;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { refreshBatch } from '@better-rss/server/batch.ts';
+import { refreshBatch } from '@better-rss/server/refresh.ts';
 import { FetchError, type FetchResult, type Fetcher } from '@better-rss/server/safe-fetch.ts';
 import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
 import { fixture } from './support.ts';

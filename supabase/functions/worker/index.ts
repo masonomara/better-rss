@@ -1,7 +1,6 @@
 import type { Database } from '@better-rss/core/database.types.ts';
-import { refreshBatch } from '@better-rss/server/batch.ts';
 import { fillDurations } from '@better-rss/server/durations.ts';
-import type { RefreshReport } from '@better-rss/server/refresh.ts';
+import { refreshBatch, type RefreshReport } from '@better-rss/server/refresh.ts';
 import { safeFetch } from '@better-rss/server/safe-fetch.ts';
 import { asDueFeeds, supabaseDurationStore, supabaseStore } from '@better-rss/server/store.ts';
 import { createClient } from '@supabase/supabase-js';

@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { mapPool } from '../pool.ts';
-import { FetchError, safeFetch } from '../safe-fetch.ts';
+import { mapPool } from '../packages/server/src/pool.ts';
+import { FetchError, safeFetch } from '../packages/server/src/safe-fetch.ts';
 
 const dir = 'packages/core/fixtures/feeds';
 const MAX_FIXTURE_BYTES = 400_000;

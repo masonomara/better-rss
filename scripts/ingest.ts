@@ -1,5 +1,5 @@
-import { ingestUrl } from '../ingest.ts';
-import { supabaseStore } from '../store.ts';
+import { ingestUrl } from '../packages/server/src/ingest.ts';
+import { supabaseStore } from '../packages/server/src/store.ts';
 import { cliDb } from './client.ts';
 
 const input = process.argv[2];

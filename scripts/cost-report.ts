@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { asObject, numberOr } from '@better-rss/core/json.ts';
+import { asObject, numberOr } from '../packages/core/src/json.ts';
 import { cliDb } from './client.ts';
 
 const { values } = parseArgs({

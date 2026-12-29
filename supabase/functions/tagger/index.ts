@@ -1,7 +1,6 @@
 import type { Database } from '@better-rss/core/database.types.ts';
-import { cloudflareClassifier } from '@better-rss/server/classify.ts';
+import { cloudflareClassifier, tagBatch } from '@better-rss/server/classify.ts';
 import { supabaseTaggerStore } from '@better-rss/server/store.ts';
-import { tagBatch } from '@better-rss/server/tagger.ts';
 import { createClient } from '@supabase/supabase-js';
 import { hasSecret } from '../_shared/guard.ts';
 

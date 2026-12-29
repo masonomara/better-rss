@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { readOpml } from '@better-rss/core/opml.ts';
-import { ingestUrl } from '../ingest.ts';
-import { mapPool } from '../pool.ts';
-import { supabaseStore } from '../store.ts';
+import { readOpml } from '../packages/core/src/opml.ts';
+import { ingestUrl } from '../packages/server/src/ingest.ts';
+import { mapPool } from '../packages/server/src/pool.ts';
+import { supabaseStore } from '../packages/server/src/store.ts';
 import { cliDb } from './client.ts';
 
 const file = process.argv[2];

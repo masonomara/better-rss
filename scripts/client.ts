@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import type { Database, Json } from '@better-rss/core/database.types.ts';
-import { asObject } from '@better-rss/core/json.ts';
+import type { Database, Json } from '../packages/core/src/database.types.ts';
+import { asObject } from '../packages/core/src/json.ts';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 function supabaseJson(args: string[]): Json {

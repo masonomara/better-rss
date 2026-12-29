@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isPublicAddress } from '@better-rss/server/net.ts';
+import { isPublicAddress } from '@better-rss/server/safe-fetch.ts';
 
 describe('isPublicAddress', () => {
   for (const ip of [

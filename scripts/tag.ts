@@ -1,6 +1,5 @@
-import { cloudflareClassifier } from '../classify.ts';
-import { supabaseTaggerStore } from '../store.ts';
-import { tagBatch, type TagReport } from '../tagger.ts';
+import { cloudflareClassifier, tagBatch, type TagReport } from '../packages/server/src/classify.ts';
+import { supabaseTaggerStore } from '../packages/server/src/store.ts';
 import { cliDb } from './client.ts';
 
 const BATCH = 10;
