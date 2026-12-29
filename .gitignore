@@ -1,4 +1,8 @@
 .env
+.env.*
+!.env.example
+*.p8
+*.pem
 node_modules/
 apps/mobile/ios/Pods/
 supabase/.temp/
@@ -6,11 +10,5 @@ supabase/.branches/
 .DS_Store
 .build-logs/
 *.tmp
-.env.hosted
-.env.production
-*.p8
-*.pem
 *.tsbuildinfo
-supabase/functions/.env
-
 .watchman-cookie-*
