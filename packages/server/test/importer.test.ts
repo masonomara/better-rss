@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runImports, type ImportOutcome, type ImportStore, type QueuedImport } from '@better-rss/server/importer.ts';
 import type { FeedStore } from '@better-rss/server/store.ts';
-import { fixture, fixtureFetcher } from './support.ts';
+import { fixtureFetcher } from './support.ts';
 
 const feeds: FeedStore = {
   find: async () => null,
@@ -30,7 +30,14 @@ describe('runImports', () => {
       { id: 3, user_id: 'u', url: 'https://down.test/', tag: null },
     ]);
     const fetcher = fixtureFetcher({
-      'https://blog.test/feed': { body: fixture('feeds/daringfireball-net-feeds-json.body'), type: 'application/feed+json' },
+      'https://blog.test/feed': {
+        body: JSON.stringify({
+          version: 'https://jsonfeed.org/version/1.1',
+          title: 'Blog',
+          items: [{ id: '1', url: 'https://blog.test/1', title: 'Hello' }],
+        }),
+        type: 'application/feed+json',
+      },
       'https://nofeed.test/': { body: '<html><head><title>x</title></head><body>hi</body></html>' },
     });
     const run = await runImports(store, { store: feeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') });
