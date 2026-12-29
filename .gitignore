@@ -1,6 +1,5 @@
 .env
 .env.*
-!.env.example
 *.p8
 *.pem
 node_modules/

@@ -1,22 +1,15 @@
-import type { Database } from '@better-rss/core/database.types.ts';
-import { createClient } from '@supabase/supabase-js';
 import { ingestUrl } from '../ingest.ts';
 import { supabaseStore } from '../store.ts';
+import { cliDb } from './client.ts';
 
 const input = process.argv[2];
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!input) {
-  console.error('usage: pnpm ingest <url>');
-  process.exit(2);
-}
-if (!url || !key) {
-  console.error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required (copy .env.example to .env)');
+if (!input || input.startsWith('--')) {
+  console.error('usage: pnpm ingest <url> [--prod]');
   process.exit(2);
 }
 
-const db = createClient<Database>(url, key, { auth: { persistSession: false } });
+const db = cliDb();
 const outcome = await ingestUrl(input, { store: supabaseStore(db) });
 
 switch (outcome.result) {

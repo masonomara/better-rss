@@ -1,27 +1,20 @@
 import { readFileSync } from 'node:fs';
-import type { Database } from '@better-rss/core/database.types.ts';
 import { readOpml } from '@better-rss/core/opml.ts';
-import { createClient } from '@supabase/supabase-js';
 import { ingestUrl } from '../ingest.ts';
 import { mapPool } from '../pool.ts';
 import { supabaseStore } from '../store.ts';
+import { cliDb } from './client.ts';
 
 const file = process.argv[2];
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const explore = process.argv.includes('--explore');
 
 if (!file || file.startsWith('--')) {
-  console.error('usage: pnpm catalog:seed <file.opml> [--explore]');
-  process.exit(2);
-}
-if (!url || !key) {
-  console.error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required');
+  console.error('usage: pnpm catalog:seed <file.opml> [--explore] [--prod]');
   process.exit(2);
 }
 
 const feeds = readOpml(readFileSync(file, 'utf8'));
-const db = createClient<Database>(url, key, { auth: { persistSession: false } });
+const db = cliDb();
 const store = supabaseStore(db);
 
 const results = await mapPool(feeds, 4, async (entry) => ({ entry, outcome: await ingestUrl(entry.url, { store }) }));

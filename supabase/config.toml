@@ -54,7 +54,7 @@ secret = ""
 
 [auth.external.google]
 enabled = true
-client_id = "env(GOOGLE_WEB_CLIENT_ID),env(GOOGLE_IOS_CLIENT_ID)"
+client_id = "933833210958-pe0nodt587bf4qc7mr42gicuoi711e4s.apps.googleusercontent.com,933833210958-j2on03q02ov54iek00q111qjpndmvr36.apps.googleusercontent.com"
 secret = ""
 skip_nonce_check = true
 

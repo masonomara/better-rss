@@ -1,22 +1,14 @@
-import type { Database } from '@better-rss/core/database.types.ts';
-import { createClient } from '@supabase/supabase-js';
 import { asObject, numberOr } from '@better-rss/core/json.ts';
-
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !key) {
-  console.error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required');
-  process.exit(2);
-}
+import { cliDb } from './client.ts';
 
 const flag = process.argv.indexOf('--days');
 const days = flag === -1 ? 1 : Number(process.argv[flag + 1]);
 if (!Number.isInteger(days) || days < 1) {
-  console.error('usage: pnpm worker:status [--days n]');
+  console.error('usage: pnpm worker:status [--prod] [--days n]');
   process.exit(2);
 }
 
-const db = createClient<Database>(url, key, { auth: { persistSession: false } });
+const db = cliDb();
 const { data, error } = await db.rpc('worker_status', { p_days: days });
 if (error) throw new Error(`${error.message} (${error.code})`);
 

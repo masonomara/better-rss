@@ -41,7 +41,7 @@
 
     pnpm typecheck && pnpm test
 
-Schema change (needs Docker): edit `supabase/schemas`, run `supabase db schema declarative sync --no-apply --name <name>`, read the generated SQL, delete the `GRANT` and `REVOKE` lines it copies from local defaults (grants live in hand-written migrations), rename the file to the next timestamp, then `pnpm db:types`. A change `sync` can't express safely (a rename, a data move) is a hand-written migration; after `supabase db reset`, `sync --no-apply` must print "No schema changes found". Hosted scripts take `ENV_FILE=.env.production`. Verify migrations locally (`supabase db reset`, PGlite tests, `supabase db push --dry-run`) before pushing to production.
+Schema change (needs Docker): edit `supabase/schemas`, run `supabase db schema declarative sync --no-apply --name <name>`, read the generated SQL, delete the `GRANT` and `REVOKE` lines it copies from local defaults (grants live in hand-written migrations), rename the file to the next timestamp, then `pnpm db:types`. A change `sync` can't express safely (a rename, a data move) is a hand-written migration; after `supabase db reset`, `sync --no-apply` must print "No schema changes found". Hosted scripts take `--prod`. Verify migrations locally (`supabase db reset`, PGlite tests, `supabase db push --dry-run`) before pushing to production.
 
 Database tests run the real migrations on PGlite with stubs for Supabase's `auth`, `vault` and `pgmq` (`packages/server/test/db/harness.ts`). When a migration changes how a stub is used, update the harness.
 
@@ -67,7 +67,7 @@ Run these from the repo root. Use only the ones that exist.
 - iOS app: `cd apps/mobile/ios && bundle exec pod install`, then `pnpm --filter @better-rss/mobile start` and `pnpm --filter @better-rss/mobile ios` (Sign in with Apple/Google requires a physical iPhone).
 - Fixtures: `packages/core/fixtures/feeds` holds real publisher feed bodies (refreshed via `pnpm fixtures:snapshot`); keep the repo private while it contains them.
 - Package manager: `pnpm` (never use another)
-- Check deployed state: `supabase migration list --remote` and `ENV_FILE=.env.production pnpm worker:status --days 1` for the worker
+- Check deployed state: `supabase migration list --remote` and `pnpm worker:status --prod --days 1` for the worker
 
 ## Layout
 See Map above. In short:

@@ -1,21 +1,18 @@
-import type { Database } from '@better-rss/core/database.types.ts';
-import { createClient } from '@supabase/supabase-js';
 import { cloudflareClassifier } from '../classify.ts';
 import { supabaseTaggerStore } from '../store.ts';
 import { tagBatch, type TagReport } from '../tagger.ts';
+import { cliDb } from './client.ts';
 
 const BATCH = 10;
 
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-if (!url || !key || !accountId || !apiToken) {
-  console.error('SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required');
+if (!accountId || !apiToken) {
+  console.error('CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required');
   process.exit(2);
 }
 
-const db = createClient<Database>(url, key, { auth: { persistSession: false } });
+const db = cliDb();
 const store = supabaseTaggerStore(db);
 const classify = cloudflareClassifier(accountId, apiToken);
 

@@ -1,17 +1,10 @@
 import { parseArgs } from 'node:util';
-import type { Database } from '@better-rss/core/database.types.ts';
 import { asObject, numberOr } from '@better-rss/core/json.ts';
-import { createClient } from '@supabase/supabase-js';
-
-const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !key) {
-  console.error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required');
-  process.exit(2);
-}
+import { cliDb } from './client.ts';
 
 const { values } = parseArgs({
   options: {
+    prod: { type: 'boolean', default: false },
     days: { type: 'string', default: '14' },
     plan: { type: 'string', default: '25' },
     compute: { type: 'string', default: '0' },
@@ -24,7 +17,7 @@ const { values } = parseArgs({
   },
 });
 
-type Option = keyof typeof values;
+type Option = Exclude<keyof typeof values, 'prod'>;
 
 function number(name: Option): number {
   const value = Number(values[name]);
@@ -41,7 +34,7 @@ if (!Number.isInteger(days) || days < 1) {
   process.exit(2);
 }
 
-const db = createClient<Database>(url, key, { auth: { persistSession: false } });
+const db = cliDb(values.prod);
 const { data, error } = await db.rpc('worker_status', { p_days: days });
 if (error) throw new Error(`${error.message} (${error.code})`);
 const status = asObject(data);
