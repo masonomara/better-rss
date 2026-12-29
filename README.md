@@ -5,10 +5,11 @@ A calm, chronological RSS reader with discovery. React Native (iOS first), backe
 ## Setup
 
     pnpm install
-    pnpm env:setup
+    supabase start
+    cp .env.example .env
     pnpm ingest https://www.theverge.com
 
-`pnpm env:setup` starts local Supabase (Docker required) and writes `.env`.
+`supabase start` boots local Supabase (Docker required). Fill in `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in `.env` from `supabase status`.
 
 Topic tagging runs on Cloudflare Workers AI over its REST API. Set `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` scoped to `Workers AI - Read` and `Workers AI - Edit` in `.env`, then run `pnpm topics:tag` to tag the catalog.
 

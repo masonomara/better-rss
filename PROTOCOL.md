@@ -12,16 +12,16 @@ Set up each Mac once and each project once, then run the eight stages in order i
 | 2. Research | `/research-goal`, `-code`, `-market`, `-system`, `-bug`; then `/research-merge` if there are several | Neon · high (`/research-bug`: extra) | `02-research.md` (or `02-<topic>-research.md`) | Your notes resolved |
 | 3. Scope | `/scope` | Neon · medium | `03-scope.md` (or `NN-scope.md`) | Features ticked, release line agreed |
 | 4. Plan | `/plan-feature`, then `/notes` until clean | Neon · high | `NN-<feature>-plan.md` | No `NOTE:` left |
-| 5. Build | `/build` (or `/delegate` per task card), then `/diff-review` | Neon · medium (or Orchestrator for `/build`) | code, ticked plan, `NN-<feature>-review.md` | Boxes ticked, checks pass |
+| 5. Build | `/build`, then `/diff-review` | Neon · medium (or Orchestrator for `/build`) | code, ticked plan, `NN-<feature>-review.md` | Boxes ticked, checks pass |
 | 6. Refine | `/refine` | Neon · medium | a diff with no behavior change | Tests pass |
-| 7. Review | `/fix` (or `/delegate` per item) | Neon · medium | ticked review file | Every item ticked |
+| 7. Review | `/fix` | Neon · medium | ticked review file | Every item ticked |
 | 8. Launch | `/security`, then `/fix`, then `/launch` | Neon · high for `/security`; medium after | `NN-launch-X-Y-Z.md` | Your items confirmed |
 
 Stages 4–7 repeat for each feature above the release line.
 
 ## Models, thinking level, and sessions
 
-**Models.** Gemini Neon (or Gemini Carbon) runs every stage by default. Switch to **Gemini Helium** in Zed's model picker for mechanical work where the plan already makes every decision: a build phase sized S, or a short `/fix` list of small, local items. For `/build`, **Orchestrator** (pairing a Neon or Carbon planner with a Helium executor in one turn) gives faster execution with automatic re-planning on friction. The local model never runs a stage; it only carries out a single task card that Antigravity hands it with `/delegate`, on the personal Mac.
+**Models.** Gemini Neon (or Gemini Carbon) runs every stage by default. Switch to **Gemini Helium** in Zed's model picker for mechanical work where the plan already makes every decision: a build phase sized S, or a short `/fix` list of small, local items. For `/build`, **Orchestrator** (pairing a Neon or Carbon planner with a Helium executor in one turn) gives faster execution with automatic re-planning on friction.
 
 **Thinking level.** Use the level in the table via Zed's **Thinking level** picker (`Low`, `Medium`, `High`, `Extra`). If a stage is slow or expensive, lower it one level before you change the prompt. If answers miss detail on a hard problem, raise it one level, or switch from Helium to Neon. (When **Orchestrator** is selected, planner and executor effort are configured in Orchestrator settings rather than the standalone Thinking level picker.)
 
@@ -64,19 +64,6 @@ docs/
 - [ ] **Sign in:** open the **Agent Panel**, click **`+`**, choose **Antigravity** under **External Agents**, and sign in with your Google Account.
 - [ ] **Permissions and sandbox:** `mkdir -p ~/.gemini/antigravity-cli && cp antigravity/settings.json.example ~/.gemini/antigravity-cli/settings.json` (or merge its `enableTerminalSandbox`, `toolPermission`, and `permissions` keys into the config you have). Zed's own `agent.tool_permissions` UI settings do not govern external ACP agents—Antigravity in Zed reads `~/.gemini/antigravity-cli/settings.json` (`Deny > Ask > Allow`). Only add a custom `agent_servers` entry in Zed's `settings.json` if you need custom `agy acp` flags.
 
-### Local model for `/delegate` (personal Mac only)
-
-You need this only for `/delegate`.
-
-- [ ] **llama.cpp**, built at `~/llama.cpp`: `git clone https://github.com/ggml-org/llama.cpp ~/llama.cpp && cmake -S ~/llama.cpp -B ~/llama.cpp/build && cmake --build ~/llama.cpp/build --config Release -j`. `scripts/local-model.sh` runs `~/llama.cpp/build/bin/llama-server`; set `LLAMA_SERVER` to use another path.
-- [ ] **The local model, MiniCPM5 15B-A2.5B** (about 9 GB). It downloads into the Hugging Face cache the first time `scripts/local-model.sh` runs. The phase bench (Dec 2026) chose it: it passed every Do task, wrote the tests and ticked the plan, and stays in the green on a 32 GB Mac with other apps open. Keep `~/.cache/huggingface/hub/models--openbmb--MiniCPM5-15B-A2.5B-GGUF` out of any cleanup app.
-- [ ] **OpenCode 2.4.4**, from the v2 install script: `curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.4.4` (tested baseline; newer v2.6+ releases stay compatible and add background compaction). Don't use Homebrew; it installs 1.x, which has a different config format.
-- [ ] **The OpenCode config:** `cp opencode/opencode.jsonc.example ~/.config/opencode/opencode.jsonc` from this repo, or merge its `llamacpp` provider into the config you have. Its 69,632-token limit matches the server's window.
-- [ ] **The task card rules:** `mkdir -p ~/.config/opencode && cp opencode/AGENTS.md ~/.config/opencode/AGENTS.md` from this repo. OpenCode loads it on every run.
-- [ ] **Card and log folders:** `mkdir -p ~/do-cards ~/do-logs`
-
-The local model runs on llama.cpp, not oMLX: llama.cpp reuses the conversation between steps, and oMLX ran out of memory on long prompts in the bench. Nothing needs setting after a restart. `/delegate` starts the server when it isn't running, and `./scripts/local-model.sh stop` frees its memory.
-
 ## Project setup (once per project)
 
 About 10 minutes.
@@ -88,12 +75,11 @@ About 10 minutes.
   mkdir -p docs/screenshots
   ```
   `-n` keeps any file the project already has. Merge those by hand.
-- [ ] **Fill in `AGENTS.md`.** Replace each `<...>` with this project's stack, commands, and layout. Antigravity loads `GEMINI.md` and `AGENTS.md` together; OpenCode loads only `AGENTS.md` (and `~/.config/opencode/AGENTS.md`) on every `/delegate`. Keep `GEMINI.md` and `AGENTS.md` lean (24 KB per file; 20,000-token rules budget, separate from the 20,000-token skills + MCP budget) and put language- or path-specific rules in `.agents/rules/*.md` with `trigger: glob` frontmatter instead of bloating `AGENTS.md`.
+- [ ] **Fill in `AGENTS.md`.** Replace each `<...>` with this project's stack, commands, and layout. Antigravity loads `GEMINI.md` and `AGENTS.md` together. Keep `GEMINI.md` and `AGENTS.md` lean (24 KB per file; 20,000-token rules budget, separate from the 20,000-token skills + MCP budget) and put language- or path-specific rules in `.agents/rules/*.md` with `trigger: glob` frontmatter instead of bloating `AGENTS.md`.
 - [ ] **Check the Stop hook.** `.agents/hooks.json` runs `scripts/stop-check.sh` once when Antigravity finishes a turn with uncommitted code changes (it skips clean trees and docs-only `docs/` or `*.md` edits), running whichever of `typecheck`, `lint`, and `test` exist in `package.json` and feeding any failure back to Antigravity (using `continuationActive` so it can't loop forever). Make sure the workspace is trusted in Zed—Restricted Mode blocks workspace `.agents/hooks.json`. Add checks outside `package.json` under `EDIT PER PROJECT` in `scripts/stop-check.sh`. To test it, ask Antigravity to introduce one type error and then stop.
 - [ ] **Install the pre-commit gate.** `ln -sf ../../scripts/pre-commit.sh .git/hooks/pre-commit`. It runs the project's `typecheck` and `test` scripts, if they exist, on exactly what is staged, using whichever package manager the lockfile names. It refuses the commit if any check fails. Add checks that live outside `package.json` (Python tests, a native build) under `EDIT PER PROJECT`. Then test it: `./scripts/pre-commit.sh; echo "exit: $?"` should end with `exit: 0`.
-- [ ] **Confirm the skills load.** Open a new Antigravity thread in Zed and type `/`. All 19 custom skills should appear (including `/plan-feature`, alongside Antigravity's built-in commands like `/plan`).
+- [ ] **Confirm the skills load.** Open a new Antigravity thread in Zed and type `/`. All 18 custom skills should appear (including `/plan-feature`, alongside Antigravity's built-in commands like `/plan`).
 - [ ] **Commit.** `git add -A && git commit -m "Set up Antigravity workflow"`
-- [ ] **Test `/delegate`** (personal Mac). Run `git checkout -b delegate-test`, then in Zed's Antigravity thread run `/delegate Rename one unclear local variable in <file> and run the typecheck`. When Antigravity reports back, run `grep -A6 RESULT ~/do-logs/<card-id>.log`. You should see `RESULT: DONE` and a commit hash. (Use `grep`, not `tail`: OpenCode prints the diff after the result.) Clean up with `git checkout - && git branch -D delegate-test`.
 
 If a skill or hook misbehaves, run `/antigravity-guide` or `/agy-customizations` in chat to check how your version handles it.
 
@@ -104,7 +90,7 @@ Pull your copy of this repo (these commands assume `~/Documents/antigravity-setu
 diff -rq ~/Documents/antigravity-setup/.agents/skills .agents/skills
 diff -q ~/Documents/antigravity-setup/.agents/hooks.json .agents/hooks.json
 diff -q ~/Documents/antigravity-setup/GEMINI.md GEMINI.md
-ls AGENTS.md docs/templates/task-card.md scripts/stop-check.sh scripts/pre-commit.sh scripts/local-model.sh
+ls AGENTS.md docs/templates/task-card.md scripts/stop-check.sh scripts/pre-commit.sh
 ```
 For each file that differs, run `diff` on it. Copy the new version over only if the project's side has nothing you added on purpose; otherwise merge by hand. Copy in any file `ls` says is missing, then do the matching setup steps above. (Keeping `.agents/skills/` committed per repo makes Remote Agents and team sharing work out of the box; if you ever want single-source local updates instead, point `~/.gemini/config/skills.json` at this repo's `.agents/skills`.)
 
@@ -151,9 +137,7 @@ Do this once per feature, in build order.
 
 ### Stage 5: Build
 
-1. Pick who builds each task:
-   - **Antigravity:** `/build docs/NN-<feature>-plan.md`, or add `phase 2` to build one phase.
-   - **Local model** (a task card of up to 3 changed files plus their tests, or 6 for one mechanical edit, with an exact check; personal Mac only): `/delegate <plan file> · <task>`. The first card after a restart waits about a minute while the model loads.
+1. Run `/build docs/NN-<feature>-plan.md`, or add `phase 2` to build one phase.
 2. The Stop hook sends type, lint, and test errors back to Antigravity until they pass. Antigravity ticks tasks and commits after each phase. If it stops early, see "When something goes wrong".
 3. Approve any `GEMINI.md` line Antigravity proposes after a repeated mistake (or run built-in `/learn`), if the line is right.
 4. With every box ticked, run `/diff-review <feature>` in a new thread. Antigravity writes its findings to `NN-<feature>-review.md` and fixes nothing.
@@ -189,7 +173,6 @@ Use the smallest path that still puts a gate before code changes.
 | --- | --- |
 | Small change (one or two files, under an hour) | 1. Branch. 2. Switch Zed's Mode picker to **Plan** (or run built-in `/plan`) and describe the change. 3. Correct its plan in chat. 4. Approve, let it build, check the result. 5. Merge. |
 | Bug with a known symptom | 1. Branch. 2. `/research-bug <symptom>`. 3. Delete any bug you doubt. 4. `/fix docs/02-<bug>-research.md` in a new thread. 5. Merge. |
-| One task card-sized job (personal Mac) | 1. Worktree. 2. `/delegate <task>`. 3. Read Antigravity's report, and do any device check. 4. Merge. |
 | Independent features in the scope file | 1. Confirm they share no files or dependencies. 2. Ask Antigravity: `Create a git worktree and branch for each of <feature-a> and <feature-b>.` 3. Open each worktree in Zed (or a separate thread per worktree) and run stages 4–7. 4. Merge one at a time, running the tests after each. (For one large feature that splits into parallel workers with a verifier, `/swarm` or Dynamic Workflows are also available.) |
 | Long unattended `/build` or `/fix` | Because `GEMINI.md`, `AGENTS.md`, and `.agents/skills/` are committed in git, run the plan on **Remote Agents** (isolated cloud sandbox) or steer a local run from web/mobile with **Remote Control**. |
 | New feature on a live project | Run `/scope` for a new scope file with the feature, then stages 4–7. |
@@ -212,10 +195,3 @@ Use the smallest path that still puts a gate before code changes.
 | A rule or skill is silently ignored | Check that `.agents/rules/*.md` files start with a valid YAML `trigger` (`always_on`, `glob`, or `model_decision` — invalid triggers are discarded), and keep rule files under 24 KB and total rules / skills+MCP descriptions within their 20,000-token budgets. |
 | Every commit is refused right after setup | Run `./scripts/pre-commit.sh` to see which check fails. If it's a check the project doesn't have, edit `EDIT PER PROJECT`. |
 | The Stop hook doesn't fire or never blocks | First confirm the workspace is **trusted** in Zed (Restricted Mode blocks `.agents/hooks.json`). Remember clean trees and docs-only (`docs/` or `*.md`) turns skip by design. Otherwise check `~/.gemini/antigravity-cli/log/acp-*.log`, confirm `scripts/stop-check.sh` is executable (`chmod +x`), and test it directly with a sample JSON payload on stdin. |
-| `/delegate` stops because the local model didn't start | Read the log lines it shows. `Port 8080 is taken`: stop whatever holds it. `llama-server not found`: build llama.cpp (machine setup). A download error: check the network, then rerun. |
-| OpenCode logs `ECONNREFUSED` | The server stopped mid-run. Run `./scripts/local-model.sh`, then rerun `/delegate`. |
-| The local model puts several fixes in one commit | The card held more than one change. Split it into one card per change. |
-| The local model reports BLOCKED | The card was too big or unclear. Fix the card, or have Antigravity build that task. |
-| The local model ignores the card rules | Check that `~/.config/opencode/AGENTS.md` and the project's `AGENTS.md` both exist. |
-| The gate refuses the local model's commit | Read the error it prints, and send it back to the local model as one instruction. |
-| The local model builds a test harness | Add the folder under "No test setup" in `AGENTS.md`, and fix the card, not the code. |

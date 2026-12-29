@@ -18,7 +18,6 @@
     "deno:check": "node --import tsx scripts/sync-deno-imports.ts --check",
     "exit-test": "node --import tsx scripts/exit-test.ts",
     "exit-test:supabase": "sh scripts/exit-test.sh",
-    "env:setup": "supabase start && sh scripts/env.sh",
     "catalog:seed": "node --env-file=${ENV_FILE:-.env} --import tsx packages/server/src/cli/seed.ts",
     "worker:status": "node --env-file=${ENV_FILE:-.env} --import tsx packages/server/src/cli/worker-status.ts",
     "cost:report": "node --env-file=${ENV_FILE:-.env} --import tsx packages/server/src/cli/cost-report.ts"

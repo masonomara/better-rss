@@ -12,7 +12,7 @@ if (!input) {
   process.exit(2);
 }
 if (!url || !key) {
-  console.error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required (run pnpm env:setup)');
+  console.error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required (copy .env.example to .env)');
   process.exit(2);
 }
 

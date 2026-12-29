@@ -46,4 +46,3 @@ Defined in `.agents/skills/<name>/SKILL.md` (Agent Skills open standard) and inv
 | `/security` | Audits the codebase for security issues | `NN-security-review.md` |
 | `/launch <version>` | Lists every step to launch, and does the agent's share | `NN-launch-<version>.md` |
 | `/concise <file>` | Cuts needless words from a doc | edits that file |
-| `/delegate <task>` | Writes a task card, hands it to the local model, reviews the result | `~/do-cards/<id>.md`, code via the local model |
