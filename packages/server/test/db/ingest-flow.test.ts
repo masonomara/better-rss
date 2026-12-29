@@ -2,7 +2,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
-import { fixture, fixtureFetcher } from '../support.ts';
+import { fixtureFetcher, SAMPLE_RSS, SEAM_FEEDS } from '../support.ts';
 import { createDb } from './harness.ts';
 import { pgliteStore } from './pglite-store.ts';
 
@@ -20,7 +20,7 @@ describe('ingestUrl against the real schema', () => {
     const store = pgliteStore(db);
     const routes = {
       'https://blog.test/': { body: '<link rel="alternate" type="application/rss+xml" href="https://blog.test/feed/">' },
-      'https://blog.test/feed/': { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"v1"' },
+      'https://blog.test/feed/': { body: SAMPLE_RSS, type: rss, etag: '"v1"' },
     };
 
     const first = await ingestUrl('blog.test', { store, fetcher: fixtureFetcher(routes), now });
@@ -43,24 +43,11 @@ describe('ingestUrl against the real schema', () => {
     assert.partialDeepStrictEqual(rows.rows[0], { title: 'New York Times', section: 'Most Popular', items: 2, status: 304 });
   });
 
-  it('stores every hand-written case without violating a constraint', async () => {
+  it('stores every seam feed without violating a constraint', async () => {
     const store = pgliteStore(db);
-    const cases = [
-      ['bad-dates.xml', 'application/rss+xml'],
-      ['entities.xml', 'application/rss+xml'],
-      ['duplicate-guids.xml', 'application/rss+xml'],
-      ['no-guid-no-link.xml', 'application/rss+xml'],
-      ['relative-urls.xml', 'application/rss+xml'],
-      ['tracking-pixel.xml', 'application/rss+xml'],
-      ['script-and-handlers.xml', 'application/rss+xml'],
-      ['atom-xhtml.xml', 'application/atom+xml'],
-      ['json-feed.json', 'application/feed+json'],
-      ['rdf.xml', 'application/rdf+xml'],
-      ['podcast.xml', 'application/rss+xml'],
-    ] as const;
-    for (const [name, type] of cases) {
+    for (const [name, body, type] of SEAM_FEEDS) {
       const url = `https://cases.test/${name}`;
-      const result = await ingestUrl(url, { store, fetcher: fixtureFetcher({ [url]: { body: fixture(`cases/${name}`), type } }), now });
+      const result = await ingestUrl(url, { store, fetcher: fixtureFetcher({ [url]: { body, type } }), now });
       assert.partialDeepStrictEqual(result, { result: 'discovered' }, name);
     }
     const future = await db.query<{ n: number }>(`select count(*)::int as n from public.items where sort_at > '2026-11-20T12:00:00Z'`);

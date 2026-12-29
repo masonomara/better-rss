@@ -6,7 +6,7 @@ import { FRESH_MS, ingestUrl } from '@better-rss/server/ingest.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import type { FeedUpdate } from '@better-rss/server/schedule.ts';
 import type { DueFeed, FeedStore, SavedFeed } from '@better-rss/server/store.ts';
-import { fixture, fixtureFetcher } from './support.ts';
+import { encode, fixtureFetcher, SAMPLE_RSS } from './support.ts';
 
 const now = () => new Date('2026-11-20T12:00:00Z');
 const rss = 'application/rss+xml';
@@ -67,7 +67,7 @@ describe('ingestUrl', () => {
     const { store, saves, records } = fakeStore();
     const fetcher = fixtureFetcher({
       'https://blog.test/': { body: '<link rel="alternate" type="application/rss+xml" href="https://blog.test/feed/">' },
-      'https://blog.test/feed/': { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"abc"', lastModified: 'Fri, 20 Nov 2026 09:00:00 GMT' },
+      'https://blog.test/feed/': { body: SAMPLE_RSS, type: rss, etag: '"abc"', lastModified: 'Fri, 20 Nov 2026 09:00:00 GMT' },
     });
     const result = await ingestUrl('blog.test', { store, fetcher, now, random: () => 0.5 });
     assert.deepStrictEqual(result, { result: 'discovered', inputKind: 'page', feedId: 'feed-1', inserted: 2 });
@@ -78,7 +78,7 @@ describe('ingestUrl', () => {
       etag: '"abc"',
       last_modified: 'Fri, 20 Nov 2026 09:00:00 GMT',
       last_status: 200,
-      content_hash: await sha256Hex(fixture('cases/nyt-pipes.xml')),
+      content_hash: await sha256Hex(encode(SAMPLE_RSS)),
     });
     assert.deepStrictEqual(saved?.aliases, ['https://blog.test/', 'https://blog.test/feed']);
     assert.strictEqual(saved?.items.every((item) => item.first_seen_at === now().toISOString()), true);
@@ -90,7 +90,7 @@ describe('ingestUrl', () => {
 
   it('sorts a new feed by publish date', async () => {
     const { store, saves } = fakeStore();
-    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     await ingestUrl('https://blog.test/feed', { store, fetcher, now });
     const items = saves[0]?.items ?? [];
     assert.strictEqual(items.length, 2);
@@ -99,13 +99,13 @@ describe('ingestUrl', () => {
 
   it('reports a pasted feed URL as a feed input', async () => {
     const { store } = fakeStore();
-    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     assert.partialDeepStrictEqual(await ingestUrl('https://blog.test/feed', { store, fetcher, now }), { result: 'discovered', inputKind: 'feed' });
   });
 
   it('resolves a platform URL straight to its feed', async () => {
     const { store, finds } = fakeStore();
-    const fetcher = fixtureFetcher({ 'https://astro.substack.com/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ 'https://astro.substack.com/feed': { body: SAMPLE_RSS, type: rss } });
     const result = await ingestUrl('https://astro.substack.com/p/some-post', { store, fetcher, now });
     assert.partialDeepStrictEqual(result, { result: 'discovered', inputKind: 'platform' });
     assert.deepStrictEqual(fetcher.calls, ['https://astro.substack.com/feed']);
@@ -125,7 +125,7 @@ describe('ingestUrl', () => {
 
   it('refreshes a stale known feed by id and reports found', async () => {
     const { store, saves, records } = fakeStore(knownFeed());
-    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     const result = await ingestUrl('https://blog.test/feed', { store, fetcher, now });
     assert.partialDeepStrictEqual(result, { result: 'found', inserted: 2 });
     assert.strictEqual(saves[0]?.feedId, 'k1');
@@ -135,7 +135,7 @@ describe('ingestUrl', () => {
 
   it('keeps the arrival rule when refreshing a known feed', async () => {
     const { store, saves } = fakeStore(knownFeed());
-    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     await ingestUrl('https://blog.test/feed', { store, fetcher, now });
     const items = saves[0]?.items ?? [];
     assert.strictEqual(items.length, 2);
@@ -144,7 +144,7 @@ describe('ingestUrl', () => {
 
   it('fetches the known feed URL when the input was an alias', async () => {
     const { store } = fakeStore(knownFeed());
-    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     const result = await ingestUrl('https://blog.test/', { store, fetcher, now });
     assert.deepStrictEqual(fetcher.calls, ['https://blog.test/feed']);
     assert.partialDeepStrictEqual(result, { result: 'found', inputKind: 'page' });
@@ -161,7 +161,7 @@ describe('ingestUrl', () => {
     store.save = async () => {
       throw new Error('db down');
     };
-    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     assert.deepStrictEqual(await ingestUrl('https://blog.test/feed', { store, fetcher, now }), { result: 'error', reason: 'db down' });
   });
 });

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { refreshBatch } from '@better-rss/server/refresh.ts';
 import { FetchError, type FetchResult, type Fetcher } from '@better-rss/server/safe-fetch.ts';
 import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
-import { fixture } from './support.ts';
+import { encode, SAMPLE_RSS } from './support.ts';
 
 const feed = (id: string, url: string): DueFeed => ({
   id,
@@ -43,7 +43,7 @@ function harness(options: { throttleHosts?: string[]; failStoreFor?: string } = 
       canonicalUrl: url,
       visited: [url],
       headers: new Headers({ 'content-type': 'application/rss+xml' }),
-      bytes: fixture('cases/nyt-pipes.xml'),
+      bytes: encode(SAMPLE_RSS),
     };
     return result;
   };

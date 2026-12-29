@@ -5,12 +5,17 @@ import { needsExtraction, plainText, sanitizeContent, truncate, wordCount } from
 const base = 'https://example.com/post/1';
 
 describe('sanitizeContent', () => {
-  it('removes scripts, handlers and javascript links', () => {
+  it('removes scripts, styles, handlers and javascript links', () => {
     const { html } = sanitizeContent(
-      '<p onclick="x()">a</p><script>alert(1)</script><a href="javascript:alert(1)">b</a><img src="https://e.com/a.png" onerror="x()">',
+      '<p onclick="x()">a</p><script>alert(1)</script><style>body{display:none}</style><a href="javascript:alert(1)">b</a><img src="https://e.com/a.png" onerror="x()">',
       base,
     );
-    assert.doesNotMatch(html, /<script|onclick|onerror|javascript:/i);
+    assert.doesNotMatch(html, /<script|<style|display:none|onclick|onerror|javascript:/i);
+  });
+  it('keeps escaped markup inert instead of double-decoding it into live tags', () => {
+    const { html } = sanitizeContent('&lt;script&gt;alert(1)&lt;/script&gt;', base);
+    assert.doesNotMatch(html, /<script/i);
+    assert.ok(html.includes('&lt;script&gt;'));
   });
   it('makes relative links and images absolute', () => {
     const { html, firstImage } = sanitizeContent('<a href="/x">x</a><img src="a.png">', base);
@@ -52,6 +57,8 @@ describe('sanitizeContent', () => {
 describe('plainText', () => {
   it('decodes numeric and named entities once', () => {
     assert.strictEqual(plainText('Ben &amp; Jerry&#8217;s'), 'Ben & Jerry’s');
+    assert.strictEqual(plainText('Ben &amp;amp; Jerry'), 'Ben &amp; Jerry');
+    assert.strictEqual(plainText('&amp;lt;script&amp;gt;'), '&lt;script&gt;');
   });
   it('separates block elements with a space', () => {
     assert.strictEqual(plainText('<p>a</p><p>b</p>'), 'a b');

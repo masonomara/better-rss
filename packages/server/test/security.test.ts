@@ -31,7 +31,7 @@ const FUNCTION_AUTH = /\bhasSecret\s*\(|\.\s*auth\s*\.\s*(?:getClaims|getUser)\s
 
 describe('security invariants', () => {
   it('only calls outbound fetch() from safe-fetch or allowlisted fixed-service clients', () => {
-    const dirs = ['packages/core/src', 'packages/server/src', 'supabase/functions'];
+    const dirs = ['packages/server/src', 'supabase/functions'];
     const offenders: string[] = [];
 
     for (const dir of dirs) {

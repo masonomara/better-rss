@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { directFeedUrl, discover, FEED_PROBES, MAX_CANDIDATES, pageFeedCandidates, readHtmlHead } from '@better-rss/server/discover.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
-import { fixture, fixtureFetcher } from './support.ts';
+import { ATOM_XHTML, fixtureFetcher, SAMPLE_RSS } from './support.ts';
 
 const rss = 'application/rss+xml';
 
 describe('discover', () => {
   it('returns a direct feed without touching HTML discovery', async () => {
-    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     const found = await discover('https://blog.test/feed', fetcher);
     assert.strictEqual(found.kind, 'feed');
     assert.deepStrictEqual(fetcher.calls, ['https://blog.test/feed']);
@@ -25,7 +25,7 @@ describe('discover', () => {
 <link rel="alternate" type="application/json" href="https://blog.test/wp-json/wp/v2/posts">
 </head></html>`,
       },
-      'https://blog.test/feed/': { body: fixture('cases/nyt-pipes.xml'), type: rss },
+      'https://blog.test/feed/': { body: SAMPLE_RSS, type: rss },
     });
     const found = await discover('https://blog.test/', fetcher);
     if (found.kind !== 'feed') throw new Error('expected a feed');
@@ -37,7 +37,7 @@ describe('discover', () => {
   it('falls back to probe paths in order', async () => {
     const fetcher = fixtureFetcher({
       'https://plain.test/': { body: '<html></html>' },
-      'https://plain.test/feed.xml': { body: fixture('cases/atom-xhtml.xml'), type: 'application/atom+xml' },
+      'https://plain.test/feed.xml': { body: ATOM_XHTML, type: 'application/atom+xml' },
     });
     const found = await discover('https://plain.test/', fetcher);
     assert.strictEqual(found.kind, 'feed');
@@ -60,7 +60,7 @@ describe('discover', () => {
     const fetcher = fixtureFetcher({
       'https://soft.test/': { body: '<html></html>' },
       'https://soft.test/feed': { body: '<html></html>' },
-      'https://soft.test/rss': { body: fixture('cases/nyt-pipes.xml'), type: rss },
+      'https://soft.test/rss': { body: SAMPLE_RSS, type: rss },
     });
     const found = await discover('https://soft.test/', fetcher);
     if (found.kind !== 'feed') throw new Error('expected a feed');
@@ -68,14 +68,14 @@ describe('discover', () => {
   });
 
   it('parses a feed mislabeled as text/html before falling back to discovery', async () => {
-    const fetcher = fixtureFetcher({ 'https://mislabeled.test/feed': { body: fixture('cases/mislabeled.xml'), type: 'text/html; charset=utf-8' } });
+    const fetcher = fixtureFetcher({ 'https://mislabeled.test/feed': { body: SAMPLE_RSS, type: 'text/html; charset=utf-8' } });
     const found = await discover('https://mislabeled.test/feed', fetcher);
     assert.strictEqual(found.kind, 'feed');
     assert.strictEqual(fetcher.calls.length, 1);
   });
 
   it('returns not_modified on 304', async () => {
-    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"v1"' } });
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss, etag: '"v1"' } });
     const found = await discover('https://blog.test/feed', fetcher, { etag: '"v1"' });
     assert.strictEqual(found.kind, 'not_modified');
     assert.deepStrictEqual(fetcher.validators[0], { etag: '"v1"' });
@@ -93,7 +93,7 @@ describe('discover', () => {
     const fetcher = fixtureFetcher({
       'https://flaky.test/': { body: '<html></html>' },
       'https://flaky.test/feed': { error: new FetchError('timeout') },
-      'https://flaky.test/rss': { body: fixture('cases/nyt-pipes.xml'), type: rss },
+      'https://flaky.test/rss': { body: SAMPLE_RSS, type: rss },
     });
     assert.strictEqual((await discover('https://flaky.test/', fetcher)).kind, 'feed');
   });

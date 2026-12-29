@@ -8,7 +8,7 @@ import { GONE_AFTER_MS } from '@better-rss/server/schedule.ts';
 import type { DueFeed } from '@better-rss/server/store.ts';
 import { as, createDb, resetData } from './db/harness.ts';
 import { pgliteStore } from './db/pglite-store.ts';
-import { fixture, fixtureFetcher } from './support.ts';
+import { DUPE_GUID_RSS, fixtureFetcher, SAMPLE_RSS } from './support.ts';
 
 const rss = 'application/rss+xml';
 const FEED = 'https://blog.test/feed';
@@ -27,10 +27,10 @@ beforeEach(async () => {
 const store = () => pgliteStore(db);
 const clock = (at: Date) => () => at;
 
-async function seed(body = 'cases/nyt-pipes.xml'): Promise<DueFeed> {
+async function seed(body = SAMPLE_RSS): Promise<DueFeed> {
   const outcome = await ingestUrl(FEED, {
     store: store(),
-    fetcher: fixtureFetcher({ [FEED]: { body: fixture(body), type: rss } }),
+    fetcher: fixtureFetcher({ [FEED]: { body, type: rss } }),
     now: clock(t0),
   });
   if (outcome.result !== 'discovered') throw new Error(outcome.result);
@@ -58,13 +58,13 @@ describe('refreshFeed: content', () => {
   it('treats a 304 as unchanged and sends the stored validators', async () => {
     const outcome = await ingestUrl(FEED, {
       store: store(),
-      fetcher: fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"v1"' } }),
+      fetcher: fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss, etag: '"v1"' } }),
       now: clock(t0),
     });
     assert.strictEqual(outcome.result, 'discovered');
     const feed = await store().find(FEED);
     if (!feed) throw new Error('missing');
-    const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"v1"' } });
+    const fetcher = fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss, etag: '"v1"' } });
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
     assert.partialDeepStrictEqual(report, { outcome: 'unchanged', inserted: 0 });
     assert.ok(report.bytes >= 0);
@@ -74,7 +74,7 @@ describe('refreshFeed: content', () => {
 
   it('skips parsing when the hash is unchanged', async () => {
     const feed = await seed();
-    const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss } });
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
     assert.strictEqual(report.outcome, 'unchanged');
   });
@@ -83,7 +83,7 @@ describe('refreshFeed: content', () => {
     const feed = await seed();
     await db.exec(`update public.feeds set image_url = 'https://blog.test/logo.png', content_hash = 'stale'`);
     const stale = { ...feed, content_hash: 'stale' };
-    const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/duplicate-guids.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ [FEED]: { body: DUPE_GUID_RSS, type: rss } });
     const report = await refreshFeed(stale, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
     assert.strictEqual(report.outcome, 'fetched');
     assert.ok(report.inserted > 0);
@@ -115,7 +115,7 @@ describe('refreshFeed: health and politeness', () => {
       feed = { ...feed, consecutive_errors: i + 1 };
     }
     assert.partialDeepStrictEqual((await row())[0], { health: 'failing', consecutive_errors: 3 });
-    const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss } });
     await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
     assert.partialDeepStrictEqual((await row())[0], { health: 'ok', consecutive_errors: 0 });
   });
@@ -144,15 +144,15 @@ describe('refreshFeed: health and politeness', () => {
   it('propagates a store failure instead of recording it as the publisher failing', async () => {
     const feed = await seed();
     const broken = { ...store(), record: async () => { throw new Error('db down'); } };
-    const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss } });
+    const fetcher = fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss } });
     await assert.rejects(refreshFeed(feed, { store: broken, fetcher, now: clock(t0), random: () => 0.5 }), /db down/);
   });
 });
 
 describe('refreshFeed: moves', () => {
   const NEW = 'https://new.test/feed';
-  const moved = (body = 'cases/nyt-pipes.xml') =>
-    fixtureFetcher({ [FEED]: { body: fixture(body), type: rss, canonical: NEW } });
+  const moved = (body = SAMPLE_RSS) =>
+    fixtureFetcher({ [FEED]: { body, type: rss, canonical: NEW } });
 
   it('renames the feed after three sightings of the same permanent redirect', async () => {
     let feed = await seed();
@@ -173,7 +173,7 @@ describe('refreshFeed: moves', () => {
     await db.exec(`update public.feeds set starter = true`);
     const target = await ingestUrl(NEW, {
       store: store(),
-      fetcher: fixtureFetcher({ [NEW]: { body: fixture('cases/duplicate-guids.xml'), type: rss } }),
+      fetcher: fixtureFetcher({ [NEW]: { body: DUPE_GUID_RSS, type: rss } }),
       now: clock(t0),
     });
     if (target.result !== 'discovered') throw new Error(target.result);

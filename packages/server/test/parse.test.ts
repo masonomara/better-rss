@@ -50,6 +50,21 @@ describe('parseFeedBody', () => {
     });
   });
 
+  it('maps Atom XHTML titles and content and YouTube media:group thumbnails', () => {
+    const feed = parseFeedBody(`<?xml version="1.0"?>
+      <feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+        <title>YT</title>
+        <entry><id>yt:video:abc</id>
+          <title type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">Hello <b>Atom</b></div></title>
+          <link rel="alternate" href="https://www.youtube.com/watch?v=abc"/>
+          <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Body text</p></div></content>
+          <media:group><media:thumbnail url="https://i.ytimg.com/vi/abc/hqdefault.jpg"/></media:group>
+        </entry></feed>`);
+    assert.ok(feed.items[0]?.title?.includes('Hello <b>Atom</b>'));
+    assert.ok(feed.items[0]?.html?.includes('<p>Body text</p>'));
+    assert.strictEqual(feed.items[0]?.mediaThumbnail, 'https://i.ytimg.com/vi/abc/hqdefault.jpg');
+  });
+
   it('maps JSON Feed items', () => {
     const feed = parseFeedBody(
       JSON.stringify({
@@ -68,6 +83,12 @@ describe('parseFeedBody', () => {
             authors: [{ name: 'Cy' }],
             attachments: [{ url: 'https://j.com/a.mp3', mime_type: 'audio/mpeg' }],
           },
+          {
+            id: '2',
+            url: 'https://j.com/2',
+            title: 'Text only',
+            content_text: 'Plain text only',
+          },
         ],
       }),
     );
@@ -80,6 +101,7 @@ describe('parseFeedBody', () => {
       author: 'Cy',
       enclosures: [{ url: 'https://j.com/a.mp3', type: 'audio/mpeg' }],
     });
+    assert.strictEqual(feed.items[1]?.html, 'Plain text only');
   });
 
   it('maps RDF items', () => {
@@ -102,12 +124,14 @@ describe('parseFeedBody', () => {
     const feed = parseFeedBody(`<?xml version="1.0"?>
       <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
         <channel><title>T</title><link>https://e.com</link><description>D</description>
+          <itunes:image href="https://e.com/cover.jpg"/>
           <category>Technology</category>
           <itunes:category text="Science"><itunes:category text="Astronomy"/></itunes:category>
           <itunes:category text="Society &amp; Culture"/>
           <item><title>One</title><category>Space</category><category>Rockets</category></item>
           <item><title>Two</title></item>
         </channel></rss>`);
+    assert.strictEqual(feed.image, 'https://e.com/cover.jpg');
     assert.deepStrictEqual(feed.categories, ['Technology', 'Science', 'Astronomy', 'Society & Culture']);
     assert.deepStrictEqual(feed.items[0]?.categories, ['Space', 'Rockets']);
     assert.deepStrictEqual(feed.items[1]?.categories, []);
