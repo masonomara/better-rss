@@ -259,7 +259,7 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
 
 ### Phase 4: Production Rollout, Cost Report & Teardown
 - [x] ~~Task 4.1~~ — Skipped (retired unused Free-plan test project; deployed directly to production in Task 4.2)
-- [ ] Task 4.2 — Configure production secrets, deploy production `tagger`, verify `cost:report`, and retire Cloudflare Worker
+- [x] Task 4.2 — Configure production secrets, deploy production `tagger`, verify `cost:report`, and retire Cloudflare Worker
 
 ---
 
@@ -376,4 +376,4 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
   - Re-tagged `Lex Fridman Podcast` (`2e11ed7d-02cc-48e0-8546-d6f33bd9f1e5`) through the live `tagger` Edge Function (`net.http_post` `req_id = 3474`): HTTP 200, `{"claimed":1,"tagged":1,"flagged":0,"failed":0}`, `private.feed_reviews.model = '@cf/google/gemma-4-26b-a4b-it'`, `safety = 'ok'`, `public.feed_topics = [Technology 0.8, Science 0.6, Philosophy 0.4]`, `untagged = 0`, Edge Function logs clean (booted 45 ms, `POST | 200`).
   - `ENV_FILE=.env.production pnpm cost:report --neurons 5500` (est. ~16 neurons/feed across 328 feeds vs. 300,000 free/mo): `monthly $25.01` (`plan $25.00`, `function invocations $0.01`, `Workers AI over the free allocation $0.00`).
   - Unset `CLASSIFY_URL` and `CLASSIFY_KEY` on production and removed both lines from local `.env` and `.env.production`.
-  - Remaining manual step: delete the `better-rss-classify` Worker in Cloudflare Dashboard → Workers & Pages (then tick Task 4.2 and the second Phase 1 item in `docs/03-scope.md`).
+  - Deleted the `better-rss-classify` Worker in Cloudflare Dashboard and the retired Free-plan Supabase test project (confirmed by user 2026-12-29).

@@ -9,7 +9,7 @@ Delivers: New feeds reliably pass safety review and topic classification into Ex
   - Depends on: none (independent of Phase 2)
   - Size: S
   - First release: yes
-- [ ] **Fold classifier into tagger**: Call Workers AI directly over its REST API from the `tagger` Edge Function, replace `CLASSIFY_KEY` with Cloudflare account and API token secrets, and remove `workers/classify`.
+- [x] **Fold classifier into tagger**: Call Workers AI directly over its REST API from the `tagger` Edge Function, replace `CLASSIFY_KEY` with Cloudflare account and API token secrets, and remove `workers/classify`.
   - Depends on: Production tagger check & model update
   - Size: M
   - First release: yes
