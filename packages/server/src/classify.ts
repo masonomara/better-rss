@@ -51,7 +51,7 @@ export function asGuardVerdict(value: Json): GuardVerdict | null {
 function extractModelOutput(result: Json): Json | null {
   const object = asObject(result);
   if (!object) return null;
-  if (object.response !== undefined) return object.response;
+  if (object.response !== undefined && object.response !== null) return object.response;
   if (Array.isArray(object.choices)) {
     const first = asObject(object.choices[0]);
     const message = asObject(first?.message);

@@ -11,7 +11,7 @@ Automated check run during review: `pnpm -s typecheck && pnpm -s test && pnpm -s
   - Files: `packages/server/src/classify.ts`, `packages/server/test/classify.test.ts`
   - Check: `pnpm -s typecheck && pnpm -s test packages/server/test/classify.test.ts && pnpm -s deno:check`
 
-- [ ] 2. **Bug (minor) — `extractModelOutput` stops on `result.response: null`** (`packages/server/src/classify.ts:55`):
+- [x] 2. **Bug (minor) — `extractModelOutput` stops on `result.response: null`** (`packages/server/src/classify.ts:55`):
   `if (object.response !== undefined) return object.response;` returns `null` without checking `object.choices` if a Workers AI envelope ever contains `response: null` alongside `choices: [...]`. Checking `object.response !== undefined && object.response !== null` prevents a false null.
   - Files: `packages/server/src/classify.ts`, `packages/server/test/classify.test.ts`
   - Check: `pnpm -s typecheck && pnpm -s test packages/server/test/classify.test.ts && pnpm -s deno:check`

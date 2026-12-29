@@ -135,6 +135,22 @@ describe('cloudflareClassifier', () => {
     });
   });
 
+  it('falls through to result.choices when result.response is null', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'safe' });
+      return cfOk({
+        response: null,
+        choices: [{ message: { content: JSON.stringify({ spam: false, topics: [{ name: 'Space', weight: 0.8 }] }) } }],
+      });
+    });
+
+    expect(await cloudflareClassifier('acct', 'tok')(request)).toEqual({
+      guard: { safe: true, categories: [] },
+      tagger: { spam: false, topics: [{ name: 'Space', weight: 0.8 }] },
+      model: TOPIC_MODEL,
+    });
+  });
+
   it('throws with status and Cloudflare error code/message on non-2xx JSON response', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       if (String(input).endsWith(TOPIC_MODEL)) {
