@@ -23,7 +23,7 @@ Topic tagging runs on Cloudflare Workers AI over its REST API. Set `CLOUDFLARE_A
 
 ## Commands
 
-    pnpm typecheck        tsc for core, server and scripts, plus the core purity check
+    pnpm typecheck        tsc for core, server, scripts, and mobile
     pnpm test             unit, fixture, and database tests (database tests run in-process on PGlite)
     pnpm deno:check       Edge Function import maps and type check under Deno
     pnpm exit-test        the Phase 0 exit test against live URLs

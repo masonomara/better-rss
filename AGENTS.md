@@ -59,7 +59,7 @@ With the anon key, `GET /rest/v1/feeds` and `GET /rest/v1/feeds_public` work. Th
 ## Commands
 Run these from the repo root. Use only the ones that exist.
 - Install: `pnpm install --frozen-lockfile`
-- Typecheck: `pnpm -s typecheck` (core, server, scripts, mobile, plus the core purity check)
+- Typecheck: `pnpm -s typecheck` (core, server, scripts, mobile)
 - Lint: `pnpm -s --filter @better-rss/mobile lint` (mobile only)
 - Test one file: `pnpm -s test packages/core/test/<file>.test.ts`; mobile: `pnpm -s --filter @better-rss/mobile test __tests__/<file>.test.tsx`
 - Test all: `pnpm -s test && pnpm -s --filter @better-rss/mobile test`
