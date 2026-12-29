@@ -1,9 +1,12 @@
-import type { ArticleResponse } from './api.ts';
 import { pickReaderSource, shouldExtract, type ExtractionSummary, type SiteMode } from './reader-source.ts';
 import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
 import { decodeBody, FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
 import { plainText, sanitizeContent, wordCount } from './sanitize.ts';
+
+export type ArticleResponse =
+  | { source: 'feed' | 'extracted'; html: string; score: number | null }
+  | { source: 'browser'; reason: 'site_rule' | 'no_content' | 'unreachable' | 'rate_limited' };
 
 export type Extraction = {
   html: string;

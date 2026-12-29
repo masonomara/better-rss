@@ -1,4 +1,3 @@
-import type { InputKind } from './api.ts';
 import { normalizeUrl } from './url.ts';
 import { directFeedUrl, discover } from './discover.ts';
 import { sha256Hex } from './hash.ts';
@@ -7,6 +6,7 @@ import { refreshFeed } from './refresh.ts';
 import { FetchError, maxAgeSeconds, safeFetch, type Fetcher } from './safe-fetch.ts';
 import { NEW_FEED, nextUpdate } from './schedule.ts';
 import type { FeedStore } from './store.ts';
+import type { InputKind } from './types.ts';
 
 export const FRESH_MS = 15 * 60 * 1000;
 

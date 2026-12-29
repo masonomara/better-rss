@@ -1,9 +1,9 @@
-import type { AddFeedResponse } from '@better-rss/server/api.ts';
 import type { Database, Json } from '@better-rss/server/database.types.ts';
 import { asObject, numberOr } from '@better-rss/server/json.ts';
 import { readArticle } from '@better-rss/server/article.ts';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
 import { supabaseArticleStore, supabaseStore } from '@better-rss/server/store.ts';
+import type { AddFeedResponse } from '@better-rss/server/types.ts';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { exchangeAuthorizationCode, revokeRefreshToken } from './apple.ts';
 
