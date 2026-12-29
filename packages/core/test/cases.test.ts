@@ -4,13 +4,39 @@ import { describe, it } from 'node:test';
 import { decodeBody } from '@better-rss/core/encoding.ts';
 import { normalizeFeed } from '@better-rss/core/normalize.ts';
 import { parseFeedBody } from '@better-rss/core/parse.ts';
-import type { ItemRow } from '@better-rss/core/types.ts';
+import type { FeedRow, ItemRow } from '@better-rss/core/types.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');
+const HTTP_URL = /^https?:\/\/\S+$/;
+const LEFTOVER_MARKUP = /<\/?(p|div|span|a|b|i|em|strong|br|img|ul|ol|li|h[1-6]|code|pre|table|script|style)\b|&(amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);/i;
+const ACTIVE_CONTENT = /<script|\son\w+\s*=|javascript:|<style|<iframe\s[^>]*src="(?!https:\/\/(www\.youtube(-nocookie)?\.com|player\.vimeo\.com)\/)/i;
+
+function assertFeedInvariants(feed: FeedRow, items: ItemRow[], feedUrl: string) {
+  assert.strictEqual(feed.url, feedUrl);
+  assert.ok(feed.title.length > 0);
+  assert.doesNotMatch(feed.title, LEFTOVER_MARKUP);
+  assert.ok(!feed.title.includes('|'));
+  assert.doesNotMatch(feed.section ?? '', LEFTOVER_MARKUP);
+  for (const url of [feed.site_url, feed.image_url]) if (url) assert.match(url, HTTP_URL);
+
+  assert.ok(items.length > 0);
+  assert.strictEqual(new Set(items.map((item) => item.item_key)).size, items.length);
+  for (const item of items) {
+    assert.ok(Date.parse(item.sort_at) <= fetchedAt.getTime());
+    assert.ok(!Number.isNaN(Date.parse(item.sort_at)));
+    assert.doesNotMatch(item.title, LEFTOVER_MARKUP);
+    assert.doesNotMatch(item.summary, LEFTOVER_MARKUP);
+    assert.ok(item.summary.length <= 301);
+    assert.doesNotMatch(item.content_html ?? '', ACTIVE_CONTENT);
+    for (const url of [item.url, item.image_url]) if (url) assert.match(url, HTTP_URL);
+  }
+}
 
 async function load(name: string, feedUrl: string, contentType: string | null = null) {
   const bytes = new Uint8Array(readFileSync(new URL(`../fixtures/cases/${name}`, import.meta.url)));
-  return normalizeFeed(parseFeedBody(decodeBody(bytes, contentType)), { feedUrl, fetchedAt });
+  const result = await normalizeFeed(parseFeedBody(decodeBody(bytes, contentType)), { feedUrl, fetchedAt });
+  assertFeedInvariants(result.feed, result.items, feedUrl);
+  return result;
 }
 
 const byTitle = (items: ItemRow[], title: string) => {
