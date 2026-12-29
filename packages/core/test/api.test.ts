@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import type { Database } from '@better-rss/core/database.types.ts';
 import {
   asFeedCards,
@@ -20,12 +21,12 @@ const itemCards = (rows: Fn['get_timeline']['Returns'] | Fn['get_feed_items']['R
 describe('api row types', () => {
   it('maps every feed-card RPC with the same row shape', () => {
     const row = { id: 'f', title: 'T', section: 'S', description: 'D', image_url: 'https://e.com/i.png', kind: 'article' } as const;
-    expect(feedCards([row])).toEqual([row]);
+    assert.deepStrictEqual(feedCards([row]), [row]);
   });
 
   it('maps the timeline and the feed page items with the same row shape', () => {
-    expect(itemCards([])).toEqual([]);
-    expect(asSavedCards([])).toEqual([]);
+    assert.deepStrictEqual(itemCards([]), []);
+    assert.deepStrictEqual(asSavedCards([]), []);
   });
 
   it('keeps the feed page header, the topics and the tags as the RPCs return them', () => {
@@ -40,8 +41,8 @@ describe('api row types', () => {
       health: 'ok',
       last_success_at: '2026-11-20T00:00:00Z',
     } as const;
-    expect(asFeedPage(page)).toEqual(page);
-    expect(asTopics([{ id: 't', slug: 's', name: 'S' }])).toHaveLength(1);
-    expect(asTagRows([{ id: 'a', name: 'News', feed_ids: ['f'] }])[0]?.feed_ids).toEqual(['f']);
+    assert.deepStrictEqual(asFeedPage(page), page);
+    assert.strictEqual(asTopics([{ id: 't', slug: 's', name: 'S' }]).length, 1);
+    assert.deepStrictEqual(asTagRows([{ id: 'a', name: 'News', feed_ids: ['f'] }])[0]?.feed_ids, ['f']);
   });
 });

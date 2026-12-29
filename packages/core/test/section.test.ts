@@ -1,23 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { displaySection } from '@better-rss/core/section.ts';
 
 describe('displaySection', () => {
   it('keeps a section of four words or fewer', () => {
-    expect(displaySection('Most Popular')).toBe('Most Popular');
-    expect(displaySection('Latest science news stories')).toBe('Latest science news stories');
+    assert.strictEqual(displaySection('Most Popular'), 'Most Popular');
+    assert.strictEqual(displaySection('Latest science news stories'), 'Latest science news stories');
   });
 
   it('hides a tagline of five words or more', () => {
-    expect(displaySection('Breaking News, World News and Video from Al Jazeera')).toBeNull();
-    expect(displaySection('latest science and technology news stories')).toBeNull();
+    assert.strictEqual(displaySection('Breaking News, World News and Video from Al Jazeera'), null);
+    assert.strictEqual(displaySection('latest science and technology news stories'), null);
   });
 
   it('passes null and blank sections through as null', () => {
-    expect(displaySection(null)).toBeNull();
-    expect(displaySection('')).toBeNull();
+    assert.strictEqual(displaySection(null), null);
+    assert.strictEqual(displaySection(''), null);
   });
 
   it('counts words across extra whitespace', () => {
-    expect(displaySection('  Top   Stories  ')).toBe('  Top   Stories  ');
+    assert.strictEqual(displaySection('  Top   Stories  '), '  Top   Stories  ');
   });
 });

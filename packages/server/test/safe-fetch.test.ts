@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { FetchError, MAX_BYTES, createSafeFetch } from '@better-rss/server/safe-fetch.ts';
 
 type Route = (url: URL, init: RequestInit | undefined) => Response | Promise<Response>;
@@ -34,45 +35,47 @@ const reasonOf = async (promise: Promise<unknown>) => {
 describe('safeFetch', () => {
   it('blocks a name that resolves to a private address', async () => {
     const { fetcher, calls } = harness({ 'https://evil.test/': ok() }, () => ['10.0.0.5']);
-    expect(await reasonOf(fetcher('https://evil.test/'))).toBe('blocked');
-    expect(calls).toHaveLength(0);
+    assert.strictEqual(await reasonOf(fetcher('https://evil.test/')), 'blocked');
+    assert.strictEqual(calls.length, 0);
   });
 
   it('blocks when any resolved address is private', async () => {
     const { fetcher } = harness({ 'https://mixed.test/': ok() }, () => ['93.184.216.34', '127.0.0.1']);
-    expect(await reasonOf(fetcher('https://mixed.test/'))).toBe('blocked');
+    assert.strictEqual(await reasonOf(fetcher('https://mixed.test/')), 'blocked');
   });
 
   it('blocks a redirect to a private IP on the second hop', async () => {
     const { fetcher, calls } = harness({
       'https://a.test/': redirect(302, 'http://169.254.169.254/latest/meta-data'),
     });
-    expect(await reasonOf(fetcher('https://a.test/'))).toBe('blocked');
-    expect(calls).toHaveLength(1);
+    assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
+    assert.strictEqual(calls.length, 1);
   });
 
-  it.each(['https://a.test:8080/', 'ftp://a.test/', 'file:///etc/passwd'])('blocks %s', async (url) => {
+  for (const url of ['https://a.test:8080/', 'ftp://a.test/', 'file:///etc/passwd']) {
+    it(`blocks ${url}`, async () => {
     const { fetcher } = harness({});
-    expect(await reasonOf(fetcher(url))).toBe('blocked');
+    assert.strictEqual(await reasonOf(fetcher(url)), 'blocked');
   });
+  }
 
   it('blocks literal private IPs without resolving', async () => {
     const { fetcher } = harness({});
-    expect(await reasonOf(fetcher('http://127.0.0.1/'))).toBe('blocked');
-    expect(await reasonOf(fetcher('http://[::1]/'))).toBe('blocked');
-    expect(await reasonOf(fetcher('http://2130706433/'))).toBe('blocked');
+    assert.strictEqual(await reasonOf(fetcher('http://127.0.0.1/')), 'blocked');
+    assert.strictEqual(await reasonOf(fetcher('http://[::1]/')), 'blocked');
+    assert.strictEqual(await reasonOf(fetcher('http://2130706433/')), 'blocked');
   });
 
   it('fails on unresolvable hosts', async () => {
     const { fetcher } = harness({}, () => []);
-    expect(await reasonOf(fetcher('https://nowhere.test/'))).toBe('network');
+    assert.strictEqual(await reasonOf(fetcher('https://nowhere.test/')), 'network');
   });
 
   it('stops after five redirects', async () => {
     const routes: Record<string, Route> = {};
     for (let i = 0; i < 10; i++) routes[`https://a.test/${i}`] = redirect(302, `https://a.test/${i + 1}`);
     const { fetcher } = harness(routes);
-    expect(await reasonOf(fetcher('https://a.test/0'))).toBe('too_many_redirects');
+    assert.strictEqual(await reasonOf(fetcher('https://a.test/0')), 'too_many_redirects');
   });
 
   it('enforces the size cap on content-length and on the streamed body', async () => {
@@ -88,8 +91,8 @@ describe('safeFetch', () => {
           { status: 200, headers: { 'content-length': String(MAX_BYTES + 1) } },
         ),
     });
-    expect(await reasonOf(declared.fetcher('https://a.test/'))).toBe('too_large');
-    expect(cancelled).toBe(true);
+    assert.strictEqual(await reasonOf(declared.fetcher('https://a.test/')), 'too_large');
+    assert.strictEqual(cancelled, true);
 
     const chunk = new Uint8Array(1024 * 1024);
     let sent = 0;
@@ -105,15 +108,15 @@ describe('safeFetch', () => {
           { status: 200 },
         ),
     });
-    expect(await reasonOf(streamed.fetcher('https://b.test/'))).toBe('too_large');
-    expect(sent).toBeLessThan(14);
+    assert.strictEqual(await reasonOf(streamed.fetcher('https://b.test/')), 'too_large');
+    assert.ok(sent < 14);
   });
 
   it('returns empty bytes on 304', async () => {
     const { fetcher } = harness({ 'https://a.test/': () => new Response(null, { status: 304 }) });
     const result = await fetcher('https://a.test/', { etag: '"x"' });
-    expect(result.status).toBe(304);
-    expect(result.bytes.byteLength).toBe(0);
+    assert.strictEqual(result.status, 304);
+    assert.strictEqual(result.bytes.byteLength, 0);
   });
 
   it('tracks the permanent canonical URL and every visited hop', async () => {
@@ -124,9 +127,9 @@ describe('safeFetch', () => {
       'https://a.test/4': ok('done'),
     });
     const result = await fetcher('https://a.test/1');
-    expect(result.canonicalUrl).toBe('https://a.test/3');
-    expect(result.url).toBe('https://a.test/4');
-    expect(result.visited).toEqual(['https://a.test/1', 'https://a.test/2', 'https://a.test/3', 'https://a.test/4']);
+    assert.strictEqual(result.canonicalUrl, 'https://a.test/3');
+    assert.strictEqual(result.url, 'https://a.test/4');
+    assert.deepStrictEqual(result.visited, ['https://a.test/1', 'https://a.test/2', 'https://a.test/3', 'https://a.test/4']);
   });
 
   it('keeps the original URL canonical when the first redirect is temporary', async () => {
@@ -135,21 +138,21 @@ describe('safeFetch', () => {
       'https://a.test/2': redirect(301, 'https://a.test/3'),
       'https://a.test/3': ok(),
     });
-    expect((await fetcher('https://a.test/1')).canonicalUrl).toBe('https://a.test/1');
+    assert.strictEqual((await fetcher('https://a.test/1')).canonicalUrl, 'https://a.test/1');
   });
 
   it('sends conditional headers and the bot user agent', async () => {
     const { fetcher, calls } = harness({ 'https://a.test/': ok() });
     await fetcher('https://a.test/', { etag: '"abc"', lastModified: 'Mon, 01 Jan 2024 00:00:00 GMT' });
     const headers = calls[0]?.headers;
-    expect(headers?.get('if-none-match')).toBe('"abc"');
-    expect(headers?.get('if-modified-since')).toBe('Mon, 01 Jan 2024 00:00:00 GMT');
-    expect(headers?.get('user-agent')).toMatch(/^BetterRSS\//);
+    assert.strictEqual(headers?.get('if-none-match'), '"abc"');
+    assert.strictEqual(headers?.get('if-modified-since'), 'Mon, 01 Jan 2024 00:00:00 GMT');
+    assert.match(headers?.get('user-agent') ?? '', /^BetterRSS\//);
   });
 
   it('reports HTTP errors with their status', async () => {
     const { fetcher } = harness({ 'https://a.test/': () => new Response('nope', { status: 404 }) });
-    await expect(fetcher('https://a.test/')).rejects.toMatchObject({ reason: 'http', status: 404 });
+    await assert.rejects(fetcher('https://a.test/'), { reason: 'http', status: 404 });
   });
 
   it('maps an aborted request to timeout', async () => {
@@ -161,6 +164,6 @@ describe('safeFetch', () => {
           init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'TimeoutError')));
         }),
     });
-    expect(await reasonOf(fetcher('https://a.test/'))).toBe('timeout');
+    assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'timeout');
   });
 });

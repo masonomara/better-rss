@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { runImports, type ImportOutcome, type ImportStore, type QueuedImport } from '@better-rss/server/importer.ts';
 import type { FeedStore } from '@better-rss/server/store.ts';
 import { fixture, fixtureFetcher } from './support.ts';
@@ -33,8 +34,8 @@ describe('runImports', () => {
       'https://nofeed.test/': { body: '<html><head><title>x</title></head><body>hi</body></html>' },
     });
     const run = await runImports(store, { store: feeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') });
-    expect(run).toEqual({ claimed: 3, followed: 1, no_feed: 1, errors: 1 });
-    expect(finished.sort((a, b) => a.id - b.id)).toEqual([
+    assert.deepStrictEqual(run, { claimed: 3, followed: 1, no_feed: 1, errors: 1 });
+    assert.deepStrictEqual(finished.sort((a, b) => a.id - b.id), [
       { id: 1, status: 'followed', feedId: 'new-feed' },
       { id: 2, status: 'no_feed', feedId: null },
       { id: 3, status: 'error', feedId: null },

@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { before, beforeEach, describe, it } from 'node:test';
 import { as, createDb, resetData, type Actor } from './harness.ts';
 
 const USER = '11111111-1111-1111-1111-111111111111';
@@ -12,7 +13,7 @@ let db: PGlite;
 const suggestions = async () =>
   (await as(db, user, () => db.query<{ id: string }>('select id from public.inline_suggestions(3)'))).rows.map((row) => row.id);
 
-beforeAll(async () => {
+before(async () => {
   db = await createDb();
 });
 
@@ -35,14 +36,14 @@ beforeEach(async () => {
 describe('inline_suggestions', () => {
   it('returns one unfollowed feed per visible topic', async () => {
     const ids = await suggestions();
-    expect(ids).toHaveLength(2);
-    expect(new Set(ids).size).toBe(2);
+    assert.strictEqual(ids.length, 2);
+    assert.strictEqual(new Set(ids).size, 2);
   });
 
   it('skips followed feeds and stops at three follows', async () => {
     await db.exec(`insert into public.follows (user_id, feed_id) values ('${USER}', '${feedId(1)}')`);
-    expect(await suggestions()).not.toContain(feedId(1));
+    assert.ok(!(await suggestions()).includes(feedId(1)));
     await db.exec(`insert into public.follows (user_id, feed_id) values ('${USER}', '${feedId(6)}'), ('${USER}', '${feedId(7)}')`);
-    expect(await suggestions()).toEqual([]);
+    assert.deepStrictEqual(await suggestions(), []);
   });
 });

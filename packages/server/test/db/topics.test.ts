@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { before, beforeEach, describe, it } from 'node:test';
 import { as, createDb, resetData, type Actor } from './harness.ts';
 
 const feedId = (n: number) => `00000000-0000-0000-0002-${String(n).padStart(12, '0')}`;
@@ -10,7 +11,7 @@ type Tagging = { safety: string; categories?: string[]; model: string; topics: {
 
 let db: PGlite;
 
-beforeAll(async () => {
+before(async () => {
   db = await createDb();
 });
 
@@ -42,18 +43,18 @@ describe('record_tagging', () => {
     await db.exec(`update public.feeds set tag_claimed_at = now()`);
     await record(1, { ...tagging(space), categories: ['S1'] });
     const review = await db.query<{ safety: string; categories: string[]; model: string }>(`select safety, categories, model from private.feed_reviews where feed_id = '${feedId(1)}'`);
-    expect(review.rows).toEqual([{ safety: 'ok', categories: ['S1'], model: 'test-model' }]);
+    assert.deepStrictEqual(review.rows, [{ safety: 'ok', categories: ['S1'], model: 'test-model' }]);
     const topic = await db.query<{ status: string; created_by: string }>(`select status, created_by from public.topics where slug = 'space'`);
-    expect(topic.rows).toEqual([{ status: 'proposed', created_by: 'ai' }]);
-    expect(await aiRows(1)).toEqual([{ slug: 'space', source: 'ai', weight: 0.9 }]);
+    assert.deepStrictEqual(topic.rows, [{ status: 'proposed', created_by: 'ai' }]);
+    assert.deepStrictEqual(await aiRows(1), [{ slug: 'space', source: 'ai', weight: 0.9 }]);
     const feed = await db.query<{ tagged: boolean; claimed: boolean }>(`select tagged_at is not null as tagged, tag_claimed_at is not null as claimed from public.feeds where id = '${feedId(1)}'`);
-    expect(feed.rows).toEqual([{ tagged: true, claimed: false }]);
+    assert.deepStrictEqual(feed.rows, [{ tagged: true, claimed: false }]);
   });
 
   it('reuses a topic two feeds share', async () => {
     await record(1, tagging(space));
     await record(2, tagging({ ...space, weight: 0.4 }));
-    expect((await db.query('select * from public.topics')).rows).toHaveLength(1);
+    assert.strictEqual((await db.query('select * from public.topics')).rows.length, 1);
   });
 
   it('replaces a feed’s AI rows on a re-run and leaves admin rows alone', async () => {
@@ -61,7 +62,7 @@ describe('record_tagging', () => {
     await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight)
       select '${feedId(1)}', id, 'admin', 1 from public.topics where slug = 'film'`);
     await record(1, tagging({ slug: 'climate', name: 'Climate', weight: 0.8 }));
-    expect(await aiRows(1)).toEqual([
+    assert.deepStrictEqual(await aiRows(1), [
       { slug: 'climate', source: 'ai', weight: 0.8 },
       { slug: 'film', source: 'admin', weight: 1 },
     ]);
@@ -71,15 +72,15 @@ describe('record_tagging', () => {
     await record(1, tagging(space));
     await record(1, { ...tagging(space), safety: 'spam', model: 'other' });
     const review = await db.query<{ safety: string; model: string }>('select safety, model from private.feed_reviews');
-    expect(review.rows).toEqual([{ safety: 'spam', model: 'other' }]);
+    assert.deepStrictEqual(review.rows, [{ safety: 'spam', model: 'other' }]);
   });
 
   it('rejects a safety label outside the allowed set', async () => {
-    await expect(record(1, { ...tagging(space), safety: 'refused' })).rejects.toMatchObject({ code: '23514' });
+    await assert.rejects(record(1, { ...tagging(space), safety: 'refused' }), { code: '23514' });
   });
 
   it('rejects a weight outside 0 to 1', async () => {
-    await expect(record(1, tagging({ ...space, weight: 1.5 }))).rejects.toMatchObject({ code: '23514' });
+    await assert.rejects(record(1, tagging({ ...space, weight: 1.5 })), { code: '23514' });
   });
 });
 
@@ -89,25 +90,25 @@ describe('claim_untagged_feeds', () => {
 
   it('claims untagged feeds with a successful fetch, oldest first', async () => {
     await db.exec(`update public.feeds set last_success_at = null where id = '${feedId(5)}'`);
-    expect((await claim()).rows.map((row) => row.id)).toEqual([feedId(1), feedId(2), feedId(3), feedId(4)]);
+    assert.deepStrictEqual((await claim()).rows.map((row) => row.id), [feedId(1), feedId(2), feedId(3), feedId(4)]);
   });
 
   it('puts pinned feeds first', async () => {
     await pin(4);
-    expect((await claim(2)).rows.map((row) => row.id)).toEqual([feedId(4), feedId(1)]);
+    assert.deepStrictEqual((await claim(2)).rows.map((row) => row.id), [feedId(4), feedId(1)]);
   });
 
   it('skips a claimed feed for fifteen minutes', async () => {
-    expect((await claim()).rows).toHaveLength(5);
-    expect((await claim()).rows).toHaveLength(0);
+    assert.strictEqual((await claim()).rows.length, 5);
+    assert.strictEqual((await claim()).rows.length, 0);
     await db.exec(`update public.feeds set tag_claimed_at = now() - interval '16 minutes' where id = '${feedId(2)}'`);
-    expect((await claim()).rows.map((row) => row.id)).toEqual([feedId(2)]);
+    assert.deepStrictEqual((await claim()).rows.map((row) => row.id), [feedId(2)]);
   });
 
   it('skips tagged and merged feeds', async () => {
     await record(1, tagging(space));
     await db.exec(`update public.feeds set merged_into = '${feedId(1)}' where id = '${feedId(2)}'`);
-    expect((await claim()).rows.map((row) => row.id)).toEqual([feedId(3), feedId(4), feedId(5)]);
+    assert.deepStrictEqual((await claim()).rows.map((row) => row.id), [feedId(3), feedId(4), feedId(5)]);
   });
 
   it('returns the ten newest item titles and the site host', async () => {
@@ -116,9 +117,9 @@ describe('claim_untagged_feeds', () => {
         values ('${feedId(1)}', 'k${i}', 'Title ${i}', now(), now() - interval '${i} hours')`);
     }
     const first = (await claim(1)).rows[0];
-    expect(first?.item_titles).toHaveLength(10);
-    expect(first?.item_titles[0]).toBe('Title 0');
-    expect(first?.site_host).toBe('f1.test');
+    assert.strictEqual(first?.item_titles.length, 10);
+    assert.strictEqual(first?.item_titles[0], 'Title 0');
+    assert.strictEqual(first?.site_host, 'f1.test');
   });
 });
 
@@ -132,35 +133,35 @@ describe('topic visibility', () => {
 
   it('shows a proposed topic only once three gated feeds carry it', async () => {
     await feedsWith(2, space);
-    expect(await visible()).toEqual([]);
+    assert.deepStrictEqual(await visible(), []);
     await pin(3);
     await record(3, tagging(space));
-    expect(await visible()).toEqual(['space']);
+    assert.deepStrictEqual(await visible(), ['space']);
   });
 
   it('does not count a feed the gate keeps out', async () => {
     await feedsWith(2, space);
     await record(3, tagging(space));
-    expect(await visible()).toEqual([]);
+    assert.deepStrictEqual(await visible(), []);
   });
 
   it('does not count a weak assignment', async () => {
     await feedsWith(2, space);
     await pin(3);
     await record(3, tagging({ ...space, weight: 0.4 }));
-    expect(await visible()).toEqual([]);
+    assert.deepStrictEqual(await visible(), []);
   });
 
   it('shows an active topic with one feed', async () => {
     await feedsWith(1, space);
     await db.exec(`update public.topics set status = 'active' where slug = 'space'`);
-    expect(await visible()).toEqual(['space']);
+    assert.deepStrictEqual(await visible(), ['space']);
   });
 
   it('never shows a rejected topic', async () => {
     await feedsWith(3, space);
     await db.exec(`update public.topics set status = 'rejected' where slug = 'space'`);
-    expect(await visible()).toEqual([]);
+    assert.deepStrictEqual(await visible(), []);
   });
 
   it('folds a merged topic into its target', async () => {
@@ -168,14 +169,14 @@ describe('topic visibility', () => {
     await pin(3);
     await record(3, tagging({ slug: 'astronomy', name: 'Astronomy', weight: 0.9 }));
     await db.exec(`update public.topics set status = 'merged', merged_into = (select id from public.topics where slug = 'space') where slug = 'astronomy'`);
-    expect(await visible()).toEqual(['space']);
+    assert.deepStrictEqual(await visible(), ['space']);
   });
 
   it('lets an admin row hide the AI row for the same pair', async () => {
     await feedsWith(3, space);
     await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight)
       select '${feedId(3)}', id, 'admin', 0 from public.topics where slug = 'space'`);
-    expect(await visible()).toEqual([]);
+    assert.deepStrictEqual(await visible(), []);
   });
 
   it('lets an admin row add a topic the AI missed', async () => {
@@ -184,7 +185,7 @@ describe('topic visibility', () => {
     await record(3, tagging({ slug: 'film', name: 'Film', weight: 0.9 }));
     await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight)
       select '${feedId(3)}', id, 'admin', 1 from public.topics where slug = 'space'`);
-    expect(await visible()).toEqual(['space']);
+    assert.deepStrictEqual(await visible(), ['space']);
   });
 });
 
@@ -199,24 +200,24 @@ describe('explore_topics and topic_feeds', () => {
 
   it('lists visible topics for a reader', async () => {
     const topics = await as(db, reader, () => db.query<{ slug: string }>('select slug from public.explore_topics()'));
-    expect(topics.rows.map((row) => row.slug)).toEqual(['space']);
+    assert.deepStrictEqual(topics.rows.map((row) => row.slug), ['space']);
   });
 
   it('lists a topic’s gated feeds by weight above 0.3', async () => {
     const id = await topicId('space');
     const feeds = await as(db, reader, () => db.query<{ id: string }>('select id from public.topic_feeds($1)', [id]));
-    expect(feeds.rows.map((row) => row.id).sort()).toEqual([feedId(1), feedId(2), feedId(3)]);
+    assert.deepStrictEqual(feeds.rows.map((row) => row.id).sort(), [feedId(1), feedId(2), feedId(3)]);
   });
 
   it('leaves out low-weight assignments and ungated feeds', async () => {
     const id = await topicId('film');
     const feeds = await as(db, reader, () => db.query<{ id: string }>('select id from public.topic_feeds($1)', [id]));
-    expect(feeds.rows).toEqual([]);
+    assert.deepStrictEqual(feeds.rows, []);
   });
 
   it('lists active and proposed topic names for the tagger, not rejected or merged ones', async () => {
     await db.exec(`update public.topics set status = 'rejected' where slug = 'film'`);
     const names = await as(db, service, () => db.query<{ slug: string }>('select slug from public.topic_names()'));
-    expect(names.rows.map((row) => row.slug)).toEqual(['space']);
+    assert.deepStrictEqual(names.rows.map((row) => row.slug), ['space']);
   });
 });

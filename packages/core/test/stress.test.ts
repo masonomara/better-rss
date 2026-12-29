@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { MAX_ITEMS_PER_INGEST, normalizeFeed } from '@better-rss/core/normalize.ts';
 import { parseFeedBody } from '@better-rss/core/parse.ts';
 
@@ -22,9 +23,9 @@ describe('stress', () => {
         `<item><title>Item ${i}</title><link>https://stress.example/${i}</link><guid>g${i}</guid><pubDate>${new Date(Date.UTC(2026, 0, 1, 0, i)).toUTCString()}</pubDate><description>Summary ${i}</description></item>`,
     ).join('');
     const { items: rows, ms } = await run(rssWith(items));
-    expect(rows).toHaveLength(MAX_ITEMS_PER_INGEST);
-    expect(rows[0]?.title).toBe('Item 999');
-    expect(ms).toBeLessThan(2000);
+    assert.strictEqual(rows.length, MAX_ITEMS_PER_INGEST);
+    assert.strictEqual(rows[0]?.title, 'Item 999');
+    assert.ok(ms < 2000);
   });
 
   it('handles very large content:encoded bodies', async () => {
@@ -36,10 +37,10 @@ describe('stress', () => {
         `<item><title>Big ${i}</title><guid>b${i}</guid><content:encoded><![CDATA[${body}]]></content:encoded></item>`,
     ).join('');
     const xml = rssWith(items);
-    expect(xml.length).toBeGreaterThan(8_000_000);
+    assert.ok(xml.length > 8_000_000);
     const { items: rows, ms } = await run(xml);
-    expect(rows).toHaveLength(40);
-    expect(rows[0]?.summary.length).toBeLessThanOrEqual(301);
-    expect(ms).toBeLessThan(15_000);
+    assert.strictEqual(rows.length, 40);
+    assert.ok((rows[0]?.summary.length ?? Infinity) <= 301);
+    assert.ok(ms < 15_000);
   });
 });

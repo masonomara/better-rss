@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { before, beforeEach, describe, it } from 'node:test';
 import { GONE_AFTER_MS } from '@better-rss/core/schedule.ts';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
 import { refreshFeed } from '@better-rss/server/refresh.ts';
@@ -15,7 +16,7 @@ const t0 = new Date('2026-11-20T12:00:00Z');
 
 let db: PGlite;
 
-beforeAll(async () => {
+before(async () => {
   db = await createDb();
 });
 
@@ -60,22 +61,22 @@ describe('refreshFeed: content', () => {
       fetcher: fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"v1"' } }),
       now: clock(t0),
     });
-    expect(outcome.result).toBe('discovered');
+    assert.strictEqual(outcome.result, 'discovered');
     const feed = await store().find(FEED);
     if (!feed) throw new Error('missing');
     const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"v1"' } });
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
-    expect(report).toMatchObject({ outcome: 'unchanged', inserted: 0 });
-    expect(report.bytes).toBeGreaterThanOrEqual(0);
-    expect(fetcher.validators[0]).toEqual({ etag: '"v1"', lastModified: null });
-    expect((await row())[0]).toMatchObject({ last_status: 304, health: 'ok' });
+    assert.partialDeepStrictEqual(report, { outcome: 'unchanged', inserted: 0 });
+    assert.ok(report.bytes >= 0);
+    assert.deepStrictEqual(fetcher.validators[0], { etag: '"v1"', lastModified: null });
+    assert.partialDeepStrictEqual((await row())[0], { last_status: 304, health: 'ok' });
   });
 
   it('skips parsing when the hash is unchanged', async () => {
     const feed = await seed();
     const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss } });
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
-    expect(report.outcome).toBe('unchanged');
+    assert.strictEqual(report.outcome, 'unchanged');
   });
 
   it('saves new content into the claimed feed id and keeps the stored image', async () => {
@@ -84,23 +85,23 @@ describe('refreshFeed: content', () => {
     const stale = { ...feed, content_hash: 'stale' };
     const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/duplicate-guids.xml'), type: rss } });
     const report = await refreshFeed(stale, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
-    expect(report.outcome).toBe('fetched');
-    expect(report.inserted).toBeGreaterThan(0);
+    assert.strictEqual(report.outcome, 'fetched');
+    assert.ok(report.inserted > 0);
     const rows = await row();
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.id).toBe(feed.id);
+    assert.strictEqual(rows.length, 1);
+    assert.strictEqual(rows[0]?.id, feed.id);
     const image = await db.query<{ image_url: string }>('select image_url from public.feeds');
-    expect(image.rows[0]?.image_url).toBe('https://blog.test/logo.png');
+    assert.strictEqual(image.rows[0]?.image_url, 'https://blog.test/logo.png');
     const ready = await db.query<{ reader_ready: boolean }>('select reader_ready from public.items limit 1');
-    expect(typeof ready.rows[0]?.reader_ready).toBe('boolean');
+    assert.strictEqual(typeof ready.rows[0]?.reader_ready, 'boolean');
   });
 
   it('fails a feed URL that now serves HTML with not_a_feed', async () => {
     const feed = await seed();
     const fetcher = fixtureFetcher({ [FEED]: { body: fixture('pages/no-feed.html'), type: 'text/html' } });
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
-    expect(report.outcome).toBe('failed');
-    expect((await row())[0]).toMatchObject({ last_error: 'not_a_feed', consecutive_errors: 1 });
+    assert.strictEqual(report.outcome, 'failed');
+    assert.partialDeepStrictEqual((await row())[0], { last_error: 'not_a_feed', consecutive_errors: 1 });
   });
 });
 
@@ -113,38 +114,38 @@ describe('refreshFeed: health and politeness', () => {
       await refreshFeed(feed, { store: store(), fetcher: failing(), now: clock(t0), random: () => 0.5 });
       feed = { ...feed, consecutive_errors: i + 1 };
     }
-    expect((await row())[0]).toMatchObject({ health: 'failing', consecutive_errors: 3 });
+    assert.partialDeepStrictEqual((await row())[0], { health: 'failing', consecutive_errors: 3 });
     const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss } });
     await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
-    expect((await row())[0]).toMatchObject({ health: 'ok', consecutive_errors: 0 });
+    assert.partialDeepStrictEqual((await row())[0], { health: 'ok', consecutive_errors: 0 });
   });
 
   it('turns gone after 404 for more than seven days', async () => {
     const feed = await seed();
     const notFound = fixtureFetcher({ [FEED]: { error: new FetchError('http', 'HTTP 404', 404) } });
     await refreshFeed(feed, { store: store(), fetcher: notFound, now: clock(t0), random: () => 0.5 });
-    expect((await row())[0]?.gone_since).not.toBeNull();
+    assert.notStrictEqual((await row())[0]?.gone_since, null);
     const later = new Date(t0.getTime() + GONE_AFTER_MS + 60_000);
     const sinceFeed = { ...feed, consecutive_errors: 1, gone_since: t0.toISOString() };
     await refreshFeed(sinceFeed, { store: store(), fetcher: notFound, now: clock(later), random: () => 0.5 });
-    expect((await row())[0]?.health).toBe('gone');
+    assert.strictEqual((await row())[0]?.health, 'gone');
   });
 
   it('honors Retry-After on a 429 without counting an error', async () => {
     const feed = await seed();
     const fetcher = fixtureFetcher({ [FEED]: { error: new FetchError('http', 'HTTP 429', 429, '7200') } });
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
-    expect(report.outcome).toBe('throttled');
-    expect((await row())[0]?.consecutive_errors).toBe(0);
+    assert.strictEqual(report.outcome, 'throttled');
+    assert.strictEqual((await row())[0]?.consecutive_errors, 0);
     const next = await db.query<{ at: number }>('select extract(epoch from next_fetch_at)::float8 as at from public.feeds');
-    expect((next.rows[0]?.at ?? 0) * 1000).toBe(t0.getTime() + 7200_000);
+    assert.strictEqual((next.rows[0]?.at ?? 0) * 1000, t0.getTime() + 7200_000);
   });
 
   it('propagates a store failure instead of recording it as the publisher failing', async () => {
     const feed = await seed();
     const broken = { ...store(), record: async () => { throw new Error('db down'); } };
     const fetcher = fixtureFetcher({ [FEED]: { body: fixture('cases/nyt-pipes.xml'), type: rss } });
-    await expect(refreshFeed(feed, { store: broken, fetcher, now: clock(t0), random: () => 0.5 })).rejects.toThrow('db down');
+    await assert.rejects(refreshFeed(feed, { store: broken, fetcher, now: clock(t0), random: () => 0.5 }), /db down/);
   });
 });
 
@@ -161,10 +162,10 @@ describe('refreshFeed: moves', () => {
       feed = { ...feed, redirect_hits: refreshed.rows[0]?.redirect_hits ?? 0, redirect_url: refreshed.rows[0]?.redirect_url ?? null };
     }
     const rows = await row();
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.url).toBe(NEW);
+    assert.strictEqual(rows.length, 1);
+    assert.strictEqual(rows[0]?.url, NEW);
     const old = await store().find(FEED);
-    expect(old?.id).toBe(feed.id);
+    assert.strictEqual(old?.id, feed.id);
   });
 
   it('merges into an existing feed: follows move, starter carries over, saves survive', async () => {
@@ -185,15 +186,15 @@ describe('refreshFeed: moves', () => {
     const rows = await row();
     const old = rows.find((r) => r.id === feed.id);
     const next = rows.find((r) => r.id === target.feedId);
-    expect(old?.merged_into).toBe(target.feedId);
-    expect(old?.starter).toBe(false);
-    expect(next?.starter).toBe(true);
+    assert.strictEqual(old?.merged_into, target.feedId);
+    assert.strictEqual(old?.starter, false);
+    assert.strictEqual(next?.starter, true);
     const follows = await db.query<{ feed_id: string }>('select feed_id from public.follows');
-    expect(follows.rows).toEqual([{ feed_id: target.feedId }]);
-    expect((await store().find(FEED))?.id).toBe(target.feedId);
+    assert.deepStrictEqual(follows.rows, [{ feed_id: target.feedId }]);
+    assert.strictEqual((await store().find(FEED))?.id, target.feedId);
     const saved = await as(db, { role: 'authenticated', claims: { sub: '11111111-1111-1111-1111-111111111111', is_anonymous: true } }, () =>
       db.query('select * from public.get_saved(\'bookmarks\')'),
     );
-    expect(saved.rows).toHaveLength(1);
+    assert.strictEqual(saved.rows.length, 1);
   });
 });

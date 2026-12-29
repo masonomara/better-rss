@@ -7,29 +7,20 @@
     "node": ">=24"
   },
   "scripts": {
-    "ingest": "node --import tsx packages/server/src/cli/ingest.ts",
-    "topics:tag": "node --import tsx packages/server/src/cli/tag.ts",
-    "fixtures:snapshot": "node --import tsx packages/server/src/cli/snapshot-fixtures.ts",
+    "ingest": "node packages/server/src/cli/ingest.ts",
+    "topics:tag": "node packages/server/src/cli/tag.ts",
+    "fixtures:snapshot": "node packages/server/src/cli/snapshot-fixtures.ts",
     "typecheck": "tsc -p packages/core && tsc -p packages/server && pnpm --filter @better-rss/mobile exec tsc --noEmit && deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
-    "test": "vitest run",
-    "db:types": "supabase gen types --lang typescript --local > packages/core/src/database.types.ts.tmp && mv packages/core/src/database.types.ts.tmp packages/core/src/database.types.ts && oxfmt packages/core/src/database.types.ts",
-    "catalog:seed": "node --import tsx packages/server/src/cli/seed.ts",
-    "worker:status": "node --import tsx packages/server/src/cli/worker-status.ts",
-    "cost:report": "node --import tsx packages/server/src/cli/cost-report.ts"
+    "test": "sh -c 'if [ $# -eq 0 ]; then exec node --test --test-timeout=120000 \"packages/*/test/**/*.test.ts\"; else exec node --test --test-timeout=120000 \"$@\"; fi' --",
+    "db:types": "supabase gen types --lang typescript --local > packages/core/src/database.types.ts.tmp && mv packages/core/src/database.types.ts.tmp packages/core/src/database.types.ts && deno fmt packages/core/src/database.types.ts",
+    "catalog:seed": "node packages/server/src/cli/seed.ts",
+    "worker:status": "node packages/server/src/cli/worker-status.ts",
+    "cost:report": "node packages/server/src/cli/cost-report.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.17",
     "@types/node": "24.19.2",
     "deno": "2.9.6",
-    "oxfmt": "0.79.0",
-    "tsx": "4.23.15",
-    "typescript": "5.9.3",
-    "vitest": "3.2.7"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "deno",
-      "esbuild"
-    ]
+    "typescript": "5.9.3"
   }
 }

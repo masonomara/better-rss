@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { cleanFeedTitle } from '@better-rss/core/title.ts';
 
 describe('cleanFeedTitle', () => {
-  it.each([
+  for (const [raw, site, publication, section] of [
     ['newyorktimes.com | New York Times | RSS Feeds | Most Popular', 'https://www.newyorktimes.com', 'New York Times', 'Most Popular'],
     ['The Verge - All Posts', 'https://www.theverge.com', 'The Verge', 'All Posts'],
     ['Daring Fireball', 'https://daringfireball.net', 'Daring Fireball', null],
@@ -20,12 +21,14 @@ describe('cleanFeedTitle', () => {
     ['feeds.other.net | Some Blog Name', 'https://blogname.example', 'Some Blog Name', null],
     ['NYT > Technology', 'https://www.nytimes.com', 'NYT', 'Technology'],
     ['Ben &amp; Jerry&#8217;s Blog', 'https://benjerry.com', 'Ben & Jerry’s Blog', null],
-  ])('%s', (raw, site, publication, section) => {
-    expect(cleanFeedTitle(raw, site)).toEqual({ publication, section });
+  ] as const) {
+    it(`${raw}`, () => {
+    assert.deepStrictEqual(cleanFeedTitle(raw, site), { publication, section });
   });
+  }
 
   it('splits colon titles at the first segment (recorded behavior)', () => {
-    expect(cleanFeedTitle('Star Wars: News', 'https://starwars.com')).toEqual({
+    assert.deepStrictEqual(cleanFeedTitle('Star Wars: News', 'https://starwars.com'), {
       publication: 'Star Wars',
       section: 'News',
     });

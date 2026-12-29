@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { before, beforeEach, describe, it } from 'node:test';
 import { as, createDb, resetData, type Actor } from './harness.ts';
 
 const GUEST = '11111111-1111-1111-1111-111111111111';
@@ -32,7 +33,7 @@ const addItems = async (feed: number, count: number, startHour = 0) => {
   }
 };
 
-beforeAll(async () => {
+before(async () => {
   db = await createDb();
 });
 
@@ -60,8 +61,8 @@ describe('get_timeline order', () => {
     const result = await timeline(guest);
     const keys = result.rows.map((row) => [row.sort_at, row.id]);
     const sorted = [...keys].sort((a, b) => String(b[0]).localeCompare(String(a[0])) || Number(b[1]) - Number(a[1]));
-    expect(keys).toEqual(sorted);
-    expect(result.rows).toHaveLength(6);
+    assert.deepStrictEqual(keys, sorted);
+    assert.strictEqual(result.rows.length, 6);
   });
 
   it('breaks sort_at ties by id descending', async () => {
@@ -73,7 +74,7 @@ describe('get_timeline order', () => {
         ('${feedId(5)}', 'c', '2026-11-20T10:00:00Z', '2026-11-20T10:00:00Z');
     `);
     const ids = (await timeline(guest)).rows.map((row) => row.id);
-    expect(ids).toEqual([...ids].sort((a, b) => b - a));
+    assert.deepStrictEqual(ids, [...ids].sort((a, b) => b - a));
   });
 
   it('pages with a keyset cursor and yields every item exactly once', async () => {
@@ -92,8 +93,8 @@ describe('get_timeline order', () => {
       seen.push(...rows.map((row) => row.id));
       cursor = rows.at(-1);
     }
-    expect(seen).toHaveLength(19);
-    expect(new Set(seen).size).toBe(19);
+    assert.strictEqual(seen.length, 19);
+    assert.strictEqual(new Set(seen).size, 19);
   });
 
   it('caps a page at 100 rows', async () => {
@@ -102,7 +103,7 @@ describe('get_timeline order', () => {
       insert into public.items (feed_id, item_key, first_seen_at, sort_at)
       select '${feedId(3)}', 'k' || n, now(), now() - make_interval(secs => n) from generate_series(1, 130) n;
     `);
-    expect((await timeline(guest, undefined, 1000)).rows).toHaveLength(100);
+    assert.strictEqual((await timeline(guest, undefined, 1000)).rows.length, 100);
   });
 });
 
@@ -118,39 +119,39 @@ describe('get_timeline sources', () => {
   const feeds = async (actor: Actor) => [...new Set((await timeline(actor)).rows.map((row) => row.feed_id))].sort();
 
   it('shows starter feeds to anon', async () => {
-    expect(await feeds({ role: 'anon' })).toEqual([feedId(1), feedId(2)]);
+    assert.deepStrictEqual(await feeds({ role: 'anon' }), [feedId(1), feedId(2)]);
   });
 
   it('drops the starter feeds at the first follow', async () => {
     await follow(GUEST, 3);
-    expect(await feeds(guest)).toEqual([feedId(3)]);
+    assert.deepStrictEqual(await feeds(guest), [feedId(3)]);
   });
 
   it('keeps only followed feeds with more follows', async () => {
     await follow(GUEST, 3, 4, 5);
-    expect(await feeds(guest)).toEqual([feedId(3), feedId(4), feedId(5)]);
+    assert.deepStrictEqual(await feeds(guest), [feedId(3), feedId(4), feedId(5)]);
   });
 
   it('brings the starter feeds back after unfollowing everything', async () => {
     await follow(GUEST, 3);
     await db.exec(`delete from public.follows where user_id = '${GUEST}'`);
-    expect(await feeds(guest)).toEqual([feedId(1), feedId(2)]);
+    assert.deepStrictEqual(await feeds(guest), [feedId(1), feedId(2)]);
   });
 
   it('never shows another user their follows', async () => {
     await follow(GUEST, 3, 4, 5);
-    expect(await feeds(other)).toEqual([feedId(1), feedId(2)]);
+    assert.deepStrictEqual(await feeds(other), [feedId(1), feedId(2)]);
   });
 
   it('excludes a merged starter feed', async () => {
     await db.exec(`update public.feeds set merged_into = '${feedId(2)}' where id = '${feedId(1)}'`);
-    expect(await feeds({ role: 'anon' })).toEqual([feedId(2)]);
+    assert.deepStrictEqual(await feeds({ role: 'anon' }), [feedId(2)]);
   });
 
   it('uses the override title through feeds_public', async () => {
     await db.exec(`update public.feeds set title_override = 'Renamed' where id = '${feedId(1)}'`);
     const titles = (await timeline({ role: 'anon' })).rows.filter((row) => row.feed_id === feedId(1)).map((row) => row.feed_title);
-    expect(new Set(titles)).toEqual(new Set(['Renamed']));
+    assert.deepStrictEqual(new Set(titles), new Set(['Renamed']));
   });
 });
 
@@ -159,7 +160,7 @@ describe('get_follows and get_reader', () => {
     await follow(GUEST, 4, 3);
     await db.exec(`update public.feeds set title_override = 'Aardvark' where id = '${feedId(4)}'`);
     const rows = await as(db, guest, () => db.query<{ title: string }>('select title from public.get_follows()'));
-    expect(rows.rows.map((row) => row.title)).toEqual(['Aardvark', 'Three']);
+    assert.deepStrictEqual(rows.rows.map((row) => row.title), ['Aardvark', 'Three']);
   });
 
   it('returns one item for the reader, readable by anon', async () => {
@@ -168,7 +169,7 @@ describe('get_follows and get_reader', () => {
     const rows = await as(db, { role: 'anon' }, () =>
       db.query<{ content_html: string; feed_title: string }>('select content_html, feed_title from public.get_reader($1)', [id]),
     );
-    expect(rows.rows).toEqual([{ content_html: '<p>hi</p>', feed_title: 'Three' }]);
+    assert.deepStrictEqual(rows.rows, [{ content_html: '<p>hi</p>', feed_title: 'Three' }]);
   });
 });
 
@@ -190,13 +191,13 @@ describe('get_timeline by tag', () => {
     await addItems(3, 2);
     await addItems(4, 2);
     const feeds = new Set((await byTag(guest, TAG)).rows.map((row) => row.feed_id));
-    expect([...feeds]).toEqual([feedId(3)]);
+    assert.deepStrictEqual([...feeds], [feedId(3)]);
   });
 
   it('returns nothing for an empty tag instead of the starter feeds', async () => {
     await follow(GUEST, 3);
     await addItems(1, 2);
-    expect((await byTag(guest, EMPTY)).rows).toHaveLength(0);
+    assert.strictEqual((await byTag(guest, EMPTY)).rows.length, 0);
   });
 
   it('ignores another user’s tag', async () => {
@@ -204,7 +205,7 @@ describe('get_timeline by tag', () => {
     await follow(OTHER, 3);
     await db.exec(`insert into public.feed_tags (user_id, feed_id, tag_id) values ('${GUEST}', '${feedId(3)}', '${TAG}')`);
     await addItems(3, 2);
-    expect((await byTag(other, TAG)).rows).toHaveLength(0);
+    assert.strictEqual((await byTag(other, TAG)).rows.length, 0);
   });
 
   it('returns duration_s', async () => {
@@ -212,6 +213,6 @@ describe('get_timeline by tag', () => {
     await addItems(3, 1);
     await db.exec(`update public.items set duration_s = 253`);
     const rows = await as(db, guest, () => db.query<{ duration_s: number }>('select duration_s from public.get_timeline()'));
-    expect(rows.rows).toEqual([{ duration_s: 253 }]);
+    assert.deepStrictEqual(rows.rows, [{ duration_s: 253 }]);
   });
 });

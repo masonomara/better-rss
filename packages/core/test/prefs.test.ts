@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import {
   APPEARANCES,
   asPrefs,
@@ -18,30 +19,30 @@ import {
 } from '../src/prefs.ts';
 
 describe('themes', () => {
-  it('are the six Apple Books themes', () => expect(THEMES).toEqual(['original', 'quiet', 'paper', 'bold', 'calm', 'focus']));
+  it('are the six Apple Books themes', () => assert.deepStrictEqual(THEMES, ['original', 'quiet', 'paper', 'bold', 'calm', 'focus']));
 
   it('Bold turns on bold text by default', () => {
-    expect(THEME_DEFAULTS.bold.bold).toBe(true);
-    expect(THEMES.filter((theme) => THEME_DEFAULTS[theme].bold)).toEqual(['bold']);
+    assert.strictEqual(THEME_DEFAULTS.bold.bold, true);
+    assert.deepStrictEqual(THEMES.filter((theme) => THEME_DEFAULTS[theme].bold), ['bold']);
   });
 
   it('choosing a theme brings its font and bold text', () => {
-    expect(themePatch('focus')).toEqual({ theme: 'focus', font: THEME_DEFAULTS.focus.font, bold: false });
-    expect(themePatch('bold')).toEqual({ theme: 'bold', font: THEME_DEFAULTS.bold.font, bold: true });
+    assert.deepStrictEqual(themePatch('focus'), { theme: 'focus', font: THEME_DEFAULTS.focus.font, bold: false });
+    assert.deepStrictEqual(themePatch('bold'), { theme: 'bold', font: THEME_DEFAULTS.bold.font, bold: true });
   });
 
   it('reset restores the theme font and the default layout, and turns Customize off', () => {
-    expect(resetTheme('calm')).toEqual({ font: THEME_DEFAULTS.calm.font, bold: false, customize: false, ...LAYOUT_DEFAULTS });
+    assert.deepStrictEqual(resetTheme('calm'), { font: THEME_DEFAULTS.calm.font, bold: false, customize: false, ...LAYOUT_DEFAULTS });
   });
 });
 
 describe('isDark', () => {
-  it.each(APPEARANCES)('%s', (appearance) => {
+  for (const appearance of APPEARANCES) {
+    it(`${appearance}`, () => {
     const prefs = { appearance };
-    expect([isDark(prefs, false), isDark(prefs, true)]).toEqual(
-      appearance === 'dark' ? [true, true] : appearance === 'light' ? [false, false] : [false, true],
-    );
+    assert.deepStrictEqual([isDark(prefs, false), isDark(prefs, true)], appearance === 'dark' ? [true, true] : appearance === 'light' ? [false, false] : [false, true]);
   });
+  }
 });
 
 describe('readingStyle', () => {
@@ -49,45 +50,45 @@ describe('readingStyle', () => {
 
   it('uses the default layout while Customize is off', () => {
     const style = readingStyle({ ...custom, customize: false });
-    expect(style).toMatchObject({ lineHeight: 1.6, letterSpacingEm: 0, wordSpacingEm: 0, marginPx: 20, justify: false });
+    assert.partialDeepStrictEqual(style, { lineHeight: 1.6, letterSpacingEm: 0, wordSpacingEm: 0, marginPx: 20, justify: false });
   });
 
   it('uses the sliders once Customize is on', () => {
     const style = readingStyle({ ...custom, customize: true });
-    expect(style).toMatchObject({ lineHeight: 2, letterSpacingEm: 0.04, wordSpacingEm: 0.3, marginPx: 8, justify: true });
+    assert.partialDeepStrictEqual(style, { lineHeight: 2, letterSpacingEm: 0.04, wordSpacingEm: 0.3, marginPx: 8, justify: true });
   });
 
   it('carries size, font and bold text', () => {
     const style = readingStyle({ ...DEFAULT_PREFS, text_size: 20, font: 'palatino', bold: true });
-    expect(style).toMatchObject({ size: 20, bold: true });
-    expect(style.font.native).toBe('Palatino');
+    assert.partialDeepStrictEqual(style, { size: 20, bold: true });
+    assert.strictEqual(style.font.native, 'Palatino');
   });
 });
 
 describe('helpers', () => {
   it('oneOf falls back', () => {
-    expect(oneOf(THEMES, 'paper', 'original')).toBe('paper');
-    expect(oneOf(THEMES, 'white', 'original')).toBe('original');
-    expect(oneOf(THEMES, undefined, 'quiet')).toBe('quiet');
+    assert.strictEqual(oneOf(THEMES, 'paper', 'original'), 'paper');
+    assert.strictEqual(oneOf(THEMES, 'white', 'original'), 'original');
+    assert.strictEqual(oneOf(THEMES, undefined, 'quiet'), 'quiet');
   });
 
   it('clampSize rounds and bounds', () => {
-    expect(clampSize(13)).toBe(14);
-    expect(clampSize(30)).toBe(24);
-    expect(clampSize(17.6)).toBe(18);
-    expect(clampSize(Number.NaN)).toBe(17);
+    assert.strictEqual(clampSize(13), 14);
+    assert.strictEqual(clampSize(30), 24);
+    assert.strictEqual(clampSize(17.6), 18);
+    assert.strictEqual(clampSize(Number.NaN), 17);
   });
 
   it('clampStep keeps a slider step in 0–4', () => {
-    expect(clampStep(-1, 2)).toBe(0);
-    expect(clampStep(9, 2)).toBe(4);
-    expect(clampStep(Number.NaN, 2)).toBe(2);
+    assert.strictEqual(clampStep(-1, 2), 0);
+    assert.strictEqual(clampStep(9, 2), 4);
+    assert.strictEqual(clampStep(Number.NaN, 2), 2);
   });
 
-  it('sizeDelta is points from 17', () => expect(sizeDelta({ text_size: 20 })).toBe(3));
+  it('sizeDelta is points from 17', () => assert.strictEqual(sizeDelta({ text_size: 20 }), 3));
 
   it('asPrefs repairs unknown values from a row', () => {
-    expect(asPrefs({ ...DEFAULT_PREFS, theme: 'sepia', font: 'comic', text_size: 99, margins: 12 })).toEqual({
+    assert.deepStrictEqual(asPrefs({ ...DEFAULT_PREFS, theme: 'sepia', font: 'comic', text_size: 99, margins: 12 }), {
       ...DEFAULT_PREFS,
       text_size: 24,
       margins: 4,
@@ -97,7 +98,7 @@ describe('helpers', () => {
 
 describe('cardText', () => {
   it('uses the chosen font, line and letter spacing at the card size', () => {
-    expect(cardText({ ...DEFAULT_PREFS, font: 'georgia', customize: true, line_spacing: 4, letter_spacing: 1 })).toEqual({
+    assert.deepStrictEqual(cardText({ ...DEFAULT_PREFS, font: 'georgia', customize: true, line_spacing: 4, letter_spacing: 1 }), {
       fontFamily: 'Georgia',
       fontSize: 14,
       lineHeight: 28,
@@ -105,7 +106,7 @@ describe('cardText', () => {
     });
   });
 
-  it('follows the text size', () => expect(cardText({ ...DEFAULT_PREFS, text_size: DEFAULT_PREFS.text_size + 2 }).fontSize).toBe(16));
+  it('follows the text size', () => assert.strictEqual(cardText({ ...DEFAULT_PREFS, text_size: DEFAULT_PREFS.text_size + 2 }).fontSize, 16));
 
-  it('is bold when Bold Text is on', () => expect(cardText({ ...DEFAULT_PREFS, bold: true }).fontWeight).toBe('700'));
+  it('is bold when Bold Text is on', () => assert.strictEqual(cardText({ ...DEFAULT_PREFS, bold: true }).fontWeight, '700'));
 });

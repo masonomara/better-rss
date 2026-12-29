@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { NotAFeedError, parseFeedBody } from '@better-rss/core/parse.ts';
 
 describe('parseFeedBody', () => {
@@ -14,8 +15,8 @@ describe('parseFeedBody', () => {
             <media:thumbnail url="https://e.com/t.jpg"/>
           </item>
         </channel></rss>`);
-    expect(feed).toMatchObject({ title: 'T', siteUrl: 'https://e.com', ttl: 30 });
-    expect(feed.items[0]).toMatchObject({
+    assert.partialDeepStrictEqual(feed, { title: 'T', siteUrl: 'https://e.com', ttl: 30 });
+    assert.partialDeepStrictEqual(feed.items[0], {
       guid: 'g1',
       link: 'https://e.com/1',
       title: 'One',
@@ -37,8 +38,8 @@ describe('parseFeedBody', () => {
           <content type="html">&lt;p&gt;body&lt;/p&gt;</content>
           <published>2024-01-15T12:00:00Z</published><updated>2024-01-16T12:00:00Z</updated>
           <author><name>Bob</name></author></entry></feed>`);
-    expect(feed.siteUrl).toBe('https://e.com');
-    expect(feed.items[0]).toMatchObject({
+    assert.strictEqual(feed.siteUrl, 'https://e.com');
+    assert.partialDeepStrictEqual(feed.items[0], {
       guid: 'urn:1',
       link: 'https://e.com/1',
       html: '<p>body</p>',
@@ -70,8 +71,8 @@ describe('parseFeedBody', () => {
         ],
       }),
     );
-    expect(feed.siteUrl).toBe('https://j.com');
-    expect(feed.items[0]).toMatchObject({
+    assert.strictEqual(feed.siteUrl, 'https://j.com');
+    assert.partialDeepStrictEqual(feed.items[0], {
       guid: '1',
       html: '<p>c</p>',
       summaryHtml: 's',
@@ -88,13 +89,13 @@ describe('parseFeedBody', () => {
         <channel rdf:about="https://r.com"><title>R</title><link>https://r.com</link><description>d</description></channel>
         <item rdf:about="https://r.com/1"><title>I</title><link>https://r.com/1</link><description>x</description>
           <dc:date>2024-01-15T12:00:00Z</dc:date><dc:creator>Di</dc:creator></item></rdf:RDF>`);
-    expect(feed.items[0]).toMatchObject({ link: 'https://r.com/1', published: '2024-01-15T12:00:00Z', author: 'Di' });
+    assert.partialDeepStrictEqual(feed.items[0], { link: 'https://r.com/1', published: '2024-01-15T12:00:00Z', author: 'Di' });
   });
 
   it('throws NotAFeedError for HTML and garbage', () => {
-    expect(() => parseFeedBody('<html><body>hello</body></html>')).toThrow(NotAFeedError);
-    expect(() => parseFeedBody('definitely not a feed')).toThrow(NotAFeedError);
-    expect(() => parseFeedBody('')).toThrow(NotAFeedError);
+    assert.throws(() => parseFeedBody('<html><body>hello</body></html>'), NotAFeedError);
+    assert.throws(() => parseFeedBody('definitely not a feed'), NotAFeedError);
+    assert.throws(() => parseFeedBody(''), NotAFeedError);
   });
 
   it('reads RSS channel and item categories and iTunes categories with subcategories', () => {
@@ -107,9 +108,9 @@ describe('parseFeedBody', () => {
           <item><title>One</title><category>Space</category><category>Rockets</category></item>
           <item><title>Two</title></item>
         </channel></rss>`);
-    expect(feed.categories).toEqual(['Technology', 'Science', 'Astronomy', 'Society & Culture']);
-    expect(feed.items[0]?.categories).toEqual(['Space', 'Rockets']);
-    expect(feed.items[1]?.categories).toEqual([]);
+    assert.deepStrictEqual(feed.categories, ['Technology', 'Science', 'Astronomy', 'Society & Culture']);
+    assert.deepStrictEqual(feed.items[0]?.categories, ['Space', 'Rockets']);
+    assert.deepStrictEqual(feed.items[1]?.categories, []);
   });
 
   it('reads Atom categories, preferring the label over the term', () => {
@@ -120,8 +121,8 @@ describe('parseFeedBody', () => {
         <entry><title>One</title><id>1</id><updated>2024-01-01T00:00:00Z</updated>
           <category term="python"/><category term="ml" label="Machine Learning"/></entry>
       </feed>`);
-    expect(feed.categories).toEqual(['tech', 'Science']);
-    expect(feed.items[0]?.categories).toEqual(['python', 'Machine Learning']);
+    assert.deepStrictEqual(feed.categories, ['tech', 'Science']);
+    assert.deepStrictEqual(feed.items[0]?.categories, ['python', 'Machine Learning']);
   });
 
   it('reads JSON Feed item tags', () => {
@@ -130,7 +131,7 @@ describe('parseFeedBody', () => {
       title: 'T',
       items: [{ id: '1', content_text: 'x', tags: ['a', 'b'] }, { id: '2', content_text: 'y' }],
     }));
-    expect(feed.items[0]?.categories).toEqual(['a', 'b']);
-    expect(feed.items[1]?.categories).toEqual([]);
+    assert.deepStrictEqual(feed.items[0]?.categories, ['a', 'b']);
+    assert.deepStrictEqual(feed.items[1]?.categories, []);
   });
 });

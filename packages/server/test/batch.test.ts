@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { refreshBatch } from '@better-rss/server/batch.ts';
 import { FetchError, type FetchResult, type Fetcher } from '@better-rss/server/safe-fetch.ts';
 import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
@@ -70,27 +71,27 @@ describe('refreshBatch', () => {
       feed('b1', 'https://b.test/1'), feed('b2', 'https://b.test/2'),
     ];
     const { reports } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5 });
-    expect(reports).toHaveLength(5);
-    expect(peak.get('a.test')).toBe(1);
-    expect(peak.get('b.test')).toBe(1);
+    assert.strictEqual(reports.length, 5);
+    assert.strictEqual(peak.get('a.test'), 1);
+    assert.strictEqual(peak.get('b.test'), 1);
   });
 
   it('pauses a host after a 429 and defers its remaining feeds without fetching', async () => {
     const { fetcher, store, fetched, recorded } = harness({ throttleHosts: ['a.test'] });
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('b1', 'https://b.test/1')];
     const { reports } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5 });
-    expect(fetched.sort()).toEqual(['https://a.test/1', 'https://b.test/1']);
-    expect(reports.filter((report) => report.outcome === 'throttled').map((report) => report.feedId).sort()).toEqual(['a1', 'a2']);
-    expect(reports.find((report) => report.feedId === 'b1')?.outcome).toBe('fetched');
-    expect(recorded.filter((entry) => entry.error === 'throttled').map((entry) => entry.id).sort()).toEqual(['a1', 'a2']);
+    assert.deepStrictEqual(fetched.sort(), ['https://a.test/1', 'https://b.test/1']);
+    assert.deepStrictEqual(reports.filter((report) => report.outcome === 'throttled').map((report) => report.feedId).sort(), ['a1', 'a2']);
+    assert.strictEqual(reports.find((report) => report.feedId === 'b1')?.outcome, 'fetched');
+    assert.deepStrictEqual(recorded.filter((entry) => entry.error === 'throttled').map((entry) => entry.id).sort(), ['a1', 'a2']);
   });
 
   it('counts an exception and keeps going with the rest of the batch', async () => {
     const { fetcher, store } = harness({ failStoreFor: 'a1' });
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('b1', 'https://b.test/1')];
     const { reports, errors } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5 });
-    expect(errors).toEqual([{ feedId: 'a1', message: 'db down' }]);
-    expect(reports.map((report) => report.feedId).sort()).toEqual(['a2', 'b1']);
+    assert.deepStrictEqual(errors, [{ feedId: 'a1', message: 'db down' }]);
+    assert.deepStrictEqual(reports.map((report) => report.feedId).sort(), ['a2', 'b1']);
   });
 
   it('stops starting fetches once the budget is spent', async () => {
@@ -99,7 +100,7 @@ describe('refreshBatch', () => {
     const clock = () => tick++ * 60_000;
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('a3', 'https://a.test/3')];
     const { reports } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5, budgetMs: 100_000, clock });
-    expect(reports.length).toBeLessThan(3);
-    expect(fetched.length).toBe(reports.length);
+    assert.ok(reports.length < 3);
+    assert.strictEqual(fetched.length, reports.length);
   });
 });

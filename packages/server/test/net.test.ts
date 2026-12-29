@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { isPublicAddress } from '@better-rss/server/net.ts';
 
 describe('isPublicAddress', () => {
-  it.each([
+  for (const ip of [
     '127.0.0.1',
     '10.1.2.3',
     '169.254.169.254',
@@ -25,18 +26,19 @@ describe('isPublicAddress', () => {
     '999.1.1.1',
     'not-an-ip',
     '',
-  ])('blocks %s', (ip) => {
-    expect(isPublicAddress(ip)).toBe(false);
+  ]) {
+    it(`blocks ${ip}`, () => {
+    assert.strictEqual(isPublicAddress(ip), false);
   });
+  }
 
-  it.each(['93.184.216.34', '8.8.8.8', '172.32.0.1', '172.15.255.255', '2606:4700::1111', '2a00:1450:4001:81b::200e'])(
-    'allows %s',
-    (ip) => {
-      expect(isPublicAddress(ip)).toBe(true);
-    },
-  );
+  for (const ip of ['93.184.216.34', '8.8.8.8', '172.32.0.1', '172.15.255.255', '2606:4700::1111', '2a00:1450:4001:81b::200e']) {
+    it(`allows ${ip}`, () => {
+      assert.strictEqual(isPublicAddress(ip), true);
+    });
+  }
 
   it('allows a mapped public IPv4 address', () => {
-    expect(isPublicAddress('::ffff:8.8.8.8')).toBe(true);
+    assert.strictEqual(isPublicAddress('::ffff:8.8.8.8'), true);
   });
 });

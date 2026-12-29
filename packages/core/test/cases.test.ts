@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { decodeBody } from '@better-rss/core/encoding.ts';
 import { normalizeFeed } from '@better-rss/core/normalize.ts';
 import { parseFeedBody } from '@better-rss/core/parse.ts';
@@ -21,111 +22,111 @@ const byTitle = (items: ItemRow[], title: string) => {
 describe('hand-written cases', () => {
   it('nyt-pipes: cleans the V1 title', async () => {
     const { feed } = await load('nyt-pipes.xml', 'https://www.newyorktimes.com/rss');
-    expect(feed).toMatchObject({ title: 'New York Times', section: 'Most Popular' });
-    expect(feed.title_raw).toBe('newyorktimes.com | New York Times | RSS Feeds | Most Popular');
+    assert.partialDeepStrictEqual(feed, { title: 'New York Times', section: 'Most Popular' });
+    assert.strictEqual(feed.title_raw, 'newyorktimes.com | New York Times | RSS Feeds | Most Popular');
   });
 
   it('bad-dates: keeps every item with a sane sort_at', async () => {
     const { items } = await load('bad-dates.xml', 'https://dates.example/rss');
-    expect(items).toHaveLength(6);
-    expect(byTitle(items, 'No date').published_at).toBeNull();
-    expect(byTitle(items, 'Textual date').published_at).toBeNull();
-    expect(byTitle(items, 'Epoch date').published_at).toBeNull();
-    expect(byTitle(items, 'Future date').sort_at).toBe(fetchedAt.toISOString());
-    expect(byTitle(items, 'Old date').sort_at).toBe('2019-03-01T00:00:00.000Z');
-    expect(byTitle(items, 'Recent date').sort_at).toBe(fetchedAt.toISOString());
-    for (const item of items) expect(Date.parse(item.sort_at)).toBeLessThanOrEqual(fetchedAt.getTime());
+    assert.strictEqual(items.length, 6);
+    assert.strictEqual(byTitle(items, 'No date').published_at, null);
+    assert.strictEqual(byTitle(items, 'Textual date').published_at, null);
+    assert.strictEqual(byTitle(items, 'Epoch date').published_at, null);
+    assert.strictEqual(byTitle(items, 'Future date').sort_at, fetchedAt.toISOString());
+    assert.strictEqual(byTitle(items, 'Old date').sort_at, '2019-03-01T00:00:00.000Z');
+    assert.strictEqual(byTitle(items, 'Recent date').sort_at, fetchedAt.toISOString());
+    for (const item of items) assert.ok(Date.parse(item.sort_at) <= fetchedAt.getTime());
   });
 
   it('entities: decodes once into clean text', async () => {
     const { feed, items } = await load('entities.xml', 'https://entities.example/rss');
-    expect(feed.title).toBe('Ben & Jerry’s © Blog');
-    expect(items.map((i) => i.title).sort()).toEqual(['Café & Crème — “Quoted”', 'Fish & Chips bold']);
-    expect(byTitle(items, 'Café & Crème — “Quoted”').summary).toBe('Escaped & encoded');
+    assert.strictEqual(feed.title, 'Ben & Jerry’s © Blog');
+    assert.deepStrictEqual(items.map((i) => i.title).sort(), ['Café & Crème — “Quoted”', 'Fish & Chips bold']);
+    assert.strictEqual(byTitle(items, 'Café & Crème — “Quoted”').summary, 'Escaped & encoded');
   });
 
   it('markup-title: documents the loss of decoded tags', async () => {
     const { items } = await load('markup-title.xml', 'https://markup.example/rss');
-    expect(items[0]?.title).toBe('Using for layout');
+    assert.strictEqual(items[0]?.title, 'Using for layout');
   });
 
   it('duplicate-guids: falls back to link keys', async () => {
     const { items } = await load('duplicate-guids.xml', 'https://dupes.example/rss');
-    expect(items).toHaveLength(3);
-    expect(items.every((i) => i.item_key.startsWith('l:https://dupes.example/'))).toBe(true);
+    assert.strictEqual(items.length, 3);
+    assert.strictEqual(items.every((i) => i.item_key.startsWith('l:https://dupes.example/')), true);
   });
 
   it('no-guid-no-link: hash keys and identical items collapse', async () => {
     const { items } = await load('no-guid-no-link.xml', 'https://noid.example/rss');
-    expect(items).toHaveLength(2);
-    expect(items.every((i) => /^h:[0-9a-f]{64}$/.test(i.item_key))).toBe(true);
+    assert.strictEqual(items.length, 2);
+    assert.strictEqual(items.every((i) => /^h:[0-9a-f]{64}$/.test(i.item_key)), true);
   });
 
   it('latin1: honors the declared charset', async () => {
     const { feed, items } = await load('latin1.xml', 'https://latin.example/rss', 'application/rss+xml');
-    expect(feed.title).toBe('Café Latin');
-    expect(items[0]?.title).toBe('Über café');
-    expect(items[0]?.summary).toBe('crème brûlée');
+    assert.strictEqual(feed.title, 'Café Latin');
+    assert.strictEqual(items[0]?.title, 'Über café');
+    assert.strictEqual(items[0]?.summary, 'crème brûlée');
   });
 
   it('relative-urls: resolves against the item link', async () => {
     const { items } = await load('relative-urls.xml', 'https://rel.example/blog/rss');
-    expect(items[0]?.url).toBe('https://rel.example/blog/post-1');
-    expect(items[0]?.content_html).toContain('href="https://rel.example/about"');
-    expect(items[0]?.image_url).toBe('https://rel.example/blog/img/hero.png');
+    assert.strictEqual(items[0]?.url, 'https://rel.example/blog/post-1');
+    assert.ok(items[0]?.content_html?.includes('href="https://rel.example/about"'));
+    assert.strictEqual(items[0]?.image_url, 'https://rel.example/blog/img/hero.png');
   });
 
   it('tracking-pixel: drops pixels and picks the real image', async () => {
     const { items } = await load('tracking-pixel.xml', 'https://pixel.example/rss');
-    expect(items[0]?.content_html).not.toContain('track.example');
-    expect(items[0]?.content_html).not.toContain('b.png');
-    expect(items[0]?.image_url).toBe('https://pixel.example/real.jpg');
+    assert.ok(!items[0]?.content_html?.includes('track.example'));
+    assert.ok(!items[0]?.content_html?.includes('b.png'));
+    assert.strictEqual(items[0]?.image_url, 'https://pixel.example/real.jpg');
   });
 
   it('script-and-handlers: strips active content', async () => {
     const { items } = await load('script-and-handlers.xml', 'https://hostile.example/rss');
     const html = items[0]?.content_html ?? '';
-    expect(html).toContain('Hi');
-    expect(html).not.toMatch(/<script|onclick|onerror|javascript:|evil\.example|display:none|<style/i);
+    assert.ok(html.includes('Hi'));
+    assert.doesNotMatch(html, /<script|onclick|onerror|javascript:|evil\.example|display:none|<style/i);
   });
 
   it('atom-xhtml: maps xhtml titles, content, links and enclosures', async () => {
     const { feed, items } = await load('atom-xhtml.xml', 'https://atom.example/feed.atom');
-    expect(feed).toMatchObject({ title: 'Atom XHTML', site_url: 'https://atom.example/', description: 'An atom feed' });
-    expect(items[0]).toMatchObject({
+    assert.partialDeepStrictEqual(feed, { title: 'Atom XHTML', site_url: 'https://atom.example/', description: 'An atom feed' });
+    assert.partialDeepStrictEqual(items[0], {
       title: 'Hello Atom',
       url: 'https://atom.example/1',
       author: 'Ada',
       image_url: 'https://atom.example/photo.jpg',
       published_at: '2026-11-20T08:00:00.000Z',
     });
-    expect(items[0]?.content_html).toContain('Body text');
+    assert.ok(items[0]?.content_html?.includes('Body text'));
   });
 
   it('json-feed: maps items, images and text-only content', async () => {
     const { feed, items } = await load('json-feed.json', 'https://json.example/feed.json', 'application/feed+json');
-    expect(feed.site_url).toBe('https://json.example/');
-    expect(items).toHaveLength(2);
-    expect(byTitle(items, 'First')).toMatchObject({ image_url: 'https://json.example/1.png', author: 'Jo' });
-    expect(byTitle(items, 'Second').content_html).toContain('Plain text only');
+    assert.strictEqual(feed.site_url, 'https://json.example/');
+    assert.strictEqual(items.length, 2);
+    assert.partialDeepStrictEqual(byTitle(items, 'First'), { image_url: 'https://json.example/1.png', author: 'Jo' });
+    assert.ok(byTitle(items, 'Second').content_html?.includes('Plain text only'));
   });
 
   it('rdf: maps RSS 1.0 items', async () => {
     const { items } = await load('rdf.xml', 'https://rdf.example/rss');
-    expect(items[0]).toMatchObject({ title: 'RDF item', author: 'Rae', published_at: '2026-11-20T08:00:00.000Z' });
+    assert.partialDeepStrictEqual(items[0], { title: 'RDF item', author: 'Rae', published_at: '2026-11-20T08:00:00.000Z' });
   });
 
   it('podcast: detects the kind and feed image', async () => {
     const { feed, items } = await load('podcast.xml', 'https://show.example/rss');
-    expect(feed.kind).toBe('podcast');
-    expect(feed.image_url).toBe('https://show.example/cover.jpg');
-    expect(items).toHaveLength(2);
+    assert.strictEqual(feed.kind, 'podcast');
+    assert.strictEqual(feed.image_url, 'https://show.example/cover.jpg');
+    assert.strictEqual(items.length, 2);
   });
 
   it('youtube: detects video and uses the thumbnail', async () => {
     const { feed, items } = await load('youtube.xml', 'https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA');
-    expect(feed.kind).toBe('video');
-    expect(items[0]?.image_url).toBe('https://i.ytimg.com/vi/abc123/hqdefault.jpg');
-    expect(items[0]?.url).toBe('https://www.youtube.com/watch?v=abc123');
+    assert.strictEqual(feed.kind, 'video');
+    assert.strictEqual(items[0]?.image_url, 'https://i.ytimg.com/vi/abc123/hqdefault.jpg');
+    assert.strictEqual(items[0]?.url, 'https://www.youtube.com/watch?v=abc123');
   });
 });

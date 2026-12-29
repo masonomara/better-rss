@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { MAX_FEED_CATEGORIES, MAX_ITEMS_PER_INGEST, MAX_SUMMARY_CHARS, normalizeFeed, topCategories } from '@better-rss/core/normalize.ts';
 import type { RawFeed, RawItem } from '@better-rss/core/types.ts';
 
@@ -13,23 +14,23 @@ describe('normalizeFeed', () => {
       item({ guid: `g${i}`, title: `t${i}`, published: new Date(Date.UTC(2024, 0, 1, 0, i)).toISOString() }),
     );
     const out = await normalizeFeed(feed(items), { feedUrl, fetchedAt });
-    expect(out.items).toHaveLength(MAX_ITEMS_PER_INGEST);
-    expect(out.items.some((i) => i.title === 't0')).toBe(false);
-    expect(out.items.some((i) => i.title === `t${MAX_ITEMS_PER_INGEST + 24}`)).toBe(true);
+    assert.strictEqual(out.items.length, MAX_ITEMS_PER_INGEST);
+    assert.strictEqual(out.items.some((i) => i.title === 't0'), false);
+    assert.strictEqual(out.items.some((i) => i.title === `t${MAX_ITEMS_PER_INGEST + 24}`), true);
   });
 
   it('collapses identical duplicates inside one document', async () => {
     const dup = item({ title: 'same', summaryHtml: 'same' });
     const out = await normalizeFeed(feed([dup, { ...dup }]), { feedUrl, fetchedAt });
-    expect(out.items).toHaveLength(1);
+    assert.strictEqual(out.items.length, 1);
   });
 
   it('detects video, podcast and article kinds', async () => {
     const audio = item({ guid: '1', enclosures: [{ url: 'https://e.com/a.mp3', type: 'audio/mpeg' }] });
-    expect((await normalizeFeed(feed([audio]), { feedUrl, fetchedAt })).feed.kind).toBe('podcast');
-    expect((await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl, fetchedAt })).feed.kind).toBe('article');
+    assert.strictEqual((await normalizeFeed(feed([audio]), { feedUrl, fetchedAt })).feed.kind, 'podcast');
+    assert.strictEqual((await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl, fetchedAt })).feed.kind, 'article');
     const yt = 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1';
-    expect((await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl: yt, fetchedAt })).feed.kind).toBe('video');
+    assert.strictEqual((await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl: yt, fetchedAt })).feed.kind, 'video');
   });
 
   it('falls back to the site og:image for the feed image and leaves item images null', async () => {
@@ -38,15 +39,15 @@ describe('normalizeFeed', () => {
       fetchedAt,
       site: { url: 'https://example.com', ogImage: 'https://example.com/og.png' },
     });
-    expect(out.feed.image_url).toBe('https://example.com/og.png');
-    expect(out.items[0]?.image_url).toBeNull();
+    assert.strictEqual(out.feed.image_url, 'https://example.com/og.png');
+    assert.strictEqual(out.items[0]?.image_url, null);
   });
 
   it('truncates summaries and stamps first_seen_at', async () => {
     const long = Array.from({ length: 200 }, () => 'word').join(' ');
     const out = await normalizeFeed(feed([item({ guid: '1', summaryHtml: `<p>${long}</p>` })]), { feedUrl, fetchedAt });
-    expect(out.items[0]?.summary.length).toBeLessThanOrEqual(MAX_SUMMARY_CHARS + 1);
-    expect(out.items[0]?.first_seen_at).toBe(fetchedAt.toISOString());
+    assert.ok((out.items[0]?.summary.length ?? Infinity) <= MAX_SUMMARY_CHARS + 1);
+    assert.strictEqual(out.items[0]?.first_seen_at, fetchedAt.toISOString());
   });
 
   it('sets sort_at from the date rules and never drops undated items', async () => {
@@ -60,12 +61,12 @@ describe('normalizeFeed', () => {
       { feedUrl, fetchedAt },
     );
     const byKey = Object.fromEntries(out.items.map((i) => [i.item_key, i]));
-    expect(byKey['g:a']?.published_at).toBeNull();
-    expect(byKey['g:a']?.sort_at).toBe(fetchedAt.toISOString());
-    expect(byKey['g:b']?.sort_at).toBe(fetchedAt.toISOString());
-    expect(byKey['g:c']?.sort_at).toBe('2019-03-01T00:00:00.000Z');
-    expect(byKey['g:d']?.published_at).toBe('2026-11-20T06:00:00.000Z');
-    expect(byKey['g:d']?.sort_at).toBe(fetchedAt.toISOString());
+    assert.strictEqual(byKey['g:a']?.published_at, null);
+    assert.strictEqual(byKey['g:a']?.sort_at, fetchedAt.toISOString());
+    assert.strictEqual(byKey['g:b']?.sort_at, fetchedAt.toISOString());
+    assert.strictEqual(byKey['g:c']?.sort_at, '2019-03-01T00:00:00.000Z');
+    assert.strictEqual(byKey['g:d']?.published_at, '2026-11-20T06:00:00.000Z');
+    assert.strictEqual(byKey['g:d']?.sort_at, fetchedAt.toISOString());
   });
 
   it('orders a first ingest by publish date, still clamping future and undated items', async () => {
@@ -79,10 +80,10 @@ describe('normalizeFeed', () => {
       { feedUrl, fetchedAt, firstIngest: true },
     );
     const byKey = Object.fromEntries(out.items.map((i) => [i.item_key, i]));
-    expect(byKey['g:a']?.sort_at).toBe(fetchedAt.toISOString());
-    expect(byKey['g:b']?.sort_at).toBe(fetchedAt.toISOString());
-    expect(byKey['g:c']?.sort_at).toBe('2026-11-20T06:00:00.000Z');
-    expect(byKey['g:d']?.sort_at).toBe('2019-03-01T00:00:00.000Z');
+    assert.strictEqual(byKey['g:a']?.sort_at, fetchedAt.toISOString());
+    assert.strictEqual(byKey['g:b']?.sort_at, fetchedAt.toISOString());
+    assert.strictEqual(byKey['g:c']?.sort_at, '2026-11-20T06:00:00.000Z');
+    assert.strictEqual(byKey['g:d']?.sort_at, '2019-03-01T00:00:00.000Z');
   });
 
   it('cleans titles, resolves urls and sanitizes content', async () => {
@@ -100,18 +101,18 @@ describe('normalizeFeed', () => {
       ),
       { feedUrl: 'https://www.newyorktimes.com/rss', fetchedAt },
     );
-    expect(out.feed).toMatchObject({ title: 'New York Times', section: 'Most Popular' });
-    expect(out.items[0]).toMatchObject({
+    assert.partialDeepStrictEqual(out.feed, { title: 'New York Times', section: 'Most Popular' });
+    assert.partialDeepStrictEqual(out.items[0], {
       url: 'https://www.newyorktimes.com/post/1',
       title: 'Ben & Jerry',
       image_url: 'https://www.newyorktimes.com/post/a.png',
     });
-    expect(out.items[0]?.content_html).not.toMatch(/onclick|<script/);
+    assert.doesNotMatch(out.items[0]?.content_html ?? '', /onclick|<script/);
   });
 
   it('produces JSON-serializable rows', async () => {
     const out = await normalizeFeed(feed([item({ guid: '1', title: 't' })]), { feedUrl, fetchedAt });
-    expect(JSON.parse(JSON.stringify(out))).toEqual(out);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(out)), out);
   });
 });
 
@@ -120,34 +121,34 @@ describe('topCategories', () => {
     feed(itemCategories.map((list, i) => item({ guid: `g${i}`, categories: list })), { categories });
 
   it('ranks by how often a label appears across items', () => {
-    expect(topCategories(withItems([['Space', 'Film'], ['Space'], ['Space', 'Film'], ['Music']]))).toEqual(['Space', 'Film', 'Music']);
+    assert.deepStrictEqual(topCategories(withItems([['Space', 'Film'], ['Space'], ['Space', 'Film'], ['Music']])), ['Space', 'Film', 'Music']);
   });
 
   it('weights a feed-level label above any single item label', () => {
-    expect(topCategories(withItems([['Space'], ['Space'], ['Space'], ['Space']], ['Science']))).toEqual(['Science', 'Space']);
+    assert.deepStrictEqual(topCategories(withItems([['Space'], ['Space'], ['Space'], ['Space']], ['Science'])), ['Science', 'Space']);
   });
 
   it('folds case and keeps the first spelling', () => {
-    expect(topCategories(withItems([['AI'], ['ai'], ['Ai']]))).toEqual(['AI']);
+    assert.deepStrictEqual(topCategories(withItems([['AI'], ['ai'], ['Ai']])), ['AI']);
   });
 
   it('breaks ties alphabetically', () => {
-    expect(topCategories(withItems([['Zebra'], ['Apple']]))).toEqual(['Apple', 'Zebra']);
+    assert.deepStrictEqual(topCategories(withItems([['Zebra'], ['Apple']])), ['Apple', 'Zebra']);
   });
 
   it('keeps at most ten, strips markup and drops empty or very long labels', () => {
     const labels = Array.from({ length: 14 }, (_, i) => `Label ${String(i).padStart(2, '0')}`);
     const result = topCategories(withItems([[...labels, '<b>Bold</b>', '', '   ', 'x'.repeat(41)]]));
-    expect(result).toHaveLength(MAX_FEED_CATEGORIES);
-    expect(topCategories(withItems([['<b>Bold</b>', '', 'x'.repeat(41)]]))).toEqual(['Bold']);
+    assert.strictEqual(result.length, MAX_FEED_CATEGORIES);
+    assert.deepStrictEqual(topCategories(withItems([['<b>Bold</b>', '', 'x'.repeat(41)]])), ['Bold']);
   });
 
   it('returns an empty list when nothing is labelled', () => {
-    expect(topCategories(feed([item({ guid: '1' })]))).toEqual([]);
+    assert.deepStrictEqual(topCategories(feed([item({ guid: '1' })])), []);
   });
 
   it('lands on the feed row', async () => {
     const out = await normalizeFeed(withItems([['Space'], ['Space', 'Film']]), { feedUrl, fetchedAt });
-    expect(out.feed.categories).toEqual(['Space', 'Film']);
+    assert.deepStrictEqual(out.feed.categories, ['Space', 'Film']);
   });
 });

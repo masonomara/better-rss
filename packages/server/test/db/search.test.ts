@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { before, beforeEach, describe, it } from 'node:test';
 import { as, createDb, resetData, type Actor } from './harness.ts';
 
 const USER = '00000000-0000-0000-0001-000000000001';
@@ -11,7 +12,7 @@ type Seed = { title: string; url?: string; siteUrl?: string; section?: string; d
 let db: PGlite;
 let next = 1;
 
-beforeAll(async () => {
+before(async () => {
   db = await createDb();
 });
 
@@ -38,37 +39,37 @@ describe('search_feeds', () => {
     await seed({ title: 'The Verge' });
     await seed({ title: 'Plain', section: 'Quantum Computing' });
     await seed({ title: 'Other', description: 'Weekly notes on gardening' });
-    expect(await search('verge')).toEqual(['The Verge']);
-    expect(await search('quantum')).toEqual(['Plain']);
-    expect(await search('gardening')).toEqual(['Other']);
+    assert.deepStrictEqual(await search('verge'), ['The Verge']);
+    assert.deepStrictEqual(await search('quantum'), ['Plain']);
+    assert.deepStrictEqual(await search('gardening'), ['Other']);
   });
 
   it('stems description words', async () => {
     await seed({ title: 'Sky', description: 'Reviews of telescopes and binoculars' });
-    expect(await search('telescope')).toEqual(['Sky']);
+    assert.deepStrictEqual(await search('telescope'), ['Sky']);
   });
 
   it('matches a site host prefix', async () => {
     await seed({ title: 'Times', siteUrl: 'https://www.nytimes.com/' });
-    expect(await search('nytimes.com')).toEqual(['Times']);
-    expect(await search('nyt')).toEqual(['Times']);
+    assert.deepStrictEqual(await search('nytimes.com'), ['Times']);
+    assert.deepStrictEqual(await search('nyt'), ['Times']);
   });
 
   it('finds a title by a near match', async () => {
     await seed({ title: 'Stratechery' });
-    expect(await search('stratechry')).toEqual(['Stratechery']);
+    assert.deepStrictEqual(await search('stratechry'), ['Stratechery']);
   });
 
   it('follows an admin title override at once', async () => {
     const id = await seed({ title: 'nyt | rss | top' });
     await db.exec(`update public.feeds set title_override = 'The New York Times' where id = '${id}'`);
-    expect(await search('york')).toEqual(['The New York Times']);
+    assert.deepStrictEqual(await search('york'), ['The New York Times']);
   });
 
   it('ranks a title match above a description match', async () => {
     await seed({ title: 'Cooking Notes', description: 'Recipes' });
     await seed({ title: 'Daily', description: 'A newsletter about cooking and travel' });
-    expect(await search('cooking')).toEqual(['Cooking Notes', 'Daily']);
+    assert.deepStrictEqual(await search('cooking'), ['Cooking Notes', 'Daily']);
   });
 
   it('breaks ties with follower counts', async () => {
@@ -76,22 +77,22 @@ describe('search_feeds', () => {
     await seed({ title: 'Space Beta' });
     await db.exec(`insert into auth.users (id, is_anonymous) values ('00000000-0000-0000-0001-000000000002', false)`);
     await db.exec(`insert into public.follows (user_id, feed_id) values ('00000000-0000-0000-0001-000000000002', '${feedId(2)}')`);
-    expect(await search('space')).toEqual(['Space Beta', 'Space Alpha']);
+    assert.deepStrictEqual(await search('space'), ['Space Beta', 'Space Alpha']);
   });
 
   it('treats % and _ as plain characters', async () => {
     await seed({ title: 'Alpha' });
     await seed({ title: 'Beta' });
-    expect(await search('%%')).toEqual([]);
-    expect(await search('a%')).toEqual([]);
-    expect(await search('__')).toEqual([]);
-    expect(await search('al%a')).toEqual([]);
+    assert.deepStrictEqual(await search('%%'), []);
+    assert.deepStrictEqual(await search('a%'), []);
+    assert.deepStrictEqual(await search('__'), []);
+    assert.deepStrictEqual(await search('al%a'), []);
   });
 
   it('returns nothing for a query under two characters', async () => {
     await seed({ title: 'Alpha' });
-    expect(await search('a')).toEqual([]);
-    expect(await search('  ')).toEqual([]);
+    assert.deepStrictEqual(await search('a'), []);
+    assert.deepStrictEqual(await search('  '), []);
   });
 
   it('never raises on odd input', async () => {
@@ -103,16 +104,16 @@ describe('search_feeds', () => {
 
   it('hides feeds the gate keeps out unless the caller follows them', async () => {
     const id = await seed({ title: 'Hidden Gem', pinned: false });
-    expect(await search('hidden')).toEqual([]);
+    assert.deepStrictEqual(await search('hidden'), []);
     await db.exec(`insert into public.follows (user_id, feed_id) values ('${USER}', '${id}')`);
-    expect(await search('hidden')).toEqual(['Hidden Gem']);
+    assert.deepStrictEqual(await search('hidden'), ['Hidden Gem']);
   });
 
   it('leaves out merged feeds', async () => {
     const target = await seed({ title: 'Target' });
     const old = await seed({ title: 'Old Name' });
     await db.exec(`update public.feeds set merged_into = '${target}' where id = '${old}'`);
-    expect(await search('old name')).toEqual([]);
+    assert.deepStrictEqual(await search('old name'), []);
   });
 
   it('finds feeds through a topic name', async () => {
@@ -120,12 +121,12 @@ describe('search_feeds', () => {
     await db.exec(`insert into public.topics (slug, name, created_by) values ('astronomy', 'Astronomy', 'ai')`);
     await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight)
       select '${id}', id, 'ai', 0.8 from public.topics where slug = 'astronomy'`);
-    expect(await search('astronomy')).toEqual(['Cosmos Weekly']);
+    assert.deepStrictEqual(await search('astronomy'), ['Cosmos Weekly']);
   });
 
   it('honors the limit', async () => {
     for (let n = 0; n < 5; n++) await seed({ title: `Science ${n}` });
-    expect(await search('science', 3)).toHaveLength(3);
+    assert.strictEqual((await search('science', 3)).length, 3);
   });
 });
 
@@ -142,14 +143,14 @@ describe('search_topics', () => {
   it('matches a name by substring or near match', async () => {
     await addTopic('web-development', 'Web Development');
     await addTopic('space', 'Space');
-    expect(await topics('web')).toEqual(['Web Development']);
-    expect(await topics('spce')).toEqual(['Space']);
+    assert.deepStrictEqual(await topics('web'), ['Web Development']);
+    assert.deepStrictEqual(await topics('spce'), ['Space']);
   });
 
   it('lists only visible topics and ignores one-letter queries', async () => {
     await addTopic('space', 'Space');
     await db.exec(`update public.topics set status = 'rejected'`);
-    expect(await topics('space')).toEqual([]);
-    expect(await topics('s')).toEqual([]);
+    assert.deepStrictEqual(await topics('space'), []);
+    assert.deepStrictEqual(await topics('s'), []);
   });
 });

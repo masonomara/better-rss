@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { absoluteUrl, hostLabel, looksLikeUrl, normalizeUrl } from '@better-rss/core/url.ts';
 
 describe('normalizeUrl', () => {
-  it.each([
+  for (const [input, expected] of [
     ['Example.COM/blog/', 'https://example.com/blog'],
     ['feed://example.com/rss', 'https://example.com/rss'],
     ['feed:https://example.com/rss', 'https://example.com/rss'],
@@ -22,41 +23,41 @@ describe('normalizeUrl', () => {
     ['not a url', null],
     ['localhostish', null],
     ['', null],
-  ])('%s -> %s', (input, expected) => {
-    expect(normalizeUrl(input)).toBe(expected);
+  ] as const) {
+    it(`${input} -> ${expected}`, () => {
+    assert.strictEqual(normalizeUrl(input), expected);
   });
+  }
 });
 
 describe('hostLabel', () => {
   it('returns the registrable label without www, subdomains or suffix', () => {
-    expect(hostLabel('https://www.newyorktimes.com/x')).toBe('newyorktimes');
-    expect(hostLabel('http://online.wsj.com/page')).toBe('wsj');
-    expect(hostLabel('https://news.bbc.co.uk/')).toBe('bbc');
-    expect(hostLabel('https://localhost/')).toBe('localhost');
-    expect(hostLabel('not a url')).toBe('');
+    assert.strictEqual(hostLabel('https://www.newyorktimes.com/x'), 'newyorktimes');
+    assert.strictEqual(hostLabel('http://online.wsj.com/page'), 'wsj');
+    assert.strictEqual(hostLabel('https://news.bbc.co.uk/'), 'bbc');
+    assert.strictEqual(hostLabel('https://localhost/'), 'localhost');
+    assert.strictEqual(hostLabel('not a url'), '');
   });
 });
 
 describe('absoluteUrl', () => {
   it('resolves relative references and rejects non-http schemes', () => {
-    expect(absoluteUrl('/a.png', 'https://example.com/post/1')).toBe('https://example.com/a.png');
-    expect(absoluteUrl('javascript:alert(1)', 'https://example.com')).toBeNull();
-    expect(absoluteUrl(undefined, 'https://example.com')).toBeNull();
+    assert.strictEqual(absoluteUrl('/a.png', 'https://example.com/post/1'), 'https://example.com/a.png');
+    assert.strictEqual(absoluteUrl('javascript:alert(1)', 'https://example.com'), null);
+    assert.strictEqual(absoluteUrl(undefined, 'https://example.com'), null);
   });
 });
 
 describe('looksLikeUrl', () => {
-  it.each(['theverge.com', 'https://x.dev/feed', 'feed:https://a.b/rss', 'feeds://example.com/rss', 'youtube.com/@mkbhd', 'node.js', '  example.org/feed  '])(
-    'accepts %s',
-    (input) => {
-      expect(looksLikeUrl(input)).toBe(true);
-    },
-  );
+  for (const input of ['theverge.com', 'https://x.dev/feed', 'feed:https://a.b/rss', 'feeds://example.com/rss', 'youtube.com/@mkbhd', 'node.js', '  example.org/feed  ']) {
+    it(`accepts ${input}`, () => {
+      assert.strictEqual(looksLikeUrl(input), true);
+    });
+  }
 
-  it.each(['', '   ', 'The Verge', 'verge', 'science news', 'localhost', '3.14', 'mailto:a@b.com', 'foo:bar', 'a b.com'])(
-    'rejects %j',
-    (input) => {
-      expect(looksLikeUrl(input)).toBe(false);
-    },
-  );
+  for (const input of ['', '   ', 'The Verge', 'verge', 'science news', 'localhost', '3.14', 'mailto:a@b.com', 'foo:bar', 'a b.com']) {
+    it(`rejects ${JSON.stringify(input)}`, () => {
+      assert.strictEqual(looksLikeUrl(input), false);
+    });
+  }
 });

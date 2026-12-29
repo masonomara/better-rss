@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { mapPool } from '@better-rss/server/pool.ts';
 
 describe('mapPool', () => {
@@ -12,11 +13,11 @@ describe('mapPool', () => {
       active--;
       return ms * 2;
     });
-    expect(results).toEqual([60, 10, 40, 2, 20, 30]);
-    expect(peak).toBe(2);
+    assert.deepStrictEqual(results, [60, 10, 40, 2, 20, 30]);
+    assert.strictEqual(peak, 2);
   });
 
   it('handles empty input', async () => {
-    expect(await mapPool([], 4, async (n: number) => n)).toEqual([]);
+    assert.deepStrictEqual(await mapPool([], 4, async (n: number) => n), []);
   });
 });

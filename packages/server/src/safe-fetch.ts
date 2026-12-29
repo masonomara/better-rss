@@ -9,13 +9,15 @@ export const USER_AGENT = 'BetterRSS/1.0 (+https://betterrss.app/contact)';
 export type FetchErrorReason = 'blocked' | 'too_large' | 'too_many_redirects' | 'timeout' | 'network' | 'http';
 
 export class FetchError extends Error {
-  constructor(
-    public reason: FetchErrorReason,
-    message?: string,
-    public status?: number,
-    public retryAfter?: string | null,
-  ) {
+  reason: FetchErrorReason;
+  status?: number;
+  retryAfter?: string | null;
+
+  constructor(reason: FetchErrorReason, message?: string, status?: number, retryAfter?: string | null) {
     super(message ?? reason);
+    this.reason = reason;
+    this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 

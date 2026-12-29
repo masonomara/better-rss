@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { sha256Hex } from '@better-rss/core/hash.ts';
 import type { FeedUpdate } from '@better-rss/core/schedule.ts';
 import type { ItemRow } from '@better-rss/core/types.ts';
@@ -53,13 +54,13 @@ function fakeStore(known: DueFeed | null = null) {
 describe('ingestUrl', () => {
   it('rejects input that is not a URL', async () => {
     const { store } = fakeStore();
-    expect(await ingestUrl('not a url', { store, fetcher: fixtureFetcher({}), now })).toEqual({ result: 'error', reason: 'invalid_url' });
+    assert.deepStrictEqual(await ingestUrl('not a url', { store, fetcher: fixtureFetcher({}), now }), { result: 'error', reason: 'invalid_url' });
   });
 
   it('reports no_feed with the domain and input kind', async () => {
     const { store } = fakeStore();
     const fetcher = fixtureFetcher({ 'https://example.test/': { body: fixture('pages/no-feed.html') } });
-    expect(await ingestUrl('example.test', { store, fetcher, now })).toEqual({ result: 'no_feed', inputKind: 'page', domain: 'example.test' });
+    assert.deepStrictEqual(await ingestUrl('example.test', { store, fetcher, now }), { result: 'no_feed', inputKind: 'page', domain: 'example.test' });
   });
 
   it('discovers a new feed, saving validators, hash and deduplicated aliases, and schedules it', async () => {
@@ -69,22 +70,22 @@ describe('ingestUrl', () => {
       'https://blog.test/feed/': { body: fixture('cases/nyt-pipes.xml'), type: rss, etag: '"abc"', lastModified: 'Fri, 20 Nov 2026 09:00:00 GMT' },
     });
     const result = await ingestUrl('blog.test', { store, fetcher, now, random: () => 0.5 });
-    expect(result).toEqual({ result: 'discovered', inputKind: 'page', feedId: 'feed-1', inserted: 2 });
+    assert.deepStrictEqual(result, { result: 'discovered', inputKind: 'page', feedId: 'feed-1', inserted: 2 });
     const saved = saves[0];
-    expect(saved?.feedId).toBeUndefined();
-    expect(saved?.feed).toMatchObject({
+    assert.strictEqual(saved?.feedId, undefined);
+    assert.partialDeepStrictEqual(saved?.feed, {
       url: 'https://blog.test/feed/',
       etag: '"abc"',
       last_modified: 'Fri, 20 Nov 2026 09:00:00 GMT',
       last_status: 200,
       content_hash: await sha256Hex(fixture('cases/nyt-pipes.xml')),
     });
-    expect(saved?.aliases).toEqual(['https://blog.test/', 'https://blog.test/feed']);
-    expect(saved?.items.every((item) => item.first_seen_at === now().toISOString())).toBe(true);
-    expect(records).toHaveLength(1);
-    expect(records[0]?.feedId).toBe('feed-1');
-    expect(records[0]?.update.success).toBe(true);
-    expect(Date.parse(records[0]?.update.next_fetch_at ?? '')).toBeGreaterThan(now().getTime());
+    assert.deepStrictEqual(saved?.aliases, ['https://blog.test/', 'https://blog.test/feed']);
+    assert.strictEqual(saved?.items.every((item) => item.first_seen_at === now().toISOString()), true);
+    assert.strictEqual(records.length, 1);
+    assert.strictEqual(records[0]?.feedId, 'feed-1');
+    assert.strictEqual(records[0]?.update.success, true);
+    assert.ok(Date.parse(records[0]?.update.next_fetch_at ?? '') > now().getTime());
   });
 
   it('sorts a new feed by publish date', async () => {
@@ -92,23 +93,23 @@ describe('ingestUrl', () => {
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
     await ingestUrl('https://blog.test/feed', { store, fetcher, now });
     const items = saves[0]?.items ?? [];
-    expect(items).toHaveLength(2);
-    expect(items.every((item) => item.sort_at === item.published_at)).toBe(true);
+    assert.strictEqual(items.length, 2);
+    assert.strictEqual(items.every((item) => item.sort_at === item.published_at), true);
   });
 
   it('reports a pasted feed URL as a feed input', async () => {
     const { store } = fakeStore();
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
-    expect(await ingestUrl('https://blog.test/feed', { store, fetcher, now })).toMatchObject({ result: 'discovered', inputKind: 'feed' });
+    assert.partialDeepStrictEqual(await ingestUrl('https://blog.test/feed', { store, fetcher, now }), { result: 'discovered', inputKind: 'feed' });
   });
 
   it('resolves a platform URL straight to its feed', async () => {
     const { store, finds } = fakeStore();
     const fetcher = fixtureFetcher({ 'https://astro.substack.com/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
     const result = await ingestUrl('https://astro.substack.com/p/some-post', { store, fetcher, now });
-    expect(result).toMatchObject({ result: 'discovered', inputKind: 'platform' });
-    expect(fetcher.calls).toEqual(['https://astro.substack.com/feed']);
-    expect(finds[0]).toBe('https://astro.substack.com/feed');
+    assert.partialDeepStrictEqual(result, { result: 'discovered', inputKind: 'platform' });
+    assert.deepStrictEqual(fetcher.calls, ['https://astro.substack.com/feed']);
+    assert.strictEqual(finds[0], 'https://astro.substack.com/feed');
   });
 
   it('answers from the catalog without fetching when the feed is fresh', async () => {
@@ -116,20 +117,20 @@ describe('ingestUrl', () => {
     const { store, saves, records } = fakeStore(fresh);
     const fetcher = fixtureFetcher({});
     const result = await ingestUrl('https://blog.test/feed', { store, fetcher, now });
-    expect(result).toEqual({ result: 'found', inputKind: 'feed', feedId: 'k1', inserted: 0 });
-    expect(fetcher.calls).toEqual([]);
-    expect(saves).toHaveLength(0);
-    expect(records).toHaveLength(0);
+    assert.deepStrictEqual(result, { result: 'found', inputKind: 'feed', feedId: 'k1', inserted: 0 });
+    assert.deepStrictEqual(fetcher.calls, []);
+    assert.strictEqual(saves.length, 0);
+    assert.strictEqual(records.length, 0);
   });
 
   it('refreshes a stale known feed by id and reports found', async () => {
     const { store, saves, records } = fakeStore(knownFeed());
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
     const result = await ingestUrl('https://blog.test/feed', { store, fetcher, now });
-    expect(result).toMatchObject({ result: 'found', inserted: 2 });
-    expect(saves[0]?.feedId).toBe('k1');
-    expect(saves[0]?.aliases).toEqual([]);
-    expect(records[0]?.feedId).toBe('k1');
+    assert.partialDeepStrictEqual(result, { result: 'found', inserted: 2 });
+    assert.strictEqual(saves[0]?.feedId, 'k1');
+    assert.deepStrictEqual(saves[0]?.aliases, []);
+    assert.strictEqual(records[0]?.feedId, 'k1');
   });
 
   it('keeps the arrival rule when refreshing a known feed', async () => {
@@ -137,22 +138,22 @@ describe('ingestUrl', () => {
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
     await ingestUrl('https://blog.test/feed', { store, fetcher, now });
     const items = saves[0]?.items ?? [];
-    expect(items).toHaveLength(2);
-    expect(items.every((item) => item.sort_at === now().toISOString())).toBe(true);
+    assert.strictEqual(items.length, 2);
+    assert.strictEqual(items.every((item) => item.sort_at === now().toISOString()), true);
   });
 
   it('fetches the known feed URL when the input was an alias', async () => {
     const { store } = fakeStore(knownFeed());
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
     const result = await ingestUrl('https://blog.test/', { store, fetcher, now });
-    expect(fetcher.calls).toEqual(['https://blog.test/feed']);
-    expect(result).toMatchObject({ result: 'found', inputKind: 'page' });
+    assert.deepStrictEqual(fetcher.calls, ['https://blog.test/feed']);
+    assert.partialDeepStrictEqual(result, { result: 'found', inputKind: 'page' });
   });
 
   it('maps fetch failures to their reason', async () => {
     const { store } = fakeStore();
     const fetcher = fixtureFetcher({ 'https://down.test/': { error: new FetchError('timeout') } });
-    expect(await ingestUrl('down.test', { store, fetcher, now })).toEqual({ result: 'error', reason: 'timeout' });
+    assert.deepStrictEqual(await ingestUrl('down.test', { store, fetcher, now }), { result: 'error', reason: 'timeout' });
   });
 
   it('surfaces store failures as errors', async () => {
@@ -161,6 +162,6 @@ describe('ingestUrl', () => {
       throw new Error('db down');
     };
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: fixture('cases/nyt-pipes.xml'), type: rss } });
-    expect(await ingestUrl('https://blog.test/feed', { store, fetcher, now })).toEqual({ result: 'error', reason: 'db down' });
+    assert.deepStrictEqual(await ingestUrl('https://blog.test/feed', { store, fetcher, now }), { result: 'error', reason: 'db down' });
   });
 });

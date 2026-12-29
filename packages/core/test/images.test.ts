@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { pickItemImage } from '@better-rss/core/images.ts';
 
 describe('pickItemImage', () => {
@@ -11,7 +12,7 @@ describe('pickItemImage', () => {
         if (mask & (1 << bit)) candidates[key] = key;
       });
       const expected = order.find((key) => candidates[key]) ?? null;
-      expect(pickItemImage(candidates)).toBe(expected);
+      assert.strictEqual(pickItemImage(candidates), expected);
     }
   });
 });
