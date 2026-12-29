@@ -39,19 +39,6 @@ create function vault.create_secret(secret text, name text default null, descrip
 returns uuid language sql as
   $$ insert into vault.secrets (name, secret) values (name, secret) returning id $$;
 
-create schema pgmq;
-create type pgmq.message_record as (msg_id bigint, read_ct int, enqueued_at timestamptz, vt timestamptz, message jsonb);
-create table pgmq.messages (
-  msg_id bigserial primary key,
-  queue text not null,
-  read_ct int not null default 0,
-  enqueued_at timestamptz not null default now(),
-  vt timestamptz not null default now(),
-  message jsonb not null
-);
-create function pgmq.create(queue_name text) returns void language sql as $$ select $$;
-create function pgmq.drop_queue(queue_name text) returns boolean language sql as $$ select true $$;
-
 create schema cron;
 create function cron.schedule(job_name text, schedule text, command text) returns bigint language sql as $$ select 1::bigint $$;
 create function cron.schedule_in_database(job_name text, schedule text, command text, database text, username text default null, active boolean default true)
@@ -59,18 +46,6 @@ returns bigint language sql as $$ select 1::bigint $$;
 create schema net;
 create function net.http_post(url text, headers jsonb default '{}', body jsonb default '{}', timeout_milliseconds int default 1000)
 returns bigint language sql as $$ select 1::bigint $$;
-create function pgmq.send(queue_name text, msg jsonb) returns bigint language sql as
-  $$ insert into pgmq.messages (queue, message) values (queue_name, msg) returning msg_id $$;
-create function pgmq.read(queue_name text, vt int, qty int) returns setof pgmq.message_record language sql as $$
-  update pgmq.messages m set vt = now() + make_interval(secs => read.vt), read_ct = read_ct + 1
-  where m.msg_id in (
-    select msg_id from pgmq.messages where queue = queue_name and pgmq.messages.vt <= now()
-    order by msg_id limit qty for update skip locked)
-  returning m.msg_id, m.read_ct, m.enqueued_at, m.vt, m.message
-$$;
-create function pgmq.delete(queue_name text, msg_id bigint) returns boolean language sql as
-  $$ with d as (delete from pgmq.messages where queue = queue_name and pgmq.messages.msg_id = delete.msg_id returning 1)
-     select exists (select 1 from d) $$;
 
 grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -81,13 +56,13 @@ alter default privileges in schema public grant all on functions to anon, authen
 export type Claims = { sub: string; is_anonymous: boolean };
 export type Actor = { role: 'anon' } | { role: 'authenticated'; claims: Claims } | { role: 'service_role' };
 
-export async function createDb(before?: string): Promise<PGlite> {
+export async function createDb(): Promise<PGlite> {
   const db = new PGlite({ extensions: { pg_trgm } });
   await db.exec(PRELUDE);
-  const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql') && (before === undefined || name < before)).sort();
+  const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql')).sort();
   for (const file of files) {
     const sql = readFileSync(new URL(file, MIGRATIONS), 'utf8').replace(
-      /create extension (if not exists )?"?(pgmq|pg_cron|pg_net)"?[^;]*;/gi,
+      /create extension (if not exists )?"?(pg_cron|pg_net)"?[^;]*;/gi,
       '',
     );
     await db.exec(sql);
@@ -103,7 +78,7 @@ export async function resetData(db: PGlite): Promise<void> {
       private.merge_tokens, private.refresh_requests, private.discover_log, private.worker_runs,
       public.reading_state, public.preferences, private.site_rules, private.extractions,
       private.article_log, private.import_queue,
-      vault.secrets, pgmq.messages restart identity cascade;
+      vault.secrets restart identity cascade;
     delete from auth.users;
   `);
 }
