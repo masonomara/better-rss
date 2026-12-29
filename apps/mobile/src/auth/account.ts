@@ -42,7 +42,7 @@ async function withMerge(signIn: () => Promise<{ error: AuthError | null }>): Pr
 
 async function keepAppleToken(credential: ProviderCredential): Promise<void> {
   if (credential.provider !== 'apple' || !credential.authorizationCode) return;
-  const { error } = await supabase.functions.invoke('apple-token', { body: { code: credential.authorizationCode } });
+  const { error } = await supabase.functions.invoke('api/apple-token', { body: { code: credential.authorizationCode } });
   if (error) console.warn('apple-token', error.message);
 }
 
@@ -108,7 +108,7 @@ export async function logOut(): Promise<void> {
 }
 
 export async function deleteAccount(): Promise<void> {
-  const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+  const { error } = await supabase.functions.invoke('api/delete-account', { method: 'POST' });
   if (error) throw error;
   track('account_delete', {});
   await logOut();

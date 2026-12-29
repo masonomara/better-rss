@@ -33,7 +33,7 @@ async function dataUrl(url: string): Promise<string | null> {
 }
 
 export async function fetchArticle(itemId: number): Promise<ArticleResponse> {
-  const { data, error } = await supabase.functions.invoke<ArticleResponse>('article', { body: { item_id: itemId } });
+  const { data, error } = await supabase.functions.invoke<ArticleResponse>('api/article', { body: { item_id: itemId } });
   if (error || !data) throw error ?? new Error('article failed');
   return data;
 }

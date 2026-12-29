@@ -9,7 +9,7 @@ const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const FETCH_ALLOWLIST = new Set([
   'packages/server/src/safe-fetch.ts',
   'packages/server/src/classify.ts',
-  'supabase/functions/_shared/apple.ts',
+  'supabase/functions/api/apple.ts',
 ]);
 
 function walkTs(dir: string): string[] {

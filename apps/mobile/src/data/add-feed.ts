@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase.ts';
 const FRESH_MS = 15 * 60 * 1000;
 
 async function addFeed(url: string): Promise<AddFeedResponse> {
-  const { data, error } = await supabase.functions.invoke<AddFeedResponse>('add-feed', { body: { url } });
+  const { data, error } = await supabase.functions.invoke<AddFeedResponse>('api/add-feed', { body: { url } });
   if (error || !data) throw error ?? new Error('add-feed returned nothing');
   return data;
 }

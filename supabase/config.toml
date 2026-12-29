@@ -54,26 +54,13 @@ client_id = "933833210958-pe0nodt587bf4qc7mr42gicuoi711e4s.apps.googleuserconten
 secret = ""
 skip_nonce_check = true
 
+[functions.api]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
 [functions.worker]
 verify_jwt = false
-
-[functions.add-feed]
-verify_jwt = false
-
-[functions.apple-token]
-verify_jwt = false
-
-[functions.tagger]
-verify_jwt = false
-
-[functions.delete-account]
-verify_jwt = false
-
-[functions.article]
-verify_jwt = false
-
-[functions.importer]
-verify_jwt = false
+import_map = "./functions/deno.json"
 
 [experimental.webhooks]
 enabled = true

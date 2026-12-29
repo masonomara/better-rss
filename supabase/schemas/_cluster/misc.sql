@@ -16,7 +16,7 @@ SELECT cron.schedule_in_database('feed-worker', '* * * * *', '
 SELECT cron.schedule_in_database('import-feeds', '* * * * *', '
   select net.http_post(
     url     := (select decrypted_secret from vault.decrypted_secrets where name = ''project_url'')
-               || ''/functions/v1/importer'',
+               || ''/functions/v1/worker/importer'',
     headers := jsonb_build_object(
                  ''content-type'', ''application/json'',
                  ''x-worker-key'', (select decrypted_secret from vault.decrypted_secrets
@@ -43,7 +43,7 @@ SELECT cron.schedule_in_database('prune-worker-runs', '17 3 * * *', '
 SELECT cron.schedule_in_database('tag-feeds', '*/10 * * * *', '
   select net.http_post(
     url     := (select decrypted_secret from vault.decrypted_secrets where name = ''project_url'')
-               || ''/functions/v1/tagger'',
+               || ''/functions/v1/worker/tagger'',
     headers := jsonb_build_object(
                  ''content-type'', ''application/json'',
                  ''x-worker-key'', (select decrypted_secret from vault.decrypted_secrets
