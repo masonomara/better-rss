@@ -22,6 +22,10 @@ const request: ClassifyRequest = {
 };
 
 const cfOk = (result: object) => Response.json({ result, success: true, errors: [], messages: [] });
+const topicChoices = (content: string) => cfOk({ choices: [{ message: { role: 'assistant', content } }] });
+const mockAi = (guard: Response, topic: Response) =>
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => (String(input).endsWith(GUARD_MODEL) ? guard : topic));
+const classify = () => cloudflareClassifier('acct', 'tok')(request);
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -58,20 +62,10 @@ describe('asGuardVerdict', () => {
 
 describe('cloudflareClassifier', () => {
   it('calls both Workers AI REST endpoints with bearer auth and parses Gemma 4 choices output', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = String(input);
-      if (url.endsWith(GUARD_MODEL)) return cfOk({ response: '\n\nsafe' });
-      return cfOk({
-        choices: [
-          {
-            message: {
-              role: 'assistant',
-              content: JSON.stringify({ spam: false, topics: [{ name: 'Space', weight: 0.9 }] }),
-            },
-          },
-        ],
-      });
-    });
+    const fetch = mockAi(
+      cfOk({ response: '\n\nsafe' }),
+      topicChoices(JSON.stringify({ spam: false, topics: [{ name: 'Space', weight: 0.9 }] })),
+    );
 
     const result = await cloudflareClassifier('acct id', 'secret-token')(request);
     expect(result).toEqual({
@@ -110,25 +104,15 @@ describe('cloudflareClassifier', () => {
   });
 
   it('parses unsafe guard text and legacy result.response objects for both models', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = String(input);
-      if (url.endsWith(GUARD_MODEL)) return cfOk({ response: 'unsafe\nS1' });
-      return cfOk({ response: { spam: true, topics: [{ name: 'Space', weight: 0.5 }] } });
-    });
-
-    expect(await cloudflareClassifier('acct', 'tok')(request)).toEqual({
+    mockAi(cfOk({ response: 'unsafe\nS1' }), cfOk({ response: { spam: true, topics: [{ name: 'Space', weight: 0.5 }] } }));
+    expect(await classify()).toEqual({
       guard: { safe: false, categories: ['S1'] },
       tagger: { spam: true, topics: [{ name: 'Space', weight: 0.5 }] },
       model: TOPIC_MODEL,
     });
 
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = String(input);
-      if (url.endsWith(GUARD_MODEL)) return cfOk({ response: { safe: true, categories: [] } });
-      return cfOk({ response: { spam: false, topics: [] } });
-    });
-
-    expect(await cloudflareClassifier('acct', 'tok')(request)).toEqual({
+    mockAi(cfOk({ response: { safe: true, categories: [] } }), cfOk({ response: { spam: false, topics: [] } }));
+    expect(await classify()).toEqual({
       guard: { safe: true, categories: [] },
       tagger: { spam: false, topics: [] },
       model: TOPIC_MODEL,
@@ -136,15 +120,15 @@ describe('cloudflareClassifier', () => {
   });
 
   it('falls through to result.choices when result.response is null', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'safe' });
-      return cfOk({
+    mockAi(
+      cfOk({ response: 'safe' }),
+      cfOk({
         response: null,
         choices: [{ message: { content: JSON.stringify({ spam: false, topics: [{ name: 'Space', weight: 0.8 }] }) } }],
-      });
-    });
+      }),
+    );
 
-    expect(await cloudflareClassifier('acct', 'tok')(request)).toEqual({
+    expect(await classify()).toEqual({
       guard: { safe: true, categories: [] },
       tagger: { spam: false, topics: [{ name: 'Space', weight: 0.8 }] },
       model: TOPIC_MODEL,
@@ -152,66 +136,36 @@ describe('cloudflareClassifier', () => {
   });
 
   it('throws with status and Cloudflare error code/message on non-2xx JSON response', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      if (String(input).endsWith(TOPIC_MODEL)) {
-        return Response.json(
-          { success: false, errors: [{ code: 5028, message: 'model deprecated' }], result: null },
-          { status: 410 },
-        );
-      }
-      return cfOk({ response: 'safe' });
-    });
+    mockAi(
+      cfOk({ response: 'safe' }),
+      Response.json({ success: false, errors: [{ code: 5028, message: 'model deprecated' }], result: null }, { status: 410 }),
+    );
 
-    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai ${TOPIC_MODEL} answered 410 (5028: model deprecated)`);
+    await expect(classify()).rejects.toThrow(`workers ai ${TOPIC_MODEL} answered 410 (5028: model deprecated)`);
   });
 
   it('throws with HTTP status on non-JSON error body', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      if (String(input).endsWith(GUARD_MODEL)) return new Response('bad gateway', { status: 502 });
-      return cfOk({ choices: [{ message: { content: JSON.stringify({ spam: false, topics: [] }) } }] });
-    });
+    mockAi(new Response('bad gateway', { status: 502 }), topicChoices(JSON.stringify({ spam: false, topics: [] })));
 
-    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai ${GUARD_MODEL} answered 502`);
+    await expect(classify()).rejects.toThrow(`workers ai ${GUARD_MODEL} answered 502`);
   });
 
   it('throws when HTTP 200 has success: false or null result', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      if (String(input).endsWith(TOPIC_MODEL)) {
-        return Response.json({ success: false, errors: [{ code: 3001, message: 'rate limit' }], result: null });
-      }
-      return cfOk({ response: 'safe' });
-    });
+    mockAi(cfOk({ response: 'safe' }), Response.json({ success: false, errors: [{ code: 3001, message: 'rate limit' }], result: null }));
+    await expect(classify()).rejects.toThrow(`workers ai ${TOPIC_MODEL} failed (3001: rate limit)`);
 
-    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai ${TOPIC_MODEL} failed (3001: rate limit)`);
-
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      if (String(input).endsWith(TOPIC_MODEL)) return Response.json({ success: true, errors: [], result: null });
-      return cfOk({ response: 'safe' });
-    });
-
-    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai ${TOPIC_MODEL} failed`);
+    mockAi(cfOk({ response: 'safe' }), Response.json({ success: true, errors: [], result: null }));
+    await expect(classify()).rejects.toThrow(`workers ai ${TOPIC_MODEL} failed`);
   });
 
   it('throws on unreadable guard output or invalid/unparseable topic JSON', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'unknown' });
-      return cfOk({ choices: [{ message: { content: JSON.stringify({ spam: false, topics: [] }) } }] });
-    });
+    mockAi(cfOk({ response: 'unknown' }), topicChoices(JSON.stringify({ spam: false, topics: [] })));
+    await expect(classify()).rejects.toThrow(`workers ai returned unreadable output for ${GUARD_MODEL}`);
 
-    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai returned unreadable output for ${GUARD_MODEL}`);
+    mockAi(cfOk({ response: 'safe' }), topicChoices('not json'));
+    await expect(classify()).rejects.toThrow(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
 
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'safe' });
-      return cfOk({ choices: [{ message: { content: 'not json' } }] });
-    });
-
-    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
-
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      if (String(input).endsWith(GUARD_MODEL)) return cfOk({ response: 'safe' });
-      return cfOk({ choices: [{ message: { content: JSON.stringify({ spam: 'no', topics: [] }) } }] });
-    });
-
-    await expect(cloudflareClassifier('acct', 'tok')(request)).rejects.toThrow(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
+    mockAi(cfOk({ response: 'safe' }), topicChoices(JSON.stringify({ spam: 'no', topics: [] })));
+    await expect(classify()).rejects.toThrow(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
   });
 });

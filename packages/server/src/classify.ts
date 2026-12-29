@@ -51,13 +51,9 @@ export function asGuardVerdict(value: Json): GuardVerdict | null {
 function extractModelOutput(result: Json): Json | null {
   const object = asObject(result);
   if (!object) return null;
-  if (object.response !== undefined && object.response !== null) return object.response;
-  if (Array.isArray(object.choices)) {
-    const first = asObject(object.choices[0]);
-    const message = asObject(first?.message);
-    if (message?.content !== undefined) return message.content;
-  }
-  return null;
+  if (object.response != null) return object.response;
+  const content = Array.isArray(object.choices) ? asObject(asObject(object.choices[0])?.message)?.content : undefined;
+  return content ?? null;
 }
 
 function parseJsonString(value: Json): Json | null {
@@ -70,13 +66,14 @@ function parseJsonString(value: Json): Json | null {
   }
 }
 
-function errorSummary(body: Json | null): string {
+function errorSummary(body: Json): string {
   const errors = asObject(body)?.errors;
   const first = Array.isArray(errors) ? asObject(errors[0]) : null;
   if (!first) return '';
-  const code = typeof first.code === 'number' ? String(first.code) : '';
-  const message = typeof first.message === 'string' ? first.message : '';
-  return [code, message].filter(Boolean).join(': ');
+  const detail = [typeof first.code === 'number' ? String(first.code) : '', typeof first.message === 'string' ? first.message : '']
+    .filter(Boolean)
+    .join(': ');
+  return detail ? ` (${detail})` : '';
 }
 
 async function runWorkersAi(accountId: string, apiToken: string, model: string, payload: AiRequest): Promise<Json> {
@@ -88,11 +85,11 @@ async function runWorkersAi(accountId: string, apiToken: string, model: string, 
     signal: AbortSignal.timeout(30_000),
   });
   const body: Json = await response.json().catch(() => null);
-  const detail = errorSummary(body);
-  if (!response.ok) throw new Error(`workers ai ${model} answered ${response.status}${detail ? ` (${detail})` : ''}`);
+  const suffix = errorSummary(body);
+  if (!response.ok) throw new Error(`workers ai ${model} answered ${response.status}${suffix}`);
   const envelope = asObject(body);
-  if (!envelope || envelope.success !== true || envelope.result === undefined || envelope.result === null) {
-    throw new Error(`workers ai ${model} failed${detail ? ` (${detail})` : ''}`);
+  if (envelope?.success !== true || envelope.result == null) {
+    throw new Error(`workers ai ${model} failed${suffix}`);
   }
   return envelope.result;
 }
@@ -117,11 +114,8 @@ export function cloudflareClassifier(accountId: string, apiToken: string): Class
       }),
     ]);
 
-    const guardRaw = extractModelOutput(guardResult);
-    const topicRaw = extractModelOutput(topicResult);
-    const guard = guardRaw === null ? null : asGuardVerdict(guardRaw);
-    const topicJson = topicRaw === null ? null : parseJsonString(topicRaw);
-    const tagger = topicJson === null ? null : asTaggerOutput(topicJson);
+    const guard = asGuardVerdict(extractModelOutput(guardResult));
+    const tagger = asTaggerOutput(parseJsonString(extractModelOutput(topicResult)));
     if (!guard) throw new Error(`workers ai returned unreadable output for ${GUARD_MODEL}`);
     if (!tagger) throw new Error(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
     return { guard, tagger, model: TOPIC_MODEL };
