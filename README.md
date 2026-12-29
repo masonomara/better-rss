@@ -33,7 +33,7 @@ Topic tagging runs on Cloudflare Workers AI over its REST API. Set `CLOUDFLARE_A
     pnpm worker:status [--days n]  worker runs, fetch outcomes, bytes fetched, reader extractions, overdue feeds and feed health
     pnpm cost:report [--days n] [--plan n --compute n --egress-gb n --neurons n --other n]  monthly cost and cost per 1,000 feeds
 
-`catalog:seed`, `topics:tag`, `worker:status` and `cost:report` read `.env`; point them at production with `ENV_FILE=.env.production` and at staging with `ENV_FILE=.env.staging`.
+`catalog:seed`, `topics:tag`, `worker:status` and `cost:report` read `.env`; point them at production with `ENV_FILE=.env.production`.
 
 ## The app
 
@@ -41,7 +41,7 @@ Topic tagging runs on Cloudflare Workers AI over its REST API. Set `CLOUDFLARE_A
     pnpm --filter @better-rss/mobile start
     pnpm --filter @better-rss/mobile ios
 
-To point a Debug build at the staging project, fill in `staging` in `apps/mobile/src/lib/config.ts` (see `docs/production.md`). Sign in with Apple and Google need a physical iPhone. To ship a TestFlight build, run `sh scripts/testflight.sh`, or archive from Xcode the first time.
+Sign in with Apple and Google need a physical iPhone. To ship a TestFlight build, run `sh scripts/testflight.sh`, or archive from Xcode the first time.
 
 ## Fixtures
 

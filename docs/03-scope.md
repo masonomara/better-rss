@@ -15,7 +15,7 @@ Delivers: New feeds reliably pass safety review and topic classification into Ex
   - First release: yes
 
 ## Phase 2: 1.0 Surface Cuts & Reader Reliability
-Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic or staging code and reliable in-app Reader loading across tricky sites.
+Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code and reliable in-app Reader loading across tricky sites.
 
 - [ ] **Simplify profiles to private preferred name & photo**: Remove public `@username`s, `username_available`, the reserved-name list, and the post-signup `SetProfile` gate; keep accounts (`auth.users` + `merge_guest`) for cross-device and reinstall sync, and replace the profile flow with optional private Settings for a profile photo and preferred name ("what Better RSS calls you") paired with the account email in the Profile header.
   - Depends on: none
@@ -25,7 +25,7 @@ Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic or staging
   - Depends on: none
   - Size: S
   - First release: yes
-- [ ] **Remove mobile staging switch & align TypeScript version**: Delete the empty staging config in the mobile app so release builds target production only, and align the mobile TypeScript version with the workspace.
+- [ ] **Align mobile TypeScript version**: Align the mobile TypeScript version with the workspace.
   - Depends on: none (independent)
   - Size: S
   - First release: yes
@@ -82,7 +82,7 @@ Delivers: A cohesive, Figma-backed design system implemented screen by screen wh
   - Size: L
   - First release: yes
 - [ ] **iOS 26 archive & privacy manifest check**: Confirm `PrivacyInfo.xcprivacy` covers required-reason APIs across MMKV, PostHog, Supabase, and the native audio player, and verify the 1.0 iOS app archives cleanly on Xcode 26 with all five [01-goal.md](01-goal.md) success flows plus in-app podcast and video playback passing.
-  - Depends on: Remove mobile staging switch & align TypeScript version, Investigate & fix in-app Reader loading failures, Background iOS audio playback, Foreground in-app video player, Granular design system & screen implementation
+  - Depends on: Align mobile TypeScript version, Investigate & fix in-app Reader loading failures, Background iOS audio playback, Foreground in-app video player, Granular design system & screen implementation
   - Size: S
   - First release: yes
 

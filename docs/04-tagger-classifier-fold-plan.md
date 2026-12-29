@@ -33,7 +33,7 @@ Moving the Workers AI REST call directly into `cloudflareClassifier(accountId, a
 - Replaces `CLASSIFY_URL` + `CLASSIFY_KEY` with `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` (scoped to `Workers AI - Read` and `Workers AI - Edit`).
 
 ### 3. Expand-then-contract rollout
-We add `cloudflareClassifier` beside `workerClassifier` first, switch callers (`tagger` and `cli/tag.ts`), delete `workers/classify` (whose `src/index.ts` imports `asClassifyRequest`) before deleting the legacy helpers from `classify.ts`, and finally clean up docs/gitignore and retire the live Cloudflare Worker only after staging and production tagging succeed. Every commit passes `pnpm typecheck && pnpm test && pnpm deno:check`. [NOTE: if you feel confident (and only if you feel 100% CONFIDENT) you can skip teh churn and just fully repalce this]
+We add `cloudflareClassifier` beside `workerClassifier` first, switch callers (`tagger` and `cli/tag.ts`), delete `workers/classify` (whose `src/index.ts` imports `asClassifyRequest`) before deleting the legacy helpers from `classify.ts`, and finally clean up docs/gitignore and retire the live Cloudflare Worker only after production tagging succeeds. Every commit passes `pnpm typecheck && pnpm test && pnpm deno:check`. [NOTE: if you feel confident (and only if you feel 100% CONFIDENT) you can skip teh churn and just fully repalce this]
 *(Implemented directly as a full replacement for Phases 2 & 3; the live Cloudflare Worker remains untouched until Phase 4.)*
 
 ---
@@ -217,10 +217,9 @@ Targeted tests covering the classifier and tagging pipeline:
 pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.test.ts packages/server/test/tagger.test.ts packages/server/test/db/topics.test.ts
 ```
 
-### Live verification checks (staging first, then production)
+### Live verification checks (production)
 1. **Model & REST contract probe (Task 1.1):** Direct `curl` calls to `/ai/run/@cf/meta/llama-guard-3-8b` and `/ai/run/@cf/google/gemma-4-26b-a4b-it` return HTTP 200 with parseable guard verdict and schema-valid topic JSON.
-2. **Staging tagger (Task 4.1):** `ENV_FILE=.env.staging pnpm topics:tag` and a direct `POST /functions/v1/tagger` (with staging `x-worker-key`) both return `{ claimed, tagged, flagged, failed: 0 }` and insert rows in `private.feed_reviews` with `model = '@cf/google/gemma-4-26b-a4b-it'` and rows in `public.feed_topics`.
-3. **Production tagger & cost report (Task 4.2):**
+2. **Production tagger & cost report (Task 4.2):**
    - `ENV_FILE=.env.production pnpm topics:tag` drains any untagged backlog with `failed: 0`.
    - `ENV_FILE=.env.production pnpm cost:report --neurons <observed_30d_neurons>` reports monthly cost and cost per 1,000 feeds within budget.
    - Next pg_cron `tagger` tick succeeds with no errors in Supabase Edge Function logs, even after `better-rss-classify` Worker is deleted and `CLASSIFY_URL` / `CLASSIFY_KEY` are unset.
@@ -236,7 +235,7 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
 3. **Higher input token cost vs. Llama 3.1 8B:** Gemma 4 input tokens cost $0.10/M vs. $0.045/M for the retired model (~2.2× on input, 0.78× on output).
    - *Mitigation:* Verify observed Cloudflare neuron usage and run `ENV_FILE=.env.production pnpm cost:report --neurons <n>` in Task 4.2.
 4. **Cloudflare API token scope:** A token missing `Workers AI - Read` or `Workers AI - Edit` returns `401`/`403`.
-   - *Mitigation:* Verify the token in Task 1.1 before deploying to staging, and keep staging and production on separate API tokens (matching the secrets rule in `docs/archive/production.md`).
+   - *Mitigation:* Verify the token in Task 1.1 before deploying to production.
 5. **CI lockfile drift after removing `workers/classify`:** CI runs `pnpm install --frozen-lockfile` (`.github/workflows/ci.yml`). Deleting `workers/classify` without updating `pnpm-lock.yaml` breaks CI.
    - *Mitigation:* Task 3.1 explicitly runs `pnpm install` and verifies `pnpm install --frozen-lockfile`.
 6. **Premature deletion of the live Cloudflare Worker:** Deleting `better-rss-classify` before production `tagger` is deployed would break production cron tagging during rollout (if it were still serving).
@@ -258,8 +257,8 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
 - [x] Task 3.2 — Remove `workerClassifier`, `asClassifyRequest`, and `asClassifyResponse` from `packages/server/src/classify.ts`
 - [x] Task 3.3 — Clean up `.gitignore`, `README.md`, and `AGENTS.md`
 
-### Phase 4: Staging Rollout, Production Rollout, Cost Report & Teardown
-- [ ] Task 4.1 — Configure staging secrets, deploy staging `tagger`, and verify end-to-end tagging
+### Phase 4: Production Rollout, Cost Report & Teardown
+- [x] ~~Task 4.1~~ — Skipped (retired unused Free-plan test project; deployed directly to production in Task 4.2)
 - [ ] Task 4.2 — Configure production secrets, deploy production `tagger`, verify `cost:report`, and retire Cloudflare Worker
 
 ---
@@ -270,7 +269,7 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
 - Size: ~10 lines (doc note only; no code edits)
 - Steps:
   1. Check production tagging health: query untagged feed count and most recent `private.feed_reviews` row (`reviewed_at`, `model`), or run a single probe against the current `CLASSIFY_URL` from `.env.production` to confirm whether `@cf/meta/llama-3.1-8b-instruct-fp8-fast` returns `410` / `5028`.
-  2. In the Cloudflare dashboard, note `CLOUDFLARE_ACCOUNT_ID` and create two scoped API tokens (one for staging/local `.env`, one for production) with `Account → Workers AI → Read` and `Account → Workers AI → Edit`.
+  2. In the Cloudflare dashboard, note `CLOUDFLARE_ACCOUNT_ID` and create two scoped API tokens (one for local `.env`, one for production) with `Account → Workers AI → Read` and `Account → Workers AI → Edit`.
   3. Send a live `curl` POST to `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/run/@cf/meta/llama-guard-3-8b` with a sample `guardPrompt` payload and confirm the response shape (`result.response`).
   4. Send a live `curl` POST to `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/run/@cf/google/gemma-4-26b-a4b-it` with `TAGGING_SYSTEM`, a sample `taggingPrompt`, `response_format: { type: "json_schema", json_schema: TAGGING_SCHEMA }`, `chat_template_kwargs: { enable_thinking: false }`, `max_tokens: 400`, and `temperature: 0`. Measure latency and confirm whether `result.choices[0].message.content` (or `result.response`) returns valid JSON matching `{ spam, topics }`.
   5. Record the verified model ID, exact accepted `response_format` / `chat_template_kwargs` shape, and observed latency under a short note below this card (if Gemma 4 rejects `json_schema`, test `@cf/qwen/qwen3.8-27b` and update `TOPIC_MODEL` here).
@@ -280,7 +279,7 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
 - Verified (2026-12-28):
   - Production `public.feeds`: 328 total feeds, 0 untagged (`tagged_at IS NULL AND last_success_at IS NOT NULL`), latest `tagged_at = 2026-11-28T21:49:33Z`.
   - Current `CLASSIFY_URL` (`better-rss-classify` using `@cf/meta/llama-3.1-8b-instruct-fp8-fast`) returned HTTP 200 in 863 ms (still serving despite Cloudflare's deprecation notice; proactive migration to `@cf/google/gemma-4-26b-a4b-it` proceeds as planned).
-  - Scoped Cloudflare API tokens in `.env` (staging/local) and `.env.production` both returned HTTP 200 against `/ai/run/`.
+  - Scoped Cloudflare API tokens in `.env` and `.env.production` both returned HTTP 200 against `/ai/run/`.
   - `@cf/meta/llama-guard-3-8b`: HTTP 200 in 349 ms, 10.0 neurons (227 prompt + 3 completion tokens), `result.response = "\n\nsafe"` (parsed cleanly by `readGuard`).
   - `@cf/google/gemma-4-26b-a4b-it`: HTTP 200 in 2186 ms (~2.2 s), 5.9 neurons (380 prompt + 89 completion tokens). Accepted exact payload `{ messages, response_format: { type: 'json_schema', json_schema: TAGGING_SCHEMA }, chat_template_kwargs: { enable_thinking: false }, max_tokens: 400, temperature: 0 }`; returned schema-valid JSON string in `result.choices[0].message.content` with `finish_reason: "stop"`. Combined ~15.9 neurons/feed; ~2.2 s/feed fits `BATCH = 10` comfortably.
 
@@ -353,19 +352,7 @@ pnpm -s test packages/core/test/topics.test.ts packages/server/test/classify.tes
 - Out of scope: Editing archived docs (`docs/archive/*`) or research docs (`docs/02-*`). Don't push.
 
 ## Task 04-tagger-classifier-fold-plan.md · 4.1
-- Goal: Deploy the updated `tagger` Edge Function to staging with Cloudflare REST secrets and verify end-to-end feed tagging before touching production.
-- Files: none in repo (operator staging rollout; tick Task 4.1 in `docs/04-tagger-classifier-fold-plan.md`)
-- Size: 0 code lines
-- Steps:
-  1. Update local `.env.staging` with `CLOUDFLARE_ACCOUNT_ID` and the staging `CLOUDFLARE_API_TOKEN`, removing `CLASSIFY_URL` and `CLASSIFY_KEY`.
-  2. Set staging Edge Function secrets: `supabase secrets set --project-ref <staging-ref> CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=...`.
-  3. Deploy `tagger` to staging: `supabase functions deploy tagger --project-ref <staging-ref>`.
-  4. Test the CLI against staging (`ENV_FILE=.env.staging pnpm topics:tag`) or reset one staging feed's `tagged_at` and invoke staging `/functions/v1/tagger` with staging `x-worker-key`.
-  5. Confirm the response has `failed: 0` and `private.feed_reviews` records `model = '@cf/google/gemma-4-26b-a4b-it'` (or the Task 1.1 verified model) with expected topics in `public.feed_topics`.
-  6. Unset old staging secrets: `supabase secrets unset --project-ref <staging-ref> CLASSIFY_URL CLASSIFY_KEY`.
-- Check: Staging `POST /functions/v1/tagger` returns HTTP 200 with `failed: 0` and writes a `private.feed_reviews` row with the new `model`.
-- Done when: Staging `tagger` tags feeds cleanly over Cloudflare Workers AI REST with `CLASSIFY_URL` / `CLASSIFY_KEY` removed.
-- Out of scope: Production deployment, deleting the Cloudflare Worker. Don't push.
+- Status: Skipped — unused Free-plan test project retired; deployed and verified directly on production in Task 4.2.
 
 ## Task 04-tagger-classifier-fold-plan.md · 4.2
 - Goal: Deploy `tagger` to production, drain any untagged backlog, verify per-feed cost with `pnpm cost:report`, and retire the old Cloudflare Worker and secrets.

@@ -8,7 +8,6 @@ supabase/.branches/
 *.tmp
 .env.hosted
 .env.production
-.env.staging
 *.p8
 *.pem
 *.tsbuildinfo
