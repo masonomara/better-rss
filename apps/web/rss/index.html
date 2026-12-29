@@ -1,7 +1,12 @@
-export const metadata = { title: 'What is RSS? · Better RSS' };
-
-export default function Rss() {
-  return (
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What is RSS? · Better RSS</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
     <main>
       <h1>What is RSS?</h1>
       <p>
@@ -15,8 +20,8 @@ export default function Rss() {
       <p>If you publish a site, four things make it work with Better RSS:</p>
       <ol>
         <li>
-          Advertise the feed in your page head:{' '}
-          <code>{'<link rel="alternate" type="application/rss+xml" href="/feed">'}</code>
+          Advertise the feed in your page head:
+          <code>&lt;link rel="alternate" type="application/rss+xml" href="/feed"&gt;</code>
         </li>
         <li>Serve a feed at a common address such as <code>/feed</code> or <code>/rss.xml</code>.</li>
         <li>Use full web addresses for links and images.</li>
@@ -27,5 +32,5 @@ export default function Rss() {
       </ol>
       <p>To test it, paste your site into Better RSS. If it finds your feed, readers can follow you.</p>
     </main>
-  );
-}
+  </body>
+</html>
