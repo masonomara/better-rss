@@ -38,8 +38,8 @@ describe('siteMode', () => {
 
 describe('spike B labels', () => {
   type Result = { id: string; ok: boolean; words: number; score: number };
-  const results: Result[] = JSON.parse(readFileSync(new URL('../../../docs/spikes/B-results.json', import.meta.url), 'utf8'));
-  const labels: Record<string, string> = JSON.parse(readFileSync(new URL('../../../docs/spikes/B-labels.json', import.meta.url), 'utf8'));
+  const results: Result[] = JSON.parse(readFileSync(new URL('./fixtures/B-results.json', import.meta.url), 'utf8'));
+  const labels: Record<string, string> = JSON.parse(readFileSync(new URL('./fixtures/B-labels.json', import.meta.url), 'utf8'));
   const choose = (result: Result) => pickReaderSource('auto', 0, result);
 
   it('keeps every bad page out of the reader except dancarlin.com, which needs a site rule', () => {

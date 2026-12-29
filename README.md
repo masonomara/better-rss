@@ -10,14 +10,13 @@ A calm, chronological RSS reader with discovery. React Native (iOS first), backe
 
 `pnpm env:setup` starts local Supabase (Docker required) and writes `.env`.
 
-Topic tagging runs on Cloudflare Workers AI. Once: `pnpm --filter @better-rss/classify exec wrangler login`, then `pnpm --filter @better-rss/classify exec wrangler deploy`, `wrangler secret put CLASSIFY_KEY` with a long random value, and put the Worker's URL and that key in `.env` as `CLASSIFY_URL` and `CLASSIFY_KEY`. `pnpm topics:tag` then tags the catalog.
+Topic tagging runs on Cloudflare Workers AI over its REST API. Set `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` scoped to `Workers AI - Read` and `Workers AI - Edit` in `.env`, then run `pnpm topics:tag` to tag the catalog.
 
 ## Layout
 
     packages/core     pure functions: parsing, cleanup, dedupe, dates (no I/O)
     packages/server   fetch, discovery, ingest (Node CLI and Edge Functions)
     supabase/         schemas (source of truth), migrations, Edge Functions
-    workers/classify  Cloudflare Worker: Workers AI safety and topic classification
     apps/mobile       React Native app (iOS first)
     apps/web          the public site: bot contact page and privacy
     docs/             goal, research, plans, spike write-ups
@@ -30,11 +29,11 @@ Topic tagging runs on Cloudflare Workers AI. Once: `pnpm --filter @better-rss/cl
     pnpm exit-test        the Phase 0 exit test against live URLs
     pnpm fixtures:snapshot  refresh packages/core/fixtures/feeds from the network
     pnpm catalog:seed <file.opml> [--explore]  ingest an OPML file; feeds in a `Starter` folder become the guest's first screen, and `--explore` pins every feed in Explore
-    pnpm topics:tag       tag every untagged feed with a safety label and topics through the classify Worker
+    pnpm topics:tag       tag every untagged feed with a safety label and topics
     pnpm worker:status [--days n]  worker runs, fetch outcomes, bytes fetched, reader extractions, overdue feeds and feed health
     pnpm cost:report [--days n] [--plan n --compute n --egress-gb n --neurons n --other n]  monthly cost and cost per 1,000 feeds
 
-`catalog:seed`, `topics:tag`, `worker:status` and `cost:report` read `.env`; point them at production with `ENV_FILE=.env.production` and at staging with `ENV_FILE=.env.staging`.
+`catalog:seed`, `topics:tag`, `worker:status` and `cost:report` read `.env`; point them at production with `ENV_FILE=.env.production`.
 
 ## The app
 
@@ -42,7 +41,7 @@ Topic tagging runs on Cloudflare Workers AI. Once: `pnpm --filter @better-rss/cl
     pnpm --filter @better-rss/mobile start
     pnpm --filter @better-rss/mobile ios
 
-To point a Debug build at the staging project, fill in `staging` in `apps/mobile/src/lib/config.ts` (see `docs/production.md`). Sign in with Apple and Google need a physical iPhone. To ship a TestFlight build, run `sh scripts/testflight.sh`, or archive from Xcode the first time.
+Sign in with Apple and Google need a physical iPhone. To ship a TestFlight build, run `sh scripts/testflight.sh`, or archive from Xcode the first time.
 
 ## Fixtures
 

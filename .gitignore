@@ -8,12 +8,11 @@ supabase/.branches/
 *.tmp
 .env.hosted
 .env.production
-.env.staging
 *.p8
 *.pem
 *.tsbuildinfo
 supabase/functions/.env
 
-.dev.vars
-.wrangler/
 .watchman-cookie-*
+
+docs/archive/*

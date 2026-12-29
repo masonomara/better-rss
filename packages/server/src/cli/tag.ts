@@ -1,6 +1,6 @@
 import type { Database } from '@better-rss/core/database.types.ts';
 import { createClient } from '@supabase/supabase-js';
-import { workerClassifier } from '../classify.ts';
+import { cloudflareClassifier } from '../classify.ts';
 import { supabaseTaggerStore } from '../store.ts';
 import { tagBatch, type TagReport } from '../tagger.ts';
 
@@ -8,16 +8,16 @@ const BATCH = 10;
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const classifyUrl = process.env.CLASSIFY_URL;
-const classifyKey = process.env.CLASSIFY_KEY;
-if (!url || !key || !classifyUrl || !classifyKey) {
-  console.error('SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLASSIFY_URL and CLASSIFY_KEY are required');
+const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+if (!url || !key || !accountId || !apiToken) {
+  console.error('SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required');
   process.exit(2);
 }
 
 const db = createClient<Database>(url, key, { auth: { persistSession: false } });
 const store = supabaseTaggerStore(db);
-const classify = workerClassifier(classifyUrl, classifyKey);
+const classify = cloudflareClassifier(accountId, apiToken);
 
 const total: TagReport = { claimed: 0, tagged: 0, flagged: 0, failed: 0 };
 for (;;) {
