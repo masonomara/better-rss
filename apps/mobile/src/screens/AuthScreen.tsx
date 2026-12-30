@@ -33,7 +33,7 @@ export function AuthScreen({ navigation }: NativeStackScreenProps<AuthParams, 'C
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <AuthHeader title="Keep your feeds" line="Sign up or log in. Your follows, likes and bookmarks come with you." />
         <ProviderButtons
-          onDone={(outcome) => (outcome === 'signed_up' ? navigation.navigate('SetProfile') : navigation.getParent()?.goBack())}
+          onDone={() => navigation.getParent()?.goBack()}
           onError={banner.show}
         />
         <Divider />

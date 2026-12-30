@@ -115,54 +115,70 @@ describe('profiles', () => {
     await db.exec(`update auth.users set is_anonymous = false where id in ('${A}', '${B}')`);
   });
 
-  const setProfile = (actor: Actor, username: string, nickname: string | null = null) =>
-    as(db, actor, () => db.query('select public.set_profile($1, $2)', [username, nickname]));
+  const validAvatar = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+
+  const upsertProfile = (actor: Actor, preferredName: string | null, avatarData: string | null = null) =>
+    as(db, actor, () =>
+      db.query(
+        `insert into public.profiles (preferred_name, avatar_data) values ($1, $2)
+         on conflict (user_id) do update set preferred_name = excluded.preferred_name, avatar_data = excluded.avatar_data, updated_at = now()`,
+        [preferredName, avatarData],
+      ),
+    );
 
   it('refuses a guest', async () => {
-    const failure = await rejection(setProfile(a, 'mason'));
+    const failure = await rejection(upsertProfile(a, 'Mason'));
     assert.strictEqual(failure.code, '42501');
   });
 
-  for (const username of ['ab', 'a'.repeat(21), 'has space', 'Dash-ed', 'admin', 'betterrss']) {
-    it(`rejects the username ${username}`, async () => {
-    const failure = await rejection(setProfile(A_ACCOUNT, username));
-    assert.strictEqual(failure.code, '22023');
+  it('lets an account upsert, update, clear, and delete its own profile', async () => {
+    await upsertProfile(A_ACCOUNT, 'Mason', validAvatar);
+    const first = await as(db, A_ACCOUNT, () =>
+      db.query<{ preferred_name: string | null; avatar_data: string | null }>('select preferred_name, avatar_data from public.profiles'),
+    );
+    assert.deepStrictEqual(first.rows, [{ preferred_name: 'Mason', avatar_data: validAvatar }]);
+
+    await upsertProfile(A_ACCOUNT, 'Mason O', null);
+    const second = await as(db, A_ACCOUNT, () =>
+      db.query<{ preferred_name: string | null; avatar_data: string | null }>('select preferred_name, avatar_data from public.profiles'),
+    );
+    assert.deepStrictEqual(second.rows, [{ preferred_name: 'Mason O', avatar_data: null }]);
+
+    await as(db, A_ACCOUNT, () => db.exec('delete from public.profiles'));
+    assert.strictEqual((await as(db, A_ACCOUNT, () => db.query('select * from public.profiles'))).rows.length, 0);
   });
+
+  for (const badName of ['', '   ', 'x'.repeat(51)]) {
+    it(`rejects invalid preferred_name (${badName.length} chars)`, async () => {
+      const failure = await rejection(upsertProfile(A_ACCOUNT, badName));
+      assert.strictEqual(failure.code, '23514');
+    });
   }
 
-  it('lowercases the name, trims the nickname and lets the user change both', async () => {
-    await setProfile(A_ACCOUNT, 'Mason_1', '  Mason O  ');
-    const first = await as(db, A_ACCOUNT, () => db.query<{ username: string; nickname: string }>('select username, nickname from public.profiles'));
-    assert.deepStrictEqual(first.rows, [{ username: 'mason_1', nickname: 'Mason O' }]);
-    await setProfile(A_ACCOUNT, 'mason_2', '');
-    const second = await as(db, A_ACCOUNT, () => db.query<{ username: string; nickname: string | null }>('select username, nickname from public.profiles'));
-    assert.deepStrictEqual(second.rows, [{ username: 'mason_2', nickname: null }]);
-  });
+  for (const badAvatar of [
+    'https://example.com/avatar.jpg',
+    'data:image/svg+xml;base64,PHN2Zz4=',
+    `data:image/jpeg;base64,${'A'.repeat(100001)}`,
+    'data:image/jpeg;base64,not valid!',
+  ]) {
+    it('rejects invalid avatar_data', async () => {
+      const failure = await rejection(upsertProfile(A_ACCOUNT, 'Mason', badAvatar));
+      assert.strictEqual(failure.code, '23514');
+    });
+  }
 
-  it('refuses a name another account has, in any case', async () => {
-    await setProfile(A_ACCOUNT, 'mason');
-    const failure = await rejection(setProfile(B_ACCOUNT, 'MASON'));
-    assert.strictEqual(failure.code, '23505');
-  });
-
-  it('hides every profile from other users', async () => {
-    await setProfile(A_ACCOUNT, 'mason');
+  it('hides every profile from other users and rejects cross-user writes', async () => {
+    await upsertProfile(A_ACCOUNT, 'Mason', validAvatar);
     const peek = await as(db, B_ACCOUNT, () => db.query('select * from public.profiles'));
     assert.strictEqual(peek.rows.length, 0);
-  });
-
-  it('reports availability without exposing profiles', async () => {
-    await setProfile(A_ACCOUNT, 'mason');
-    const available = (name: string) =>
-      as(db, B_ACCOUNT, () => db.query<{ username_available: boolean }>('select public.username_available($1)', [name])).then(
-        (result) => result.rows[0]?.username_available,
-      );
-    assert.strictEqual(await available(' Mason '), false);
-    assert.strictEqual(await available('someone_else'), true);
+    const spoof = await rejection(
+      as(db, B_ACCOUNT, () => db.query(`insert into public.profiles (user_id, preferred_name) values ($1, 'Hack')`, [A])),
+    );
+    assert.strictEqual(spoof.code, '42501');
   });
 
   it('is deleted with the user', async () => {
-    await setProfile(A_ACCOUNT, 'mason');
+    await upsertProfile(A_ACCOUNT, 'Mason', validAvatar);
     await db.exec(`delete from auth.users where id = '${A}'`);
     assert.strictEqual((await db.query('select * from public.profiles')).rows.length, 0);
   });

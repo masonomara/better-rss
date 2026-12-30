@@ -532,23 +532,26 @@ export type Database = {
       };
       profiles: {
         Row: {
+          avatar_data: string | null;
           created_at: string;
-          nickname: string | null;
+          preferred_name: string | null;
+          updated_at: string;
           user_id: string;
-          username: string;
         };
         ComputedFields: never;
         Insert: {
+          avatar_data?: string | null;
           created_at?: string;
-          nickname?: string | null;
+          preferred_name?: string | null;
+          updated_at?: string;
           user_id?: string;
-          username: string;
         };
         Update: {
+          avatar_data?: string | null;
           created_at?: string;
-          nickname?: string | null;
+          preferred_name?: string | null;
+          updated_at?: string;
           user_id?: string;
-          username?: string;
         };
         Relationships: [];
       };
@@ -623,7 +626,6 @@ export type Database = {
           created_at: string;
           created_by: Database["public"]["Enums"]["topic_source"];
           id: string;
-          merged_into: string | null;
           name: string;
           slug: string;
           status: Database["public"]["Enums"]["topic_status"];
@@ -633,7 +635,6 @@ export type Database = {
           created_at?: string;
           created_by: Database["public"]["Enums"]["topic_source"];
           id?: string;
-          merged_into?: string | null;
           name: string;
           slug: string;
           status?: Database["public"]["Enums"]["topic_status"];
@@ -642,20 +643,11 @@ export type Database = {
           created_at?: string;
           created_by?: Database["public"]["Enums"]["topic_source"];
           id?: string;
-          merged_into?: string | null;
           name?: string;
           slug?: string;
           status?: Database["public"]["Enums"]["topic_status"];
         };
-        Relationships: [
-          {
-            foreignKeyName: "topics_merged_into_fkey";
-            columns: ["merged_into"];
-            isOneToOne: false;
-            referencedRelation: "topics";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: [];
       };
     };
     Views: {
@@ -1023,7 +1015,6 @@ export type Database = {
           slug: string;
         }[];
       };
-      set_profile: { Args: { p_nickname: string; p_username: string }; Returns: undefined };
       set_reading_position: {
         Args: { p_item_id: number; p_sort_at: string; p_timeline: string };
         Returns: undefined;
@@ -1050,7 +1041,6 @@ export type Database = {
           slug: string;
         }[];
       };
-      username_available: { Args: { p_username: string }; Returns: boolean };
       videos_missing_duration: {
         Args: { p_limit?: number };
         Returns: {
@@ -1062,8 +1052,8 @@ export type Database = {
     Enums: {
       feed_health: "ok" | "slow" | "failing" | "gone";
       feed_kind: "article" | "video" | "podcast" | "social";
-      topic_source: "ai" | "admin" | "crowd";
-      topic_status: "proposed" | "active" | "rejected" | "merged";
+      topic_source: "ai" | "admin";
+      topic_status: "proposed" | "active" | "rejected";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1184,8 +1174,8 @@ export const Constants = {
     Enums: {
       feed_health: ["ok", "slow", "failing", "gone"],
       feed_kind: ["article", "video", "podcast", "social"],
-      topic_source: ["ai", "admin", "crowd"],
-      topic_status: ["proposed", "active", "rejected", "merged"],
+      topic_source: ["ai", "admin"],
+      topic_status: ["proposed", "active", "rejected"],
     },
   },
 } as const;

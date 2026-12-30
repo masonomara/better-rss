@@ -30,9 +30,8 @@ export function CodeScreen({ navigation, route }: NativeStackScreenProps<AuthPar
     banner.clear();
     setBusy(true);
     try {
-      const outcome = await finishEmail(start, value);
-      if (outcome === 'signed_up') navigation.navigate('SetProfile');
-      else navigation.getParent()?.goBack();
+      await finishEmail(start, value);
+      navigation.getParent()?.goBack();
     } catch (caught) {
       setCode('');
       banner.show(authMessage(caught));

@@ -119,14 +119,21 @@ create table public.requested_domains (
 );
 
 create table public.profiles (
-  username text not null,
-  nickname text,
-  created_at timestamptz not null default now(),
   user_id uuid not null default auth.uid(),
+  preferred_name text,
+  avatar_data text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   constraint profiles_pkey primary key (user_id),
-  constraint profiles_username_key unique (username),
-  constraint profiles_nickname_check check (char_length(nickname) <= 50),
-  constraint profiles_username_check check (username ~ '^[a-z0-9_]{3,20}$'),
+  constraint profiles_preferred_name_check check (
+    preferred_name is null or (char_length(trim(preferred_name)) >= 1 and char_length(preferred_name) <= 50)
+  ),
+  constraint profiles_avatar_data_check check (
+    avatar_data is null or (
+      char_length(avatar_data) <= 100000
+      and avatar_data ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'
+    )
+  ),
   constraint profiles_user_id_fkey foreign key (user_id) references auth.users(id) on delete cascade
 );
 

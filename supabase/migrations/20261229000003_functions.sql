@@ -321,36 +321,6 @@ $$;
 
 -- Accounts, guest merging, and Apple tokens
 
-create or replace function public.set_profile(p_username text, p_nickname text)
- returns void
- language plpgsql
- security definer
- set search_path = ''
-as $$
-declare v_name text := lower(trim(p_username));
-begin
-  if coalesce((auth.jwt()->>'is_anonymous')::boolean, true) then
-    raise exception 'sign up before choosing a username' using errcode = '42501';
-  end if;
-  if v_name !~ '^[a-z0-9_]{3,20}$' or v_name = any (array[
-       'admin', 'administrator', 'support', 'help', 'betterrss', 'better_rss', 'root', 'null',
-       'undefined', 'api', 'www', 'about', 'privacy', 'terms', 'contact', 'delete', 'rss']) then
-    raise exception 'invalid username' using errcode = '22023';
-  end if;
-  insert into public.profiles (user_id, username, nickname)
-  values (auth.uid(), v_name, nullif(trim(p_nickname), ''))
-  on conflict (user_id) do update set username = excluded.username, nickname = excluded.nickname;
-end $$;
-
-create or replace function public.username_available(p_username text)
- returns boolean
- language sql
- stable security definer
- set search_path = ''
-as $$
-  select not exists (select 1 from public.profiles where username = lower(trim(p_username)));
-$$;
-
 create or replace function public.create_merge_token()
  returns uuid
  language plpgsql

@@ -57,6 +57,19 @@ export async function continueWithProvider(credential: ProviderCredential): Prom
   const linked = await supabase.auth.linkIdentity(idToken);
   if (!linked.error) {
     await supabase.auth.refreshSession();
+    const seededName = credential.fullName?.trim().slice(0, 50);
+    if (seededName) {
+      try {
+        const { data } = await supabase.auth.getUser();
+        if (data.user) {
+          await supabase
+            .from('profiles')
+            .upsert({ user_id: data.user.id, preferred_name: seededName }, { onConflict: 'user_id', ignoreDuplicates: true });
+        }
+      } catch {
+        // Best-effort seed; user can edit name in Profile settings.
+      }
+    }
     await keepAppleToken(credential);
     track('signup', { method: credential.provider, guest_age_days: age });
     return 'signed_up';

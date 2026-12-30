@@ -44,19 +44,32 @@ export function ProfileScreen() {
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.content}>
       {account ? (
-        <View style={styles.header}>
-          <Avatar size={72} />
-          {profile?.nickname ? (
-            <AppText role="title3" emphasized tone="high" style={styles.name}>
-              {profile.nickname}
-            </AppText>
-          ) : null}
-          {profile ? (
-            <AppText role="subheadline" tone="medium" style={styles.username}>
-              @{profile.username}
-            </AppText>
-          ) : null}
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('ProfileSettings')}
+          style={({ pressed }) => [styles.accountRow, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+        >
+          <Avatar size={56} />
+          <View style={styles.accountText}>
+            {profile?.preferred_name ? (
+              <>
+                <AppText role="title3" emphasized tone="high" numberOfLines={1}>
+                  {profile.preferred_name}
+                </AppText>
+                {user.email ? (
+                  <AppText role="subheadline" tone="medium" numberOfLines={1}>
+                    {user.email}
+                  </AppText>
+                ) : null}
+              </>
+            ) : (
+              <AppText role="headline" tone="high" numberOfLines={1}>
+                {user.email ?? 'Profile'}
+              </AppText>
+            )}
+          </View>
+          <Disclosure />
+        </Pressable>
       ) : (
         <View style={[styles.guest, { backgroundColor: theme.surfaceOne }]}>
           <AppText role="headline" tone="high">
@@ -142,9 +155,8 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingBottom: space.xxl },
-  header: { alignItems: 'center', paddingVertical: space.xl },
-  name: { marginTop: space.m },
-  username: { marginTop: space.xs },
+  accountRow: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
+  accountText: { flex: 1, gap: 2 },
   guest: { margin: space.l, padding: space.l, borderRadius: radii.card },
   buttons: { flexDirection: 'row', gap: space.m, marginTop: space.l },
   primary: { flex: 1, minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' },

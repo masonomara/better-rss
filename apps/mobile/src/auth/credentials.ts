@@ -38,5 +38,10 @@ export async function googleCredential(): Promise<ProviderCredential> {
   const response = await GoogleSignin.signIn();
   if (response.type !== 'success' || !response.data.idToken) throw new Error('Google sign-in was cancelled or returned no token');
   const { accessToken } = await GoogleSignin.getTokens();
-  return { provider: 'google', token: response.data.idToken, accessToken };
+  return {
+    provider: 'google',
+    token: response.data.idToken,
+    accessToken,
+    fullName: response.data.user.name ?? undefined,
+  };
 }

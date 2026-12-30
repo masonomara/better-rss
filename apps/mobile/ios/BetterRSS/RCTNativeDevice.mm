@@ -1,13 +1,18 @@
 #import "RCTNativeDevice.h"
+#import <PhotosUI/PhotosUI.h>
 #import <React/RCTUtils.h>
 #import <SafariServices/SafariServices.h>
 #import <UIKit/UIKit.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 static const NSInteger kMaxTextBytes = 5 * 1024 * 1024;
+static const CGFloat kAvatarSize = 256.0;
+static const CGFloat kAvatarJpegQuality = 0.75;
+static const NSUInteger kMaxAvatarDataUriLength = 100000;
 
-@interface RCTNativeDevice () <UIDocumentPickerDelegate>
+@interface RCTNativeDevice () <UIDocumentPickerDelegate, PHPickerViewControllerDelegate>
 @property (nonatomic, copy, nullable) RCTPromiseResolveBlock pickResolve;
+@property (nonatomic, copy, nullable) RCTPromiseResolveBlock avatarResolve;
 @end
 
 @implementation RCTNativeDevice
@@ -101,6 +106,67 @@ RCT_EXPORT_MODULE(NativeDevice)
 {
   if (self.pickResolve) self.pickResolve([NSNull null]);
   self.pickResolve = nil;
+}
+
++ (nullable NSString *)encodeAvatarImage:(UIImage *)image
+{
+  CGSize src = image.size;
+  if (src.width <= 0 || src.height <= 0) return nil;
+  CGFloat scale = MAX(kAvatarSize / src.width, kAvatarSize / src.height);
+  CGSize scaled = CGSizeMake(src.width * scale, src.height * scale);
+  CGRect drawRect = CGRectMake((kAvatarSize - scaled.width) * 0.5, (kAvatarSize - scaled.height) * 0.5, scaled.width, scaled.height);
+
+  UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
+  format.scale = 1.0;
+  format.opaque = YES;
+  UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(kAvatarSize, kAvatarSize) format:format];
+  UIImage *resized = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+    [image drawInRect:drawRect];
+  }];
+  NSData *jpeg = UIImageJPEGRepresentation(resized, kAvatarJpegQuality);
+  if (!jpeg) return nil;
+  NSString *uri = [NSString stringWithFormat:@"data:image/jpeg;base64,%@", [jpeg base64EncodedStringWithOptions:0]];
+  return uri.length <= kMaxAvatarDataUriLength ? uri : nil;
+}
+
+- (void)pickAvatar:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  dispatch_async(dispatch_get_main_queue(), ^{
+    if (self.avatarResolve) {
+      self.avatarResolve([NSNull null]);
+      self.avatarResolve = nil;
+    }
+    UIViewController *presenter = RCTPresentedViewController();
+    if (!presenter) {
+      resolve([NSNull null]);
+      return;
+    }
+    PHPickerConfiguration *config = [[PHPickerConfiguration alloc] init];
+    config.filter = [PHPickerFilter imagesFilter];
+    config.selectionLimit = 1;
+    PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
+    picker.delegate = self;
+    self.avatarResolve = resolve;
+    [presenter presentViewController:picker animated:YES completion:nil];
+  });
+}
+
+- (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results
+{
+  RCTPromiseResolveBlock resolve = self.avatarResolve;
+  self.avatarResolve = nil;
+  [picker dismissViewControllerAnimated:YES completion:nil];
+  if (!resolve) return;
+  NSItemProvider *provider = results.firstObject.itemProvider;
+  if (!provider || ![provider canLoadObjectOfClass:[UIImage class]]) {
+    resolve([NSNull null]);
+    return;
+  }
+  [provider loadObjectOfClass:[UIImage class] completionHandler:^(__kindof id<NSItemProviderReading> object, NSError *error) {
+    UIImage *image = [object isKindOfClass:[UIImage class]] ? (UIImage *)object : nil;
+    NSString *uri = image ? [RCTNativeDevice encodeAvatarImage:image] : nil;
+    resolve(uri ?: [NSNull null]);
+  }];
 }
 
 - (void)readText:(NSString *)url resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject

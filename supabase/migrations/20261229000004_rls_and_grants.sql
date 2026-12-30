@@ -25,7 +25,12 @@ create policy "catalog is public" on public.items
   for select to anon, authenticated using (true);
 
 create policy "own profile" on public.profiles
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check (
+    (select auth.uid()) = user_id
+    and coalesce(((select auth.jwt())->>'is_anonymous')::boolean, true) = false
+  );
 create policy "own preferences" on public.preferences
   for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "own follows" on public.follows
@@ -56,7 +61,7 @@ grant select on public.feeds, public.items, public.feeds_public, public.item_car
   to anon, authenticated;
 
 -- Authenticated user tables
-grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
 grant select, insert, update on public.preferences to authenticated;
 grant select, insert, update, delete on public.follows, public.reading_state to authenticated;
 grant select, insert, delete on public.tags, public.feed_tags, public.collections, public.bookmarks, public.likes
@@ -97,8 +102,6 @@ grant execute on function
   public.request_refresh(),
   public.search_feeds(text, integer),
   public.search_topics(text, integer),
-  public.set_profile(text, text),
   public.set_reading_position(text, timestamptz, bigint),
-  public.topic_feeds(uuid, integer, integer),
-  public.username_available(text)
+  public.topic_feeds(uuid, integer, integer)
   to authenticated;

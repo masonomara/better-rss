@@ -209,10 +209,13 @@ describe('merge_guest tags, collections and places', () => {
   });
 
   it('keeps the account’s profile', async () => {
-    await db.exec(`insert into public.profiles (user_id, username, nickname) values ('${ACCOUNT}', 'mason', 'Mason')`);
+    await db.exec(`insert into public.profiles (user_id, preferred_name, avatar_data) values ('${ACCOUNT}', 'Mason', 'data:image/jpeg;base64,/9j/4AAQSkZJRg==')`);
     await merge(await mintToken());
-    const profile = await db.query<{ username: string }>(`select username from public.profiles where user_id = $1`, [ACCOUNT]);
-    assert.deepStrictEqual(profile.rows, [{ username: 'mason' }]);
+    const profile = await db.query<{ preferred_name: string; avatar_data: string }>(
+      `select preferred_name, avatar_data from public.profiles where user_id = $1`,
+      [ACCOUNT],
+    );
+    assert.deepStrictEqual(profile.rows, [{ preferred_name: 'Mason', avatar_data: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' }]);
   });
 
   it('moves a collection’s icon and colour', async () => {

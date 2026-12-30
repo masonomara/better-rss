@@ -17,7 +17,7 @@ Delivers: New feeds reliably pass safety review and topic classification into Ex
 ## Phase 2: 1.0 Surface Cuts, Private Feeds & Reader Reliability
 Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code, private feeds that only their owner can read, and reliable in-app Reader loading across tricky sites.
 
-- [ ] **Simplify profiles to private preferred name & photo**: Remove public `@username`s, `username_available`, the reserved-name list, and the post-signup `SetProfile` gate; keep accounts (`auth.users` + `merge_guest`) for cross-device and reinstall sync, and replace the profile flow with optional private Settings for a profile photo and preferred name ("what Better RSS calls you") paired with the account email in the Profile header.
+- [x] **Simplify profiles to private preferred name & photo**: Remove public `@username`s, `username_available`, the reserved-name list, and the post-signup `SetProfile` gate; keep accounts (`auth.users` + `merge_guest`) for cross-device and reinstall sync, and replace the profile flow with optional private Settings for a profile photo and preferred name ("what Better RSS calls you") paired with the account email in the Profile header.
   - Depends on: none
   - Size: M
   - First release: yes

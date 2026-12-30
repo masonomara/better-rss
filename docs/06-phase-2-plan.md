@@ -268,11 +268,11 @@ export function isPrivateFeedUrl(input: string): boolean {
 - [x] Task A.1 — Verify mobile TS `5.9.3` alignment and cut `crowd`, `merged`, and `topics.merged_into`
 
 ### Phase B: Simplify Profiles to Private Preferred Name & Photo
-- [ ] Task B.1 — Update `public.profiles` schema, drop `set_profile`/`username_available`, and update RLS & DB tests
-- [ ] Task B.2 — Add `pickAvatar()` (`PHPickerViewController` + 256×256 JPEG data URI) to `NativeDevice`
-- [ ] Task B.3 — Add `ProfileSettingsScreen`, update `data/profile.ts` and `Avatar.tsx`
-- [ ] Task B.4 — Update `ProfileScreen`, `navigation.tsx`, auth screens, and remove `SetProfileScreen` & `pending.ts`
-- [ ] Task B.5 — Update `apps/web` privacy and delete pages to drop username wording
+- [x] Task B.1 — Update `public.profiles` schema, drop `set_profile`/`username_available`, and update RLS & DB tests
+- [x] Task B.2 — Add `pickAvatar()` (`PHPickerViewController` + 256×256 JPEG data URI) to `NativeDevice`
+- [x] Task B.3 — Add `ProfileSettingsScreen`, update `data/profile.ts` and `Avatar.tsx`
+- [x] Task B.4 — Update `ProfileScreen`, `navigation.tsx`, auth screens, and remove `SetProfileScreen` & `pending.ts`
+- [x] Task B.5 — Update `apps/web` privacy and delete pages to drop username wording
 
 ### Phase C: In-App Reader Reliability (Marginal Revolution, YC Blog & Hacker News)
 - [ ] Task C.1 — Fix `safeFetch` HTML `Accept` header, Defuddle `{ useAsync: false }` + `<figcaption>` guard, and `pickReaderSource`

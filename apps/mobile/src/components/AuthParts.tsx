@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { appleCredential, googleCredential } from '../auth/credentials.ts';
 import { authMessage, isCancelled, continueWithProvider, type Outcome } from '../auth/account.ts';
-import { pending } from '../auth/pending.ts';
 import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { typography } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -117,7 +116,6 @@ export function ProviderButtons({ onDone, onError }: { onDone: (outcome: Outcome
     setBusy(true);
     try {
       const credential = await get();
-      pending.setName(credential.fullName);
       onDone(await continueWithProvider(credential));
     } catch (error) {
       if (error instanceof Error && !isCancelled(error)) (onError ?? ((message) => Alert.alert('Could not continue', message)))(authMessage(error));

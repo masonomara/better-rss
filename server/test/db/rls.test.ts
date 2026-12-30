@@ -184,7 +184,6 @@ describe('phase 2 surface', () => {
     `select * from public.get_feed('${FEED_A}')`,
     `select * from public.get_feed_items('${FEED_A}')`,
     'select * from public.get_tags()',
-    `select public.username_available('someone')`,
     `select public.ensure_tag('a0000000-0000-0000-0000-00000000000a', 'News')`,
     `select public.ensure_collection('ca000000-0000-0000-0000-00000000000a', 'Recipes')`,
   ];
@@ -199,15 +198,6 @@ describe('phase 2 surface', () => {
     });
   });
   }
-
-  it('keeps set_profile away from anon and refuses guests', async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec(`select public.set_profile('someone', null)`))).code, '42501');
-    });
-    await as(db, guest, async () => {
-      assert.strictEqual((await rejection(db.exec(`select public.set_profile('someone', null)`))).code, '42501');
-    });
-  });
 
   for (const table of ['public.profiles', 'public.tags', 'public.collections', 'public.feed_tags']) {
     it(`closes ${table} to anon`, async () => {
@@ -228,9 +218,9 @@ describe('phase 2 surface', () => {
   });
   }
 
-  it('never lets a client write a profile or read the private views', async () => {
+  it('never lets a guest write a profile or read the private views', async () => {
     await as(db, guest, async () => {
-      assert.strictEqual((await rejection(db.exec(`insert into public.profiles (username) values ('someone')`))).code, '42501');
+      assert.strictEqual((await rejection(db.exec(`insert into public.profiles (preferred_name) values ('Someone')`))).code, '42501');
       assert.strictEqual((await rejection(db.exec('select * from private.explore_feeds'))).code, '42501');
       assert.strictEqual((await rejection(db.exec('select * from private.feed_reviews'))).code, '42501');
     });
@@ -330,6 +320,7 @@ describe('default-deny surface', () => {
       'follows',
       'likes',
       'preferences',
+      'profiles',
       'reading_state',
       'tags',
     ]);
@@ -381,10 +372,8 @@ describe('default-deny surface', () => {
       'request_refresh',
       'search_feeds',
       'search_topics',
-      'set_profile',
       'set_reading_position',
       'topic_feeds',
-      'username_available',
     ]);
   });
 });
