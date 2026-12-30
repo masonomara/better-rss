@@ -7,7 +7,7 @@ import { typography } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 
-export function Field({ error, ...props }: TextInputProps & { error?: string | null }) {
+export function Field(props: TextInputProps) {
   const theme = useTheme();
   return (
     <View style={styles.field}>
@@ -19,11 +19,6 @@ export function Field({ error, ...props }: TextInputProps & { error?: string | n
         {...props}
         style={[styles.input, { backgroundColor: theme.surfaceOne, color: theme.textHigh }, props.style]}
       />
-      {error ? (
-        <AppText role="footnote" tone="danger" style={styles.error}>
-          {error}
-        </AppText>
-      ) : null}
     </View>
   );
 }
@@ -151,7 +146,6 @@ export function ProviderButtons({ onDone, onError }: { onDone: () => void; onErr
 const styles = StyleSheet.create({
   field: { marginBottom: space.m },
   input: { ...typography.body, minHeight: tapTarget, borderRadius: radii.card, paddingHorizontal: space.l },
-  error: { marginTop: space.xs, marginLeft: space.s },
   primary: { minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center', marginTop: space.s },
   link: { minHeight: tapTarget, alignItems: 'center', justifyContent: 'center' },
   banner: { position: 'absolute', top: space.s, left: space.l, right: space.l, padding: space.m, borderRadius: radii.card, backgroundColor: danger, zIndex: 1 },

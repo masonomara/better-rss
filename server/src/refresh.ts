@@ -11,7 +11,7 @@ import {
   type Fetcher,
   type FetchResult,
 } from './safe-fetch.ts';
-import { nextUpdate, type FetchOutcome, type ScheduleState } from './schedule.ts';
+import { nextUpdate, type FetchOutcome, type FeedUpdate, type ScheduleState } from './schedule.ts';
 import type { DueFeed, FeedStore } from './store.ts';
 import type { RawFeed } from './types.ts';
 import { isPrivateFeedUrl } from './url.ts';
@@ -33,6 +33,11 @@ export type PersistFeedInput = {
   fetchedAt: Date;
   random: number;
 };
+
+async function recordAndMove(store: FeedStore, feedId: string, update: FeedUpdate): Promise<string | null> {
+  await store.record(feedId, update);
+  return update.move_to ? store.moveUrl(feedId, update.move_to) : null;
+}
 
 export async function persistFeed(
   store: FeedStore,
@@ -70,8 +75,7 @@ export async function persistFeed(
     },
     { now: input.fetchedAt, random: input.random, followers: input.followers },
   );
-  await store.record(saved.feedId, update);
-  const movedTo = update.move_to ? await store.moveUrl(saved.feedId, update.move_to) : null;
+  const movedTo = await recordAndMove(store, saved.feedId, update);
   return { feedId: saved.feedId, inserted: saved.inserted, movedTo };
 }
 
@@ -132,12 +136,11 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
   }
 
   const update = nextUpdate(feed, outcome, { now: now(), random: random(), followers: Number(feed.followers) });
-  await store.record(feed.id, update);
-  const movedTo = update.move_to ? await store.moveUrl(feed.id, update.move_to) : null;
+  const movedTo = await recordAndMove(store, feed.id, update);
   return { feedId: feed.id, outcome: outcome.kind, inserted: 0, movedTo, bytes };
 }
 
-export async function deferFeed(feed: DueFeed, deps: Pick<RefreshDeps, 'store' | 'now' | 'random'>): Promise<RefreshReport> {
+async function deferFeed(feed: DueFeed, deps: Pick<RefreshDeps, 'store' | 'now' | 'random'>): Promise<RefreshReport> {
   const { store, now = () => new Date(), random = Math.random } = deps;
   const update = nextUpdate(
     feed,
@@ -156,7 +159,9 @@ function groupByHost(feeds: DueFeed[]): DueFeed[][] {
   const groups = new Map<string, DueFeed[]>();
   for (const feed of feeds) {
     const host = new URL(feed.url).hostname;
-    groups.set(host, [...(groups.get(host) ?? []), feed]);
+    const list = groups.get(host);
+    if (list) list.push(feed);
+    else groups.set(host, [feed]);
   }
   return [...groups.values()];
 }

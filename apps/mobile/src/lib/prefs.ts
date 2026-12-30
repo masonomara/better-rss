@@ -69,8 +69,6 @@ const subscribe = (notify: () => void) => {
 
 export const usePrefs = (): Prefs => useSyncExternalStore(subscribe, () => current);
 
-export const getPrefs = (): Prefs => current;
-
 export function setPrefs(patch: Partial<Prefs>): void {
   write({ ...current, ...patch, text_size: clampSize(patch.text_size ?? current.text_size) });
   pushSoon();

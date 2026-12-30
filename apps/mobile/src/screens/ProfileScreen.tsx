@@ -3,7 +3,9 @@ import { needsAttention } from '../lib/health-line.ts';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { AppText, Disclosure } from '../components/AppText.tsx';
 import { Avatar } from '../components/Avatar.tsx';
+import { DisclosureRow } from '../components/DisclosureRow.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
+import { PrivateBadge } from '../components/PrivateBadge.tsx';
 import { useFollows } from '../data/follows.ts';
 import { useProfile } from '../data/profile.ts';
 import { setPrefs, usePrefs } from '../lib/prefs.ts';
@@ -12,22 +14,6 @@ import { openInApp } from '../lib/safari.ts';
 import { deleteAccount, logOut, useUser } from '../lib/session.ts';
 import { accent, pressedOpacity, radii, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
-
-function Row({ label, onPress }: { label: string; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
-    >
-      <AppText role="body" tone="high">
-        {label}
-      </AppText>
-      <Disclosure />
-    </Pressable>
-  );
-}
 
 const PREVIEW = 6;
 
@@ -92,7 +78,7 @@ export function ProfileScreen() {
           Feeds
         </AppText>
         {follows.length === 0 ? (
-          <Row label="No feeds yet. Find some in Explore" onPress={() => navigation.navigate('Tabs', { screen: 'Explore' })} />
+          <DisclosureRow label="No feeds yet. Find some in Explore" onPress={() => navigation.navigate('Tabs', { screen: 'Explore' })} />
         ) : (
           follows.slice(0, PREVIEW).map((feed) => (
             <Pressable
@@ -106,17 +92,11 @@ export function ProfileScreen() {
               <AppText role="body" tone="high" style={styles.grow} numberOfLines={1}>
                 {feed.title}
               </AppText>
-              {feed.is_private ? (
-                <View style={[styles.badge, { borderColor: theme.border }]}>
-                  <AppText role="caption1" emphasized tone="medium" chrome>
-                    Private
-                  </AppText>
-                </View>
-              ) : null}
+              {feed.is_private ? <PrivateBadge /> : null}
             </Pressable>
           ))
         )}
-        {follows.length > 0 ? <Row label={`View all (${follows.length})`} onPress={() => navigation.navigate('Follows')} /> : null}
+        {follows.length > 0 ? <DisclosureRow label={`View all (${follows.length})`} onPress={() => navigation.navigate('Follows')} /> : null}
       </View>
       <View style={styles.group}>
         <View style={[styles.row, { borderColor: theme.border }]}>
@@ -132,13 +112,13 @@ export function ProfileScreen() {
         </View>
       </View>
       <View style={styles.group}>
-        <Row label="What is RSS?" onPress={() => openInApp(`${WEB_URL}/rss`)} />
-        <Row label="Privacy" onPress={() => openInApp(`${WEB_URL}/privacy`)} />
-        <Row label="Terms" onPress={() => openInApp(`${WEB_URL}/terms`)} />
+        <DisclosureRow label="What is RSS?" onPress={() => openInApp(`${WEB_URL}/rss`)} />
+        <DisclosureRow label="Privacy" onPress={() => openInApp(`${WEB_URL}/privacy`)} />
+        <DisclosureRow label="Terms" onPress={() => openInApp(`${WEB_URL}/terms`)} />
       </View>
       {account ? (
         <View style={styles.group}>
-          <Row label="Log out" onPress={() => logOut()} />
+          <DisclosureRow label="Log out" onPress={() => logOut()} />
           <Pressable
             accessibilityRole="button"
             onPress={() =>
@@ -171,6 +151,5 @@ const styles = StyleSheet.create({
   heading: { paddingHorizontal: space.l, paddingBottom: space.s },
   feedRow: { gap: space.m, justifyContent: 'flex-start' },
   grow: { flex: 1 },
-  badge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: space.s, paddingVertical: 2 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
 });

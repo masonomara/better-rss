@@ -19,13 +19,14 @@ import { useTimeline } from '../data/timeline.ts';
 import { track } from '../lib/analytics.ts';
 import { usePrefs } from '../lib/prefs.ts';
 import { supabase } from '../lib/supabase.ts';
+import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 function Timeline({ tagId }: { tagId: string | null }) {
   const timeline = useTimeline(tagId);
   const follows = useFollows();
-  const [refreshing, setRefreshing] = useState(false);
+  const pull = usePullRefresh(() => Promise.all([supabase.rpc('request_refresh'), timeline.refetch()]));
   const listRef = useRef<FlashListRef<Row>>(null);
   useScrollToTop(listRef);
 
@@ -40,12 +41,6 @@ function Timeline({ tagId }: { tagId: string | null }) {
   );
 
   useRestorePosition(listRef, leftOff.ready && !timeline.isPending, leftOff.marker, rows);
-
-  const refresh = async () => {
-    setRefreshing(true);
-    await Promise.all([supabase.rpc('request_refresh'), timeline.refetch()]);
-    setRefreshing(false);
-  };
 
   if (timeline.isPending) return <BuildingFeed />;
 
@@ -64,8 +59,8 @@ function Timeline({ tagId }: { tagId: string | null }) {
       onEndReached={() => {
         if (timeline.hasNextPage && !timeline.isFetchingNextPage) timeline.fetchNextPage();
       }}
-      refreshing={refreshing}
-      onRefresh={refresh}
+      refreshing={pull.refreshing}
+      onRefresh={pull.onRefresh}
       ListEmptyComponent={
         <AppText role="subheadline" tone="medium" style={styles.empty}>
           {tagId ? 'Nothing in this tag yet.' : 'Nothing new yet. Pull to refresh, or follow another site in Explore.'}

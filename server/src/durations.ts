@@ -34,7 +34,7 @@ export type DurationStore = {
 };
 
 const API = 'https://www.googleapis.com/youtube/v3/videos';
-export const VIDEOS_PER_CALL = 50;
+const VIDEOS_PER_CALL = 50;
 
 function parseItems(bytes: Uint8Array): Json[] {
   try {
@@ -50,7 +50,10 @@ export async function fetchDurations(rows: readonly VideoRow[], key: string, fet
   const byVideo = new Map<string, number[]>();
   for (const row of rows) {
     const video = youtubeVideoId(row.url);
-    if (video) byVideo.set(video, [...(byVideo.get(video) ?? []), row.id]);
+    if (!video) continue;
+    const list = byVideo.get(video);
+    if (list) list.push(row.id);
+    else byVideo.set(video, [row.id]);
   }
   const found = new Map<number, number>();
   if (byVideo.size > 0) {

@@ -1,7 +1,3 @@
-import type { Database } from './database.types.ts';
-
-export type FeedHealth = Database['public']['Enums']['feed_health'];
-
 export type RawItem = {
   guid?: string;
   link?: string;

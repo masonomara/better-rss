@@ -95,18 +95,24 @@ function fresh(cached: ArticleSource['cached'], now: number): Extracted | null {
   return cached;
 }
 
+const failedExtraction = (reason: string, ms: number): ExtractionRecord => ({
+  ok: false,
+  html: null,
+  words: 0,
+  link_density: 1,
+  score: 0,
+  ms,
+  reason,
+});
+
 async function run(url: string, fetcher: Fetcher): Promise<ExtractionRecord> {
   const started = performance.now();
   try {
     const page = await fetcher(url, { accept: ACCEPT_HTML });
     const type = page.headers.get('content-type') ?? '';
-    if (type && !/html|xml/i.test(type)) {
-      return { ok: false, html: null, words: 0, link_density: 1, score: 0, ms: 0, reason: 'not_html' };
-    }
+    if (type && !/html|xml/i.test(type)) return failedExtraction('not_html', 0);
     const result = await extract(decodeBody(page.bytes, type), page.url);
-    if (result.words === 0) {
-      return { ok: false, html: null, words: 0, link_density: 1, score: 0, ms: Math.round(result.ms), reason: 'empty' };
-    }
+    if (result.words === 0) return failedExtraction('empty', Math.round(result.ms));
     return {
       ok: true,
       html: result.html,
@@ -118,7 +124,7 @@ async function run(url: string, fetcher: Fetcher): Promise<ExtractionRecord> {
     };
   } catch (error) {
     const reason = error instanceof FetchError ? (error.status ? `http_${error.status}` : error.reason) : 'extract_failed';
-    return { ok: false, html: null, words: 0, link_density: 1, score: 0, ms: Math.round(performance.now() - started), reason };
+    return failedExtraction(reason, Math.round(performance.now() - started));
   }
 }
 
@@ -133,9 +139,7 @@ function answer(mode: SiteMode, feedHtml: string, feedWords: number, extraction:
 export async function readArticle(itemId: number, userId: string, ip: string | null, deps: ArticleDeps): Promise<ArticleResponse> {
   const { store, fetcher = safeFetch, now = Date.now } = deps;
   const item = await store.source(itemId, userId);
-  if (!item?.url) return { source: 'browser', reason: 'no_content' };
-
-  if (item.kind !== 'article') return { source: 'browser', reason: 'no_content' };
+  if (!item?.url || item.kind !== 'article') return { source: 'browser', reason: 'no_content' };
   const feedHtml = item.contentHtml ?? '';
   const feedWords = wordCount(feedHtml);
 

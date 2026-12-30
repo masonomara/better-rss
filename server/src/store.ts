@@ -26,8 +26,6 @@ export type DueFeed = {
   owner_id: string | null;
 };
 
-export const asDueFeeds = (rows: Database['public']['Functions']['claim_due_feeds']['Returns']): DueFeed[] => rows;
-
 export type SavedFeed = FeedRow & {
   etag: string | null;
   last_modified: string | null;

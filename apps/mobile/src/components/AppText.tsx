@@ -40,20 +40,15 @@ export function AppText({
       ? (emphasized ? typographyEmphasized : typography)[role]
       : typeStyle(role, { emphasized, leading, tabular });
 
-  const color =
-    tone === 'high'
-      ? theme.textHigh
-      : tone === 'medium'
-        ? theme.textMedium
-        : tone === 'low'
-          ? theme.textLow
-          : tone === 'accent'
-            ? accent
-            : tone === 'onAccent'
-              ? onAccent
-              : tone === 'danger'
-                ? danger
-                : undefined;
+  const toneColor: Record<TextTone, string> = {
+    high: theme.textHigh,
+    medium: theme.textMedium,
+    low: theme.textLow,
+    accent,
+    onAccent,
+    danger,
+  };
+  const color = tone ? toneColor[tone] : undefined;
 
   return (
     <Text

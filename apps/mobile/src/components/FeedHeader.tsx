@@ -9,6 +9,7 @@ import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
+import { PrivateBadge } from './PrivateBadge.tsx';
 
 const siteLabel = (url: string) => url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
@@ -25,13 +26,7 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
         <AppText role="title2" emphasized tone="high" accessibilityRole="header" style={styles.title}>
           {feed.title}
         </AppText>
-        {feed.is_private ? (
-          <View style={[styles.badge, { borderColor: theme.border }]}>
-            <AppText role="caption1" emphasized tone="medium" chrome>
-              Private
-            </AppText>
-          </View>
-        ) : null}
+        {feed.is_private ? <PrivateBadge /> : null}
       </View>
       {section ? (
         <AppText role="subheadline" tone="medium" style={styles.section}>
@@ -93,7 +88,6 @@ const styles = StyleSheet.create({
   header: { padding: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.m, flexWrap: 'wrap' },
   title: { flexShrink: 1 },
-  badge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: space.s, paddingVertical: 2 },
   section: { marginTop: space.xs },
   health: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget, marginTop: space.s },
   healthText: { flex: 1 },

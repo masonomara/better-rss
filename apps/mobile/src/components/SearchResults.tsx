@@ -3,11 +3,11 @@ import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { track } from '../lib/analytics.ts';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
-import { useTheme } from '../theme/useTheme.ts';
-import { AppText, Disclosure } from './AppText.tsx';
+import { space } from '../theme/tokens.ts';
+import { AppText } from './AppText.tsx';
+import { DisclosureRow } from './DisclosureRow.tsx';
 import { FeedListRow } from './FeedListRow.tsx';
 import { FeedPreview, FeedPreviewSkeleton } from './FeedPreview.tsx';
 import { HelpRow } from './HelpRow.tsx';
@@ -43,6 +43,20 @@ function discoverEntries(discover: UseQueryResult<AddFeedResponse>, active: bool
   return [{ kind: 'preview', feed: response.feed }];
 }
 
+function entryKey(entry: Entry, index: number): string {
+  switch (entry.kind) {
+    case 'feed':
+    case 'preview':
+      return `${entry.kind}:${entry.feed.id}`;
+    case 'topic':
+      return `topic:${entry.topic.id}`;
+    case 'add':
+      return `add:${entry.url}`;
+    default:
+      return `${entry.kind}:${index}`;
+  }
+}
+
 export function SearchResults({
   discover,
   discoverActive,
@@ -58,7 +72,6 @@ export function SearchResults({
   feeds: UseQueryResult<FeedCard[]>;
   topics: UseQueryResult<Topic[]>;
 }) {
-  const theme = useTheme();
   const navigation = useNavigation();
   const lead: Entry[] = discoverActive
     ? discoverEntries(discover, true)
@@ -87,30 +100,11 @@ export function SearchResults({
     <FlashList
       data={data}
       keyboardShouldPersistTaps="handled"
-      keyExtractor={(entry, index) =>
-        entry.kind === 'feed' || entry.kind === 'preview'
-          ? `${entry.kind}:${entry.feed.id}`
-          : entry.kind === 'topic'
-            ? `topic:${entry.topic.id}`
-            : entry.kind === 'add'
-              ? `add:${entry.url}`
-              : `${entry.kind}:${index}`
-      }
+      keyExtractor={entryKey}
       renderItem={({ item }) => {
         switch (item.kind) {
           case 'add':
-            return (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => onAddUrl?.(item.url)}
-                style={({ pressed }) => [styles.topic, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
-              >
-                <AppText role="headline" tone="accent">
-                  Add link
-                </AppText>
-                <Disclosure />
-              </Pressable>
-            );
+            return <DisclosureRow label="Add link" role="headline" tone="accent" onPress={() => onAddUrl?.(item.url)} />;
           case 'skeleton':
             return <FeedPreviewSkeleton />;
           case 'preview':
@@ -125,16 +119,10 @@ export function SearchResults({
             return <FeedListRow feed={item.feed} source="search" />;
           case 'topic':
             return (
-              <Pressable
-                accessibilityRole="button"
+              <DisclosureRow
+                label={item.topic.name}
                 onPress={() => navigation.navigate('Topic', { topicId: item.topic.id })}
-                style={({ pressed }) => [styles.topic, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
-              >
-                <AppText role="body" tone="high">
-                  {item.topic.name}
-                </AppText>
-                <Disclosure />
-              </Pressable>
+              />
             );
           case 'help':
             return <HelpRow />;
@@ -146,5 +134,4 @@ export function SearchResults({
 
 const styles = StyleSheet.create({
   line: { margin: space.l },
-  topic: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
 });

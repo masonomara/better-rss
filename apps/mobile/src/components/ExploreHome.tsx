@@ -1,11 +1,12 @@
 import type { FeedCard } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useExploreRow, useTopics, type FeedListKind } from '../data/explore.ts';
 import { followsKey } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';
+import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
@@ -44,21 +45,17 @@ export function ExploreHome() {
   const theme = useTheme();
   const navigation = useNavigation();
   const queryClient = useQueryClient();
-  const [refreshing, setRefreshing] = useState(false);
+  const pull = usePullRefresh(() =>
+    Promise.all([queryClient.invalidateQueries({ queryKey: ['explore'] }), queryClient.invalidateQueries({ queryKey: followsKey })]),
+  );
   const topics = useTopics().data ?? [];
   const popular = useExploreRow('popular').data ?? [];
   const random = useExploreRow('random').data ?? [];
 
-  const refresh = async () => {
-    setRefreshing(true);
-    await Promise.all([queryClient.invalidateQueries({ queryKey: ['explore'] }), queryClient.invalidateQueries({ queryKey: followsKey })]);
-    setRefreshing(false);
-  };
-
   const list = (kind: FeedListKind) => () => navigation.navigate('FeedList', { list: kind });
 
   return (
-    <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />} contentContainerStyle={styles.content}>
+    <ScrollView refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />} contentContainerStyle={styles.content}>
       {topics.length > 0 ? (
         <Section title="Categories" onSeeAll={() => navigation.navigate('Topics')}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>

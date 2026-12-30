@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
+import { PrivateBadge } from '../components/PrivateBadge.tsx';
 import { useFollowToggle, useFollows } from '../data/follows.ts';
 import { dismissImportReport, exportOpml, pickAndImport, useImportStatus, useRefreshAfterImport } from '../data/opml.ts';
 import { useTags } from '../data/tags.ts';
@@ -52,13 +53,7 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
             <AppText role="headline" tone="high" style={styles.title} numberOfLines={1}>
               {feed.title}
             </AppText>
-            {feed.is_private ? (
-              <View style={[styles.badge, { borderColor: theme.border }]}>
-                <AppText role="caption1" emphasized tone="medium" chrome>
-                  Private
-                </AppText>
-              </View>
-            ) : null}
+            {feed.is_private ? <PrivateBadge /> : null}
           </View>
           {section ? (
             <AppText role="footnote" tone="medium" style={styles.section} numberOfLines={1}>
@@ -209,7 +204,6 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: warning },
   title: { flexShrink: 1 },
-  badge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: space.s, paddingVertical: 2 },
   section: { marginTop: space.xs },
   more: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center' },
   progress: { paddingHorizontal: space.l, paddingTop: space.m },
