@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_OPML_FEEDS, readOpml } from '../src/lib/opml.ts';
+import { MAX_OPML_FEEDS, readOpml, writeOpml } from '../src/lib/opml.ts';
 
 describe('opml security invariants', () => {
   it('drops non-web URLs in readOpml', () => {
@@ -16,5 +16,20 @@ describe('opml security invariants', () => {
     const outlines = Array.from({ length: MAX_OPML_FEEDS + 5 }, (_, i) => `<outline text="f" xmlUrl="https://f${i}.test/"/>`).join('');
     const xml = `<opml version="2.0"><head><title>t</title></head><body>${outlines}</body></opml>`;
     assert.strictEqual(readOpml(xml).length, MAX_OPML_FEEDS);
+  });
+
+  it('escapes XML attributes in writeOpml and round-trips safely', () => {
+    const feed = {
+      title: 'News & "Tech" <script>',
+      url: 'https://a.test/feed?a=1&b="2"',
+      site_url: 'https://a.test/?x=<y>&z="w"',
+      tags: ['A & "B" <tag>'],
+    };
+    const xml = writeOpml([feed], new Date('2026-12-29T00:00:00Z'));
+    assert.ok(!xml.includes('<script>'));
+    assert.ok(!xml.includes('<tag>'));
+    assert.ok(xml.includes('News &amp; &quot;Tech&quot; &lt;script&gt;'));
+    assert.ok(xml.includes('A &amp; &quot;B&quot; &lt;tag&gt;'));
+    assert.deepStrictEqual(readOpml(xml), [{ url: feed.url, title: feed.title, group: feed.tags[0] }]);
   });
 });
