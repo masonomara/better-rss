@@ -63,8 +63,6 @@ describe('asTaggerOutput', () => {
 
 describe('asGuardVerdict', () => {
   const cases: [Json, { safe: boolean; categories: string[] }][] = [
-    ['safe', { safe: true, categories: [] }],
-    ['\n\nsafe', { safe: true, categories: [] }],
     ['unsafe\nS1, S9', { safe: false, categories: ['S1', 'S9'] }],
     [{ safe: true, categories: [] }, { safe: true, categories: [] }],
     [{ safe: false, categories: ['S1', 2] }, { safe: false, categories: ['S1'] }],

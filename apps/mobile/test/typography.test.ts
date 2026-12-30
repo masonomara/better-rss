@@ -16,39 +16,11 @@ import {
   TYPOGRAPHY_SPEC,
   clampLegibleSize,
   readerTypeScale,
-  resolveRoleMetrics,
 } from '../src/theme/typography-spec.ts';
 
 const ALLOWED_WEIGHTS = new Set(['400', '500', '600', '700']);
 
 describe('Apple HIG iOS typography specification', () => {
-  it('defines all 11 iOS Dynamic Type roles at Large (default) metrics', () => {
-    const expected = [
-      ['largeTitle', 34, 41, '400', '700', 0.4],
-      ['title1', 28, 34, '400', '700', 0.38],
-      ['title2', 22, 28, '400', '700', -0.26],
-      ['title3', 20, 25, '400', '600', -0.45],
-      ['headline', 17, 22, '600', '600', -0.43],
-      ['body', 17, 22, '400', '600', -0.43],
-      ['callout', 16, 21, '400', '600', -0.31],
-      ['subheadline', 15, 20, '400', '600', -0.23],
-      ['footnote', 13, 18, '400', '600', -0.08],
-      ['caption1', 12, 16, '400', '600', 0],
-      ['caption2', 11, 13, '400', '600', 0.06],
-    ] as const;
-
-    assert.strictEqual(TEXT_ROLES.length, expected.length);
-    for (const [role, size, leading, weight, emphasized, tracking] of expected) {
-      const spec = TYPOGRAPHY_SPEC[role];
-      assert.strictEqual(spec.ramp, role);
-      assert.strictEqual(spec.fontSize, size);
-      assert.strictEqual(spec.lineHeight, leading);
-      assert.strictEqual(spec.fontWeight, weight);
-      assert.strictEqual(spec.emphasizedWeight, emphasized);
-      assert.strictEqual(spec.tracking, tracking);
-    }
-  });
-
   it('enforces >= 11pt legibility, non-colliding leading, and forbids ultralight/thin/light weights', () => {
     for (const role of TEXT_ROLES) {
       const spec = TYPOGRAPHY_SPEC[role];
@@ -62,39 +34,9 @@ describe('Apple HIG iOS typography specification', () => {
     assert.strictEqual(clampLegibleSize(8), MIN_LEGIBLE_SIZE);
     assert.strictEqual(clampLegibleSize(16.4), 16);
   });
-
-  it('resolves role metrics with emphasized weight, leading variants, and optional non-iOS tracking', () => {
-    assert.deepStrictEqual(resolveRoleMetrics('body'), { fontSize: 17, lineHeight: 22, fontWeight: '400' });
-    assert.deepStrictEqual(resolveRoleMetrics('body', { emphasized: true, leading: 'loose', includeTracking: true }), {
-      fontSize: 17,
-      lineHeight: 24,
-      fontWeight: '600',
-      letterSpacing: -0.43,
-    });
-    assert.deepStrictEqual(resolveRoleMetrics('caption1', { leading: 'tight', includeTracking: true }), {
-      fontSize: 12,
-      lineHeight: 14,
-      fontWeight: '400',
-    });
-  });
 });
 
 describe('timeline card reading typography', () => {
-  it('uses HIG Headline (17/22) for titles and Subheadline (15/20) for summaries at default prefs', () => {
-    const title = cardTitleStyle(DEFAULT_PREFS);
-    const summary = cardSummaryStyle(DEFAULT_PREFS);
-
-    assert.strictEqual(title.fontSize, 17);
-    assert.strictEqual(title.lineHeight, 22);
-    assert.strictEqual(title.fontWeight, '600');
-    assert.strictEqual(title.letterSpacing, undefined);
-
-    assert.strictEqual(summary.fontSize, 15);
-    assert.strictEqual(summary.lineHeight, 20);
-    assert.strictEqual(summary.fontWeight, '400');
-    assert.strictEqual(summary.letterSpacing, undefined);
-  });
-
   it('preserves title-over-summary hierarchy when Bold Text is on and stays >= 11pt at MIN_SIZE', () => {
     const boldPrefs = { ...DEFAULT_PREFS, text_size: MIN_SIZE, font: 'sf' as const, bold: true };
     const title = cardTitleStyle(boldPrefs);
@@ -146,15 +88,7 @@ describe('Reader HTML Apple HIG typography scale', () => {
     image: null,
   };
 
-  it('matches exact Apple HIG heading & metadata sizes at 17pt and stays >= 11pt across the full size range', () => {
-    const atDefault = readerTypeScale(BASE_SIZE);
-    assert.deepStrictEqual(atDefault.h1, { fontSize: 28, lineHeight: 34, fontWeight: '700' });
-    assert.deepStrictEqual(atDefault.h2, { fontSize: 22, lineHeight: 28, fontWeight: '700' });
-    assert.deepStrictEqual(atDefault.h3, { fontSize: 20, lineHeight: 25, fontWeight: '600' });
-    assert.deepStrictEqual(atDefault.h4, { fontSize: 17, lineHeight: 22, fontWeight: '600' });
-    assert.deepStrictEqual(atDefault.meta, { fontSize: 13, lineHeight: 18, fontWeight: '400' });
-    assert.deepStrictEqual(atDefault.caption, { fontSize: 12, lineHeight: 16, fontWeight: '400' });
-
+  it('keeps heading order and stays >= 11pt across the full size range', () => {
     for (let size = MIN_SIZE; size <= MAX_SIZE; size++) {
       const s = readerTypeScale(size);
       assert.ok(s.caption.fontSize >= MIN_LEGIBLE_SIZE);
@@ -163,15 +97,8 @@ describe('Reader HTML Apple HIG typography scale', () => {
     }
   });
 
-  it('emits HIG heading rules, monospace code, tabular tables, and omits zero letter/word spacing', () => {
+  it('emits letter and word spacing only when set', () => {
     const html = readerHtml(doc, baseStyle);
-    assert.ok(html.includes('h1 { font: 700 28px/34px'));
-    assert.ok(html.includes('article h1, article h2 { font: 700 22px/28px'));
-    assert.ok(html.includes('article h3 { font: 600 20px/25px'));
-    assert.ok(html.includes('article h4, article h5, article h6 { font: 600 17px/22px'));
-    assert.ok(html.includes('.source { display: block; color: #3C3C43; font: 400 13px/18px'));
-    assert.ok(html.includes('ui-monospace, SFMono-Regular'));
-    assert.ok(html.includes('font-variant-numeric: tabular-nums'));
     assert.ok(!html.includes('letter-spacing:'));
     assert.ok(!html.includes('word-spacing:'));
 

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 
-const MIGRATIONS = new URL('../../../supabase/migrations/', import.meta.url);
+const MIGRATIONS = new URL('../../supabase/migrations/', import.meta.url);
 
 const PRELUDE = `
 create role anon nologin;
@@ -40,7 +40,9 @@ returns uuid language sql as
   $$ insert into vault.secrets (name, secret) values (name, secret) returning id $$;
 
 create schema cron;
-create function cron.schedule(job_name text, schedule text, command text) returns bigint language sql as $$ select 1::bigint $$;
+create table cron.job (jobname text primary key, command text not null);
+create function cron.schedule(job_name text, schedule text, command text) returns bigint language sql as
+  $$ insert into cron.job values (job_name, command) on conflict (jobname) do update set command = excluded.command; select 1::bigint $$;
 create function cron.schedule_in_database(job_name text, schedule text, command text, database text, username text default null, active boolean default true)
 returns bigint language sql as $$ select 1::bigint $$;
 create schema net;
@@ -68,6 +70,14 @@ export async function createDb(): Promise<PGlite> {
     await db.exec(sql);
   }
   return db;
+}
+
+/** Runs the SQL a migration scheduled under this name. */
+export async function runCronJob(db: PGlite, name: string): Promise<void> {
+  const job = await db.query<{ command: string }>('select command from cron.job where jobname = $1', [name]);
+  const command = job.rows[0]?.command;
+  if (!command) throw new Error(`no cron job named ${name}`);
+  await db.exec(command);
 }
 
 export async function resetData(db: PGlite): Promise<void> {

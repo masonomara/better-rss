@@ -1,7 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, rejection, resetData, type Actor } from './harness.ts';
+import { as, createDb, rejection, resetData, runCronJob, type Actor } from './harness.ts';
 
 const OWNER = '11111111-1111-1111-1111-111111111111';
 const OTHER = '22222222-2222-2222-2222-222222222222';
@@ -348,18 +348,7 @@ describe('private feeds account deletion and pruning', () => {
       insert into public.bookmarks (user_id, item_id) values ('${OWNER}', ${savedItem});
     `);
 
-    await db.exec(`
-      delete from public.feeds f
-      where f.owner_id is not null
-        and coalesce(f.last_fetched_at, f.created_at) < now() - interval '30 days'
-        and not exists (select 1 from public.follows w where w.feed_id = f.id)
-        and not exists (
-          select 1 from public.items i
-          where i.feed_id = f.id
-            and (exists (select 1 from public.bookmarks b where b.item_id = i.id)
-                 or exists (select 1 from public.likes l where l.item_id = i.id))
-        );
-    `);
+    await runCronJob(db, 'prune-private-feeds');
 
     const remaining = (await db.query<{ id: string }>('select id from public.feeds order by id')).rows.map((r) => r.id);
     assert.deepStrictEqual(remaining, [recent, followed, saved, PUB_FEED].sort());

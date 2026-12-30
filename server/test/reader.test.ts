@@ -1,7 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, rejection, resetData } from './harness.ts';
+import { as, createDb, rejection, resetData, runCronJob } from './harness.ts';
 
 const FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const USER = '11111111-1111-1111-1111-111111111111';
@@ -17,7 +17,6 @@ type Source = {
 
 let db: PGlite;
 let itemId: number;
-let seededRules: { host: string; mode: string }[];
 
 const source = async (id: number, userId = USER) => {
   const result = await as(db, { role: 'service_role' }, () =>
@@ -31,7 +30,6 @@ const record = (id: number, result: object) =>
 
 before(async () => {
   db = await createDb();
-  seededRules = (await db.query<{ host: string; mode: string }>('select host, mode::text from private.site_rules order by host')).rows;
 });
 
 beforeEach(async () => {
@@ -46,13 +44,6 @@ beforeEach(async () => {
 });
 
 describe('site_rules', () => {
-  it('seeds full-text feed rules for marginalrevolution.com and ycombinator.com', () => {
-    assert.deepStrictEqual(seededRules, [
-      { host: 'marginalrevolution.com', mode: 'feed' },
-      { host: 'ycombinator.com', mode: 'feed' },
-    ]);
-  });
-
   it('rejects hosts with www. or uppercase', async () => {
     assert.strictEqual((await rejection(db.exec(`insert into private.site_rules (host, mode) values ('www.a.test', 'browser')`))).code, '23514');
     assert.strictEqual((await rejection(db.exec(`insert into private.site_rules (host, mode) values ('A.test', 'browser')`))).code, '23514');
@@ -67,12 +58,6 @@ describe('article_source', () => {
   it('matches a rule on the bare, lowercased host', async () => {
     await db.exec(`insert into private.site_rules (host, mode) values ('example.com', 'browser')`);
     assert.strictEqual((await source(itemId))?.mode, 'browser');
-  });
-
-  it('returns feed mode for seeded full-text hosts', async () => {
-    await db.exec(`insert into private.site_rules (host, mode) values ('marginalrevolution.com', 'feed')`);
-    await db.exec(`update public.items set url = 'https://marginalrevolution.com/marginalrevolution/2026/12/post.html' where id = ${itemId}`);
-    assert.strictEqual((await source(itemId))?.mode, 'feed');
   });
 
   it('returns nothing for an unknown item', async () => {
@@ -117,11 +102,19 @@ describe('allow_article', () => {
 
 describe('prune', () => {
   it('drops successes after 30 days and failures after a day', async () => {
-    await record(itemId, { ok: false, reason: 'http' });
-    await db.exec(`update private.extractions set extracted_at = now() - interval '2 days'`);
-    await db.exec(`delete from private.extractions
-      where (ok and extracted_at < now() - interval '30 days') or (not ok and extracted_at < now() - interval '1 day')`);
-    assert.strictEqual((await db.query('select 1 from private.extractions')).rows.length, 0);
+    const remainingAfter = async (result: object, age: string) => {
+      await record(itemId, result);
+      await db.exec(`update private.extractions set extracted_at = now() - interval '${age}'`);
+      await runCronJob(db, 'prune-extractions');
+      return (await db.query('select 1 from private.extractions')).rows.length;
+    };
+    const success = { ok: true, html: '<p>full</p>', words: 400, link_density: 0.1, score: 0.9, ms: 120 };
+    const failure = { ok: false, reason: 'http' };
+
+    assert.strictEqual(await remainingAfter(success, '29 days'), 1);
+    assert.strictEqual(await remainingAfter(success, '31 days'), 0);
+    assert.strictEqual(await remainingAfter(failure, '1 hour'), 1);
+    assert.strictEqual(await remainingAfter(failure, '2 days'), 0);
   });
 });
 

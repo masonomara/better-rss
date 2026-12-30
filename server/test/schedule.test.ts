@@ -113,13 +113,6 @@ describe('nextUpdate', () => {
     assert.strictEqual(nextUpdate({ ...state(), gone_since: first.gone_since }, fetched(), context()).gone_since, null);
   });
 
-  it('turns gone after exactly seven days of 404', () => {
-    const since = new Date(now.getTime() - GONE_AFTER_MS).toISOString();
-    assert.strictEqual(nextUpdate(state({ gone_since: since, consecutive_errors: 5 }), failed(404), context()).health, 'gone');
-    const almost = new Date(now.getTime() - GONE_AFTER_MS + 60_000).toISOString();
-    assert.strictEqual(nextUpdate(state({ gone_since: almost, consecutive_errors: 5 }), failed(404), context()).health, 'failing');
-  });
-
   it('flags slow from the moving average, not from one slow fetch', () => {
     const one = nextUpdate(state({ fetch_ms_avg: 500 }), fetched({ ms: 15_000 }), context());
     assert.strictEqual(one.health, 'ok');

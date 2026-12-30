@@ -41,11 +41,9 @@ describe('preferences', () => {
     assert.deepStrictEqual(rows.rows, [{ theme: 'original', font: 'charter' }]);
   });
 
-  for (const theme of ['original', 'quiet', 'paper', 'bold', 'calm', 'focus']) {
-    it(`accepts the ${theme} theme`, async () => {
-    await upsert(a, `17, '${theme}', 'charter'`);
+  it('accepts every theme', async () => {
+    for (const theme of ['original', 'quiet', 'paper', 'bold', 'calm', 'focus']) await upsert(a, `17, '${theme}', 'charter'`);
   });
-  }
 
   for (const values of [`13, 'original', 'charter'`, `25, 'original', 'charter'`, `17, 'white', 'charter'`, `17, 'night', 'charter'`, `17, 'original', 'helvetica'`]) {
     it(`rejects ${values}`, async () => {

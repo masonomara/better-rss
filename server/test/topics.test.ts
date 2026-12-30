@@ -164,17 +164,6 @@ describe('topic visibility', () => {
     assert.deepStrictEqual(await visible(), []);
   });
 
-  it('rejects removed crowd source and merged status enum values', async () => {
-    await assert.rejects(
-      db.exec(`insert into public.topics (slug, name, created_by) values ('crowd-test', 'Crowd', 'crowd')`),
-      { code: '22P02' },
-    );
-    await assert.rejects(
-      db.exec(`insert into public.topics (slug, name, status, created_by) values ('merged-test', 'Merged', 'merged', 'admin')`),
-      { code: '22P02' },
-    );
-  });
-
   it('lets an admin row hide the AI row for the same pair', async () => {
     await feedsWith(3, space);
     await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight)

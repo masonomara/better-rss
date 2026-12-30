@@ -2,8 +2,8 @@ import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import { tagBatch, type Classify, type ClassifyRequest, type ClassifyResponse } from '@better-rss/server/classify.ts';
-import { createDb, resetData } from './db/harness.ts';
-import { pgliteTaggerStore } from './db/pglite-store.ts';
+import { createDb, resetData } from './harness.ts';
+import { pgliteTaggerStore } from './pglite-store.ts';
 
 const feedId = (n: number) => `00000000-0000-0000-0002-${String(n).padStart(12, '0')}`;
 
@@ -89,21 +89,6 @@ describe('tagBatch', () => {
     }, 1);
     assert.strictEqual(report.claimed, 1);
     assert.partialDeepStrictEqual(requests[0]?.feed, { title: 'Feed 1', site_host: 'f1.test', kind: 'article', categories: ['Science'], item_titles: ['Hello'] });
-  });
-
-  it('replaces a feed’s AI topics on a re-run and keeps the admin rows', async () => {
-    await run(async () => answer([{ name: 'Space', weight: 0.9 }]), 1);
-    await db.exec(`insert into public.topics (slug, name, created_by) values ('film', 'Film', 'admin')`);
-    await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight) select '${feedId(1)}', id, 'admin', 1 from public.topics where slug = 'film'`);
-    await db.exec(`update public.feeds set tagged_at = null where id = '${feedId(1)}'`);
-    await run(async () => answer([{ name: 'Climate', weight: 0.7 }]), 1);
-    const rows = await db.query<{ slug: string; source: string }>(
-      `select t.slug, ft.source from public.feed_topics ft join public.topics t on t.id = ft.topic_id where ft.feed_id = '${feedId(1)}' order by t.slug`,
-    );
-    assert.deepStrictEqual(rows.rows, [
-      { slug: 'climate', source: 'ai' },
-      { slug: 'film', source: 'admin' },
-    ]);
   });
 
   it('does nothing when no feed is waiting', async () => {

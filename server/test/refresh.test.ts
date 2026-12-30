@@ -6,8 +6,8 @@ import { refreshFeed } from '@better-rss/server/refresh.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import { GONE_AFTER_MS } from '@better-rss/server/schedule.ts';
 import type { DueFeed } from '@better-rss/server/store.ts';
-import { as, createDb, resetData } from './db/harness.ts';
-import { pgliteStore } from './db/pglite-store.ts';
+import { as, createDb, resetData } from './harness.ts';
+import { pgliteStore } from './pglite-store.ts';
 import { DUPE_GUID_RSS, fixtureFetcher, SAMPLE_RSS } from './support.ts';
 
 const rss = 'application/rss+xml';

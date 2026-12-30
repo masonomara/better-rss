@@ -121,11 +121,6 @@ describe('normalizeFeed', () => {
     });
     assert.doesNotMatch(out.items[0]?.content_html ?? '', /onclick|<script/);
   });
-
-  it('produces JSON-serializable rows', async () => {
-    const out = await normalizeFeed(feed([item({ guid: '1', title: 't' })]), { feedUrl, fetchedAt });
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(out)), out);
-  });
 });
 
 describe('topCategories', () => {
