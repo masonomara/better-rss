@@ -271,6 +271,40 @@ describe('private feeds merge_guest', () => {
     // Guest deleted
     assert.strictEqual((await db.query(`select 1 from auth.users where id = '${GUEST}'`)).rows.length, 0);
   });
+
+  it('merges a guest private feed whose URL matches a merged private feed row owned by the account', async () => {
+    const oldUrl = 'https://priv.test/old?token=merge1';
+    const newUrl = 'https://priv.test/new?token=merge1';
+    const ownerOld = await ingestPrivate(OWNER, oldUrl, [sampleItem('o1', 'Old Post')]);
+    const ownerNew = await ingestPrivate(OWNER, newUrl, [sampleItem('n1', 'New Post')]);
+
+    // Merge ownerOld into ownerNew so ownerOld keeps oldUrl with merged_into = ownerNew.
+    const moved = await as(db, service, () =>
+      db.query<{ move_feed_url: string }>('select public.move_feed_url($1, $2)', [ownerOld, newUrl]),
+    );
+    assert.strictEqual(moved.rows[0]?.move_feed_url, ownerNew);
+
+    const guestOld = await ingestPrivate(GUEST, oldUrl, [sampleItem('g1', 'Guest Saved Post')]);
+    const gItem = (await db.query<{ id: number }>(`select id from public.items where feed_id = '${guestOld}' and item_key = 'g1'`)).rows[0]!.id;
+    await db.exec(`
+      insert into public.follows (user_id, feed_id) values ('${GUEST}', '${guestOld}');
+      insert into public.bookmarks (user_id, item_id) values ('${GUEST}', ${gItem});
+      insert into public.likes (user_id, item_id) values ('${GUEST}', ${gItem});
+    `);
+
+    const token = await mintToken();
+    await as(db, owner, () => db.query('select public.merge_guest($1)', [token]));
+
+    assert.strictEqual((await db.query(`select 1 from public.feeds where id = '${guestOld}'`)).rows.length, 0);
+    assert.deepStrictEqual(
+      (await db.query<{ feed_id: string }>(`select feed_id from public.items where id = ${gItem}`)).rows,
+      [{ feed_id: ownerNew }],
+    );
+    assert.strictEqual((await db.query(`select 1 from public.follows where user_id = '${OWNER}' and feed_id = '${ownerNew}'`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.bookmarks where user_id = '${OWNER}' and item_id = ${gItem}`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.likes where user_id = '${OWNER}' and item_id = ${gItem}`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from auth.users where id = '${GUEST}'`)).rows.length, 0);
+  });
 });
 
 describe('private feeds account deletion and pruning', () => {

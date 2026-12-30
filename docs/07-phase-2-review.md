@@ -12,7 +12,7 @@ Automated check run during review: `pnpm typecheck && pnpm test` passed (`tsc -p
   - Files: `apps/mobile/src/screens/ExploreScreen.tsx`, `apps/mobile/src/components/SearchResults.tsx`, `apps/mobile/src/data/add-feed.ts`
   - Check: `pnpm typecheck && pnpm test` plus manual iOS check submitting a custom-domain private URL and a `feed://` deep link through the confirmation modal before discovery runs.
 
-- [ ] 2. **Bug — `merge_guest` crashes with `23505` if the account owns a merged private feed row with the same URL** (`supabase/migrations/20261229000003_functions.sql:381-389`, `supabase/migrations/20261229000002_tables_and_views.sql:46`):
+- [x] 2. **Bug — `merge_guest` crashes with `23505` if the account owns a merged private feed row with the same URL** (`supabase/migrations/20261229000003_functions.sql:381-389`, `supabase/migrations/20261229000002_tables_and_views.sql:46`):
   `feeds_url_owner_key` (`unique nulls not distinct (url, owner_id)`) applies to all rows, including rows left behind with `merged_into is not null` by `move_feed_url` (`20261229000003_functions.sql:885-887`). In `merge_guest`, `select id into v_afeed from public.feeds where owner_id = auth.uid() and url = v_gfeed.url and merged_into is null` returns `null` when the account's matching private row has `merged_into is not null`, causing the fallback `update public.feeds set owner_id = auth.uid() where id = v_gfeed.id` to fail with `23505` and abort the merge. Looking up without `merged_into is null` and resolving to the live target (`coalesce(merged_into, id)`) prevents the collision.
   - Files: `supabase/migrations/20261229000003_functions.sql`, `server/test/db/private-feeds.test.ts`
   - Check: `pnpm test server/test/db/private-feeds.test.ts server/test/db/guest.test.ts`

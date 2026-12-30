@@ -381,8 +381,13 @@ begin
   for v_gfeed in
     select id, url from public.feeds where owner_id = v_guest
   loop
-    select id into v_afeed from public.feeds
-    where owner_id = auth.uid() and url = v_gfeed.url and merged_into is null;
+    select coalesce(merged_into, id) into v_afeed from public.feeds
+    where owner_id = auth.uid() and url = v_gfeed.url;
+    while v_afeed is not null and exists (
+      select 1 from public.feeds where id = v_afeed and merged_into is not null
+    ) loop
+      select merged_into into v_afeed from public.feeds where id = v_afeed;
+    end loop;
 
     if v_afeed is null then
       update public.feeds set owner_id = auth.uid() where id = v_gfeed.id;
