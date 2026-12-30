@@ -53,7 +53,7 @@ Delivers: Users can open a podcast's episode list and listen in the background w
   - Depends on: Podcast media catalog & durations
   - Size: S
   - First release: yes
-- [ ] **Background iOS audio playback**: Stream podcast audio in the background with play/pause, scrubbing, seek, playback speed, lock-screen Now Playing metadata, remote commands, and interruption/route-change handling.
+- [x] **Background iOS audio playback**: Stream podcast audio in the background with play/pause, scrubbing, seek, playback speed, lock-screen Now Playing metadata, remote commands, and interruption/route-change handling.
   - Depends on: Podcast media catalog & durations, Synced podcast playback state
   - Size: L
   - First release: yes

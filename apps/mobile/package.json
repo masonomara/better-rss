@@ -59,7 +59,8 @@
     },
     "ios": {
       "modulesProvider": {
-        "NativeDevice": "RCTNativeDevice"
+        "NativeDevice": "RCTNativeDevice",
+        "NativeAudio": "RCTNativeAudio"
       }
     }
   }

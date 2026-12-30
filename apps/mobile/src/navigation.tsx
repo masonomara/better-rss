@@ -7,6 +7,7 @@ import { Linking, StatusBar } from 'react-native';
 import { TabBar } from './components/TabBar.tsx';
 import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
+import { usePlaybackSync } from './data/playback.ts';
 import { listenForFeedLinks, openFeedLink } from './lib/feed-links.ts';
 import { useUser, type EmailStart } from './lib/session.ts';
 import { useNavigationTheme } from './theme/useTheme.ts';
@@ -119,6 +120,7 @@ export function RootNavigator() {
   const navigationTheme = useNavigationTheme();
   useEffect(() => listenForFeedLinks(openExploreFeed), []);
   useOfflineSync();
+  usePlaybackSync();
   return (
     <>
       <StatusBar barStyle={navigationTheme.dark ? 'light-content' : 'dark-content'} />
