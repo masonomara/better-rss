@@ -1,12 +1,146 @@
-import { isPrivateFeedUrl, normalizeUrl } from './url.ts';
-import { directFeedUrl, discover } from './discover.ts';
-import { sha256Hex } from './hash.ts';
-import { normalizeFeed } from './normalize.ts';
-import { refreshFeed } from './refresh.ts';
-import { FetchError, maxAgeSeconds, safeFetch, type Fetcher } from './safe-fetch.ts';
-import { NEW_FEED, nextUpdate } from './schedule.ts';
+import { Parser } from 'htmlparser2';
+import { NotAFeedError, parseFeedBody } from './parse.ts';
+import { persistFeed, refreshFeed } from './refresh.ts';
+import { decodeBody, FetchError, safeFetch, type Fetcher, type FetchResult } from './safe-fetch.ts';
+import { NEW_FEED } from './schedule.ts';
 import type { FeedStore } from './store.ts';
-import type { InputKind } from './types.ts';
+import type { InputKind, RawFeed } from './types.ts';
+import { absoluteUrl, isPrivateFeedUrl, normalizeUrl } from './url.ts';
+
+const FEED_TYPES = new Set([
+  'application/rss+xml',
+  'application/atom+xml',
+  'application/feed+json',
+  'application/rdf+xml',
+]);
+
+export type HtmlHead = { feeds: string[]; ogImage: string | null; title: string | null };
+
+const MAX_HEAD_CHARS = 512_000;
+
+export function readHtmlHead(html: string, baseUrl: string): HtmlHead {
+  const feeds: string[] = [];
+  let ogImage: string | null = null;
+  let twitterImage: string | null = null;
+  let title = '';
+  let inTitle = false;
+
+  const parser = new Parser(
+    {
+      onopentag(name, attribs) {
+        if (
+          name === 'link' &&
+          /\balternate\b/i.test(attribs.rel ?? '') &&
+          FEED_TYPES.has((attribs.type ?? '').toLowerCase())
+        ) {
+          const href = absoluteUrl(attribs.href, baseUrl);
+          if (href && !/\/comments\/feed\/?$/.test(href) && !feeds.includes(href)) feeds.push(href);
+        }
+        if (name === 'meta') {
+          if (!ogImage && attribs.property === 'og:image') ogImage = absoluteUrl(attribs.content, baseUrl);
+          if (!twitterImage && attribs.name === 'twitter:image') twitterImage = absoluteUrl(attribs.content, baseUrl);
+        }
+        if (name === 'title') inTitle = true;
+      },
+      ontext(text) {
+        if (inTitle) title += text;
+      },
+      onclosetag(name) {
+        if (name === 'title') inTitle = false;
+      },
+    },
+    { decodeEntities: true },
+  );
+
+  parser.write(html.slice(0, MAX_HEAD_CHARS));
+  parser.end();
+  return { feeds, ogImage: ogImage ?? twitterImage, title: title.trim() || null };
+}
+
+const YOUTUBE_PLAYLIST_ID = /^[\w-]+$/;
+
+const youtubeChannelFeed = (channelId: string) =>
+  `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+
+export function directFeedUrl(input: string): string | null {
+  if (isPrivateFeedUrl(input)) return null;
+  let url: URL;
+  try {
+    url = new URL(input);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www|m|old)\./, '');
+  const path = url.pathname;
+
+  if (host === 'youtube.com') {
+    const channel = path.match(/^\/channel\/(UC[\w-]{22})/)?.[1];
+    if (channel) return youtubeChannelFeed(channel);
+    const list = url.searchParams.get('list');
+    if (path === '/playlist' && list && YOUTUBE_PLAYLIST_ID.test(list)) {
+      return `https://www.youtube.com/feeds/videos.xml?playlist_id=${list}`;
+    }
+  }
+  if (host === 'reddit.com') {
+    const listing = path.match(/^\/(r|u|user)\/[\w-]+/)?.[0];
+    if (listing && !path.endsWith('.rss')) return `https://www.reddit.com${listing}/.rss`;
+  }
+  if (host.endsWith('.substack.com')) return `${url.origin}/feed`;
+  if (host === 'substack.com') {
+    const handle = path.match(/^\/@([\w-]+)/)?.[1];
+    if (handle) return `https://${handle}.substack.com/feed`;
+  }
+  return null;
+}
+
+export type SiteInfo = { url: string; title: string | null; ogImage: string | null };
+
+export type Discovered =
+  | { kind: 'feed'; res: FetchResult; raw: RawFeed; site?: SiteInfo }
+  | { kind: 'no_feed' };
+
+export const MAX_CANDIDATES = 8;
+
+const isHtml = (res: FetchResult) => /html/i.test(res.headers.get('content-type') ?? '');
+const bodyOf = (res: FetchResult) => decodeBody(res.bytes, res.headers.get('content-type'));
+const looksLikeFeed = (text: string) => /^\s*(<\?xml|<rss[\s>]|<feed[\s>]|<rdf:RDF|\{)/i.test(text.replace(/^\uFEFF/, ''));
+
+function tryParse(text: string): RawFeed | null {
+  try {
+    return parseFeedBody(text);
+  } catch (error) {
+    if (error instanceof NotAFeedError) return null;
+    throw error;
+  }
+}
+
+export async function discover(url: string, fetcher: Fetcher): Promise<Discovered> {
+  const first = await fetcher(url);
+
+  const text = bodyOf(first);
+  if (!isHtml(first) || looksLikeFeed(text)) {
+    const raw = tryParse(text);
+    if (raw) return { kind: 'feed', res: first, raw };
+    if (!isHtml(first)) return { kind: 'no_feed' };
+  }
+
+  const head = readHtmlHead(text, first.url);
+  const candidates = head.feeds.slice(0, MAX_CANDIDATES);
+  const site: SiteInfo = { url: first.url, title: head.title, ogImage: head.ogImage };
+
+  for (const candidate of candidates) {
+    try {
+      const res = await fetcher(candidate);
+      const body = bodyOf(res);
+      if (isHtml(res) && !looksLikeFeed(body)) continue;
+      const raw = tryParse(body);
+      if (raw) return { kind: 'feed', res, raw, site };
+    } catch (error) {
+      if (error instanceof FetchError && error.reason === 'blocked') throw error;
+    }
+  }
+  return { kind: 'no_feed' };
+}
 
 export const FRESH_MS = 15 * 60 * 1000;
 
@@ -52,53 +186,31 @@ export async function ingestUrl(input: string, deps: IngestDeps): Promise<Ingest
     const found = await discover(url, fetcher);
     const inputKind: InputKind = direct ? 'platform' : found.kind === 'feed' && !found.site ? 'feed' : 'page';
     if (found.kind === 'no_feed') return { result: 'no_feed', inputKind, domain: new URL(typed).hostname };
-    if (found.kind === 'not_modified') return { result: 'error', reason: 'unexpected_304' };
     const isPrivate =
       requestedPrivate || [found.res.url, found.res.canonicalUrl, ...found.res.visited].some(isPrivateFeedUrl);
     if (isPrivate && !userId) return { result: 'error', reason: 'private_requires_user' };
 
-    const fetchedAt = now();
-    const { feed, items } = await normalizeFeed(found.raw, {
-      feedUrl: found.res.canonicalUrl,
-      fetchedAt,
-      firstIngest: true,
-      site: found.site,
-    });
+    const feedUrl = found.res.canonicalUrl;
     const aliases = isPrivate
       ? []
       : [...new Set([typed, url, ...found.res.visited].map(normalizeUrl))].filter(
-          (alias): alias is string => alias !== null && alias !== feed.url,
+          (alias): alias is string => alias !== null && alias !== feedUrl,
         );
-    const ownerId = isPrivate ? (userId ?? null) : null;
-    const saved = await store.save(
-      {
-        ...feed,
-        etag: found.res.headers.get('etag'),
-        last_modified: found.res.headers.get('last-modified'),
-        content_hash: await sha256Hex(found.res.bytes),
-        last_status: found.res.status,
-      },
-      items,
+    const saved = await persistFeed(store, {
+      raw: found.raw,
+      res: found.res,
+      feedUrl,
+      firstIngest: true,
+      site: found.site,
       aliases,
-      undefined,
-      ownerId,
-    );
-    await store.record(
-      saved.feedId,
-      nextUpdate(
-        NEW_FEED,
-        {
-          kind: 'fetched',
-          status: found.res.status,
-          ms: 0,
-          published: items.map((item) => item.published_at),
-          ttlMinutes: found.raw.ttl ?? null,
-          maxAgeS: maxAgeSeconds(found.res.headers.get('cache-control')),
-          movedTo: null,
-        },
-        { now: fetchedAt, random: random(), followers: 0 },
-      ),
-    );
+      ownerId: isPrivate ? (userId ?? null) : null,
+      state: NEW_FEED,
+      followers: 0,
+      ms: 0,
+      movedTo: null,
+      fetchedAt: now(),
+      random: random(),
+    });
 
     return { result: 'discovered', inputKind, feedId: saved.feedId, inserted: saved.inserted, isPrivate };
   } catch (error) {

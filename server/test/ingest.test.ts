@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ItemRow } from '../src/types.ts';
 import { sha256Hex } from '@better-rss/server/hash.ts';
-import { FRESH_MS, ingestUrl } from '@better-rss/server/ingest.ts';
+import { directFeedUrl, discover, FRESH_MS, ingestUrl, MAX_CANDIDATES, readHtmlHead } from '@better-rss/server/ingest.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import type { FeedUpdate } from '@better-rss/server/schedule.ts';
 import type { DueFeed, FeedStore, SavedFeed } from '@better-rss/server/store.ts';
@@ -213,4 +213,170 @@ describe('ingestUrl', () => {
     assert.strictEqual(saves[0]?.feedId, undefined);
     assert.deepStrictEqual(saves[0]?.aliases, []);
   });
+});
+
+describe('discover', () => {
+  it('returns a direct feed without touching HTML discovery', async () => {
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
+    const found = await discover('https://blog.test/feed', fetcher);
+    assert.strictEqual(found.kind, 'feed');
+    assert.deepStrictEqual(fetcher.calls, ['https://blog.test/feed']);
+  });
+
+  it('follows advertised alternates and skips comment and wp-json feeds', async () => {
+    const fetcher = fixtureFetcher({
+      'https://blog.test/': {
+        body: `<!doctype html><html><head>
+<title>WP Blog &#8211; Just another site</title>
+<meta property="og:image" content="https://blog.test/wp-content/og.png">
+<link rel="alternate" type="application/rss+xml" title="WP Blog &raquo; Feed" href="https://blog.test/feed/">
+<link rel="alternate" type="application/rss+xml" title="WP Blog &raquo; Comments Feed" href="https://blog.test/comments/feed/">
+<link rel="alternate" type="application/json" href="https://blog.test/wp-json/wp/v2/posts">
+</head></html>`,
+      },
+      'https://blog.test/feed/': { body: SAMPLE_RSS, type: rss },
+    });
+    const found = await discover('https://blog.test/', fetcher);
+    if (found.kind !== 'feed') throw new Error('expected a feed');
+    assert.strictEqual(found.res.url, 'https://blog.test/feed/');
+    assert.partialDeepStrictEqual(found.site, { ogImage: 'https://blog.test/wp-content/og.png', title: 'WP Blog – Just another site' });
+    assert.deepStrictEqual(fetcher.calls, ['https://blog.test/', 'https://blog.test/feed/']);
+  });
+
+  it('reports no_feed without probing fallback paths when no alternate links exist', async () => {
+    const fetcher = fixtureFetcher({
+      'https://example.test/': { body: '<html></html>' },
+      'https://example.test/feed': { body: SAMPLE_RSS, type: rss },
+    });
+    assert.strictEqual((await discover('https://example.test/', fetcher)).kind, 'no_feed');
+    assert.deepStrictEqual(fetcher.calls, ['https://example.test/']);
+  });
+
+  it('skips soft-404 HTML candidates', async () => {
+    const fetcher = fixtureFetcher({
+      'https://soft.test/': {
+        body: '<link rel="alternate" type="application/rss+xml" href="/feed"><link rel="alternate" type="application/rss+xml" href="/rss">',
+      },
+      'https://soft.test/feed': { body: '<html></html>' },
+      'https://soft.test/rss': { body: SAMPLE_RSS, type: rss },
+    });
+    const found = await discover('https://soft.test/', fetcher);
+    if (found.kind !== 'feed') throw new Error('expected a feed');
+    assert.strictEqual(found.res.url, 'https://soft.test/rss');
+  });
+
+  it('parses a feed mislabeled as text/html before falling back to discovery', async () => {
+    const fetcher = fixtureFetcher({ 'https://mislabeled.test/feed': { body: SAMPLE_RSS, type: 'text/html; charset=utf-8' } });
+    const found = await discover('https://mislabeled.test/feed', fetcher);
+    assert.strictEqual(found.kind, 'feed');
+    assert.strictEqual(fetcher.calls.length, 1);
+  });
+
+  it('rethrows blocked errors instead of probing around them', async () => {
+    const fetcher = fixtureFetcher({
+      'https://blocked.test/': { body: '<link rel="alternate" type="application/rss+xml" href="/internal">' },
+      'https://blocked.test/internal': { error: new FetchError('blocked', 'address') },
+    });
+    await assert.rejects(discover('https://blocked.test/', fetcher), { reason: 'blocked' });
+  });
+
+  it('keeps going after non-blocking candidate failures', async () => {
+    const fetcher = fixtureFetcher({
+      'https://flaky.test/': {
+        body: '<link rel="alternate" type="application/rss+xml" href="/feed"><link rel="alternate" type="application/rss+xml" href="/rss">',
+      },
+      'https://flaky.test/feed': { error: new FetchError('timeout') },
+      'https://flaky.test/rss': { body: SAMPLE_RSS, type: rss },
+    });
+    assert.strictEqual((await discover('https://flaky.test/', fetcher)).kind, 'feed');
+  });
+
+  it('caps the number of candidates', async () => {
+    const links = Array.from({ length: 20 }, (_, i) => `<link rel="alternate" type="application/rss+xml" href="/f${i}">`).join('');
+    const fetcher = fixtureFetcher({ 'https://many.test/': { body: `<html><head>${links}</head></html>` } });
+    assert.strictEqual((await discover('https://many.test/', fetcher)).kind, 'no_feed');
+    assert.strictEqual(fetcher.calls.length, 1 + MAX_CANDIDATES);
+  });
+
+  it('treats a non-feed non-HTML response as no_feed without HTML discovery', async () => {
+    const fetcher = fixtureFetcher({
+      'https://json.test/': { body: '{"hello":"world"}', type: 'application/json' },
+      'https://text.test/': {
+        body: '<link rel="alternate" type="application/rss+xml" href="/feed">',
+        type: 'text/plain',
+      },
+      'https://text.test/feed': { body: SAMPLE_RSS, type: rss },
+    });
+    assert.strictEqual((await discover('https://json.test/', fetcher)).kind, 'no_feed');
+    assert.strictEqual((await discover('https://text.test/', fetcher)).kind, 'no_feed');
+    assert.deepStrictEqual(fetcher.calls, ['https://json.test/', 'https://text.test/']);
+  });
+});
+
+describe('readHtmlHead', () => {
+  const base = 'https://example.com/blog/';
+
+  it('finds RSS, Atom and JSON alternates in order and resolves relative hrefs', () => {
+    const html = `<head>
+      <link rel="alternate" type="application/rss+xml" href="/rss">
+      <link rel="alternate" type="application/atom+xml" href="atom.xml">
+      <link rel="alternate" type="application/feed+json" href="https://example.com/feed.json">
+    </head>`;
+    assert.deepStrictEqual(readHtmlHead(html, base).feeds, [
+      'https://example.com/rss',
+      'https://example.com/blog/atom.xml',
+      'https://example.com/feed.json',
+    ]);
+  });
+  it('skips comment feeds, wp-json and duplicates', () => {
+    const html = `
+      <link rel="alternate" type="application/rss+xml" href="/feed">
+      <link rel="alternate" type="application/rss+xml" href="/feed">
+      <link rel="alternate" type="application/rss+xml" href="/comments/feed/">
+      <link rel="alternate" type="application/json" href="/wp-json/wp/v2/posts">`;
+    assert.deepStrictEqual(readHtmlHead(html, base).feeds, ['https://example.com/feed']);
+  });
+  it('prefers og:image over twitter:image and falls back to it', () => {
+    const both = '<meta name="twitter:image" content="/t.png"><meta property="og:image" content="/o.png">';
+    assert.strictEqual(readHtmlHead(both, base).ogImage, 'https://example.com/o.png');
+    assert.strictEqual(readHtmlHead('<meta name="twitter:image" content="/t.png">', base).ogImage, 'https://example.com/t.png');
+  });
+  it('decodes entities in the title', () => {
+    assert.strictEqual(readHtmlHead('<title> Ben &amp; Jerry&#8217;s </title>', base).title, 'Ben & Jerry’s');
+  });
+  it('still works on a page longer than the head cap', () => {
+    const html = `<link rel="alternate" type="application/rss+xml" href="/feed">${'x'.repeat(600_000)}`;
+    assert.deepStrictEqual(readHtmlHead(html, base).feeds, ['https://example.com/feed']);
+  });
+});
+
+const CHANNEL = 'UCHnyfMqiRRG1u-2MsSQLbXA';
+const channelFeed = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL}`;
+
+describe('directFeedUrl', () => {
+  for (const [input, expected] of [
+    [`https://www.youtube.com/channel/${CHANNEL}`, channelFeed],
+    [`https://m.youtube.com/channel/${CHANNEL}/videos`, channelFeed],
+    ['https://www.youtube.com/playlist?list=PL123', 'https://www.youtube.com/feeds/videos.xml?playlist_id=PL123'],
+    ['https://www.reddit.com/r/programming/', 'https://www.reddit.com/r/programming/.rss'],
+    ['https://old.reddit.com/r/technology/top', 'https://www.reddit.com/r/technology/.rss'],
+    ['https://reddit.com/user/spez', 'https://www.reddit.com/user/spez/.rss'],
+    ['https://astralcodexten.substack.com/p/some-post', 'https://astralcodexten.substack.com/feed'],
+    ['https://substack.com/@someone', 'https://someone.substack.com/feed'],
+  ] as const) {
+    it(`${input} → ${expected}`, () => assert.strictEqual(directFeedUrl(input), expected));
+  }
+
+  for (const input of [
+    'https://www.youtube.com/@veritasium',
+    'https://www.youtube.com/playlist?list=PL123%26channel_id=injected',
+    'https://www.reddit.com/r/programming/.rss',
+    'https://www.reddit.com/',
+    'https://example.com/channel/abc',
+    'https://substack.com/',
+    'not a url',
+    '',
+  ]) {
+    it(`leaves ${input} alone`, () => assert.strictEqual(directFeedUrl(input), null));
+  }
 });

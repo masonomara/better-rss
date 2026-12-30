@@ -1,11 +1,79 @@
 import { sha256Hex } from './hash.ts';
-import { normalizeFeed } from './normalize.ts';
+import { normalizeFeed, type NormalizeContext } from './normalize.ts';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
 import { mapPool } from './pool.ts';
-import { decodeBody, FetchError, maxAgeSeconds, retryAfterSeconds, safeFetch, type Fetcher } from './safe-fetch.ts';
-import { nextUpdate, type FetchOutcome } from './schedule.ts';
+import {
+  decodeBody,
+  FetchError,
+  maxAgeSeconds,
+  retryAfterSeconds,
+  safeFetch,
+  type Fetcher,
+  type FetchResult,
+} from './safe-fetch.ts';
+import { nextUpdate, type FetchOutcome, type ScheduleState } from './schedule.ts';
 import type { DueFeed, FeedStore } from './store.ts';
+import type { RawFeed } from './types.ts';
 import { isPrivateFeedUrl } from './url.ts';
+
+export type PersistFeedInput = {
+  raw: RawFeed;
+  res: FetchResult;
+  feedUrl: string;
+  contentHash?: string;
+  firstIngest?: boolean;
+  site?: NormalizeContext['site'];
+  aliases?: string[];
+  feedId?: string;
+  ownerId?: string | null;
+  state: ScheduleState;
+  followers: number;
+  ms: number;
+  movedTo: string | null;
+  fetchedAt: Date;
+  random: number;
+};
+
+export async function persistFeed(
+  store: FeedStore,
+  input: PersistFeedInput,
+): Promise<{ feedId: string; inserted: number; movedTo: string | null }> {
+  const { feed, items } = await normalizeFeed(input.raw, {
+    feedUrl: input.feedUrl,
+    fetchedAt: input.fetchedAt,
+    firstIngest: input.firstIngest,
+    site: input.site,
+  });
+  const saved = await store.save(
+    {
+      ...feed,
+      etag: input.res.headers.get('etag'),
+      last_modified: input.res.headers.get('last-modified'),
+      content_hash: input.contentHash ?? (await sha256Hex(input.res.bytes)),
+      last_status: input.res.status,
+    },
+    items,
+    input.aliases ?? [],
+    input.feedId,
+    input.ownerId,
+  );
+  const update = nextUpdate(
+    input.state,
+    {
+      kind: 'fetched',
+      status: input.res.status,
+      ms: input.ms,
+      published: items.map((item) => item.published_at),
+      ttlMinutes: input.raw.ttl ?? null,
+      maxAgeS: maxAgeSeconds(input.res.headers.get('cache-control')),
+      movedTo: input.movedTo,
+    },
+    { now: input.fetchedAt, random: input.random, followers: input.followers },
+  );
+  await store.record(saved.feedId, update);
+  const movedTo = update.move_to ? await store.moveUrl(saved.feedId, update.move_to) : null;
+  return { feedId: saved.feedId, inserted: saved.inserted, movedTo };
+}
 
 export type RefreshDeps = { store: FeedStore; fetcher?: Fetcher; now?: () => Date; random?: () => number };
 
@@ -30,7 +98,6 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
   const { store, fetcher = safeFetch, now = () => new Date(), random = Math.random } = deps;
   const started = performance.now();
   let outcome: FetchOutcome;
-  let inserted = 0;
   let bytes = 0;
 
   try {
@@ -41,34 +108,25 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
     const movedTo = !feed.owner_id && candidateMove && isPrivateFeedUrl(candidateMove) ? null : candidateMove;
     const hash = res.status === 304 ? null : await sha256Hex(res.bytes);
 
-    if (hash === null || hash === feed.content_hash) {
-      outcome = { kind: 'unchanged', status: res.status, ms, movedTo };
-    } else {
+    if (hash !== null && hash !== feed.content_hash) {
       const raw = parseFeedBody(decodeBody(res.bytes, res.headers.get('content-type')));
-      const { feed: row, items } = await normalizeFeed(raw, { feedUrl: feed.url, fetchedAt: now() });
-      const saved = await store.save(
-        {
-          ...row,
-          etag: res.headers.get('etag'),
-          last_modified: res.headers.get('last-modified'),
-          content_hash: hash,
-          last_status: res.status,
-        },
-        items,
-        [],
-        feed.id,
-      );
-      inserted = saved.inserted;
-      outcome = {
-        kind: 'fetched',
-        status: res.status,
+      const saved = await persistFeed(store, {
+        raw,
+        res,
+        feedUrl: feed.url,
+        contentHash: hash,
+        feedId: feed.id,
+        state: feed,
+        followers: Number(feed.followers),
         ms,
-        published: items.map((item) => item.published_at),
-        ttlMinutes: raw.ttl ?? null,
-        maxAgeS: maxAgeSeconds(res.headers.get('cache-control')),
         movedTo,
-      };
+        fetchedAt: now(),
+        random: random(),
+      });
+      return { feedId: feed.id, outcome: 'fetched', inserted: saved.inserted, movedTo: saved.movedTo, bytes };
     }
+
+    outcome = { kind: 'unchanged', status: res.status, ms, movedTo };
   } catch (error) {
     outcome = failureOf(error instanceof Error ? error : new Error(String(error)), performance.now() - started, now());
   }
@@ -76,7 +134,7 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
   const update = nextUpdate(feed, outcome, { now: now(), random: random(), followers: Number(feed.followers) });
   await store.record(feed.id, update);
   const movedTo = update.move_to ? await store.moveUrl(feed.id, update.move_to) : null;
-  return { feedId: feed.id, outcome: outcome.kind, inserted, movedTo, bytes };
+  return { feedId: feed.id, outcome: outcome.kind, inserted: 0, movedTo, bytes };
 }
 
 export async function deferFeed(feed: DueFeed, deps: Pick<RefreshDeps, 'store' | 'now' | 'random'>): Promise<RefreshReport> {
