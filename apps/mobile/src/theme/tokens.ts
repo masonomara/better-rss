@@ -64,8 +64,6 @@ export const collectionColors = {
   pink: { light: '#F8DAE6', dark: '#4A1C32', icon: '#C2477A' },
 } as const;
 
-export const fonts = { title: undefined, body: undefined } as const;
-
 const placeholderColors = ['#E8D9C5', '#D5E3D3', '#D3DEE8', '#E5D3E0', '#E8D3D3', '#DDD9E8'] as const;
 
 export const placeholderColor = (title: string): string => {

@@ -1,7 +1,8 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { AppText } from '../components/AppText.tsx';
 import { FeedHeader, FeedHeaderSkeleton } from '../components/FeedHeader.tsx';
 import { FollowButton } from '../components/FollowButton.tsx';
 import { CardRow } from '../components/CardRow.tsx';
@@ -66,7 +67,13 @@ export function FeedPageScreen({ route, navigation }: NativeStackScreenProps<Roo
         }}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
-        ListEmptyComponent={items.isPending ? null : <Text style={[styles.empty, { color: theme.textMedium }]}>No articles yet.</Text>}
+        ListEmptyComponent={
+          items.isPending ? null : (
+            <AppText role="subheadline" tone="medium" style={styles.empty}>
+              No articles yet.
+            </AppText>
+          )
+        }
       />
     </View>
   );
@@ -74,5 +81,5 @@ export function FeedPageScreen({ route, navigation }: NativeStackScreenProps<Roo
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  empty: { padding: space.xl, fontSize: 15, textAlign: 'center' },
+  empty: { padding: space.xl, textAlign: 'center' },
 });

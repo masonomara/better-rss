@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { useReduceMotion } from '../lib/motion.ts';
 import { radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
+import { AppText } from './AppText.tsx';
 
 function SkeletonCard({ opacity }: { opacity: Animated.Value }) {
   const theme = useTheme();
@@ -42,7 +43,9 @@ export function BuildingFeed() {
     <View accessible accessibilityLabel="Building your feed" style={[styles.screen, { backgroundColor: theme.background }]}>
       <SkeletonCard opacity={opacity} />
       <SkeletonCard opacity={opacity} />
-      <Text style={[styles.label, { color: theme.textMedium }]}>Building your feed</Text>
+      <AppText role="subheadline" tone="medium" style={styles.label}>
+        Building your feed
+      </AppText>
     </View>
   );
 }
@@ -56,5 +59,5 @@ const styles = StyleSheet.create({
   short: { width: '60%' },
   summary: { height: 14, width: '80%' },
   image: { height: 140, borderRadius: radii.card, marginTop: space.s },
-  label: { textAlign: 'center', fontSize: 15, marginTop: space.l },
+  label: { textAlign: 'center', marginTop: space.l },
 });

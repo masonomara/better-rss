@@ -1,7 +1,8 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { authMessage, finishEmail, resendCode } from '../auth/account.ts';
+import { AppText } from '../components/AppText.tsx';
 import { AuthHeader, Banner, Field, LinkButton, PrimaryButton, useBanner } from '../components/AuthParts.tsx';
 import type { AuthParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
@@ -69,7 +70,9 @@ export function CodeScreen({ navigation, route }: NativeStackScreenProps<AuthPar
         />
         <PrimaryButton label="Continue" busy={busy} onPress={() => submit(code)} />
         {wait > 0 ? (
-          <Text style={[styles.wait, { color: theme.textLow }]}>{`Send a new code in ${wait}s`}</Text>
+          <AppText role="subheadline" tabular tone="low" style={styles.wait}>
+            {`Send a new code in ${wait}s`}
+          </AppText>
         ) : (
           <LinkButton label="Send a new code" onPress={resend} />
         )}
@@ -81,5 +84,5 @@ export function CodeScreen({ navigation, route }: NativeStackScreenProps<AuthPar
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: space.l },
-  wait: { textAlign: 'center', fontSize: 15, paddingVertical: space.m },
+  wait: { textAlign: 'center', paddingVertical: space.m },
 });

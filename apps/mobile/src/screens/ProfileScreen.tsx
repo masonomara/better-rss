@@ -1,7 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import { needsAttention } from '../lib/health-line.ts';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { deleteAccount, logOut } from '../auth/account.ts';
+import { AppText, Disclosure } from '../components/AppText.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
 import { useFollows } from '../data/follows.ts';
@@ -10,7 +11,7 @@ import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { WEB_URL } from '../lib/config.ts';
 import { openInApp } from '../lib/safari.ts';
 import { useUser } from '../lib/session.ts';
-import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget, warning } from '../theme/tokens.ts';
+import { accent, pressedOpacity, radii, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 function Row({ label, onPress }: { label: string; onPress: () => void }) {
@@ -21,8 +22,10 @@ function Row({ label, onPress }: { label: string; onPress: () => void }) {
       onPress={onPress}
       style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
     >
-      <Text style={[styles.rowLabel, { color: theme.textHigh }]}>{label}</Text>
-      <Text style={{ color: theme.textLow }}>›</Text>
+      <AppText role="body" tone="high">
+        {label}
+      </AppText>
+      <Disclosure />
     </Pressable>
   );
 }
@@ -43,25 +46,39 @@ export function ProfileScreen() {
       {account ? (
         <View style={styles.header}>
           <Avatar size={72} />
-          {profile?.nickname ? <Text style={[styles.name, { color: theme.textHigh }]}>{profile.nickname}</Text> : null}
-          {profile ? <Text style={[styles.username, { color: theme.textMedium }]}>@{profile.username}</Text> : null}
+          {profile?.nickname ? (
+            <AppText role="title3" emphasized tone="high" style={styles.name}>
+              {profile.nickname}
+            </AppText>
+          ) : null}
+          {profile ? (
+            <AppText role="subheadline" tone="medium" style={styles.username}>
+              @{profile.username}
+            </AppText>
+          ) : null}
         </View>
       ) : (
         <View style={[styles.guest, { backgroundColor: theme.surfaceOne }]}>
-          <Text style={[styles.guestLine, { color: theme.textHigh }]}>Keep your feeds</Text>
+          <AppText role="headline" tone="high">
+            Keep your feeds
+          </AppText>
           <View style={styles.buttons}>
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate('Auth', { screen: 'Continue' })}
               style={({ pressed }) => [styles.primary, pressed ? { opacity: pressedOpacity } : null]}
             >
-              <Text style={styles.primaryLabel}>Continue</Text>
+              <AppText role="headline" tone="onAccent">
+                Continue
+              </AppText>
             </Pressable>
           </View>
         </View>
       )}
       <View style={styles.group}>
-        <Text style={[styles.heading, { color: theme.textMedium }]}>Feeds</Text>
+        <AppText role="footnote" emphasized tone="medium" accessibilityRole="header" style={styles.heading}>
+          Feeds
+        </AppText>
         {follows.length === 0 ? (
           <Row label="No feeds yet. Find some in Explore" onPress={() => navigation.navigate('Tabs', { screen: 'Explore' })} />
         ) : (
@@ -74,9 +91,9 @@ export function ProfileScreen() {
             >
               <FeedImage feed={feed} size={32} />
               {needsAttention(feed.health) ? <View accessibilityLabel="Not updating" style={styles.dot} /> : null}
-              <Text style={[styles.rowLabel, styles.grow, { color: theme.textHigh }]} numberOfLines={1}>
+              <AppText role="body" tone="high" style={styles.grow} numberOfLines={1}>
                 {feed.title}
-              </Text>
+              </AppText>
             </Pressable>
           ))
         )}
@@ -84,7 +101,9 @@ export function ProfileScreen() {
       </View>
       <View style={styles.group}>
         <View style={[styles.row, { borderColor: theme.border }]}>
-          <Text style={[styles.rowLabel, { color: theme.textHigh }]}>Tag chips</Text>
+          <AppText role="body" tone="high">
+            Tag chips
+          </AppText>
           <Switch
             accessibilityLabel="Tag chips above the timeline"
             value={prefs.tag_chips}
@@ -111,7 +130,9 @@ export function ProfileScreen() {
             }
             style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
           >
-            <Text style={[styles.rowLabel, styles.danger]}>Delete account</Text>
+            <AppText role="body" tone="danger">
+              Delete account
+            </AppText>
           </Pressable>
         </View>
       ) : null}
@@ -122,19 +143,15 @@ export function ProfileScreen() {
 const styles = StyleSheet.create({
   content: { paddingBottom: space.xxl },
   header: { alignItems: 'center', paddingVertical: space.xl },
-  name: { fontSize: 20, fontWeight: '600', marginTop: space.m },
-  username: { fontSize: 15, marginTop: space.xs },
+  name: { marginTop: space.m },
+  username: { marginTop: space.xs },
   guest: { margin: space.l, padding: space.l, borderRadius: radii.card },
-  guestLine: { fontSize: 17, fontWeight: '600' },
   buttons: { flexDirection: 'row', gap: space.m, marginTop: space.l },
   primary: { flex: 1, minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' },
-  primaryLabel: { color: onAccent, fontSize: 16, fontWeight: '600' },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: warning },
   group: { marginTop: space.l },
-  heading: { fontSize: 13, fontWeight: '600', paddingHorizontal: space.l, paddingBottom: space.s },
+  heading: { paddingHorizontal: space.l, paddingBottom: space.s },
   feedRow: { gap: space.m, justifyContent: 'flex-start' },
   grow: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  rowLabel: { fontSize: 17 },
-  danger: { color: danger },
 });

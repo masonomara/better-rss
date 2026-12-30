@@ -1,7 +1,8 @@
 import { useNavigation, useScrollToTop } from '@react-navigation/native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '../components/AppText.tsx';
 import { BuildingFeed } from '../components/BuildingFeed.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { CardRow } from '../components/CardRow.tsx';
@@ -22,7 +23,6 @@ import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 function Timeline({ tagId }: { tagId: string | null }) {
-  const theme = useTheme();
   const timeline = useTimeline(tagId);
   const follows = useFollows();
   const [refreshing, setRefreshing] = useState(false);
@@ -67,9 +67,9 @@ function Timeline({ tagId }: { tagId: string | null }) {
       refreshing={refreshing}
       onRefresh={refresh}
       ListEmptyComponent={
-        <Text style={[styles.empty, { color: theme.textMedium }]}>
+        <AppText role="subheadline" tone="medium" style={styles.empty}>
           {tagId ? 'Nothing in this tag yet.' : 'Nothing new yet. Pull to refresh, or follow another site in Explore.'}
-        </Text>
+        </AppText>
       }
     />
   );
@@ -116,5 +116,5 @@ export function FeedScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   aa: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  empty: { padding: space.xl, fontSize: 15, textAlign: 'center' },
+  empty: { padding: space.xl, textAlign: 'center' },
 });

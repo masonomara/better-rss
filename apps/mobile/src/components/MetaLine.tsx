@@ -1,21 +1,20 @@
 import { relativeAge } from '../lib/relative-age.ts';
 import type { ItemCard } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { pressedOpacity, space } from '../theme/tokens.ts';
-import { useTheme } from '../theme/useTheme.ts';
+import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
 
 export function MetaLine({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
-  const theme = useTheme();
   const navigation = useNavigation();
   const age = relativeAge(new Date(card.sort_at), new Date());
 
   if (onFeedPage) {
     return (
-      <Text style={[styles.meta, styles.grow, { color: theme.textMedium }]} numberOfLines={1}>
+      <AppText role="caption1" emphasized tabular tone="medium" style={[styles.shrink, styles.grow]} numberOfLines={1}>
         {age}
-      </Text>
+      </AppText>
     );
   }
 
@@ -29,10 +28,12 @@ export function MetaLine({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
     >
       <FeedImage feed={{ title: card.feed_title, image_url: card.feed_image_url }} size={34} />
       <View style={styles.info}>
-        <Text style={[styles.meta, { color: theme.textMedium }]} numberOfLines={1}>
+        <AppText role="caption1" emphasized tone="medium" style={styles.shrink} numberOfLines={1}>
           {card.feed_title} ›
-        </Text>
-        <Text style={[styles.age, { color: theme.textLow }]}>{age}</Text>
+        </AppText>
+        <AppText role="caption1" tabular tone="low" style={styles.shrink}>
+          {age}
+        </AppText>
       </View>
     </Pressable>
   );
@@ -40,8 +41,7 @@ export function MetaLine({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
 
 const styles = StyleSheet.create({
   grow: { flex: 1 },
+  shrink: { flexShrink: 1 },
   publication: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.s },
   info: { flexDirection: 'column', flexShrink: 1 },
-  meta: { fontSize: 12, lineHeight: 15, flexShrink: 1, fontWeight: '600' },
-  age: { fontSize: 12, lineHeight: 15, flexShrink: 1 },
 });

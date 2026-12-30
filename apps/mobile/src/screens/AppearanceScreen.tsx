@@ -12,7 +12,8 @@ import {
   THEMES,
   type Prefs,
 } from '../lib/prefs-model.ts';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { AppText } from '../components/AppText.tsx';
 import { track, type AaSetting } from '../lib/analytics.ts';
 import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { accent, pressedOpacity, radii, space, tapTarget, themes } from '../theme/tokens.ts';
@@ -54,7 +55,9 @@ function Segments<T extends string>({
             onPress={() => onChange(candidate)}
             style={[styles.segment, active ? { backgroundColor: theme.background } : null]}
           >
-            <Text style={[styles.segmentLabel, { color: theme.textHigh, fontWeight: active ? '600' : '400' }]}>{names[candidate]}</Text>
+            <AppText role="subheadline" emphasized={active} tone="high">
+              {names[candidate]}
+            </AppText>
           </Pressable>
         );
       })}
@@ -66,7 +69,9 @@ function SwitchRow({ label, value, onChange }: { label: string; value: boolean; 
   const theme = useTheme();
   return (
     <View style={[styles.row, { borderColor: theme.border }]}>
-      <Text style={[styles.rowLabel, { color: theme.textHigh }]}>{label}</Text>
+      <AppText role="body" tone="high">
+        {label}
+      </AppText>
       <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: accent }} />
     </View>
   );
@@ -88,7 +93,9 @@ function StepSlider({ label, value, onChange }: { label: string; value: number; 
       onAccessibilityAction={({ nativeEvent }) => step(nativeEvent.actionName === 'increment' ? value + 1 : value - 1)}
       style={[styles.slider, { borderColor: theme.border }]}
     >
-      <Text style={[styles.rowLabel, { color: theme.textHigh }]}>{label}</Text>
+      <AppText role="body" tone="high">
+        {label}
+      </AppText>
       <View style={styles.track}>
         <View style={[styles.rail, { backgroundColor: theme.border }]} />
         <View style={[styles.rail, styles.filled, { width: `${(value / MAX_STEP) * 100}%` }]} />
@@ -109,9 +116,9 @@ export function AppearanceScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={[styles.title, { color: theme.textHigh }]}>
+      <AppText role="headline" tone="high" accessibilityRole="header" style={styles.title}>
         Themes & Settings
-      </Text>
+      </AppText>
       <View style={styles.sizes}>
         <Pressable
           accessibilityRole="button"
@@ -120,7 +127,9 @@ export function AppearanceScreen() {
           onPress={() => change('size', { text_size: prefs.text_size - 1 })}
           style={({ pressed }) => [styles.size, { backgroundColor: theme.surfaceOne }, pressed ? { opacity: pressedOpacity } : null]}
         >
-          <Text style={[styles.smallA, { color: prefs.text_size <= MIN_SIZE ? theme.textLow : theme.textHigh }]}>A</Text>
+          <AppText role="callout" emphasized allowFontScaling={false} tone={prefs.text_size <= MIN_SIZE ? 'low' : 'high'}>
+            A
+          </AppText>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -129,7 +138,9 @@ export function AppearanceScreen() {
           onPress={() => change('size', { text_size: prefs.text_size + 1 })}
           style={({ pressed }) => [styles.size, { backgroundColor: theme.surfaceOne }, pressed ? { opacity: pressedOpacity } : null]}
         >
-          <Text style={[styles.largeA, { color: prefs.text_size >= MAX_SIZE ? theme.textLow : theme.textHigh }]}>A</Text>
+          <AppText role="title1" emphasized allowFontScaling={false} tone={prefs.text_size >= MAX_SIZE ? 'low' : 'high'}>
+            A
+          </AppText>
         </Pressable>
       </View>
 
@@ -155,18 +166,25 @@ export function AppearanceScreen() {
               onPress={() => change('theme', themePatch(name))}
               style={[styles.tile, { backgroundColor: palette.background, borderColor: active ? accent : palette.border }]}
             >
-              <Text style={[styles.tileSample, { color: palette.textHigh, fontFamily: FONTS[preset.font].native, fontWeight: preset.bold ? '800' : '500' }]}>
+              <AppText
+                role="title1"
+                emphasized={preset.bold}
+                allowFontScaling={false}
+                style={{ color: palette.textHigh, fontFamily: FONTS[preset.font].native }}
+              >
                 Aa
-              </Text>
-              <Text style={[styles.tileName, { color: palette.textMedium }]}>{THEME_LABELS[name]}</Text>
+              </AppText>
+              <AppText role="caption1" style={{ color: palette.textMedium }}>
+                {THEME_LABELS[name]}
+              </AppText>
             </Pressable>
           );
         })}
       </View>
 
-      <Text accessibilityRole="header" style={[styles.heading, { color: theme.textMedium }]}>
+      <AppText role="footnote" emphasized tone="medium" accessibilityRole="header" style={styles.heading}>
         Customize Theme
-      </Text>
+      </AppText>
       <View style={styles.group}>
         {FONT_NAMES.map((name) => {
           const active = prefs.font === name;
@@ -179,8 +197,14 @@ export function AppearanceScreen() {
               onPress={() => change('font', { font: name })}
               style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
             >
-              <Text style={[styles.fontName, { color: theme.textHigh, fontFamily: FONTS[name].native }]}>{FONTS[name].label}</Text>
-              {active ? <Text style={[styles.check, { color: accent }]}>✓</Text> : null}
+              <AppText role="title3" tone="high" style={{ fontFamily: FONTS[name].native }}>
+                {FONTS[name].label}
+              </AppText>
+              {active ? (
+                <AppText role="headline" tone="accent" accessibilityElementsHidden importantForAccessibility="no">
+                  ✓
+                </AppText>
+              ) : null}
             </Pressable>
           );
         })}
@@ -210,7 +234,9 @@ export function AppearanceScreen() {
         onPress={() => change('reset', resetTheme(prefs.theme))}
         style={({ pressed }) => [styles.reset, pressed ? { opacity: pressedOpacity } : null]}
       >
-        <Text style={[styles.resetLabel, { color: accent }]}>Reset Theme</Text>
+        <AppText role="headline" tone="accent">
+          Reset Theme
+        </AppText>
       </Pressable>
     </ScrollView>
   );
@@ -218,19 +244,14 @@ export function AppearanceScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: space.l, paddingTop: space.xl, gap: space.l },
-  title: { fontSize: 17, fontWeight: '600', textAlign: 'center' },
+  title: { textAlign: 'center' },
   sizes: { flexDirection: 'row', gap: space.m },
   size: { flex: 1, minHeight: tapTarget + space.s, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center' },
-  smallA: { fontSize: 16, fontWeight: '600' },
-  largeA: { fontSize: 26, fontWeight: '600' },
   segments: { flexDirection: 'row', borderRadius: 12, padding: 3 },
   segment: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  segmentLabel: { fontSize: 15 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.s },
   tile: { width: '31.5%', borderRadius: radii.card, borderWidth: 2, paddingVertical: space.m, alignItems: 'center', gap: 2 },
-  tileSample: { fontSize: 26 },
-  tileName: { fontSize: 12 },
-  heading: { fontSize: 13, fontWeight: '600', marginBottom: -space.s },
+  heading: { marginBottom: -space.s },
   group: { borderRadius: radii.card, overflow: 'hidden' },
   row: {
     flexDirection: 'row',
@@ -239,9 +260,6 @@ const styles = StyleSheet.create({
     minHeight: tapTarget,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  rowLabel: { fontSize: 17 },
-  fontName: { fontSize: 19 },
-  check: { fontSize: 17 },
   slider: { paddingVertical: space.s, gap: space.s, borderBottomWidth: StyleSheet.hairlineWidth },
   track: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: tapTarget },
   rail: { position: 'absolute', left: 6, right: 6, height: 2, borderRadius: 1 },
@@ -250,5 +268,4 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   thumb: { width: 22, height: 22, borderRadius: 11 },
   reset: { minHeight: tapTarget, alignItems: 'center', justifyContent: 'center' },
-  resetLabel: { fontSize: 17, fontWeight: '600' },
 });

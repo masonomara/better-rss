@@ -1,9 +1,10 @@
 import type { FeedCard } from '../lib/api.ts';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';
-import { accent, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
+import { AppText } from './AppText.tsx';
 
 export function FollowButton({ feed, source, compact }: { feed: FeedCard; source: FollowSource; compact?: boolean }) {
   const theme = useTheme();
@@ -20,16 +21,14 @@ export function FollowButton({ feed, source, compact }: { feed: FeedCard; source
         pressed ? { opacity: pressedOpacity } : null,
       ]}
     >
-      <Text style={[compact ? styles.compactLabel : styles.fullLabel, { color: following ? theme.textHigh : onAccent }]}>
+      <AppText role={compact ? 'footnote' : 'headline'} emphasized chrome={compact} tone={following ? 'high' : 'onAccent'}>
         {following ? 'Following' : 'Follow'}
-      </Text>
+      </AppText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   full: { minHeight: tapTarget, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center', marginTop: space.l },
-  fullLabel: { fontSize: 16, fontWeight: '600' },
   compact: { minHeight: 32, minWidth: 84, borderRadius: 16, paddingHorizontal: space.m, alignItems: 'center', justifyContent: 'center' },
-  compactLabel: { fontSize: 14, fontWeight: '600' },
 });
