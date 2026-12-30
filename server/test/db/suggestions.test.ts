@@ -46,4 +46,15 @@ describe('inline_suggestions', () => {
     await db.exec(`insert into public.follows (user_id, feed_id) values ('${USER}', '${feedId(6)}'), ('${USER}', '${feedId(7)}')`);
     assert.deepStrictEqual(await suggestions(), []);
   });
+
+  it('ignores another user’s follows when computing suggestions', async () => {
+    const OTHER = '22222222-2222-2222-2222-222222222222';
+    await db.exec(`
+      insert into auth.users (id, is_anonymous) values ('${OTHER}', true);
+      insert into public.follows (user_id, feed_id) values
+        ('${OTHER}', '${feedId(1)}'), ('${OTHER}', '${feedId(2)}'), ('${OTHER}', '${feedId(3)}');
+    `);
+    const ids = await suggestions();
+    assert.strictEqual(ids.length, 2);
+  });
 });

@@ -341,3 +341,53 @@ describe('collections and bookmark places', () => {
     assert.deepStrictEqual(rows.rows.map((row) => row.title), ['One']);
   });
 });
+
+describe('writes for another user', () => {
+  it('blocks user B from inserting as user A or reading user A rows across library tables', async () => {
+    await db.exec(`
+      insert into public.follows (user_id, feed_id) values ('${A}', '${FEED}'), ('${B}', '${FEED}');
+      insert into public.tags (id, user_id, name) values ('${TAG_A}', '${A}', 'News');
+      insert into public.collections (id, user_id, name) values ('${COLLECTION_A}', '${A}', 'Recipes');
+      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${FEED}', '${TAG_A}');
+      insert into public.bookmarks (user_id, item_id, collection_id) values ('${A}', ${itemIds[0]}, '${COLLECTION_A}');
+      insert into public.likes (user_id, item_id) values ('${A}', ${itemIds[0]});
+    `);
+
+    const cases: { table: string; sql: string; params: unknown[] }[] = [
+      {
+        table: 'bookmarks',
+        sql: 'insert into public.bookmarks (user_id, item_id) values ($1, $2)',
+        params: [A, itemIds[1]],
+      },
+      {
+        table: 'likes',
+        sql: 'insert into public.likes (user_id, item_id) values ($1, $2)',
+        params: [A, itemIds[1]],
+      },
+      {
+        table: 'tags',
+        sql: 'insert into public.tags (user_id, name) values ($1, $2)',
+        params: [A, 'Spoof'],
+      },
+      {
+        table: 'collections',
+        sql: 'insert into public.collections (user_id, name) values ($1, $2)',
+        params: [A, 'Spoof'],
+      },
+      {
+        table: 'feed_tags',
+        sql: 'insert into public.feed_tags (user_id, feed_id, tag_id) values ($1, $2, $3)',
+        params: [A, FEED, TAG_A],
+      },
+    ];
+
+    await as(db, b, async () => {
+      for (const testCase of cases) {
+        const failure = await rejection(db.query(testCase.sql, testCase.params));
+        assert.strictEqual(failure.code, '42501', `${testCase.table} spoof insert`);
+        const rows = await db.query(`select * from public.${testCase.table}`);
+        assert.strictEqual(rows.rows.length, 0, `${testCase.table} read isolation`);
+      }
+    });
+  });
+});

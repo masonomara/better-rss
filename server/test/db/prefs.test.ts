@@ -65,6 +65,14 @@ describe('preferences', () => {
   it('isolates users', async () => {
     await upsert(a, `18, 'paper', 'iowan'`);
     assert.strictEqual((await as(db, b, () => db.query('select * from public.preferences'))).rows.length, 0);
+    const updated = await as(db, b, () => db.query(`update public.preferences set theme = 'focus' returning user_id`));
+    assert.strictEqual(updated.rows.length, 0);
+    const spoof = await rejection(
+      as(db, b, () => db.exec(`insert into public.preferences (user_id, theme) values ('${A}', 'focus')`)),
+    );
+    assert.strictEqual(spoof.code, '42501');
+    const still = await as(db, a, () => db.query<{ theme: string }>('select theme from public.preferences'));
+    assert.deepStrictEqual(still.rows, [{ theme: 'paper' }]);
   });
 
   it('is closed to anon', async () => {

@@ -244,9 +244,9 @@ describe('default-deny surface', () => {
         and c.relkind in ('r', 'p', 'v', 'm')
         and (
           has_any_column_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE')
-          or has_table_privilege('anon', c.oid, 'DELETE')
+          or has_table_privilege('anon', c.oid, 'DELETE, TRUNCATE')
           or has_any_column_privilege('authenticated', c.oid, 'SELECT, INSERT, UPDATE')
-          or has_table_privilege('authenticated', c.oid, 'DELETE')
+          or has_table_privilege('authenticated', c.oid, 'DELETE, TRUNCATE')
         )
       order by c.relname
     `);
@@ -285,9 +285,9 @@ describe('default-deny surface', () => {
         coalesce('security_invoker=true' = any(c.reloptions), false) as security_invoker,
         (select count(*)::int from pg_policies pol where pol.schemaname = 'public' and pol.tablename = c.relname) as policies,
         has_any_column_privilege('anon', c.oid, 'SELECT') as anon_read,
-        (has_any_column_privilege('anon', c.oid, 'INSERT, UPDATE') or has_table_privilege('anon', c.oid, 'DELETE')) as anon_write,
+        (has_any_column_privilege('anon', c.oid, 'INSERT, UPDATE') or has_table_privilege('anon', c.oid, 'DELETE, TRUNCATE')) as anon_write,
         has_any_column_privilege('authenticated', c.oid, 'SELECT') as auth_read,
-        (has_any_column_privilege('authenticated', c.oid, 'INSERT, UPDATE') or has_table_privilege('authenticated', c.oid, 'DELETE')) as auth_write
+        (has_any_column_privilege('authenticated', c.oid, 'INSERT, UPDATE') or has_table_privilege('authenticated', c.oid, 'DELETE, TRUNCATE')) as auth_write
       from pg_class c
       join pg_namespace n on n.oid = c.relnamespace
       where n.nspname = 'public'
@@ -375,5 +375,58 @@ describe('default-deny surface', () => {
       'set_reading_position',
       'topic_feeds',
     ]);
+  });
+
+  it('grants exact updatable columns and enforces owner filters in pg_policies', async () => {
+    const expectedUpdateColumns: Record<string, string[]> = {
+      bookmarks: ['collection_id', 'created_at', 'item_id'],
+      collections: ['color', 'icon', 'name'],
+      feed_tags: [],
+      likes: [],
+      tags: ['name'],
+    };
+
+    for (const [table, expected] of Object.entries(expectedUpdateColumns)) {
+      const result = await db.query<{ column_name: string }>(
+        `select a.attname as column_name
+         from pg_attribute a
+         join pg_class c on c.oid = a.attrelid
+         join pg_namespace n on n.oid = c.relnamespace
+         where n.nspname = 'public'
+           and c.relname = $1
+           and a.attnum > 0
+           and not a.attisdropped
+           and has_column_privilege('authenticated', c.oid, a.attnum, 'UPDATE')
+         order by a.attname`,
+        [table],
+      );
+      assert.deepStrictEqual(result.rows.map((row) => row.column_name), expected, `${table} update columns`);
+    }
+
+    const userTables = [
+      'bookmarks',
+      'collections',
+      'feed_tags',
+      'follows',
+      'likes',
+      'preferences',
+      'profiles',
+      'reading_state',
+      'tags',
+    ];
+    const policies = await db.query<{ tablename: string; qual: string | null; with_check: string | null }>(
+      `select tablename, qual, with_check
+       from pg_policies
+       where schemaname = 'public' and tablename = any($1)
+       order by tablename`,
+      [userTables],
+    );
+    assert.deepStrictEqual(policies.rows.map((row) => row.tablename), userTables);
+    for (const policy of policies.rows) {
+      assert.match(policy.qual ?? '', /auth\.uid\(\)/, `${policy.tablename} qual must check auth.uid()`);
+      assert.match(policy.qual ?? '', /user_id/, `${policy.tablename} qual must check user_id`);
+      assert.match(policy.with_check ?? '', /auth\.uid\(\)/, `${policy.tablename} with_check must check auth.uid()`);
+      assert.match(policy.with_check ?? '', /user_id/, `${policy.tablename} with_check must check user_id`);
+    }
   });
 });

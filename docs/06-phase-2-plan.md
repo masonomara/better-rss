@@ -279,8 +279,8 @@ export function isPrivateFeedUrl(input: string): boolean {
 - [x] Task C.2 — Seed `private.site_rules` for `marginalrevolution.com` & `ycombinator.com` and fix `ReaderScreen` error/reload bugs
 
 ### Phase D: Repair Cross-User & Auth Security Tests
-- [ ] Task D.1 — Rewrite `server/test/security.test.ts` with behavioral Edge Function auth checks and strict network scan
-- [ ] Task D.2 — Strengthen cross-user write & isolation coverage in `rls`, `library`, `prefs`, `guest`, `import`, and `suggestions` DB tests
+- [x] Task D.1 — Rewrite `server/test/security.test.ts` with behavioral Edge Function auth checks and strict network scan
+- [x] Task D.2 — Strengthen cross-user write & isolation coverage in `rls`, `library`, `prefs`, `guest`, `import`, and `suggestions` DB tests
 
 ### Phase E: Refuse Private Feed URLs for Now (Standalone Milestone)
 - [ ] Task E.1 — Add high-precision `isPrivateFeedUrl()` in `server/src/url.ts` with unit tests
