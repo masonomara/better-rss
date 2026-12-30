@@ -124,7 +124,7 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
     openInApp(url);
   }, [body, item?.url, navigation]);
 
-  if (reader.isError || (reader.isSuccess && !item) || (body === 'browser' && !item?.url)) {
+  if (reader.isError || (reader.isSuccess && !item) || (reader.isSuccess && body === 'browser' && !item?.url)) {
     return (
       <View style={[styles.center, styles.fallback, { backgroundColor: theme.background }]}>
         <AppText role="headline" tone="medium">

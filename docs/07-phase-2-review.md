@@ -17,7 +17,7 @@ Automated check run during review: `pnpm typecheck && pnpm test` passed (`tsc -p
   - Files: `supabase/migrations/20261229000003_functions.sql`, `server/test/db/private-feeds.test.ts`
   - Check: `pnpm test server/test/db/private-feeds.test.ts server/test/db/guest.test.ts`
 
-- [ ] 3. **Bug — `ReaderScreen` flashes `"Couldn't load article"` when `useArticle` settles on `'browser'` before `useReader` finishes** (`apps/mobile/src/screens/ReaderScreen.tsx:127`):
+- [x] 3. **Bug — `ReaderScreen` flashes `"Couldn't load article"` when `useArticle` settles on `'browser'` before `useReader` finishes** (`apps/mobile/src/screens/ReaderScreen.tsx:127`):
   `if (reader.isError || (reader.isSuccess && !item) || (body === 'browser' && !item?.url))` evaluates `body === 'browser' && !item?.url` to `true` while `reader` is still pending (`item === undefined`) whenever `useArticle` returns `{ source: 'browser', ... }` first (for example from cache or a fast `site_rule` response). Instead of showing the loading spinner until `item.url` loads for the Safari handoff effect (`ReaderScreen.tsx:120-125`), it flashes `"Couldn't load article"` with no `"Open in browser"` button before dismissing to Safari. Guarding the third clause on `reader.isSuccess` (or `Boolean(item && !item.url)`) prevents the false error flash.
   - Files: `apps/mobile/src/screens/ReaderScreen.tsx`
   - Check: `pnpm typecheck`
