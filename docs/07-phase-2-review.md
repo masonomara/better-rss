@@ -43,7 +43,7 @@ Automated check run during review: `pnpm typecheck && pnpm test` passed (`tsc -p
   - Files: `docs/03-scope.md`, `server/src/database.types.ts`, `apps/mobile/src/lib/database.types.ts` (manual iOS checkboxes in `docs/06-phase-2-plan.md` remain for device/simulator testing after Xcode rebuild)
   - Check: Fix the doc link/wording in `docs/03-scope.md`, run local Supabase reset + `pnpm db:types && pnpm typecheck && pnpm test`, and verify the 7 Success State flows on iOS.
 
-- [ ] 8. **Outside plan (minor, justified supporting edits) — Two mobile files modified outside `Files to Change`** (`apps/mobile/src/auth/credentials.ts:41-46`, `apps/mobile/src/data/mutations.ts:104`):
+- [x] 8. **Outside plan (minor, justified supporting edits) — Two mobile files modified outside `Files to Change`** (`apps/mobile/src/auth/credentials.ts:41-46`, `apps/mobile/src/data/mutations.ts:104`):
   - `apps/mobile/src/auth/credentials.ts:41-46` adds `fullName: response.data.user.name ?? undefined` in `googleCredential()`. Not listed in `Files to Change` or Task B.4, but required for Approach #2 (`"When Apple or Google supplies fullName, best-effort seed preferred_name"`).
   - `apps/mobile/src/data/mutations.ts:104` adds `is_private: feed.is_private` to the optimistic follow cache entry. Not listed in `Files to Change` or Task F.4, but required so newly followed private feeds display the `"Private"` badge in `FollowsScreen` immediately before refetch.
   - Files: none (informational; both edits are warranted and should stay).
