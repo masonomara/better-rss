@@ -397,6 +397,8 @@ export type Database = {
           "id": number;
           "image_url": string | null;
           "item_key": string;
+          "media_type": string | null;
+          "media_url": string | null;
           "published_at": string | null;
           "reader_ready": boolean;
           "sort_at": string;
@@ -414,6 +416,8 @@ export type Database = {
           "id"?: never;
           "image_url"?: string | null;
           "item_key": string;
+          "media_type"?: string | null;
+          "media_url"?: string | null;
           "published_at"?: string | null;
           "reader_ready"?: boolean;
           "sort_at": string;
@@ -430,6 +434,8 @@ export type Database = {
           "id"?: never;
           "image_url"?: string | null;
           "item_key"?: string;
+          "media_type"?: string | null;
+          "media_url"?: string | null;
           "published_at"?: string | null;
           "reader_ready"?: boolean;
           "sort_at"?: string;
@@ -716,6 +722,7 @@ export type Database = {
           "feed_title": string | null;
           "id": number;
           "image_url": string | null;
+          "media_url": string | null;
           "published_at": string | null;
           "reader_ready": boolean;
           "sort_at": string;
@@ -910,6 +917,7 @@ export type Database = {
           "feed_title": string;
           "id": number;
           "image_url": string;
+          "media_url": string;
           "published_at": string;
           "reader_ready": boolean;
           "sort_at": string;
@@ -967,6 +975,7 @@ export type Database = {
           "feed_title": string;
           "id": number;
           "image_url": string;
+          "media_url": string;
           "published_at": string;
           "reader_ready": boolean;
           "saved_at": string;
@@ -999,6 +1008,7 @@ export type Database = {
           "feed_title": string;
           "id": number;
           "image_url": string;
+          "media_url": string;
           "published_at": string;
           "reader_ready": boolean;
           "sort_at": string;

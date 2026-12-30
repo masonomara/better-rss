@@ -79,6 +79,8 @@ create table public.items (
   sort_at timestamptz not null,
   reader_ready boolean not null default false,
   duration_s integer,
+  media_url text,
+  media_type text,
   constraint items_pkey primary key (id),
   constraint items_feed_id_item_key_key unique (feed_id, item_key),
   constraint items_duration_s_check check (duration_s >= 0),
@@ -400,7 +402,8 @@ create view public.item_cards with (security_invoker = true) as
          f.title as feed_title,
          f.image_url as feed_image_url,
          f.kind as feed_kind,
-         i.duration_s
+         i.duration_s,
+         i.media_url
   from public.items i
   join public.feeds_public f on f.id = i.feed_id;
 

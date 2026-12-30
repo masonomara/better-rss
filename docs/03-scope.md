@@ -45,7 +45,7 @@ Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code, priv
 ## Phase 3: In-App Podcast Player
 Delivers: Users can open a podcast's episode list and listen in the background with lock-screen controls and synced resume position.
 
-- [ ] **Podcast media catalog & durations**: Persist audio/video enclosure URLs and MIME types on items (backfilling existing episodes on refresh) and parse `itunes:duration` into item durations.
+- [x] **Podcast media catalog & durations**: Persist audio/video enclosure URLs and MIME types on items (backfilling existing episodes on refresh) and parse `itunes:duration` into item durations.
   - Depends on: none
   - Size: M
   - First release: yes

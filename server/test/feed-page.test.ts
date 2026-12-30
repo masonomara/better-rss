@@ -75,6 +75,13 @@ describe('get_feed_items', () => {
     assert.deepStrictEqual(new Set(rows.map((row) => row.feed_title)), new Set(['One']));
   });
 
+  it('returns media_url', async () => {
+    await addItems(1, 1);
+    await db.exec(`update public.items set media_url = 'https://cdn.test/a.mp3'`);
+    const rows = await as(db, reader, () => db.query<{ media_url: string }>('select media_url from public.get_feed_items($1)', [feedId(1)]));
+    assert.deepStrictEqual(rows.rows, [{ media_url: 'https://cdn.test/a.mp3' }]);
+  });
+
   it('pages with a keyset cursor and yields every item exactly once', async () => {
     await addItems(1, 7);
     const seen: number[] = [];

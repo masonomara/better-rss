@@ -19,6 +19,7 @@ export type ItemCard = {
   feed_image_url: string | null;
   feed_kind: FeedKind;
   duration_s: number | null;
+  media_url: string | null;
 };
 export type SavedCard = ItemCard & { saved_at: string; collection_id: string | null };
 

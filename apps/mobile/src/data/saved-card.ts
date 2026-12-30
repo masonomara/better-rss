@@ -31,6 +31,7 @@ export function useItemCard(itemId: number) {
         feed_image_url: data.feed_image_url,
         feed_kind: data.feed_kind,
         duration_s: data.duration_s,
+        media_url: data.media_url,
       };
     },
     staleTime: Infinity,

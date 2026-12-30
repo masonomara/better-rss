@@ -208,11 +208,11 @@ describe('get_timeline by tag', () => {
     assert.strictEqual((await byTag(other, TAG)).rows.length, 0);
   });
 
-  it('returns duration_s', async () => {
+  it('returns duration_s and media_url', async () => {
     await follow(GUEST, 3);
     await addItems(3, 1);
-    await db.exec(`update public.items set duration_s = 253`);
-    const rows = await as(db, guest, () => db.query<{ duration_s: number }>('select duration_s from public.get_timeline()'));
-    assert.deepStrictEqual(rows.rows, [{ duration_s: 253 }]);
+    await db.exec(`update public.items set duration_s = 253, media_url = 'https://cdn.test/a.mp3'`);
+    const rows = await as(db, guest, () => db.query<{ duration_s: number; media_url: string }>('select duration_s, media_url from public.get_timeline()'));
+    assert.deepStrictEqual(rows.rows, [{ duration_s: 253, media_url: 'https://cdn.test/a.mp3' }]);
   });
 });

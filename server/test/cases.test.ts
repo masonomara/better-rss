@@ -4,7 +4,7 @@ import { normalizeFeed } from '@better-rss/server/normalize.ts';
 import { parseFeedBody } from '@better-rss/server/parse.ts';
 import { decodeBody } from '@better-rss/server/safe-fetch.ts';
 import type { FeedRow, ItemRow } from '../src/types.ts';
-import { ATOM_XHTML, DUPE_GUID_RSS, encode, HOSTILE_MESSY_RSS, JSON_FEED } from './support.ts';
+import { ATOM_XHTML, DUPE_GUID_RSS, encode, HOSTILE_MESSY_RSS, JSON_FEED, PODCAST_RSS } from './support.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');
 const HTTP_URL = /^https?:\/\/\S+$/;
@@ -28,7 +28,7 @@ function assertFeedInvariants(feed: FeedRow, items: ItemRow[], feedUrl: string) 
     assert.doesNotMatch(item.summary, LEFTOVER_MARKUP);
     assert.ok(item.summary.length <= 301);
     assert.doesNotMatch(item.content_html ?? '', ACTIVE_CONTENT);
-    for (const url of [item.url, item.image_url]) if (url) assert.match(url, HTTP_URL);
+    for (const url of [item.url, item.image_url, item.media_url]) if (url) assert.match(url, HTTP_URL);
   }
 }
 
@@ -108,5 +108,22 @@ describe('pipeline seam cases', () => {
     const second = byTitle(items, 'Second');
     assert.ok(second.content_html?.includes('Plain text only'));
     assert.doesNotMatch(second.content_html ?? '', /<script/i);
+  });
+
+  it('podcast RSS: keeps the playable enclosure with its query string and maps itunes:duration', async () => {
+    const { feed, items } = await runPipeline(PODCAST_RSS, 'https://pod.example/feed.xml', 'application/rss+xml');
+    assert.strictEqual(feed.kind, 'podcast');
+    assert.partialDeepStrictEqual(byTitle(items, 'Long'), {
+      media_url: 'https://dts.podtrac.com/redirect.mp3/pod.example/ep1.mp3?utm_source=feed&t=1',
+      media_type: 'audio/mpeg',
+      duration_s: 3723,
+    });
+    assert.partialDeepStrictEqual(byTitle(items, 'Untyped'), {
+      media_url: 'https://pod.example/media/ep2.m4a',
+      media_type: null,
+      duration_s: 2700,
+    });
+    assert.strictEqual(byTitle(items, 'Short').duration_s, 90);
+    assert.partialDeepStrictEqual(byTitle(items, 'Zero'), { media_url: 'https://pod.example/ep4.mp3', duration_s: null });
   });
 });

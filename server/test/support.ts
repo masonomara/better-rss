@@ -96,11 +96,30 @@ export const JSON_FEED = JSON.stringify({
   ],
 });
 
+export const PODCAST_RSS = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+  <title>Pod Example</title><link>https://pod.example/</link><description>A podcast</description>
+  <itunes:image href="https://pod.example/cover.jpg"/>
+  <item><title>Long</title><guid>ep1</guid><pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate>
+    <enclosure url="https://dts.podtrac.com/redirect.mp3/pod.example/ep1.mp3?utm_source=feed&amp;t=1" length="1" type="audio/mpeg"/>
+    <itunes:duration>1:02:03</itunes:duration></item>
+  <item><title>Untyped</title><guid>ep2</guid><pubDate>Thu, 19 Nov 2026 09:00:00 GMT</pubDate>
+    <enclosure url="/media/ep2.m4a" length="1"/>
+    <itunes:duration>45:00</itunes:duration></item>
+  <item><title>Short</title><guid>ep3</guid><pubDate>Wed, 18 Nov 2026 09:00:00 GMT</pubDate>
+    <enclosure url="https://pod.example/ep3.mp3" length="1" type="audio/mpeg"/>
+    <itunes:duration>90</itunes:duration></item>
+  <item><title>Zero</title><guid>ep4</guid><pubDate>Tue, 17 Nov 2026 09:00:00 GMT</pubDate>
+    <enclosure url="https://pod.example/ep4.mp3" length="1" type="audio/mpeg"/>
+    <itunes:duration>0</itunes:duration></item>
+</channel></rss>`;
+
 export const SEAM_FEEDS = [
   ['hostile-messy.xml', HOSTILE_MESSY_RSS, 'application/rss+xml'],
   ['dupe-guid.xml', DUPE_GUID_RSS, 'application/rss+xml'],
   ['atom-xhtml.xml', ATOM_XHTML, 'application/atom+xml'],
   ['json-feed.json', JSON_FEED, 'application/feed+json'],
+  ['podcast.xml', PODCAST_RSS, 'application/rss+xml'],
 ] as const;
 
 export type FixtureFetcher = Fetcher & { calls: string[]; validators: (Validators | undefined)[] };

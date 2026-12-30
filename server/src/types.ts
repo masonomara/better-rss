@@ -10,6 +10,7 @@ export type RawItem = {
   mediaImage?: string;
   mediaThumbnail?: string;
   categories?: string[];
+  durationS?: number;
   enclosures: { url: string; type?: string }[];
 };
 
@@ -46,6 +47,9 @@ export type ItemRow = {
   image_url: string | null;
   author: string | null;
   reader_ready: boolean;
+  media_url: string | null;
+  media_type: string | null;
+  duration_s: number | null;
   published_at: string | null;
   first_seen_at: string;
   sort_at: string;

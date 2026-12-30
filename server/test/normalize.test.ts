@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   assignItemKeys,
   BACKFILL_WINDOW_MS,
+  cleanDuration,
   cleanFeedTitle,
   MAX_FEED_CATEGORIES,
   MAX_ITEMS_PER_INGEST,
@@ -10,6 +11,7 @@ import {
   normalizeFeed,
   parseDate,
   pickItemImage,
+  pickMedia,
   sortAt,
   topCategories,
 } from '@better-rss/server/normalize.ts';
@@ -43,6 +45,20 @@ describe('normalizeFeed', () => {
     assert.strictEqual((await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl, fetchedAt })).feed.kind, 'article');
     const yt = 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1';
     assert.strictEqual((await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl: yt, fetchedAt })).feed.kind, 'video');
+    const video = item({ guid: '1', enclosures: [{ url: 'https://e.com/v.mp4', type: 'video/mp4' }] });
+    assert.strictEqual((await normalizeFeed(feed([video]), { feedUrl, fetchedAt })).feed.kind, 'podcast');
+  });
+
+  it('fills media_url, media_type and duration_s', async () => {
+    const out = await normalizeFeed(
+      feed([
+        item({ guid: '1', durationS: 61.6, enclosures: [{ url: 'https://e.com/a.mp3?t=1', type: 'Audio/MPEG' }] }),
+        item({ guid: '2' }),
+      ]),
+      { feedUrl, fetchedAt },
+    );
+    assert.partialDeepStrictEqual(out.items[0], { media_url: 'https://e.com/a.mp3?t=1', media_type: 'audio/mpeg', duration_s: 62 });
+    assert.partialDeepStrictEqual(out.items[1], { media_url: null, media_type: null, duration_s: null });
   });
 
   it('falls back to the site og:image for the feed image and leaves item images null', async () => {
@@ -222,6 +238,37 @@ describe('pickItemImage', () => {
       const expected = order.find((key) => candidates[key]) ?? null;
       assert.strictEqual(pickItemImage(candidates), expected);
     }
+  });
+});
+
+describe('pickMedia', () => {
+  const base = 'https://e.com/show/';
+  const img = { url: 'https://e.com/c.jpg', type: 'image/jpeg' };
+  const video = { url: 'https://e.com/v.mp4', type: 'video/mp4' };
+  const audio = { url: 'https://e.com/a.mp3', type: 'audio/mpeg' };
+  const untyped = { url: 'ep.m4a' };
+
+  it('prefers audio, then video, then an untyped media path', () => {
+    assert.deepStrictEqual(pickMedia([img, untyped, video, audio], base), { url: audio.url, type: 'audio/mpeg' });
+    assert.deepStrictEqual(pickMedia([img, untyped, video], base), { url: video.url, type: 'video/mp4' });
+    assert.deepStrictEqual(pickMedia([img, untyped], base), { url: 'https://e.com/show/ep.m4a', type: null });
+  });
+  it('ignores images, untyped non-media paths and non-http urls', () => {
+    assert.strictEqual(pickMedia([img, { url: 'https://e.com/page.html' }], base), null);
+    assert.strictEqual(pickMedia([{ url: 'ftp://e.com/a.mp3', type: 'audio/mpeg' }], base), null);
+    assert.strictEqual(pickMedia([], base), null);
+  });
+  it('keeps tracking query strings intact', () => {
+    const url = 'https://dts.podtrac.com/redirect.mp3/e.com/a.mp3?utm_source=rss&x=1';
+    assert.strictEqual(pickMedia([{ url, type: 'audio/mpeg' }], base)?.url, url);
+  });
+});
+
+describe('cleanDuration', () => {
+  it('rounds valid seconds and drops 0, negative, NaN, and over 24 h', () => {
+    assert.strictEqual(cleanDuration(90.4), 90);
+    assert.strictEqual(cleanDuration(86_400), 86_400);
+    for (const bad of [undefined, 0, -5, Number.NaN, Infinity, 86_401]) assert.strictEqual(cleanDuration(bad), null);
   });
 });
 

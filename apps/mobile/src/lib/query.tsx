@@ -38,7 +38,7 @@ const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
     throttleTime: 1000,
   }),
   maxAge: WEEK_MS,
-  buster: 'phase-3',
+  buster: 'podcast-1',
   dehydrateOptions: {
     shouldDehydrateQuery: (query) =>
       query.state.status === 'success' && !SKIPPED_KEYS.includes(String(query.queryKey[0])),

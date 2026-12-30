@@ -114,6 +114,30 @@ describe('parseFeedBody', () => {
     assert.partialDeepStrictEqual(feed.items[0], { link: 'https://r.com/1', published: '2024-01-15T12:00:00Z', author: 'Di' });
   });
 
+  it('reads itunes:duration in HH:MM:SS, MM:SS and seconds forms', () => {
+    const feed = parseFeedBody(`<?xml version="1.0"?>
+      <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+        <channel><title>T</title><link>https://e.com</link><description>D</description>
+          <item><title>A</title><itunes:duration>1:02:03</itunes:duration></item>
+          <item><title>B</title><itunes:duration>45:00</itunes:duration></item>
+          <item><title>C</title><itunes:duration>90</itunes:duration></item>
+          <item><title>D</title></item>
+        </channel></rss>`);
+    assert.deepStrictEqual(feed.items.map((i) => i.durationS), [3723, 2700, 90, undefined]);
+  });
+
+  it('reads JSON Feed attachment duration_in_seconds', () => {
+    const feed = parseFeedBody(JSON.stringify({
+      version: 'https://jsonfeed.org/version/1.1',
+      title: 'T',
+      items: [
+        { id: '1', content_text: 'x', attachments: [{ url: 'https://j.com/a.mp3', mime_type: 'audio/mpeg', duration_in_seconds: 1800 }] },
+        { id: '2', content_text: 'y' },
+      ],
+    }));
+    assert.deepStrictEqual(feed.items.map((i) => i.durationS), [1800, undefined]);
+  });
+
   it('throws NotAFeedError for HTML and garbage', () => {
     assert.throws(() => parseFeedBody('<html><body>hello</body></html>'), NotAFeedError);
     assert.throws(() => parseFeedBody('definitely not a feed'), NotAFeedError);

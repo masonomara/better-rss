@@ -3,7 +3,7 @@
 -- Reading, timelines, and library
 
 create or replace function public.get_timeline(p_before_sort_at timestamptz default null, p_before_id bigint default null, p_limit integer default 50, p_tag_id uuid default null)
- returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, duration_s integer)
+ returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, duration_s integer, media_url text)
  language sql
  stable security definer
  set search_path = ''
@@ -36,7 +36,7 @@ as $$
     limit least(p_limit, 100)
   )
   select c.id, c.feed_id, c.url, c.title, c.summary, c.image_url, c.published_at, c.sort_at,
-         c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, c.duration_s
+         c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, c.duration_s, c.media_url
   from page p join public.item_cards c on c.id = p.id
   order by c.sort_at desc, c.id desc;
 $$;
@@ -54,13 +54,13 @@ as $$
 $$;
 
 create or replace function public.get_feed_items(p_feed_id uuid, p_before_sort_at timestamptz default null, p_before_id bigint default null, p_limit integer default 50)
- returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, duration_s integer)
+ returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, duration_s integer, media_url text)
  language sql
  stable
  set search_path = ''
 as $$
   select c.id, c.feed_id, c.url, c.title, c.summary, c.image_url, c.published_at, c.sort_at,
-         c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, c.duration_s
+         c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, c.duration_s, c.media_url
   from public.item_cards c
   where c.feed_id = p_feed_id
     and (p_before_sort_at is null or (c.sort_at, c.id) < (p_before_sort_at, p_before_id))
@@ -93,14 +93,14 @@ as $$
 $$;
 
 create or replace function public.get_saved(p_list text)
- returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, saved_at timestamptz, collection_id uuid, duration_s integer)
+ returns table(id bigint, feed_id uuid, url text, title text, summary text, image_url text, published_at timestamptz, sort_at timestamptz, reader_ready boolean, feed_title text, feed_image_url text, feed_kind feed_kind, saved_at timestamptz, collection_id uuid, duration_s integer, media_url text)
  language sql
  stable
  set search_path = ''
 as $$
   select c.id, c.feed_id, c.url, c.title, c.summary, c.image_url, c.published_at, c.sort_at,
          c.reader_ready, c.feed_title, c.feed_image_url, c.feed_kind, s.created_at, s.collection_id,
-         c.duration_s
+         c.duration_s, c.media_url
   from (
     select item_id, created_at, collection_id from public.bookmarks
     where p_list = 'bookmarks' and user_id = (select auth.uid())
@@ -797,25 +797,30 @@ begin
     select * from jsonb_to_recordset(p_items) as x(
       item_key text, url text, title text, summary text, content_html text, image_url text,
       author text, published_at timestamptz, first_seen_at timestamptz, sort_at timestamptz,
-      reader_ready boolean)
+      reader_ready boolean, media_url text, media_type text, duration_s integer)
   ), upserted as (
     insert into public.items as i (feed_id, item_key, url, title, summary, content_html,
                                    image_url, author, published_at, first_seen_at, sort_at,
-                                   reader_ready)
+                                   reader_ready, media_url, media_type, duration_s)
     select v_feed_id, item_key, url, coalesce(title, ''), coalesce(summary, ''), content_html,
-           image_url, author, published_at, first_seen_at, sort_at, coalesce(reader_ready, false)
+           image_url, author, published_at, first_seen_at, sort_at, coalesce(reader_ready, false),
+           media_url, media_type, duration_s
     from incoming
     order by sort_at, published_at nulls first
     on conflict (feed_id, item_key) do update set
       url = excluded.url, title = excluded.title, summary = excluded.summary,
       content_html = excluded.content_html, image_url = excluded.image_url,
       author = excluded.author, published_at = excluded.published_at,
-      reader_ready = excluded.reader_ready
+      reader_ready = excluded.reader_ready,
+      media_url = excluded.media_url, media_type = excluded.media_type,
+      -- Keep a stored duration (e.g. a YouTube one from record_durations) when the feed has none.
+      duration_s = coalesce(excluded.duration_s, i.duration_s)
     where (i.url, i.title, i.summary, i.content_html, i.image_url, i.author, i.published_at,
-           i.reader_ready)
+           i.reader_ready, i.media_url, i.media_type, i.duration_s)
           is distinct from
           (excluded.url, excluded.title, excluded.summary, excluded.content_html,
-           excluded.image_url, excluded.author, excluded.published_at, excluded.reader_ready)
+           excluded.image_url, excluded.author, excluded.published_at, excluded.reader_ready,
+           excluded.media_url, excluded.media_type, coalesce(excluded.duration_s, i.duration_s))
     returning (xmax = 0) as inserted
   )
   select count(*) filter (where inserted), count(*) filter (where not inserted)

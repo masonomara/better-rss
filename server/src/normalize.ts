@@ -112,10 +112,33 @@ export type NormalizeContext = {
   site?: { url?: string; title?: string | null; ogImage?: string | null };
 };
 
+const MEDIA_PATH = /\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|mp4|m4v|mov)$/i;
+const MAX_DURATION_S = 24 * 60 * 60;
+
+export function pickMedia(enclosures: RawItem['enclosures'], base: string): { url: string; type: string | null } | null {
+  const typed = (prefix: string) => enclosures.find((e) => e.type?.toLowerCase().startsWith(prefix));
+  const untyped = () =>
+    enclosures.find((e) => {
+      if (e.type) return false;
+      try {
+        return MEDIA_PATH.test(new URL(e.url, base).pathname);
+      } catch {
+        return false;
+      }
+    });
+  const chosen = typed('audio/') ?? typed('video/') ?? untyped();
+  // absoluteUrl, not normalizeUrl: keep tracking-redirect query strings intact.
+  const url = chosen ? absoluteUrl(chosen.url, base) : null;
+  return chosen && url ? { url, type: chosen.type?.toLowerCase() ?? null } : null;
+}
+
+export const cleanDuration = (seconds: number | undefined): number | null =>
+  seconds !== undefined && Number.isFinite(seconds) && seconds >= 1 && seconds <= MAX_DURATION_S ? Math.round(seconds) : null;
+
 function detectKind(feedUrl: string, items: RawItem[]): FeedKind {
   if (/youtube\.com\/feeds\/videos\.xml/.test(feedUrl)) return 'video';
-  const audio = items.filter((item) => item.enclosures.some((e) => e.type?.startsWith('audio/'))).length;
-  return items.length > 0 && audio / items.length >= 0.5 ? 'podcast' : 'article';
+  const media = items.filter((item) => pickMedia(item.enclosures, feedUrl)).length;
+  return items.length > 0 && media / items.length >= 0.5 ? 'podcast' : 'article';
 }
 
 export function topCategories(feed: RawFeed): string[] {
@@ -162,6 +185,7 @@ export async function normalizeFeed(
     const base = link ?? siteUrl;
     const content = item.html ? sanitizeContent(item.html, base) : null;
     const published = parseDate(item.published) ?? parseDate(item.updated);
+    const media = pickMedia(item.enclosures, base);
 
     items.push({
       item_key: key,
@@ -176,6 +200,9 @@ export async function normalizeFeed(
         firstContentImage: content?.firstImage,
       }),
       reader_ready: kind === 'article' && !needsExtraction(content?.html),
+      media_url: media?.url ?? null,
+      media_type: media?.type ?? null,
+      duration_s: cleanDuration(item.durationS),
       author: item.author ? plainText(item.author) || null : null,
       published_at: published?.toISOString() ?? null,
       first_seen_at: context.fetchedAt.toISOString(),

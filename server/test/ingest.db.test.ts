@@ -6,7 +6,7 @@ import { as, createDb, rejection, resetData } from './harness.ts';
 type IngestResult = { feed_id: string; inserted: number; updated: number };
 
 const feed = { url: 'https://example.com/feed', site_url: 'https://example.com', kind: 'article', title: 'Example', title_raw: 'Example' };
-const item = (key: string, fields: Record<string, string | null> = {}) => ({
+const item = (key: string, fields: Record<string, string | number | null> = {}) => ({
   item_key: key,
   url: `https://example.com/${key}`,
   title: `Title ${key}`,
@@ -109,6 +109,21 @@ describe('ingest_feed', () => {
   it('rejects a payload that repeats an item_key', async () => {
     const result = await rejection(ingest([item('a'), item('a')]));
     assert.match(result.message, /cannot affect row a second time|duplicate key/);
+  });
+
+  it('stores media and duration, backfills a changed enclosure, and keeps a stored duration', async () => {
+    const media = { media_url: 'https://cdn.example/a.mp3?t=1', media_type: 'audio/mpeg', duration_s: 1800 };
+    assert.partialDeepStrictEqual(await ingest([item('a', media)]), { inserted: 1 });
+    const read = async () =>
+      (await db.query<{ media_url: string; media_type: string; duration_s: number }>('select media_url, media_type, duration_s from public.items')).rows[0];
+    assert.deepStrictEqual(await read(), media);
+
+    const moved = { ...media, media_url: 'https://cdn.example/b.mp3' };
+    assert.partialDeepStrictEqual(await ingest([item('a', moved)]), { inserted: 0, updated: 1 });
+    assert.strictEqual((await read())?.media_url, 'https://cdn.example/b.mp3');
+
+    assert.partialDeepStrictEqual(await ingest([item('a', { ...moved, duration_s: null })]), { inserted: 0, updated: 0 });
+    assert.strictEqual((await read())?.duration_s, 1800);
   });
 
   it('updates feed metadata and validators on re-ingest', async () => {
