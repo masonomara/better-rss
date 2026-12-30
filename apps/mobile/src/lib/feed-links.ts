@@ -1,12 +1,13 @@
 import { Alert, Linking } from 'react-native';
 import { importFromFile } from '../data/opml.ts';
-import { queryClient } from './query.ts';
-import { navigationRef } from '../navigation.tsx';
+import { queryClient } from './query.tsx';
 import { followsKey } from '../data/follows.ts';
 import { tagsKey } from '../data/tags.ts';
 
 const FEED_SCHEME = /^feeds?:/i;
 const OPML_FILE = /^file:\/\/.+\.(opml|xml)$/i;
+
+type OpenFeedUrl = (url: string) => void;
 
 async function importOpmlFile(url: string): Promise<void> {
   try {
@@ -23,17 +24,17 @@ async function importOpmlFile(url: string): Promise<void> {
   }
 }
 
-export function openFeedLink(url: string | null | undefined): void {
+export function openFeedLink(url: string | null | undefined, onFeedUrl: OpenFeedUrl): void {
   if (!url) return;
   if (OPML_FILE.test(decodeURI(url))) {
     importOpmlFile(url);
     return;
   }
-  if (!FEED_SCHEME.test(url) || !navigationRef.isReady()) return;
-  navigationRef.navigate('Tabs', { screen: 'Explore', params: { url } });
+  if (!FEED_SCHEME.test(url)) return;
+  onFeedUrl(url);
 }
 
-export function listenForFeedLinks(): () => void {
-  const subscription = Linking.addEventListener('url', ({ url }) => openFeedLink(url));
+export function listenForFeedLinks(onFeedUrl: OpenFeedUrl): () => void {
+  const subscription = Linking.addEventListener('url', ({ url }) => openFeedLink(url, onFeedUrl));
   return () => subscription.remove();
 }

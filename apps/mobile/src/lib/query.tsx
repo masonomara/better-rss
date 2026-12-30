@@ -1,9 +1,11 @@
 import NetInfo from '@react-native-community/netinfo';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import { QueryClient, focusManager, onlineManager } from '@tanstack/react-query';
-import type { PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
+import { PersistQueryClientProvider, type PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
+import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
+import { registerMutations } from '../data/mutations.ts';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const storage = createMMKV({ id: 'query' });
@@ -22,7 +24,9 @@ export const queryClient = new QueryClient({
   defaultOptions: { queries: { gcTime: WEEK_MS, staleTime: 30_000 } },
 });
 
-export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
+registerMutations(queryClient);
+
+const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   persister: createSyncStoragePersister({
     storage: {
       getItem: (key) => storage.getString(key) ?? null,
@@ -40,3 +44,15 @@ export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
       query.state.status === 'success' && !SKIPPED_KEYS.includes(String(query.queryKey[0])),
   },
 };
+
+export function QueryProvider({ children }: { children: ReactNode }) {
+  return (
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={persistOptions}
+      onSuccess={() => queryClient.resumePausedMutations()}
+    >
+      {children}
+    </PersistQueryClientProvider>
+  );
+}
