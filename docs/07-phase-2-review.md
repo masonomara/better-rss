@@ -32,7 +32,7 @@ Automated check run during review: `pnpm typecheck && pnpm test` passed (`tsc -p
   - Files: `apps/mobile/src/auth/account.ts`, `apps/mobile/src/data/profile.ts`
   - Check: `pnpm typecheck` plus manual Apple/Google signup check.
 
-- [ ] 6. **Bug (minor) — `ProfileSettingsScreen` overwrites user edits if `useProfile()` resolves after mount and flickers empty when cached** (`apps/mobile/src/screens/ProfileSettingsScreen.tsx:17-26`):
+- [x] 6. **Bug (minor) — `ProfileSettingsScreen` overwrites user edits if `useProfile()` resolves after mount and flickers empty when cached** (`apps/mobile/src/screens/ProfileSettingsScreen.tsx:17-26`):
   `name` and `avatarData` initialize unconditionally to `''` and `null` instead of `profile.data?.preferred_name ?? ''` / `profile.data?.avatar_data ?? null`, and the `useEffect` populates them once `profile.isSuccess` becomes true without checking whether the user already typed a name or picked a photo.
   - Files: `apps/mobile/src/screens/ProfileSettingsScreen.tsx`
   - Check: `pnpm typecheck`

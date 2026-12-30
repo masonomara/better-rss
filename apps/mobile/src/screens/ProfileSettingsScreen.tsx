@@ -14,21 +14,24 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
   const theme = useTheme();
   const profile = useProfile();
   const saveProfile = useSaveProfile();
-  const [name, setName] = useState('');
-  const [avatarData, setAvatarData] = useState<string | null>(null);
-  const initialized = useRef(false);
+  const [name, setName] = useState(() => profile.data?.preferred_name ?? '');
+  const [avatarData, setAvatarData] = useState<string | null>(() => profile.data?.avatar_data ?? null);
+  const nameDirty = useRef(false);
+  const avatarDirty = useRef(false);
 
   useEffect(() => {
-    if (initialized.current || !profile.isSuccess) return;
-    initialized.current = true;
-    setName(profile.data?.preferred_name ?? '');
-    setAvatarData(profile.data?.avatar_data ?? null);
+    if (!profile.isSuccess) return;
+    if (!nameDirty.current) setName(profile.data?.preferred_name ?? '');
+    if (!avatarDirty.current) setAvatarData(profile.data?.avatar_data ?? null);
   }, [profile.isSuccess, profile.data]);
 
   const pickPhoto = async () => {
     try {
       const picked = await NativeDevice.pickAvatar();
-      if (picked !== null) setAvatarData(picked);
+      if (picked !== null) {
+        avatarDirty.current = true;
+        setAvatarData(picked);
+      }
     } catch {
       Alert.alert("Couldn't pick photo", 'Try again.');
     }
@@ -64,7 +67,10 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
         {avatarData !== null ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => setAvatarData(null)}
+            onPress={() => {
+              avatarDirty.current = true;
+              setAvatarData(null);
+            }}
             style={({ pressed }) => [styles.remove, pressed ? { opacity: pressedOpacity } : null]}
           >
             <AppText role="subheadline" tone="medium">
@@ -75,7 +81,10 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
       </View>
       <Field
         value={name}
-        onChangeText={setName}
+        onChangeText={(value) => {
+          nameDirty.current = true;
+          setName(value);
+        }}
         placeholder="Name"
         maxLength={50}
         autoCapitalize="words"
