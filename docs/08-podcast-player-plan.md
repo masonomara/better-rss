@@ -62,7 +62,7 @@ The module has a thin surface. It holds no queue and has no item IDs or knowledg
 - **Now Playing**: `MPNowPlayingInfoCenter` gets title, artist (the feed title), duration, elapsed time, rate, default rate, and artwork. Artwork is fetched once with `NSURLSession` and dropped if a different episode loaded in the meantime. It updates on load, play/pause, seek, and rate change, not every second, because iOS extrapolates from the rate.
 - **Remote commands**: `play`, `pause`, `togglePlayPause`, `skipBackward` (15 s), `skipForward` (30 s), `changePlaybackPosition` (lock-screen scrubbing), and `changePlaybackRate`. Next and previous track are disabled.
 - **Interruptions**: `AVAudioSessionInterruptionNotification` pauses on *began*, and resumes on *ended* only when `AVAudioSessionInterruptionOptionShouldResume` is set. `AVAudioSessionRouteChangeNotification` with `OldDeviceUnavailable` (headphones out, AirPods removed) pauses.
-- **Info.plist**: add `UIBackgroundModes = [audio]` and `NSAppTransportSecurity.NSAllowsArbitraryLoadsForMedia = true`. Many enclosures and tracking redirects still use `http://`, and today's ATS (`NSAllowsArbitraryLoads = false`) would block them. The media-only exception leaves the app's other networking strict.
+- **Info.plist**: add `UIBackgroundModes = [audio]`. No ATS exception: `NSAllowsArbitraryLoadsForMedia` only covers encrypted media (FairPlay, secure HLS), and on iOS 26 it did not let `AVPlayer` load a plain `http://` MP3 (`-1022`). Instead `pickMedia` upgrades `http://` enclosures to `https://`, which nearly every podcast host serves.
 
 On the JS side, `apps/mobile/src/lib/player.ts` holds a small external store (`useSyncExternalStore`): the current `ItemCard`, the latest status, and the rate. It also keeps the last episode and the rate in MMKV, so the mini player comes back after a relaunch. `usePlaybackSync()` is mounted once in `RootNavigator`, like `useOfflineSync` (`apps/mobile/src/navigation.tsx:105`). It saves the position through the `['playback']` mutation:
 
@@ -126,7 +126,7 @@ As [02-research.md](02-research.md) recommends, there's no new podcast route. `F
 | `apps/mobile/ios/BetterRSS/RCTNativeAudio.h`, `.mm` | new | `AVPlayer`, session, Now Playing, remote commands, interruptions |
 | `apps/mobile/ios/BetterRSS.xcodeproj/project.pbxproj` | change | Add the two files (same 4 entries as `RCTNativeDevice`) |
 | `apps/mobile/package.json` | change | `codegenConfig.ios.modulesProvider.NativeAudio = "RCTNativeAudio"` |
-| `apps/mobile/ios/BetterRSS/Info.plist` | change | `UIBackgroundModes: audio`; `NSAllowsArbitraryLoadsForMedia` |
+| `apps/mobile/ios/BetterRSS/Info.plist` | change | `UIBackgroundModes: audio` |
 | `apps/mobile/src/lib/player.ts` | new | Player store, actions, MMKV restore |
 | `apps/mobile/src/components/EpisodeRow.tsx` | new | Episode row with play button and progress |
 | `apps/mobile/src/components/CardRow.tsx` | change | Route playable podcast cards to `EpisodeRow` |
@@ -427,16 +427,16 @@ New and updated tests:
 - [ ] Tapping play starts audio. Locking the phone keeps it playing, and the lock screen shows the title, feed, artwork, scrubber, ±15/30 s, and play/pause, all of which work.
 - [ ] Removing AirPods or headphones pauses playback. An incoming call pauses it, and it resumes after the call ends.
 - [ ] Changing speed to 1.5× takes effect at once and shows the same speed on the lock screen.
-- [ ] Listening for 2 minutes writes a `playback_state` row. On a second device signed into the same account, the episode shows "… left" and resumes within a few seconds of that position. Scrubbing back on either device moves the stored position backward.
-- [ ] A guest who listened to an episode signs in to an existing account, and the account's `playback_state` holds that episode's position.
-- [ ] Deleting the account leaves no `playback_state` rows for that user.
-- [ ] An episode with an `http://` enclosure plays.
+- [x] Listening for 2 minutes writes a `playback_state` row. On a second device signed into the same account, the episode shows "… left" and resumes within a few seconds of that position. Scrubbing back on either device moves the stored position backward.
+- [x] A guest who listened to an episode signs in to an existing account, and the account's `playback_state` holds that episode's position.
+- [x] Deleting the account leaves no `playback_state` rows for that user.
+- [x] An episode with an `http://` enclosure plays.
 
 ---
 
 ## Risks
 
-- **App Review and ATS**: `NSAllowsArbitraryLoadsForMedia` is the narrow, documented exception for AVFoundation media. If review pushes back, upgrade `http://` enclosure URLs to `https://` in `pickMedia` and drop the key. Most podcast hosts serve both.
+- **ATS and `http://` enclosures**: `pickMedia` upgrades them to `https://` (verified in the simulator). A host with no HTTPS, or a tracking redirect that hops to `http://`, will fail with "Can't play". The only fix for those is a global `NSAllowsArbitraryLoads`, which we don't want.
 - **Backfill reach**: existing episodes are only rewritten when a feed's body changes (`refreshFeed` skips identical hashes and 304s, `server/src/refresh.ts:113`), and only for the newest 200 items (`MAX_ITEMS_PER_INGEST`). With the planned database reset this doesn't matter. Otherwise, see the NOTE at the top.
 - **Reclassified feeds**: counting `video/*` enclosures turns a few blogs with MP4 attachments into `podcast`. Their posts then show as episodes instead of opening in the Reader. If this matters, `site_rules` can't fix it today, so watch the catalog after deploy. The fallback is to count audio only.
 - **Clock skew**: last-write-wins uses client time. A phone clock up to 5 minutes fast can win a race it shouldn't. That's acceptable for a listening position, and the check constraint caps it.
@@ -592,7 +592,7 @@ New and updated tests:
   2. Fill `MPNowPlayingInfoCenter` on load, play/pause, seek, and rate change. Load artwork once with `NSURLSession` and ignore it if the item changed.
   3. Register remote commands once in `init` (snippet 6).
   4. Observe the interruption and route-change notifications (snippet 6).
-  5. Info.plist: `UIBackgroundModes = [audio]`, `NSAppTransportSecurity.NSAllowsArbitraryLoadsForMedia = true`.
+  5. Info.plist: `UIBackgroundModes = [audio]` (no ATS exception; see Approach §3).
 - Check: Device build. Play, lock the phone, and use every lock-screen control. Remove AirPods (it pauses). Call the device (it pauses, then resumes). Play an `http://` enclosure.
 - Done when: Every manual check passes, and Control Center shows the correct title, feed, artwork, time, and speed.
 - Out of scope: JS. Don't push.

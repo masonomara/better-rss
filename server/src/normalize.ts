@@ -127,8 +127,10 @@ export function pickMedia(enclosures: RawItem['enclosures'], base: string): { ur
       }
     });
   const chosen = typed('audio/') ?? typed('video/') ?? untyped();
-  // absoluteUrl, not normalizeUrl: keep tracking-redirect query strings intact.
-  const url = chosen ? absoluteUrl(chosen.url, base) : null;
+  // absoluteUrl, not normalizeUrl: keep tracking-redirect query strings intact. Upgrade http to https:
+  // ATS blocks plain-http AVPlayer loads (NSAllowsArbitraryLoadsForMedia only covers encrypted media),
+  // and podcast hosts almost all serve both.
+  const url = chosen ? absoluteUrl(chosen.url, base)?.replace(/^http:/, 'https:') : null;
   return chosen && url ? { url, type: chosen.type?.toLowerCase() ?? null } : null;
 }
 

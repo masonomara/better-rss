@@ -27,7 +27,7 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
 
   const position = live?.position ?? saved ?? 0;
   const duration = live && live.duration > 0 ? live.duration : card.duration_s;
-  const label = episodeLabel(position, duration);
+  const label = live?.error ? "Can't play" : episodeLabel(position, duration);
   const progress = duration && position > 0 && !isPlayed(position, duration) ? Math.min(1, position / duration) : 0;
   const playing = live?.playing ?? false;
 
@@ -35,7 +35,7 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
     const resumed = playEpisode(card, saved);
     track('episode_play', { source: 'row', resumed });
   };
-  const onButton = () => (live ? toggle() : play());
+  const onButton = () => (live && !live.error ? toggle() : play());
   const onRow = () => (current ? navigation.navigate('Player') : play());
 
   return (

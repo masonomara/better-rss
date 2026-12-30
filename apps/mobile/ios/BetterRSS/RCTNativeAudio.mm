@@ -287,6 +287,8 @@ RCT_EXPORT_MODULE(NativeAudio)
   if (item != self.player.currentItem) return;
   self.wantsPlay = NO;
   self.error = error.localizedDescription ?: @"playback_failed";
+  [self.player pause];
+  [self updateNowPlaying];
   [self emitStatus];
 }
 
@@ -328,8 +330,8 @@ RCT_EXPORT_MODULE(NativeAudio)
   [self emitOnStatus:@{
     @"position" : @(position),
     @"duration" : @(item ? FiniteSeconds(item.duration) : 0),
-    @"playing" : @(item != nil && status != AVPlayerTimeControlStatusPaused),
-    @"buffering" : @(item != nil && status == AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate),
+    @"playing" : @(item != nil && !self.error && status != AVPlayerTimeControlStatusPaused),
+    @"buffering" : @(item != nil && !self.error && status == AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate),
     @"ended" : @(self.ended),
     @"rate" : @(self.speed),
     @"error" : self.error ?: (id)[NSNull null],

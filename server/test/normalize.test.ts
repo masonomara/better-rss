@@ -258,6 +258,10 @@ describe('pickMedia', () => {
     assert.strictEqual(pickMedia([{ url: 'ftp://e.com/a.mp3', type: 'audio/mpeg' }], base), null);
     assert.strictEqual(pickMedia([], base), null);
   });
+  it('upgrades http enclosures to https', () => {
+    assert.strictEqual(pickMedia([{ url: 'http://e.com/a.mp3', type: 'audio/mpeg' }], base)?.url, 'https://e.com/a.mp3');
+    assert.strictEqual(pickMedia([{ url: 'ep.mp3' }], 'http://e.com/show/')?.url, 'https://e.com/show/ep.mp3');
+  });
   it('keeps tracking query strings intact', () => {
     const url = 'https://dts.podtrac.com/redirect.mp3/e.com/a.mp3?utm_source=rss&x=1';
     assert.strictEqual(pickMedia([{ url, type: 'audio/mpeg' }], base)?.url, url);

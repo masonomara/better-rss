@@ -64,7 +64,8 @@ function load(card: ItemCard, startAt: number): void {
 /** Plays a card, resuming from its saved position. Returns whether it resumed mid-episode. */
 export function playEpisode(card: ItemCard, saved: number | undefined): boolean {
   if (!card.media_url) return false;
-  if (state.loaded && state.card?.id === card.id) {
+  // A failed load can't resume; load it again instead.
+  if (state.loaded && state.card?.id === card.id && !state.status.error) {
     NativeAudio.play();
     return false;
   }
@@ -78,7 +79,7 @@ export function playEpisode(card: ItemCard, saved: number | undefined): boolean 
 export function toggle(saved?: number): void {
   const { card, loaded, status } = state;
   if (!card) return;
-  if (!loaded) playEpisode(card, saved ?? status.position);
+  if (!loaded || status.error) playEpisode(card, saved ?? status.position);
   else if (status.playing) NativeAudio.pause();
   else NativeAudio.play();
 }
