@@ -1,6 +1,6 @@
-import { readerDate, readerHtml, type ReaderStyle } from '@better-rss/core/reader-html.ts';
-import { readingStyle } from '@better-rss/core/prefs.ts';
-import { readerBody } from '@better-rss/core/reader-source.ts';
+import { readerDate, readerHtml, type ReaderStyle } from '../lib/reader-html.ts';
+import { readingStyle } from '../lib/prefs-model.ts';
+import { readerBody } from '../lib/reader-source.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';

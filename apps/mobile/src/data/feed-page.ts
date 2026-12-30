@@ -1,4 +1,4 @@
-import { asFeedPage, asItemCards, type ItemCard } from '@better-rss/core/api.ts';
+import { asFeedPage, asItemCards, type ItemCard } from '../lib/api.ts';
 import { useInfiniteQuery, useQuery, type InfiniteData } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase.ts';
 import { nextCursor, PAGE_SIZE, type Cursor } from './timeline.ts';

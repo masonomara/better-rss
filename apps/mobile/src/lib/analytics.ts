@@ -1,4 +1,4 @@
-import type { InputKind } from '@better-rss/core/api.ts';
+import type { InputKind } from './api.ts';
 import PostHog from 'posthog-react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { POSTHOG_HOST, POSTHOG_KEY } from './config.ts';

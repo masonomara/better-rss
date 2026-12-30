@@ -1,5 +1,5 @@
-import { asImportResult, asImportStatus, type FollowedFeed, type ImportResult, type TagRow } from '@better-rss/core/api.ts';
-import { readOpml, writeOpml } from '@better-rss/core/opml.ts';
+import { asImportResult, asImportStatus, type FollowedFeed, type ImportResult, type TagRow } from '../lib/api.ts';
+import { readOpml, writeOpml } from '../lib/opml.ts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import NativeDevice from '../../specs/NativeDevice.ts';
 import { track } from '../lib/analytics.ts';

@@ -1,5 +1,5 @@
-import type { FeedCard } from '@better-rss/core/api.ts';
-import { displaySection } from '@better-rss/core/section.ts';
+import type { FeedCard } from '../lib/api.ts';
+import { displaySection } from '../lib/section.ts';
 import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import type { UseInfiniteQueryResult } from '@tanstack/react-query';

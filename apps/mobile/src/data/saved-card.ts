@@ -1,4 +1,4 @@
-import type { ItemCard } from '@better-rss/core/api.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase.ts';
 

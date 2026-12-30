@@ -1,6 +1,6 @@
-import type { FeedPage } from '@better-rss/core/api.ts';
-import { healthLine } from '@better-rss/core/health-line.ts';
-import { displaySection } from '@better-rss/core/section.ts';
+import type { FeedPage } from '../lib/api.ts';
+import { healthLine } from '../lib/health-line.ts';
+import { displaySection } from '../lib/section.ts';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import { openInApp } from '../lib/safari.ts';

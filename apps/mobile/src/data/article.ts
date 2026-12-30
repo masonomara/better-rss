@@ -1,4 +1,4 @@
-import type { ArticleResponse } from '@better-rss/core/api.ts';
+import type { ArticleResponse } from '../lib/api.ts';
 import { useQuery } from '@tanstack/react-query';
 import { fetchArticle, readOffline, type OfflineArticle } from './offline.ts';
 

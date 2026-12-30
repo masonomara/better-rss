@@ -1,4 +1,4 @@
-import type { FeedCard } from '@better-rss/core/api.ts';
+import type { FeedCard } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';

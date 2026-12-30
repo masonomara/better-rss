@@ -11,7 +11,7 @@ import {
   themePatch,
   THEMES,
   type Prefs,
-} from '@better-rss/core/prefs.ts';
+} from '../lib/prefs-model.ts';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { track, type AaSetting } from '../lib/analytics.ts';
 import { setPrefs, usePrefs } from '../lib/prefs.ts';

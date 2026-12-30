@@ -1,4 +1,4 @@
-import type { CollectionColor, CollectionIcon } from '@better-rss/core/api.ts';
+import type { CollectionColor, CollectionIcon } from '../lib/api.ts';
 import { useQueryClient } from '@tanstack/react-query';
 import { newId } from '../lib/ids.ts';
 import { supabase } from '../lib/supabase.ts';

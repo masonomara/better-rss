@@ -1,4 +1,4 @@
-import type { FeedCard } from '@better-rss/core/api.ts';
+import type { FeedCard } from '../lib/api.ts';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { track } from '../lib/analytics.ts';

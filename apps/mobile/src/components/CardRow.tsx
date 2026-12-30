@@ -1,4 +1,4 @@
-import type { ItemCard } from '@better-rss/core/api.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { ItemRow } from './ItemRow.tsx';
 import { VideoRow } from './VideoRow.tsx';
 

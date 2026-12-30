@@ -2,6 +2,7 @@ import type { TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
+  openSafari(url: string, readerMode: boolean): void;
   impact(): void;
   copy(text: string): void;
   pickText(extensions: string[]): Promise<string | null>;

@@ -1,4 +1,4 @@
-import { asCollection, asSavedCards, type Collection, type ItemCard, type SavedCard } from '@better-rss/core/api.ts';
+import { asCollection, asSavedCards, type Collection, type ItemCard, type SavedCard } from '../lib/api.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { track } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';

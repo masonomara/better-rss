@@ -1,4 +1,4 @@
-import { COLLECTION_COLORS, COLLECTION_ICONS, type CollectionColor, type CollectionIcon } from '@better-rss/core/api.ts';
+import { COLLECTION_COLORS, COLLECTION_ICONS, type CollectionColor, type CollectionIcon } from '../lib/api.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

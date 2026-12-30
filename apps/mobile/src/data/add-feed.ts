@@ -1,5 +1,5 @@
-import type { AddFeedResponse } from '@better-rss/core/api.ts';
-import { normalizeUrl } from '@better-rss/core/url.ts';
+import type { AddFeedResponse } from '../lib/api.ts';
+import { normalizeUrl } from '../lib/url.ts';
 import { useQuery } from '@tanstack/react-query';
 import { track } from '../lib/analytics.ts';
 import { whenSignedIn } from '../lib/session.ts';
@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase.ts';
 const FRESH_MS = 15 * 60 * 1000;
 
 async function addFeed(url: string): Promise<AddFeedResponse> {
-  const { data, error } = await supabase.functions.invoke<AddFeedResponse>('add-feed', { body: { url } });
+  const { data, error } = await supabase.functions.invoke<AddFeedResponse>('api/add-feed', { body: { url } });
   if (error || !data) throw error ?? new Error('add-feed returned nothing');
   return data;
 }

@@ -1,4 +1,4 @@
-import type { FeedCard } from '@better-rss/core/api.ts';
+import type { FeedCard } from '../lib/api.ts';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';

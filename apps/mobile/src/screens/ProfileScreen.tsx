@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { needsAttention } from '@better-rss/core/health-line.ts';
+import { needsAttention } from '../lib/health-line.ts';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { deleteAccount, logOut } from '../auth/account.ts';
 import { Avatar } from '../components/Avatar.tsx';

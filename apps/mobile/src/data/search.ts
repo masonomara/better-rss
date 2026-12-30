@@ -1,4 +1,4 @@
-import { asFeedCards, asTopics } from '@better-rss/core/api.ts';
+import { asFeedCards, asTopics } from '../lib/api.ts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase.ts';
 

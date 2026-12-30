@@ -1,5 +1,5 @@
-import { relativeAge } from '@better-rss/core/relative-age.ts';
-import type { ItemCard } from '@better-rss/core/api.ts';
+import { relativeAge } from '../lib/relative-age.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { pressedOpacity, space } from '../theme/tokens.ts';

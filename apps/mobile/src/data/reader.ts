@@ -1,4 +1,4 @@
-import { asReaderItem, type ReaderItem } from '@better-rss/core/api.ts';
+import { asReaderItem, type ReaderItem } from '../lib/api.ts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase.ts';
 

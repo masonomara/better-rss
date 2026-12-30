@@ -1,4 +1,4 @@
-import { isAhead, markerIndex, newestOf, type Position } from '@better-rss/core/position.ts';
+import { isAhead, markerIndex, newestOf, type Position } from '../lib/position.ts';
 import { useFocusEffect } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
