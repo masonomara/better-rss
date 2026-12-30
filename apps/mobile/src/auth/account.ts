@@ -1,5 +1,7 @@
 import { isAuthApiError, type AuthError } from '@supabase/supabase-js';
+import { profileKey } from '../data/profile.ts';
 import { track } from '../lib/analytics.ts';
+import { queryClient } from '../lib/query.tsx';
 import { clearPendingMerge, markSigningOut, savePendingMerge } from '../lib/session.ts';
 import { supabase } from '../lib/supabase.ts';
 import type { ProviderCredential } from './credentials.ts';
@@ -62,9 +64,13 @@ export async function continueWithProvider(credential: ProviderCredential): Prom
       try {
         const { data } = await supabase.auth.getUser();
         if (data.user) {
-          await supabase
+          const { error } = await supabase
             .from('profiles')
             .upsert({ user_id: data.user.id, preferred_name: seededName }, { onConflict: 'user_id', ignoreDuplicates: true });
+          if (!error) {
+            await queryClient.cancelQueries({ queryKey: profileKey });
+            await queryClient.invalidateQueries({ queryKey: profileKey });
+          }
         }
       } catch {
         // Best-effort seed; user can edit name in Profile settings.

@@ -27,7 +27,7 @@ Automated check run during review: `pnpm typecheck && pnpm test` passed (`tsc -p
   - Files: `apps/mobile/ios/BetterRSS/RCTNativeDevice.mm`
   - Check: Rebuild iOS in Xcode and verify swiping down the photo picker resolves cleanly and transparent PNGs render on a clean background.
 
-- [ ] 5. **Bug — Apple/Google signup seeds `preferred_name` after `refreshSession()` without invalidating React Query `profileKey`** (`apps/mobile/src/auth/account.ts:59-72`, `apps/mobile/src/lib/session.ts:107`, `apps/mobile/src/lib/query.tsx:24`):
+- [x] 5. **Bug — Apple/Google signup seeds `preferred_name` after `refreshSession()` without invalidating React Query `profileKey`** (`apps/mobile/src/auth/account.ts:59-72`, `apps/mobile/src/lib/session.ts:107`, `apps/mobile/src/lib/query.tsx:24`):
   In `continueWithProvider`, `await supabase.auth.refreshSession()` flips `user.is_anonymous` to `false` while `ProfileScreen` is mounted behind the Auth modal. Because linking keeps the same `user.id`, `session.ts:107` skips `queryClient.resetQueries()`, and `useProfile()` enables and queries `public.profiles` before the `upsert` on lines 65–67 completes. That query caches `null` as fresh for 30 s (`staleTime: 30_000`), and `account.ts` never invalidates `profileKey` afterward—so `ProfileScreen` shows the email instead of the seeded name, and opening `ProfileSettingsScreen` immediately latches `initialized.current = true` onto `null`.
   - Files: `apps/mobile/src/auth/account.ts`, `apps/mobile/src/data/profile.ts`
   - Check: `pnpm typecheck` plus manual Apple/Google signup check.
