@@ -1,8 +1,7 @@
 import { appleAuth, AppleButton } from '@invertase/react-native-apple-authentication';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { appleCredential, googleCredential } from '../auth/credentials.ts';
-import { authMessage, isCancelled, continueWithProvider, type Outcome } from '../auth/account.ts';
+import { authMessage, continueWith } from '../lib/session.ts';
 import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { typography } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -108,17 +107,19 @@ export function useBanner() {
   };
 }
 
-export function ProviderButtons({ onDone, onError }: { onDone: (outcome: Outcome) => void; onError?: (message: string) => void }) {
+export function ProviderButtons({ onDone, onError }: { onDone: () => void; onError?: (message: string) => void }) {
   const theme = useTheme();
   const [busy, setBusy] = useState(false);
 
-  const run = async (get: typeof appleCredential) => {
+  const run = async (provider: 'apple' | 'google') => {
     setBusy(true);
     try {
-      const credential = await get();
-      onDone(await continueWithProvider(credential));
+      await continueWith(provider);
+      onDone();
     } catch (error) {
-      if (error instanceof Error && !isCancelled(error)) (onError ?? ((message) => Alert.alert('Could not continue', message)))(authMessage(error));
+      if (error instanceof Error && !/cancel/i.test(error.message)) {
+        (onError ?? ((message) => Alert.alert('Could not continue', message)))(authMessage(error));
+      }
     } finally {
       setBusy(false);
     }
@@ -131,12 +132,12 @@ export function ProviderButtons({ onDone, onError }: { onDone: (outcome: Outcome
           buttonStyle={AppleButton.Style.BLACK}
           buttonType={AppleButton.Type.CONTINUE}
           style={styles.apple}
-          onPress={() => run(appleCredential)}
+          onPress={() => run('apple')}
         />
       ) : null}
       <Pressable
         accessibilityRole="button"
-        onPress={() => run(googleCredential)}
+        onPress={() => run('google')}
         style={({ pressed }) => [styles.google, { backgroundColor: theme.surfaceOne }, pressed ? { opacity: pressedOpacity } : null]}
       >
         <AppText role="headline" tone="high">

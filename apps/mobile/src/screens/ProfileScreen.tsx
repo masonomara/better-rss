@@ -1,7 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { needsAttention } from '../lib/health-line.ts';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { deleteAccount, logOut } from '../auth/account.ts';
 import { AppText, Disclosure } from '../components/AppText.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
@@ -10,7 +9,7 @@ import { useProfile } from '../data/profile.ts';
 import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { WEB_URL } from '../lib/config.ts';
 import { openInApp } from '../lib/safari.ts';
-import { useUser } from '../lib/session.ts';
+import { deleteAccount, logOut, useUser } from '../lib/session.ts';
 import { accent, pressedOpacity, radii, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 

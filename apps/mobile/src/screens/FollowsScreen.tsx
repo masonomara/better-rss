@@ -10,7 +10,6 @@ import { useFollowToggle, useFollows } from '../data/follows.ts';
 import { dismissImportReport, exportOpml, pickAndImport, useImportStatus, useRefreshAfterImport } from '../data/opml.ts';
 import { useTags } from '../data/tags.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
-import { authMessage } from '../auth/account.ts';
 import { pressedOpacity, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
@@ -119,7 +118,7 @@ export function FollowsScreen() {
         result.queued > 0 ? `Adding ${result.queued} more in the background.` : undefined,
       );
     } catch (error) {
-      Alert.alert('Could not import', error instanceof Error ? error.message || authMessage(error) : 'Something went wrong. Try again.');
+      Alert.alert('Could not import', error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.');
     }
   };
   const runExport = async () => {

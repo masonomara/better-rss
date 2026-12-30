@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { authMessage, startEmail } from '../auth/account.ts';
+import { authMessage, startEmail } from '../lib/session.ts';
 import { AuthHeader, Banner, Divider, Field, PrimaryButton, ProviderButtons, useBanner } from '../components/AuthParts.tsx';
 import type { AuthParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';

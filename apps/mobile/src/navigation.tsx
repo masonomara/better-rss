@@ -1,7 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import type { EmailStart } from './auth/account.ts';
 import { NavigationContainer, createNavigationContainerRef, type NavigatorScreenParams } from '@react-navigation/native';
 import { useEffect, useRef } from 'react';
 import { Linking, StatusBar } from 'react-native';
@@ -9,7 +8,7 @@ import { TabBar } from './components/TabBar.tsx';
 import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
 import { listenForFeedLinks, openFeedLink } from './lib/feed-links.ts';
-import { useUser } from './lib/session.ts';
+import { useUser, type EmailStart } from './lib/session.ts';
 import { useNavigationTheme } from './theme/useTheme.ts';
 import { ExploreScreen } from './screens/ExploreScreen.tsx';
 import { FeedScreen } from './screens/FeedScreen.tsx';
