@@ -58,7 +58,6 @@
     },
     "ios": {
       "modulesProvider": {
-        "NativeSafari": "RCTNativeSafari",
         "NativeDevice": "RCTNativeDevice"
       }
     }

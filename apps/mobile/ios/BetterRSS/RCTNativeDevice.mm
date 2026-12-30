@@ -1,5 +1,6 @@
 #import "RCTNativeDevice.h"
 #import <React/RCTUtils.h>
+#import <SafariServices/SafariServices.h>
 #import <UIKit/UIKit.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
@@ -24,6 +25,19 @@ RCT_EXPORT_MODULE(NativeDevice)
   return std::make_shared<facebook::react::NativeDeviceSpecJSI>(params);
 }
 
+- (void)openSafari:(NSString *)url readerMode:(BOOL)readerMode
+{
+  dispatch_async(dispatch_get_main_queue(), ^{
+    NSURL *target = [NSURL URLWithString:url];
+    NSString *scheme = target.scheme.lowercaseString;
+    if (!target || (![scheme isEqualToString:@"http"] && ![scheme isEqualToString:@"https"])) return;
+    SFSafariViewControllerConfiguration *config = [SFSafariViewControllerConfiguration new];
+    config.entersReaderIfAvailable = readerMode;
+    SFSafariViewController *safari = [[SFSafariViewController alloc] initWithURL:target configuration:config];
+    [RCTPresentedViewController() presentViewController:safari animated:YES completion:nil];
+  });
+}
+
 - (void)impact
 {
   dispatch_async(dispatch_get_main_queue(), ^{
@@ -41,11 +55,12 @@ RCT_EXPORT_MODULE(NativeDevice)
 
 + (nullable NSString *)textAtURL:(NSURL *)url
 {
-  NSNumber *size = nil;
-  [url getResourceValue:&size forKey:NSURLFileSizeKey error:nil];
-  if (size != nil && size.integerValue > kMaxTextBytes) return nil;
   BOOL scoped = [url startAccessingSecurityScopedResource];
-  NSString *text = [NSString stringWithContentsOfURL:url encoding:NSUTF8StringEncoding error:nil];
+  NSString *text = nil;
+  NSNumber *size = nil;
+  if ([url getResourceValue:&size forKey:NSURLFileSizeKey error:nil] && size != nil && size.unsignedLongLongValue <= (unsigned long long)kMaxTextBytes) {
+    text = [NSString stringWithContentsOfURL:url encoding:NSUTF8StringEncoding error:nil];
+  }
   if (scoped) [url stopAccessingSecurityScopedResource];
   return text;
 }
@@ -53,6 +68,15 @@ RCT_EXPORT_MODULE(NativeDevice)
 - (void)pickText:(NSArray *)extensions resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
 {
   dispatch_async(dispatch_get_main_queue(), ^{
+    UIViewController *presenter = RCTPresentedViewController();
+    if (!presenter) {
+      resolve([NSNull null]);
+      return;
+    }
+    if (self.pickResolve) {
+      self.pickResolve([NSNull null]);
+      self.pickResolve = nil;
+    }
     NSMutableArray<UTType *> *types = [NSMutableArray arrayWithObject:UTTypeXML];
     for (NSString *extension in extensions) {
       UTType *type = [UTType typeWithFilenameExtension:extension];
@@ -61,7 +85,7 @@ RCT_EXPORT_MODULE(NativeDevice)
     UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:types asCopy:YES];
     picker.delegate = self;
     self.pickResolve = resolve;
-    [RCTPresentedViewController() presentViewController:picker animated:YES completion:nil];
+    [presenter presentViewController:picker animated:YES completion:nil];
   });
 }
 
@@ -88,17 +112,38 @@ RCT_EXPORT_MODULE(NativeDevice)
 
 - (void)shareFile:(NSString *)name text:(NSString *)text resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
 {
-  NSURL *file = [NSFileManager.defaultManager.temporaryDirectory URLByAppendingPathComponent:name];
+  NSString *safeName = name.lastPathComponent;
+  if (safeName.length == 0 || [safeName isEqualToString:@"."] || [safeName isEqualToString:@".."]) {
+    resolve(@NO);
+    return;
+  }
+  NSURL *dir = [NSFileManager.defaultManager.temporaryDirectory URLByAppendingPathComponent:NSUUID.UUID.UUIDString isDirectory:YES];
+  if (![NSFileManager.defaultManager createDirectoryAtURL:dir withIntermediateDirectories:YES attributes:nil error:nil]) {
+    resolve(@NO);
+    return;
+  }
+  NSURL *file = [dir URLByAppendingPathComponent:safeName];
   if (![text writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil]) {
+    [NSFileManager.defaultManager removeItemAtURL:dir error:nil];
     resolve(@NO);
     return;
   }
   dispatch_async(dispatch_get_main_queue(), ^{
+    UIViewController *presenter = RCTPresentedViewController();
+    if (!presenter) {
+      [NSFileManager.defaultManager removeItemAtURL:dir error:nil];
+      resolve(@NO);
+      return;
+    }
     UIActivityViewController *sheet = [[UIActivityViewController alloc] initWithActivityItems:@[ file ] applicationActivities:nil];
+    sheet.popoverPresentationController.sourceView = presenter.view;
+    sheet.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(presenter.view.bounds), CGRectGetMidY(presenter.view.bounds), 1, 1);
+    sheet.popoverPresentationController.permittedArrowDirections = 0;
     sheet.completionWithItemsHandler = ^(UIActivityType type, BOOL completed, NSArray *items, NSError *error) {
+      [NSFileManager.defaultManager removeItemAtURL:dir error:nil];
       resolve(@(completed));
     };
-    [RCTPresentedViewController() presentViewController:sheet animated:YES completion:nil];
+    [presenter presentViewController:sheet animated:YES completion:nil];
   });
 }
 
