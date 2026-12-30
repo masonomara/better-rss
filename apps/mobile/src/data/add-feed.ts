@@ -7,24 +7,30 @@ import { supabase } from '../lib/supabase.ts';
 
 const FRESH_MS = 15 * 60 * 1000;
 
-async function addFeed(url: string): Promise<AddFeedResponse> {
-  const { data, error } = await supabase.functions.invoke<AddFeedResponse>('api/add-feed', { body: { url } });
+async function addFeed(url: string, isPrivate: boolean): Promise<AddFeedResponse> {
+  const { data, error } = await supabase.functions.invoke<AddFeedResponse>('api/add-feed', {
+    body: { url, private: isPrivate },
+  });
   if (error || !data) throw error ?? new Error('add-feed returned nothing');
   return data;
 }
 
-export function useDiscover(input: string) {
+export type DiscoverRequest = { url: string; isPrivate: boolean };
+
+export function useDiscover(request: DiscoverRequest | null) {
+  const input = request?.url ?? '';
+  const isPrivate = request?.isPrivate ?? false;
   const url = input ? normalizeUrl(input) : null;
   return useQuery({
-    queryKey: ['discover', url],
-    enabled: url !== null,
+    queryKey: ['discover', url, isPrivate],
+    enabled: request !== null && url !== null,
     networkMode: 'online',
     retry: false,
     staleTime: (query) => (query.state.data?.result === 'error' ? 0 : FRESH_MS),
     queryFn: async () => {
       await whenSignedIn();
       try {
-        const response = await addFeed(input);
+        const response = await addFeed(input, isPrivate);
         track('add_feed_attempt', {
           input_kind: response.result === 'error' ? 'invalid' : response.input_kind,
           result: response.result,

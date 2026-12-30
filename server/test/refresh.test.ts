@@ -197,4 +197,38 @@ describe('refreshFeed: moves', () => {
     );
     assert.strictEqual(saved.rows.length, 1);
   });
+
+  it('suppresses public feed redirects to private-looking URLs', async () => {
+    const feed = await seed();
+    const secret = 'https://new.test/feed?token=supersecret';
+    const fetcher = fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss, canonical: secret } });
+    await refreshFeed({ ...feed, redirect_hits: 2, redirect_url: null }, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
+    const rows = await db.query<{ url: string; redirect_url: string | null; redirect_hits: number }>(
+      'select url, redirect_url, redirect_hits from public.feeds where id = $1',
+      [feed.id],
+    );
+    assert.deepStrictEqual(rows.rows, [{ url: FEED, redirect_url: null, redirect_hits: 0 }]);
+  });
+
+  it('moves a private feed without creating public aliases', async () => {
+    await db.exec(`insert into auth.users (id, is_anonymous) values ('11111111-1111-1111-1111-111111111111', false)`);
+    const privateUrl = 'https://secret.test/feed?token=old';
+    const nextPrivateUrl = 'https://secret.test/feed?token=new';
+    const outcome = await ingestUrl(privateUrl, {
+      store: store(),
+      fetcher: fixtureFetcher({ [privateUrl]: { body: SAMPLE_RSS, type: rss } }),
+      now: clock(t0),
+      userId: '11111111-1111-1111-1111-111111111111',
+    });
+    if (outcome.result !== 'discovered') throw new Error(outcome.result);
+    const feed = await store().find(privateUrl, '11111111-1111-1111-1111-111111111111');
+    if (!feed) throw new Error('missing private feed');
+    await refreshFeed(
+      { ...feed, redirect_url: nextPrivateUrl, redirect_hits: 2 },
+      { store: store(), fetcher: fixtureFetcher({ [privateUrl]: { body: SAMPLE_RSS, type: rss, canonical: nextPrivateUrl } }), now: clock(t0), random: () => 0.5 },
+    );
+    const rows = await db.query<{ url: string }>('select url from public.feeds where id = $1', [feed.id]);
+    assert.deepStrictEqual(rows.rows, [{ url: nextPrivateUrl }]);
+    assert.strictEqual((await db.query('select 1 from public.feed_aliases')).rows.length, 0);
+  });
 });

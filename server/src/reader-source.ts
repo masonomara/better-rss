@@ -15,11 +15,23 @@ export function shouldExtract(mode: SiteMode, feedWords: number): boolean {
   return mode === 'auto' && feedWords < READER_MIN_WORDS;
 }
 
+const SHORT_EXTRACT_MIN_QUALITY = 0.65; // linkDensity <= 0.35
+const COMPLETE_SHORT_FEED_MIN_WORDS = 10;
+
 export function pickReaderSource(mode: SiteMode, feedWords: number, extraction: ExtractionSummary | null): ReaderSource {
   if (mode === 'browser') return 'browser';
+  if (mode === 'feed') return feedWords > 0 ? 'feed' : 'browser';
   if (feedWords >= READER_MIN_WORDS) return 'feed';
-  if (mode === 'auto' && extraction?.ok && extraction.score >= EXTRACT_MIN_SCORE && extraction.words > feedWords) {
-    return 'extracted';
+  if (mode === 'auto' && extraction?.ok) {
+    const cleanShort =
+      extraction.words >= FEED_FALLBACK_WORDS &&
+      extraction.score >= Math.min(1, extraction.words / 300) * SHORT_EXTRACT_MIN_QUALITY;
+    if (extraction.words > feedWords && (extraction.score >= EXTRACT_MIN_SCORE || cleanShort)) {
+      return 'extracted';
+    }
+    if (feedWords >= COMPLETE_SHORT_FEED_MIN_WORDS && extraction.words <= feedWords * 1.25) {
+      return 'feed';
+    }
   }
   return feedWords >= FEED_FALLBACK_WORDS ? 'feed' : 'browser';
 }

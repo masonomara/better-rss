@@ -35,6 +35,7 @@ create table public.feeds (
   categories text[] not null default '{}',
   tagged_at timestamptz,
   tag_claimed_at timestamptz,
+  owner_id uuid,
   site_host text generated always as (lower(substring(coalesce(site_url, url) from '^[a-z]+://(?:www\.)?([^/:?#]+)'))) stored,
   search_doc tsvector generated always as (
     setweight(to_tsvector('simple', coalesce(title_override, title)), 'A') ||
@@ -42,15 +43,17 @@ create table public.feeds (
     setweight(to_tsvector('english', coalesce(description_override, description, '')), 'C')
   ) stored,
   constraint feeds_pkey primary key (id),
-  constraint feeds_url_key unique (url),
-  constraint feeds_merged_into_fkey foreign key (merged_into) references public.feeds(id)
+  constraint feeds_url_owner_key unique nulls not distinct (url, owner_id),
+  constraint feeds_merged_into_fkey foreign key (merged_into) references public.feeds(id),
+  constraint feeds_owner_id_fkey foreign key (owner_id) references auth.users(id) on delete cascade
 );
 
 create index feeds_due on public.feeds (next_fetch_at) where merged_into is null;
+create index feeds_owner on public.feeds (owner_id) where owner_id is not null;
 create index feeds_search on public.feeds using gin (search_doc);
 create index feeds_starter on public.feeds (id) where starter;
 create index feeds_title_trgm on public.feeds using gin (lower(coalesce(title_override, title)) extensions.gin_trgm_ops);
-create index feeds_untagged on public.feeds (created_at) where tagged_at is null and merged_into is null;
+create index feeds_untagged on public.feeds (created_at) where tagged_at is null and merged_into is null and owner_id is null;
 
 create table public.feed_aliases (
   url text not null,
@@ -89,13 +92,11 @@ create table public.topics (
   slug text not null,
   name text not null,
   status public.topic_status not null default 'proposed',
-  merged_into uuid,
   created_by public.topic_source not null,
   created_at timestamptz not null default now(),
   constraint topics_pkey primary key (id),
   constraint topics_slug_key unique (slug),
-  constraint topics_slug_check check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
-  constraint topics_merged_into_fkey foreign key (merged_into) references public.topics(id)
+  constraint topics_slug_check check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$')
 );
 
 create table public.feed_topics (
@@ -121,14 +122,21 @@ create table public.requested_domains (
 );
 
 create table public.profiles (
-  username text not null,
-  nickname text,
-  created_at timestamptz not null default now(),
   user_id uuid not null default auth.uid(),
+  preferred_name text,
+  avatar_data text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   constraint profiles_pkey primary key (user_id),
-  constraint profiles_username_key unique (username),
-  constraint profiles_nickname_check check (char_length(nickname) <= 50),
-  constraint profiles_username_check check (username ~ '^[a-z0-9_]{3,20}$'),
+  constraint profiles_preferred_name_check check (
+    preferred_name is null or (char_length(trim(preferred_name)) >= 1 and char_length(preferred_name) <= 50)
+  ),
+  constraint profiles_avatar_data_check check (
+    avatar_data is null or (
+      char_length(avatar_data) <= 100000
+      and avatar_data ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'
+    )
+  ),
   constraint profiles_user_id_fkey foreign key (user_id) references auth.users(id) on delete cascade
 );
 
@@ -219,7 +227,7 @@ create table public.bookmarks (
   constraint bookmarks_pkey primary key (user_id, item_id),
   constraint bookmarks_created_sane check (created_at <= now() + interval '5 minutes'),
   constraint bookmarks_collection foreign key (collection_id, user_id) references public.collections(id, user_id) on delete set null (collection_id),
-  constraint bookmarks_item_id_fkey foreign key (item_id) references public.items(id) on delete restrict,
+  constraint bookmarks_item_id_fkey foreign key (item_id) references public.items(id) on delete no action,
   constraint bookmarks_user_id_fkey foreign key (user_id) references auth.users(id) on delete cascade
 );
 
@@ -232,7 +240,7 @@ create table public.likes (
   user_id uuid not null default auth.uid(),
   constraint likes_pkey primary key (user_id, item_id),
   constraint likes_created_sane check (created_at <= now() + interval '5 minutes'),
-  constraint likes_item_id_fkey foreign key (item_id) references public.items(id) on delete restrict,
+  constraint likes_item_id_fkey foreign key (item_id) references public.items(id) on delete no action,
   constraint likes_user_id_fkey foreign key (user_id) references auth.users(id) on delete cascade
 );
 
@@ -322,6 +330,10 @@ create table private.site_rules (
   constraint site_rules_host_check check (host = lower(host) and host !~ '^www\.')
 );
 
+insert into private.site_rules (host, mode, note) values
+  ('marginalrevolution.com', 'feed', 'Full posts are in the RSS feed; short posts extract poorly'),
+  ('ycombinator.com', 'feed', 'Full posts are in the RSS feed; Ghost hero figcaption duplicates body');
+
 create table private.extractions (
   item_id bigint not null,
   ok boolean not null,
@@ -371,7 +383,8 @@ create view public.feeds_public with (security_invoker = true) as
          coalesce(image_override, image_url) as image_url,
          health,
          last_success_at,
-         starter
+         starter,
+         (owner_id is not null) as is_private
   from public.feeds;
 
 create view public.item_cards with (security_invoker = true) as
@@ -406,12 +419,13 @@ create view private.explore_feeds as
   left join private.feed_followers c on c.feed_id = f.id
   left join private.feed_reviews r on r.feed_id = f.id
   where f.merged_into is null
+    and f.owner_id is null
     and f.health <> 'gone'
     and coalesce(f.explore_override, r.safety = 'ok' and coalesce(c.followers, 0) >= 2);
 
 create view private.feed_topic_weights as
   select ft.feed_id,
-         coalesce(t.merged_into, t.id) as topic_id,
+         ft.topic_id,
          max(ft.weight) as weight
   from public.feed_topics ft
   join public.topics t on t.id = ft.topic_id
@@ -419,7 +433,7 @@ create view private.feed_topic_weights as
     and (ft.source = 'admin' or not exists (
       select 1 from public.feed_topics a
       where a.feed_id = ft.feed_id and a.topic_id = ft.topic_id and a.source = 'admin'))
-  group by ft.feed_id, coalesce(t.merged_into, t.id)
+  group by ft.feed_id, ft.topic_id
   having max(ft.weight) > 0;
 
 create view private.visible_topics as

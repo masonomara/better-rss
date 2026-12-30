@@ -48,4 +48,34 @@ describe('runImports', () => {
       { id: 3, status: 'error', feedId: null },
     ]);
   });
+
+  it('forwards userId so private URLs imported via OPML are saved private', async () => {
+    const owners: (string | null | undefined)[] = [];
+    const aliasesSeen: string[][] = [];
+    const trackingFeeds: FeedStore = {
+      ...feeds,
+      save: async (_feed, _items, aliases, _feedId, ownerId) => {
+        owners.push(ownerId);
+        aliasesSeen.push(aliases);
+        return { feedId: 'private-feed', inserted: 1 };
+      },
+    };
+    const url = 'https://example.com/feed?token=secret';
+    const { store, finished } = queue([{ id: 1, user_id: 'u-42', url, tag: 'Paid' }]);
+    const fetcher = fixtureFetcher({
+      [url]: {
+        body: JSON.stringify({
+          version: 'https://jsonfeed.org/version/1.1',
+          title: 'Paid Blog',
+          items: [{ id: '1', url: 'https://example.com/1', title: 'Member Post' }],
+        }),
+        type: 'application/feed+json',
+      },
+    });
+    const run = await runImports(store, { store: trackingFeeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') });
+    assert.deepStrictEqual(run, { claimed: 1, followed: 1, no_feed: 0, errors: 0 });
+    assert.deepStrictEqual(finished, [{ id: 1, status: 'followed', feedId: 'private-feed' }]);
+    assert.deepStrictEqual(owners, ['u-42']);
+    assert.deepStrictEqual(aliasesSeen, [[]]);
+  });
 });

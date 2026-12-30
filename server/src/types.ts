@@ -68,6 +68,7 @@ export type AddFeedResponse =
         description: string | null;
         image_url: string | null;
         kind: FeedKind;
+        is_private: boolean;
       };
     }
   | { result: 'no_feed'; input_kind: InputKind; domain: string }

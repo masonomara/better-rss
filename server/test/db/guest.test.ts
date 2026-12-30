@@ -93,6 +93,46 @@ describe('merge_guest', () => {
     const users = await db.query<{ id: string }>('select id from auth.users where id = $1', [other]);
     assert.strictEqual(users.rows.length, 1);
   });
+
+  it('never touches or copies a third user’s rows across all merged tables', async () => {
+    const other = '33333333-3333-3333-3333-333333333333';
+    const otherTag = 'e1000000-0000-0000-0000-00000000000e';
+    const otherCollection = 'f1000000-0000-0000-0000-00000000000f';
+    await db.exec(`
+      insert into auth.users (id, email, is_anonymous) values ('${other}', 'other@test.dev', true);
+      insert into public.items (id, feed_id, item_key, first_seen_at, sort_at) overriding system value values
+        (10, '${FEED_A}', 'other-item', now(), now());
+      insert into public.follows (user_id, feed_id) values ('${other}', '${FEED_A}');
+      insert into public.tags (id, user_id, name) values ('${otherTag}', '${other}', 'OtherTag');
+      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${other}', '${FEED_A}', '${otherTag}');
+      insert into public.collections (id, user_id, name) values ('${otherCollection}', '${other}', 'OtherCol');
+      insert into public.bookmarks (user_id, item_id, collection_id) values ('${other}', 10, '${otherCollection}');
+      insert into public.likes (user_id, item_id) values ('${other}', 10);
+      insert into public.reading_state (user_id, timeline, top_sort_at, top_item_id) values ('${other}', 'feed', '2026-12-01T00:00:00Z', 10);
+      insert into public.preferences (user_id, theme) values ('${other}', 'calm');
+      insert into private.import_queue (user_id, url) values ('${other}', 'https://other-import.test/');
+    `);
+
+    await merge(await mintToken());
+
+    assert.strictEqual((await db.query(`select 1 from public.follows where user_id = '${other}'`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.tags where user_id = '${other}' and id = '${otherTag}'`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.tags where user_id = '${ACCOUNT}' and name = 'OtherTag'`)).rows.length, 0);
+    assert.strictEqual((await db.query(`select 1 from public.feed_tags where user_id = '${other}'`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.feed_tags where user_id = '${ACCOUNT}'`)).rows.length, 0);
+    assert.strictEqual((await db.query(`select 1 from public.collections where user_id = '${other}' and id = '${otherCollection}'`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.collections where user_id = '${ACCOUNT}' and name = 'OtherCol'`)).rows.length, 0);
+    assert.strictEqual((await db.query(`select 1 from public.bookmarks where user_id = '${other}' and item_id = 10`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.bookmarks where user_id = '${ACCOUNT}' and item_id = 10`)).rows.length, 0);
+    assert.strictEqual((await db.query(`select 1 from public.likes where user_id = '${other}' and item_id = 10`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.likes where user_id = '${ACCOUNT}' and item_id = 10`)).rows.length, 0);
+    assert.strictEqual((await db.query(`select 1 from public.reading_state where user_id = '${other}' and top_item_id = 10`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.reading_state where user_id = '${ACCOUNT}' and top_item_id = 10`)).rows.length, 0);
+    assert.deepStrictEqual((await db.query<{ theme: string }>(`select theme from public.preferences where user_id = '${other}'`)).rows, [{ theme: 'calm' }]);
+    assert.strictEqual((await db.query(`select 1 from public.preferences where user_id = '${ACCOUNT}'`)).rows.length, 0);
+    assert.strictEqual((await db.query(`select 1 from private.import_queue where user_id = '${other}'`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from private.import_queue where user_id = '${ACCOUNT}'`)).rows.length, 0);
+  });
 });
 
 describe('create_merge_token', () => {
@@ -209,10 +249,13 @@ describe('merge_guest tags, collections and places', () => {
   });
 
   it('keeps the account’s profile', async () => {
-    await db.exec(`insert into public.profiles (user_id, username, nickname) values ('${ACCOUNT}', 'mason', 'Mason')`);
+    await db.exec(`insert into public.profiles (user_id, preferred_name, avatar_data) values ('${ACCOUNT}', 'Mason', 'data:image/jpeg;base64,/9j/4AAQSkZJRg==')`);
     await merge(await mintToken());
-    const profile = await db.query<{ username: string }>(`select username from public.profiles where user_id = $1`, [ACCOUNT]);
-    assert.deepStrictEqual(profile.rows, [{ username: 'mason' }]);
+    const profile = await db.query<{ preferred_name: string; avatar_data: string }>(
+      `select preferred_name, avatar_data from public.profiles where user_id = $1`,
+      [ACCOUNT],
+    );
+    assert.deepStrictEqual(profile.rows, [{ preferred_name: 'Mason', avatar_data: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' }]);
   });
 
   it('moves a collection’s icon and colour', async () => {

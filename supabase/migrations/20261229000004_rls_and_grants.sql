@@ -20,16 +20,34 @@ alter table private.merge_tokens enable row level security;
 
 -- RLS policies
 create policy "catalog is public" on public.feeds
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated using (owner_id is null or owner_id = (select auth.uid()));
 create policy "catalog is public" on public.items
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated using (
+    exists (
+      select 1 from public.feeds f
+      where f.id = feed_id and (f.owner_id is null or f.owner_id = (select auth.uid()))
+    )
+  );
 
 create policy "own profile" on public.profiles
-  for select to authenticated using ((select auth.uid()) = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check (
+    (select auth.uid()) = user_id
+    and coalesce(((select auth.jwt())->>'is_anonymous')::boolean, true) = false
+  );
 create policy "own preferences" on public.preferences
   for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "own follows" on public.follows
-  for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check (
+    (select auth.uid()) = user_id
+    and exists (
+      select 1 from public.feeds f
+      where f.id = feed_id and (f.owner_id is null or f.owner_id = (select auth.uid()))
+    )
+  );
 create policy "own tags" on public.tags
   for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "own feed tags" on public.feed_tags
@@ -37,9 +55,27 @@ create policy "own feed tags" on public.feed_tags
 create policy "own collections" on public.collections
   for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "own bookmarks" on public.bookmarks
-  for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check (
+    (select auth.uid()) = user_id
+    and exists (
+      select 1 from public.items i
+      join public.feeds f on f.id = i.feed_id
+      where i.id = item_id and (f.owner_id is null or f.owner_id = (select auth.uid()))
+    )
+  );
 create policy "own likes" on public.likes
-  for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check (
+    (select auth.uid()) = user_id
+    and exists (
+      select 1 from public.items i
+      join public.feeds f on f.id = i.feed_id
+      where i.id = item_id and (f.owner_id is null or f.owner_id = (select auth.uid()))
+    )
+  );
 create policy "own positions" on public.reading_state
   for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
@@ -51,12 +87,17 @@ grant usage, select on all sequences in schema public to service_role;
 revoke all on all tables in schema public from anon, authenticated;
 grant all on all tables in schema public to service_role;
 
--- Public read-only catalog
-grant select on public.feeds, public.items, public.feeds_public, public.item_cards
+-- Public read-only catalog (explicit column grant hides operational/redirect fields)
+grant select (
+  id, url, site_url, kind, title, title_override, section, description,
+  description_override, image_url, image_override, health, last_success_at,
+  starter, merged_into, owner_id
+) on public.feeds to anon, authenticated;
+grant select on public.items, public.feeds_public, public.item_cards
   to anon, authenticated;
 
 -- Authenticated user tables
-grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
 grant select, insert, update on public.preferences to authenticated;
 grant select, insert, update, delete on public.follows, public.reading_state to authenticated;
 grant select, insert, delete on public.tags, public.feed_tags, public.collections, public.bookmarks, public.likes
@@ -97,8 +138,6 @@ grant execute on function
   public.request_refresh(),
   public.search_feeds(text, integer),
   public.search_topics(text, integer),
-  public.set_profile(text, text),
   public.set_reading_position(text, timestamptz, bigint),
-  public.topic_feeds(uuid, integer, integer),
-  public.username_available(text)
+  public.topic_feeds(uuid, integer, integer)
   to authenticated;

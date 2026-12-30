@@ -101,6 +101,7 @@ export function registerMutations(queryClient: QueryClient): void {
           followed_at: at,
           url: '',
           site_url: null,
+          is_private: feed.is_private,
         };
         return on ? [...rest, added].sort((a, b) => a.title.localeCompare(b.title)) : rest;
       });

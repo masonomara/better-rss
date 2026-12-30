@@ -2,9 +2,10 @@ import { readerDate, readerHtml, type ReaderStyle } from '../lib/reader-html.ts'
 import { readingStyle } from '../lib/prefs-model.ts';
 import { readerBody } from '../lib/reader-source.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { AppText } from '../components/AppText.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { useArticle } from '../data/article.ts';
 import { useReader } from '../data/reader.ts';
@@ -12,7 +13,7 @@ import { track } from '../lib/analytics.ts';
 import { usePrefs } from '../lib/prefs.ts';
 import { openInApp } from '../lib/safari.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { accent, space, tapTarget } from '../theme/tokens.ts';
+import { accent, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootStackParams, 'Reader'>) {
@@ -27,6 +28,49 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
 
   const result = article.data;
   const body = readerBody(result, article.isError, item?.content_html);
+  const bodyHtml = typeof body === 'object' ? body.html : null;
+  const offlineImage = result?.offline ? result.image : null;
+  const reading = useMemo(() => readingStyle(prefs), [prefs]);
+
+  const document = useMemo(() => {
+    if (!item || bodyHtml === null) return null;
+    const style: ReaderStyle = {
+      background: theme.background,
+      text: theme.textHigh,
+      secondary: theme.textMedium,
+      link: accent,
+      titleFont: reading.font.css,
+      bodyFont: reading.font.css,
+      size: reading.size,
+      lineHeight: reading.lineHeight,
+      letterSpacingEm: reading.letterSpacingEm,
+      wordSpacingEm: reading.wordSpacingEm,
+      marginPx: reading.marginPx,
+      bold: reading.bold,
+      justify: reading.justify,
+    };
+    return readerHtml(
+      {
+        title: item.title,
+        publication: item.feed_title,
+        author: item.author,
+        date: readerDate(
+          item.published_at ? new Date(item.published_at) : null,
+          new Date(item.first_seen_at),
+          (date) => date.toLocaleDateString(),
+        ),
+        url: item.url,
+        html: bodyHtml,
+        image: offlineImage,
+      },
+      style,
+    );
+  }, [item, bodyHtml, offlineImage, theme.background, theme.textHigh, theme.textMedium, reading]);
+
+  const webViewSource = useMemo(
+    () => (document !== null ? { html: document, baseUrl: 'about:blank' } : null),
+    [document],
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -80,7 +124,28 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
     openInApp(url);
   }, [body, item?.url, navigation]);
 
-  if (!item || typeof body === 'string') {
+  if (reader.isError || (reader.isSuccess && !item) || (reader.isSuccess && body === 'browser' && !item?.url)) {
+    return (
+      <View style={[styles.center, styles.fallback, { backgroundColor: theme.background }]}>
+        <AppText role="headline" tone="medium">
+          Couldn't load article
+        </AppText>
+        {item?.url ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => openInApp(item.url!)}
+            style={({ pressed }) => [styles.openButton, pressed ? { opacity: pressedOpacity } : null]}
+          >
+            <AppText role="subheadline" emphasized tone="accent">
+              Open in browser
+            </AppText>
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  }
+
+  if (!item || !webViewSource) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <ActivityIndicator />
@@ -88,43 +153,9 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
     );
   }
 
-  const reading = readingStyle(prefs);
-  const style: ReaderStyle = {
-    background: theme.background,
-    text: theme.textHigh,
-    secondary: theme.textMedium,
-    link: accent,
-    titleFont: reading.font.css,
-    bodyFont: reading.font.css,
-    size: reading.size,
-    lineHeight: reading.lineHeight,
-    letterSpacingEm: reading.letterSpacingEm,
-    wordSpacingEm: reading.wordSpacingEm,
-    marginPx: reading.marginPx,
-    bold: reading.bold,
-    justify: reading.justify,
-  };
-
-  const document = readerHtml(
-    {
-      title: item.title,
-      publication: item.feed_title,
-      author: item.author,
-      date: readerDate(
-        item.published_at ? new Date(item.published_at) : null,
-        new Date(item.first_seen_at),
-        (date) => date.toLocaleDateString(),
-      ),
-      url: item.url,
-      html: body.html,
-      image: result?.offline ? result.image : null,
-    },
-    style,
-  );
-
   return (
     <WebView
-      source={{ html: document, baseUrl: 'about:blank' }}
+      source={webViewSource}
       originWhitelist={['*']}
       javaScriptEnabled={false}
       allowFileAccess={false}
@@ -144,6 +175,8 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  fallback: { gap: space.m, padding: space.l },
+  openButton: { minHeight: tapTarget, justifyContent: 'center', paddingHorizontal: space.m },
   actions: { flexDirection: 'row' },
   button: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center', marginRight: -space.s },
 });

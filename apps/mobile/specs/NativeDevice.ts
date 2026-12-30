@@ -6,6 +6,7 @@ export interface Spec extends TurboModule {
   impact(): void;
   copy(text: string): void;
   pickText(extensions: string[]): Promise<string | null>;
+  pickAvatar(): Promise<string | null>;
   readText(url: string): Promise<string | null>;
   shareFile(name: string, text: string): Promise<boolean>;
 }

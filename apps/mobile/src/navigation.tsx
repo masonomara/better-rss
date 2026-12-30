@@ -8,7 +8,6 @@ import { Linking, StatusBar } from 'react-native';
 import { TabBar } from './components/TabBar.tsx';
 import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
-import { useProfile } from './data/profile.ts';
 import { listenForFeedLinks, openFeedLink } from './lib/feed-links.ts';
 import { useUser } from './lib/session.ts';
 import { useNavigationTheme } from './theme/useTheme.ts';
@@ -24,10 +23,10 @@ import { FeedTagsScreen } from './screens/FeedTagsScreen.tsx';
 import { FollowsScreen } from './screens/FollowsScreen.tsx';
 import { LibraryScreen } from './screens/LibraryScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
+import { ProfileSettingsScreen } from './screens/ProfileSettingsScreen.tsx';
 import { ReaderScreen } from './screens/ReaderScreen.tsx';
 import { SaveToScreen } from './screens/SaveToScreen.tsx';
 import { SavedScreen } from './screens/SavedScreen.tsx';
-import { SetProfileScreen } from './screens/SetProfileScreen.tsx';
 import { TopicScreen } from './screens/TopicScreen.tsx';
 import { TopicsScreen } from './screens/TopicsScreen.tsx';
 
@@ -36,7 +35,6 @@ export type TabParams = { Feed: undefined; Explore: { url?: string } | undefined
 export type AuthParams = {
   Continue: undefined;
   Code: EmailStart;
-  SetProfile: undefined;
 };
 
 export type SavedPlace = { kind: 'liked' } | { kind: 'bookmarks' } | { kind: 'collection'; id: string };
@@ -54,6 +52,7 @@ export type RootStackParams = {
   Appearance: undefined;
   CollectionEdit: { id: string };
   Profile: undefined;
+  ProfileSettings: undefined;
   Follows: undefined;
   Auth: NavigatorScreenParams<AuthParams>;
 };
@@ -91,7 +90,6 @@ function AuthScreens() {
     <AuthStack.Navigator screenOptions={{ title: '', headerBackButtonDisplayMode: 'minimal' }}>
       <AuthStack.Screen name="Continue" component={AuthScreen} />
       <AuthStack.Screen name="Code" component={CodeScreen} />
-      <AuthStack.Screen name="SetProfile" component={SetProfileScreen} options={{ gestureEnabled: false, headerShown: false }} />
     </AuthStack.Navigator>
   );
 }
@@ -102,17 +100,6 @@ const sheet = {
   sheetGrabberVisible: true,
   headerShown: false,
 } as const;
-
-function useUsernameGate(): void {
-  const user = useUser();
-  const profile = useProfile();
-  const account = user !== null && user.is_anonymous !== true;
-  useEffect(() => {
-    if (account && profile.isSuccess && profile.data === null && navigationRef.isReady()) {
-      navigationRef.navigate('Auth', { screen: 'SetProfile' });
-    }
-  }, [account, profile.isSuccess, profile.data]);
-}
 
 function useOfflineSync(): void {
   const userId = useUser()?.id ?? null;
@@ -132,7 +119,6 @@ function useOfflineSync(): void {
 export function RootNavigator() {
   const navigationTheme = useNavigationTheme();
   useEffect(() => listenForFeedLinks(openExploreFeed), []);
-  useUsernameGate();
   useOfflineSync();
   return (
     <>
@@ -155,6 +141,7 @@ export function RootNavigator() {
           <Stack.Screen name="CollectionEdit" component={CollectionEditScreen} options={{ ...sheet, headerShown: true, title: 'Edit collection', sheetAllowedDetents: [0.75] }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
           <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+          <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Edit profile' }} />
           <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
           <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
         </Stack.Navigator>

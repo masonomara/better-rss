@@ -8,6 +8,8 @@ export type Route = {
   lastModified?: string;
   error?: FetchError;
   canonical?: string;
+  finalUrl?: string;
+  visited?: string[];
 };
 
 export const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
@@ -119,9 +121,9 @@ export function fixtureFetcher(routes: Record<string, Route>): FixtureFetcher {
     const body = typeof route.body === 'string' ? encode(route.body) : (route.body ?? new Uint8Array());
     const result: FetchResult = {
       status: matches ? 304 : (route.status ?? 200),
-      url,
+      url: route.finalUrl ?? url,
       canonicalUrl: route.canonical ?? url,
-      visited: [url],
+      visited: route.visited ?? [url],
       headers,
       bytes: matches ? new Uint8Array() : body,
     };

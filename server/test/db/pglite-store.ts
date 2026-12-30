@@ -8,18 +8,21 @@ type Outcome = { feed_id: string; inserted: number };
 export function pgliteStore(db: PGlite): FeedStore {
   const service = <T>(run: () => Promise<T>) => as(db, { role: 'service_role' }, run);
   return {
-    async find(url) {
-      const result = await service(() => db.query<DueFeed>('select * from public.find_feed($1)', [url]));
+    async find(url, userId) {
+      const result = await service(() =>
+        db.query<DueFeed>('select * from public.find_feed($1, $2)', [url, userId ?? null]),
+      );
       const row = result.rows[0];
       return row ? { ...row, followers: Number(row.followers) } : null;
     },
-    async save(feed, items, aliases, feedId) {
+    async save(feed, items, aliases, feedId, ownerId) {
       const result = await service(() =>
-        db.query<{ ingest_feed: Outcome }>('select public.ingest_feed($1, $2, $3, $4) as ingest_feed', [
+        db.query<{ ingest_feed: Outcome }>('select public.ingest_feed($1, $2, $3, $4, $5) as ingest_feed', [
           JSON.stringify(feed),
           JSON.stringify(items),
           aliases,
           feedId ?? null,
+          ownerId ?? null,
         ]),
       );
       const outcome = result.rows[0]?.ingest_feed;

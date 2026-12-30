@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createSafeFetch, decodeBody, FetchError, MAX_BYTES, maxAgeSeconds, retryAfterSeconds } from '@better-rss/server/safe-fetch.ts';
+import { ACCEPT_HTML, createSafeFetch, decodeBody, FetchError, MAX_BYTES, maxAgeSeconds, retryAfterSeconds } from '@better-rss/server/safe-fetch.ts';
 
 type Route = (url: URL, init: RequestInit | undefined) => Response | Promise<Response>;
 
@@ -148,6 +148,12 @@ describe('safeFetch', () => {
     assert.strictEqual(headers?.get('if-none-match'), '"abc"');
     assert.strictEqual(headers?.get('if-modified-since'), 'Mon, 01 Jan 2024 00:00:00 GMT');
     assert.match(headers?.get('user-agent') ?? '', /^BetterRSS\//);
+  });
+
+  it('allows callers to override the Accept header', async () => {
+    const { fetcher, calls } = harness({ 'https://a.test/': ok() });
+    await fetcher('https://a.test/', { accept: ACCEPT_HTML });
+    assert.strictEqual(calls[0]?.headers.get('accept'), ACCEPT_HTML);
   });
 
   it('reports HTTP errors with their status', async () => {

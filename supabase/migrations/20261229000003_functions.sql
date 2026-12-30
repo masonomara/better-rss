@@ -10,7 +10,9 @@ create or replace function public.get_timeline(p_before_sort_at timestamptz defa
 as $$
   with mine as (
     select w.feed_id from public.follows w
+    join public.feeds f on f.id = w.feed_id
     where w.user_id = (select auth.uid())
+      and (f.owner_id is null or f.owner_id = (select auth.uid()))
       and (p_tag_id is null or exists (
         select 1 from public.feed_tags t
         where t.tag_id = p_tag_id and t.feed_id = w.feed_id and t.user_id = (select auth.uid())))
@@ -18,7 +20,7 @@ as $$
     select feed_id from mine
     union
     select f.id from public.feeds f
-    where p_tag_id is null and f.starter and f.merged_into is null
+    where p_tag_id is null and f.starter and f.merged_into is null and f.owner_id is null
       and not exists (select 1 from public.follows w where w.user_id = (select auth.uid()))
   ), page as (
     select i.id, i.sort_at
@@ -40,13 +42,13 @@ as $$
 $$;
 
 create or replace function public.get_feed(p_feed_id uuid)
- returns table(id uuid, title text, section text, description text, image_url text, kind feed_kind, site_url text, health feed_health, last_success_at timestamptz)
+ returns table(id uuid, title text, section text, description text, image_url text, kind feed_kind, site_url text, health feed_health, last_success_at timestamptz, is_private boolean)
  language sql
  stable
  set search_path = ''
 as $$
   select p.id, p.title, p.section, p.description, p.image_url, p.kind, p.site_url, p.health,
-         p.last_success_at
+         p.last_success_at, p.is_private
   from public.feeds_public p
   where p.id = coalesce((select f.merged_into from public.feeds f where f.id = p_feed_id), p_feed_id);
 $$;
@@ -67,12 +69,13 @@ as $$
 $$;
 
 create or replace function public.get_follows()
- returns table(id uuid, title text, section text, image_url text, kind feed_kind, health feed_health, followed_at timestamptz, url text, site_url text)
+ returns table(id uuid, title text, section text, image_url text, kind feed_kind, health feed_health, followed_at timestamptz, url text, site_url text, is_private boolean)
  language sql
  stable
  set search_path = ''
 as $$
-  select f.id, f.title, f.section, f.image_url, f.kind, f.health, w.created_at, f.url, f.site_url
+  select f.id, f.title, f.section, f.image_url, f.kind, f.health, w.created_at, f.url, f.site_url,
+         f.is_private
   from public.follows w join public.feeds_public f on f.id = w.feed_id
   where w.user_id = (select auth.uid())
   order by lower(f.title);
@@ -287,6 +290,7 @@ as $$
     from public.feeds f, q
     where char_length(q.text) >= 2
       and f.merged_into is null
+      and (f.owner_id is null or f.owner_id = (select auth.uid()))
       and (f.search_doc @@ q.ts
            or lower(coalesce(f.title_override, f.title)) operator(extensions.%) q.text
            or starts_with(f.site_host, q.text)
@@ -321,36 +325,6 @@ $$;
 
 -- Accounts, guest merging, and Apple tokens
 
-create or replace function public.set_profile(p_username text, p_nickname text)
- returns void
- language plpgsql
- security definer
- set search_path = ''
-as $$
-declare v_name text := lower(trim(p_username));
-begin
-  if coalesce((auth.jwt()->>'is_anonymous')::boolean, true) then
-    raise exception 'sign up before choosing a username' using errcode = '42501';
-  end if;
-  if v_name !~ '^[a-z0-9_]{3,20}$' or v_name = any (array[
-       'admin', 'administrator', 'support', 'help', 'betterrss', 'better_rss', 'root', 'null',
-       'undefined', 'api', 'www', 'about', 'privacy', 'terms', 'contact', 'delete', 'rss']) then
-    raise exception 'invalid username' using errcode = '22023';
-  end if;
-  insert into public.profiles (user_id, username, nickname)
-  values (auth.uid(), v_name, nullif(trim(p_nickname), ''))
-  on conflict (user_id) do update set username = excluded.username, nickname = excluded.nickname;
-end $$;
-
-create or replace function public.username_available(p_username text)
- returns boolean
- language sql
- stable security definer
- set search_path = ''
-as $$
-  select not exists (select 1 from public.profiles where username = lower(trim(p_username)));
-$$;
-
 create or replace function public.create_merge_token()
  returns uuid
  language plpgsql
@@ -375,8 +349,10 @@ create or replace function public.merge_guest(p_token uuid)
 as $$
 declare
   v_guest uuid;
-  v_moved int;
+  v_moved int := 0;
   v_rows  int;
+  v_gfeed record;
+  v_afeed uuid;
 begin
   if coalesce((auth.jwt()->>'is_anonymous')::boolean, true) then
     raise exception 'sign in before merging' using errcode = '42501';
@@ -392,14 +368,106 @@ begin
     return jsonb_build_object('moved', 0);
   end if;
 
-  insert into public.follows (user_id, feed_id, created_at)
-  select auth.uid(), feed_id, created_at from public.follows where user_id = v_guest
-  on conflict do nothing;
-  get diagnostics v_moved = row_count;
-
+  -- Create tags and collections before remapping private-feed bookmarks and feed_tags.
   insert into public.tags (user_id, name, created_at)
   select auth.uid(), g.name, g.created_at from public.tags g where g.user_id = v_guest
   on conflict (user_id, lower(name)) do nothing;
+
+  insert into public.collections (user_id, name, created_at, icon, color)
+  select auth.uid(), g.name, g.created_at, g.icon, g.color from public.collections g where g.user_id = v_guest
+  on conflict (user_id, lower(name)) do nothing;
+
+  -- Transfer or merge guest's private feeds before copying remaining library rows.
+  for v_gfeed in
+    select id, url from public.feeds where owner_id = v_guest
+  loop
+    select coalesce(merged_into, id) into v_afeed from public.feeds
+    where owner_id = auth.uid() and url = v_gfeed.url;
+    while v_afeed is not null and exists (
+      select 1 from public.feeds where id = v_afeed and merged_into is not null
+    ) loop
+      select merged_into into v_afeed from public.feeds where id = v_afeed;
+    end loop;
+
+    if v_afeed is null then
+      update public.feeds set owner_id = auth.uid() where id = v_gfeed.id;
+    else
+      -- Move guest's saved items whose item_key does not exist on the account's copy.
+      update public.items gi
+      set feed_id = v_afeed
+      where gi.feed_id = v_gfeed.id
+        and (exists (select 1 from public.bookmarks b where b.user_id = v_guest and b.item_id = gi.id)
+             or exists (select 1 from public.likes l where l.user_id = v_guest and l.item_id = gi.id))
+        and not exists (
+          select 1 from public.items ai where ai.feed_id = v_afeed and ai.item_key = gi.item_key
+        );
+
+      -- Remap guest bookmarks/likes on overlapping item_keys to account's item IDs.
+      insert into public.bookmarks (user_id, item_id, created_at, collection_id)
+      select auth.uid(), ai.id, b.created_at, a.id
+      from public.bookmarks b
+      join public.items gi on gi.id = b.item_id and gi.feed_id = v_gfeed.id
+      join public.items ai on ai.feed_id = v_afeed and ai.item_key = gi.item_key
+      left join public.collections g on g.id = b.collection_id
+      left join public.collections a on a.user_id = auth.uid() and lower(a.name) = lower(g.name)
+      where b.user_id = v_guest
+      on conflict do nothing;
+      get diagnostics v_rows = row_count;
+      v_moved := v_moved + v_rows;
+      delete from public.bookmarks b
+      using public.items gi
+      where b.user_id = v_guest and b.item_id = gi.id and gi.feed_id = v_gfeed.id;
+
+      insert into public.likes (user_id, item_id, created_at)
+      select auth.uid(), ai.id, l.created_at
+      from public.likes l
+      join public.items gi on gi.id = l.item_id and gi.feed_id = v_gfeed.id
+      join public.items ai on ai.feed_id = v_afeed and ai.item_key = gi.item_key
+      where l.user_id = v_guest
+      on conflict do nothing;
+      get diagnostics v_rows = row_count;
+      v_moved := v_moved + v_rows;
+      delete from public.likes l
+      using public.items gi
+      where l.user_id = v_guest and l.item_id = gi.id and gi.feed_id = v_gfeed.id;
+
+      -- Copy follow, feed_tags, and per-feed reading_state onto v_afeed before deleting v_gfeed.
+      insert into public.follows (user_id, feed_id, created_at)
+      select auth.uid(), v_afeed, w.created_at
+      from public.follows w
+      where w.user_id = v_guest and w.feed_id = v_gfeed.id
+      on conflict do nothing;
+      get diagnostics v_rows = row_count;
+      v_moved := v_moved + v_rows;
+
+      insert into public.feed_tags (user_id, feed_id, tag_id)
+      select auth.uid(), v_afeed, a.id
+      from public.feed_tags gft
+      join public.tags g on g.id = gft.tag_id
+      join public.tags a on a.user_id = auth.uid() and lower(a.name) = lower(g.name)
+      where gft.user_id = v_guest and gft.feed_id = v_gfeed.id
+      on conflict do nothing;
+
+      insert into public.reading_state as r (user_id, timeline, top_sort_at, top_item_id, updated_at)
+      select auth.uid(), 'page:' || v_afeed::text, g.top_sort_at, g.top_item_id, g.updated_at
+      from public.reading_state g
+      where g.user_id = v_guest and g.timeline = 'page:' || v_gfeed.id::text
+      on conflict (user_id, timeline) do update
+        set top_sort_at = excluded.top_sort_at, top_item_id = excluded.top_item_id, updated_at = now()
+        where (excluded.top_sort_at, excluded.top_item_id) > (r.top_sort_at, r.top_item_id);
+      delete from public.reading_state
+      where user_id = v_guest and timeline = 'page:' || v_gfeed.id::text;
+
+      update public.feeds set merged_into = v_afeed where merged_into = v_gfeed.id;
+      delete from public.feeds where id = v_gfeed.id;
+    end if;
+  end loop;
+
+  insert into public.follows (user_id, feed_id, created_at)
+  select auth.uid(), feed_id, created_at from public.follows where user_id = v_guest
+  on conflict do nothing;
+  get diagnostics v_rows = row_count;
+  v_moved := v_moved + v_rows;
 
   insert into public.feed_tags (user_id, feed_id, tag_id)
   select auth.uid(), gft.feed_id, a.id
@@ -408,10 +476,6 @@ begin
   join public.tags a on a.user_id = auth.uid() and lower(a.name) = lower(g.name)
   where gft.user_id = v_guest
   on conflict do nothing;
-
-  insert into public.collections (user_id, name, created_at, icon, color)
-  select auth.uid(), g.name, g.created_at, g.icon, g.color from public.collections g where g.user_id = v_guest
-  on conflict (user_id, lower(name)) do nothing;
 
   insert into public.bookmarks (user_id, item_id, created_at, collection_id)
   select auth.uid(), b.item_id, b.created_at, a.id
@@ -546,7 +610,7 @@ begin
     from jsonb_array_elements(p_feeds) x
     where x->>'url' ~ '^https?://'
   loop
-    select f.id into v_feed from public.find_feed(r.url) f;
+    select f.id into v_feed from public.find_feed(r.url, v_user) f;
     if v_feed is null then
       insert into private.import_queue (user_id, url, title, tag)
       values (v_user, r.url, r.title, left(r.tag, 40))
@@ -634,8 +698,8 @@ end $$;
 
 -- Feed ingestion, tagging, extraction, and workers
 
-create or replace function public.find_feed(p_url text)
- returns table(id uuid, url text, etag text, last_modified text, content_hash text, last_fetched_at timestamptz, fetch_interval_s integer, consecutive_errors integer, gone_since timestamptz, fetch_ms_avg integer, redirect_url text, redirect_hits integer, followers bigint)
+create or replace function public.find_feed(p_url text, p_user_id uuid default null)
+ returns table(id uuid, url text, etag text, last_modified text, content_hash text, last_fetched_at timestamptz, fetch_interval_s integer, consecutive_errors integer, gone_since timestamptz, fetch_ms_avg integer, redirect_url text, redirect_hits integer, followers bigint, owner_id uuid)
  language sql
  stable
  set search_path = ''
@@ -643,17 +707,23 @@ as $$
   select f.id, f.url, f.etag, f.last_modified, f.content_hash, f.last_fetched_at,
          f.fetch_interval_s, f.consecutive_errors, f.gone_since, f.fetch_ms_avg,
          f.redirect_url, f.redirect_hits,
-         (select count(*) from public.follows w where w.feed_id = f.id)
+         (select count(*) from public.follows w where w.feed_id = f.id),
+         f.owner_id
   from public.feeds f
   where f.merged_into is null
-    and (f.url = p_url
-         or f.id = (select a.feed_id from public.feed_aliases a where a.url = p_url))
-  order by f.url = p_url desc
+    and (
+      (p_user_id is not null and f.owner_id = p_user_id and f.url = p_url)
+      or (f.owner_id is null and (
+        f.url = p_url
+        or f.id = (select a.feed_id from public.feed_aliases a where a.url = p_url)
+      ))
+    )
+  order by (f.owner_id is not null) desc, f.url = p_url desc
   limit 1;
 $$;
 
 create or replace function public.claim_due_feeds(p_limit integer, p_lease_seconds integer default 300)
- returns table(id uuid, url text, etag text, last_modified text, content_hash text, last_fetched_at timestamptz, fetch_interval_s integer, consecutive_errors integer, gone_since timestamptz, fetch_ms_avg integer, redirect_url text, redirect_hits integer, followers bigint)
+ returns table(id uuid, url text, etag text, last_modified text, content_hash text, last_fetched_at timestamptz, fetch_interval_s integer, consecutive_errors integer, gone_since timestamptz, fetch_ms_avg integer, redirect_url text, redirect_hits integer, followers bigint, owner_id uuid)
  language sql
  set search_path = ''
 as $$
@@ -674,34 +744,36 @@ as $$
   returning f.id, f.url, f.etag, f.last_modified, f.content_hash, f.last_fetched_at,
             f.fetch_interval_s, f.consecutive_errors, f.gone_since, f.fetch_ms_avg,
             f.redirect_url, f.redirect_hits,
-            (select count(*) from public.follows w where w.feed_id = f.id);
+            (select count(*) from public.follows w where w.feed_id = f.id),
+            f.owner_id;
 $$;
 
-create or replace function public.ingest_feed(p_feed jsonb, p_items jsonb, p_aliases text[] default '{}', p_feed_id uuid default null)
+create or replace function public.ingest_feed(p_feed jsonb, p_items jsonb, p_aliases text[] default '{}', p_feed_id uuid default null, p_owner_id uuid default null)
  returns jsonb
  language plpgsql
  set search_path = ''
 as $$
 declare
   v_feed_id    uuid := p_feed_id;
+  v_owner_id   uuid := p_owner_id;
   v_categories text[] := array(select jsonb_array_elements_text(coalesce(p_feed->'categories', '[]'::jsonb)));
   v_inserted   int;
   v_updated    int;
 begin
   if v_feed_id is null then
     insert into public.feeds as f (url, site_url, kind, title_raw, title, section, description,
-                                   image_url, etag, last_modified, content_hash, categories)
+                                   image_url, etag, last_modified, content_hash, categories, owner_id)
     values (p_feed->>'url', p_feed->>'site_url', (p_feed->>'kind')::public.feed_kind,
             coalesce(p_feed->>'title_raw', ''), p_feed->>'title', p_feed->>'section',
             p_feed->>'description', p_feed->>'image_url', p_feed->>'etag',
-            p_feed->>'last_modified', p_feed->>'content_hash', v_categories)
-    on conflict (url) do update set
+            p_feed->>'last_modified', p_feed->>'content_hash', v_categories, p_owner_id)
+    on conflict (url, owner_id) do update set
       site_url = excluded.site_url, kind = excluded.kind, title_raw = excluded.title_raw,
       title = excluded.title, section = excluded.section, description = excluded.description,
       image_url = coalesce(excluded.image_url, f.image_url),
       etag = excluded.etag, last_modified = excluded.last_modified,
       content_hash = excluded.content_hash, categories = excluded.categories
-    returning f.id into v_feed_id;
+    returning f.id, f.owner_id into v_feed_id, v_owner_id;
   else
     update public.feeds f set
       site_url = p_feed->>'site_url', kind = (p_feed->>'kind')::public.feed_kind,
@@ -710,13 +782,16 @@ begin
       image_url = coalesce(p_feed->>'image_url', f.image_url),
       etag = p_feed->>'etag', last_modified = p_feed->>'last_modified',
       content_hash = p_feed->>'content_hash', categories = v_categories
-    where f.id = v_feed_id;
+    where f.id = v_feed_id
+    returning f.owner_id into v_owner_id;
   end if;
 
-  insert into public.feed_aliases (url, feed_id)
-  select a, v_feed_id from unnest(p_aliases) as a
-  where a is distinct from p_feed->>'url'
-  on conflict (url) do nothing;
+  if v_owner_id is null then
+    insert into public.feed_aliases (url, feed_id)
+    select a, v_feed_id from unnest(p_aliases) as a
+    where a is distinct from p_feed->>'url'
+    on conflict (url) do nothing;
+  end if;
 
   with incoming as (
     select * from jsonb_to_recordset(p_items) as x(
@@ -776,19 +851,25 @@ create or replace function public.move_feed_url(p_feed_id uuid, p_new_url text)
  set search_path = ''
 as $$
 declare
-  v_old_url text;
-  v_target  uuid;
+  v_old_url  text;
+  v_owner_id uuid;
+  v_target   uuid;
 begin
-  select url into v_old_url from public.feeds where id = p_feed_id;
+  select url, owner_id into v_old_url, v_owner_id from public.feeds where id = p_feed_id;
   select id into v_target from public.feeds
-  where url = p_new_url and merged_into is null and id <> p_feed_id;
+  where url = p_new_url
+    and owner_id is not distinct from v_owner_id
+    and merged_into is null
+    and id <> p_feed_id;
 
   if v_target is null then
     update public.feeds
     set url = p_new_url, redirect_url = null, redirect_hits = 0
     where id = p_feed_id;
-    insert into public.feed_aliases (url, feed_id) values (v_old_url, p_feed_id)
-    on conflict (url) do update set feed_id = excluded.feed_id;
+    if v_owner_id is null then
+      insert into public.feed_aliases (url, feed_id) values (v_old_url, p_feed_id)
+      on conflict (url) do update set feed_id = excluded.feed_id;
+    end if;
     return p_feed_id;
   end if;
 
@@ -800,9 +881,11 @@ begin
   on conflict do nothing;
   delete from public.follows where feed_id = p_feed_id;
 
-  update public.feed_aliases set feed_id = v_target where feed_id = p_feed_id;
-  insert into public.feed_aliases (url, feed_id) values (v_old_url, v_target)
-  on conflict (url) do update set feed_id = excluded.feed_id;
+  if v_owner_id is null then
+    update public.feed_aliases set feed_id = v_target where feed_id = p_feed_id;
+    insert into public.feed_aliases (url, feed_id) values (v_old_url, v_target)
+    on conflict (url) do update set feed_id = excluded.feed_id;
+  end if;
 
   update public.feeds t set starter = t.starter or s.starter
   from public.feeds s where t.id = v_target and s.id = p_feed_id;
@@ -849,7 +932,7 @@ create or replace function public.claim_untagged_feeds(p_limit integer)
 as $$
   with due as (
     select f.id from public.feeds f
-    where f.tagged_at is null and f.merged_into is null and f.last_success_at is not null
+    where f.tagged_at is null and f.merged_into is null and f.owner_id is null and f.last_success_at is not null
       and (f.tag_claimed_at is null or f.tag_claimed_at < now() - interval '15 minutes')
     order by f.explore_override desc nulls last, f.created_at
     limit p_limit
@@ -901,7 +984,7 @@ begin
   update public.feeds set tagged_at = now(), tag_claimed_at = null where id = p_feed_id;
 end $$;
 
-create or replace function public.article_source(p_item_id bigint)
+create or replace function public.article_source(p_item_id bigint, p_user_id uuid)
  returns table(url text, kind feed_kind, content_html text, mode text, cached_ok boolean, cached_html text, cached_words integer, cached_score real, cached_at timestamptz)
  language sql
  stable security definer
@@ -915,7 +998,8 @@ as $$
   left join private.site_rules r
     on r.host = regexp_replace(lower(substring(i.url from '^https?://([^/:?#]+)')), '^www\.', '')
   left join private.extractions e on e.item_id = i.id
-  where i.id = p_item_id;
+  where i.id = p_item_id
+    and (f.owner_id is null or f.owner_id = p_user_id);
 $$;
 
 create or replace function public.allow_article(p_user_id uuid, p_ip inet)

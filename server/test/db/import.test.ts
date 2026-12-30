@@ -107,4 +107,31 @@ describe('the importer queue', () => {
     assert.strictEqual((await rejection(as(db, user, () => db.query('select * from public.claim_imports(1)')))).code, '42501');
     assert.strictEqual((await rejection(as(db, user, () => db.query(`select public.finish_import(1, 'followed', null)`)))).code, '42501');
   });
+
+  it('isolates import status and dismissal per user', async () => {
+    const OTHER = '22222222-2222-2222-2222-222222222222';
+    const other: Actor = { role: 'authenticated', claims: { sub: OTHER, is_anonymous: true } };
+    await db.exec(`
+      insert into auth.users (id, is_anonymous) values ('${OTHER}', true);
+      insert into private.import_queue (user_id, url, status) values
+        ('${USER}', 'https://u-failed.test/', 'failed'),
+        ('${OTHER}', 'https://o-failed.test/', 'no_feed');
+    `);
+    assert.partialDeepStrictEqual(await status(), { failed: 1, no_feed: 0, unresolved: ['https://u-failed.test/'] });
+    const otherStatus = (
+      await as(db, other, () =>
+        db.query<{ no_feed: number; failed: number; unresolved: string[] }>('select no_feed, failed, unresolved from public.get_import_status()'),
+      )
+    ).rows[0];
+    assert.deepStrictEqual(otherStatus, { no_feed: 1, failed: 0, unresolved: ['https://o-failed.test/'] });
+
+    await as(db, user, () => db.query('select public.dismiss_import_report()'));
+    assert.partialDeepStrictEqual(await status(), { failed: 0, unresolved: [] });
+    const otherAfter = (
+      await as(db, other, () =>
+        db.query<{ no_feed: number; unresolved: string[] }>('select no_feed, unresolved from public.get_import_status()'),
+      )
+    ).rows[0];
+    assert.deepStrictEqual(otherAfter, { no_feed: 1, unresolved: ['https://o-failed.test/'] });
+  });
 });

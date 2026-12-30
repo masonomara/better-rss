@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js';
-import { StyleSheet, Image, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useProfile } from '../data/profile.ts';
 import { useUser } from '../lib/session.ts';
 import { clampLegibleSize } from '../theme/typography.ts';
@@ -25,12 +25,23 @@ function initialsOf(name: string | null | undefined): string | null {
   return letters.toUpperCase();
 }
 
-export function Avatar({ size }: { size: number }) {
+export function Avatar({
+  size,
+  avatarData,
+  name,
+}: {
+  size: number;
+  avatarData?: string | null;
+  name?: string | null;
+}) {
   const theme = useTheme();
   const user = useUser();
   const profile = useProfile().data;
-  const picture = user && !user.is_anonymous ? providerPicture(user) : null;
-  const initials = user && !user.is_anonymous ? initialsOf(profile?.nickname) ?? initialsOf(profile?.username) : null;
+  const account = user !== null && !user.is_anonymous;
+  const customPicture = avatarData !== undefined ? avatarData : profile?.avatar_data ?? null;
+  const displayName = name !== undefined ? name : profile?.preferred_name ?? null;
+  const picture = account ? customPicture ?? providerPicture(user) : null;
+  const initials = account ? initialsOf(displayName) ?? initialsOf(user.email) : null;
   const box = { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.surfaceOne };
   const fontSize = clampLegibleSize(size * 0.4);
 

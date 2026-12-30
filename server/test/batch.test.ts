@@ -19,6 +19,7 @@ const feed = (id: string, url: string): DueFeed => ({
   redirect_url: null,
   redirect_hits: 0,
   followers: 5,
+  owner_id: null,
 });
 
 const now = () => new Date('2026-11-20T12:00:00Z');

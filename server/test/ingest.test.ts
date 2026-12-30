@@ -27,20 +27,21 @@ export const knownFeed = (overrides: Partial<DueFeed> = {}): DueFeed => ({
   redirect_url: null,
   redirect_hits: 0,
   followers: 5,
+  owner_id: null,
   ...overrides,
 });
 
 function fakeStore(known: DueFeed | null = null) {
-  const saves: Saved[] = [];
+  const saves: (Saved & { ownerId: string | null | undefined })[] = [];
   const records: { feedId: string; update: FeedUpdate }[] = [];
-  const finds: string[] = [];
+  const finds: { url: string; userId: string | undefined }[] = [];
   const store: FeedStore = {
-    find: async (url) => {
-      finds.push(url);
+    find: async (url, userId) => {
+      finds.push({ url, userId });
       return known;
     },
-    save: async (feed, items, aliases, feedId) => {
-      saves.push({ feed, items, aliases, feedId });
+    save: async (feed, items, aliases, feedId, ownerId) => {
+      saves.push({ feed, items, aliases, feedId, ownerId });
       return { feedId: feedId ?? 'feed-1', inserted: items.length };
     },
     record: async (feedId, update) => {
@@ -70,7 +71,7 @@ describe('ingestUrl', () => {
       'https://blog.test/feed/': { body: SAMPLE_RSS, type: rss, etag: '"abc"', lastModified: 'Fri, 20 Nov 2026 09:00:00 GMT' },
     });
     const result = await ingestUrl('blog.test', { store, fetcher, now, random: () => 0.5 });
-    assert.deepStrictEqual(result, { result: 'discovered', inputKind: 'page', feedId: 'feed-1', inserted: 2 });
+    assert.deepStrictEqual(result, { result: 'discovered', inputKind: 'page', feedId: 'feed-1', inserted: 2, isPrivate: false });
     const saved = saves[0];
     assert.strictEqual(saved?.feedId, undefined);
     assert.partialDeepStrictEqual(saved?.feed, {
@@ -109,7 +110,7 @@ describe('ingestUrl', () => {
     const result = await ingestUrl('https://astro.substack.com/p/some-post', { store, fetcher, now });
     assert.partialDeepStrictEqual(result, { result: 'discovered', inputKind: 'platform' });
     assert.deepStrictEqual(fetcher.calls, ['https://astro.substack.com/feed']);
-    assert.strictEqual(finds[0], 'https://astro.substack.com/feed');
+    assert.strictEqual(finds[0]?.url, 'https://astro.substack.com/feed');
   });
 
   it('answers from the catalog without fetching when the feed is fresh', async () => {
@@ -117,7 +118,7 @@ describe('ingestUrl', () => {
     const { store, saves, records } = fakeStore(fresh);
     const fetcher = fixtureFetcher({});
     const result = await ingestUrl('https://blog.test/feed', { store, fetcher, now });
-    assert.deepStrictEqual(result, { result: 'found', inputKind: 'feed', feedId: 'k1', inserted: 0 });
+    assert.deepStrictEqual(result, { result: 'found', inputKind: 'feed', feedId: 'k1', inserted: 0, isPrivate: false });
     assert.deepStrictEqual(fetcher.calls, []);
     assert.strictEqual(saves.length, 0);
     assert.strictEqual(records.length, 0);
@@ -163,5 +164,53 @@ describe('ingestUrl', () => {
     };
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     assert.deepStrictEqual(await ingestUrl('https://blog.test/feed', { store, fetcher, now }), { result: 'error', reason: 'db down' });
+  });
+
+  it('saves private URLs with ownerId and no aliases, and skips Substack /feed rewrite', async () => {
+    const { store, saves, finds } = fakeStore();
+    const url = 'https://news.substack.com/feed/private/secret123';
+    const fetcher = fixtureFetcher({ [url]: { body: SAMPLE_RSS, type: rss } });
+    const result = await ingestUrl(url, { store, fetcher, now, userId: 'u-1' });
+    assert.deepStrictEqual(result, { result: 'discovered', inputKind: 'feed', feedId: 'feed-1', inserted: 2, isPrivate: true });
+    assert.deepStrictEqual(finds, [{ url, userId: 'u-1' }]);
+    assert.deepStrictEqual(fetcher.calls, [url]);
+    assert.strictEqual(saves[0]?.ownerId, 'u-1');
+    assert.deepStrictEqual(saves[0]?.aliases, []);
+  });
+
+  it('requires a userId for private URLs', async () => {
+    const { store, saves, finds } = fakeStore();
+    const fetcher = fixtureFetcher({});
+    const result = await ingestUrl('https://news.substack.com/feed/private/secret123', { store, fetcher, now });
+    assert.deepStrictEqual(result, { result: 'error', reason: 'private_requires_user' });
+    assert.deepStrictEqual(finds, []);
+    assert.deepStrictEqual(fetcher.calls, []);
+    assert.deepStrictEqual(saves, []);
+  });
+
+  it('marks redirects to private URLs as private with no aliases', async () => {
+    const { store, saves } = fakeStore();
+    const fetcher = fixtureFetcher({
+      'https://public.test/feed': {
+        body: SAMPLE_RSS,
+        type: rss,
+        visited: ['https://public.test/feed', 'https://example.com/feed?token=secret'],
+        finalUrl: 'https://example.com/feed?token=secret',
+      },
+    });
+    const result = await ingestUrl('https://public.test/feed', { store, fetcher, now, userId: 'u-1' });
+    assert.partialDeepStrictEqual(result, { result: 'discovered', isPrivate: true });
+    assert.strictEqual(saves[0]?.ownerId, 'u-1');
+    assert.deepStrictEqual(saves[0]?.aliases, []);
+  });
+
+  it('does not reuse a public feed row when caller explicitly requests private', async () => {
+    const { store, saves } = fakeStore(knownFeed({ owner_id: null }));
+    const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
+    const result = await ingestUrl('https://blog.test/feed', { store, fetcher, now, userId: 'u-1', isPrivate: true });
+    assert.partialDeepStrictEqual(result, { result: 'discovered', isPrivate: true });
+    assert.strictEqual(saves[0]?.ownerId, 'u-1');
+    assert.strictEqual(saves[0]?.feedId, undefined);
+    assert.deepStrictEqual(saves[0]?.aliases, []);
   });
 });

@@ -21,9 +21,18 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
   return (
     <View style={[styles.header, { borderColor: theme.border }]}>
       <FeedImage feed={feed} size={64} />
-      <AppText role="title2" emphasized tone="high" accessibilityRole="header" style={styles.title}>
-        {feed.title}
-      </AppText>
+      <View style={styles.titleRow}>
+        <AppText role="title2" emphasized tone="high" accessibilityRole="header" style={styles.title}>
+          {feed.title}
+        </AppText>
+        {feed.is_private ? (
+          <View style={[styles.badge, { borderColor: theme.border }]}>
+            <AppText role="caption1" emphasized tone="medium" chrome>
+              Private
+            </AppText>
+          </View>
+        ) : null}
+      </View>
       {section ? (
         <AppText role="subheadline" tone="medium" style={styles.section}>
           {section}
@@ -82,7 +91,9 @@ export function FeedHeaderSkeleton() {
 
 const styles = StyleSheet.create({
   header: { padding: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  title: { marginTop: space.m },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.m, flexWrap: 'wrap' },
+  title: { flexShrink: 1 },
+  badge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: space.s, paddingVertical: 2 },
   section: { marginTop: space.xs },
   health: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget, marginTop: space.s },
   healthText: { flex: 1 },

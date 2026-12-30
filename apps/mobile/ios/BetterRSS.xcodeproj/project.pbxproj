@@ -286,6 +286,8 @@
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
+					"-framework",
+					PhotosUI,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.masonomara.betterrss;
 				PRODUCT_NAME = BetterRSS;
@@ -317,6 +319,8 @@
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
+					"-framework",
+					PhotosUI,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.masonomara.betterrss;
 				PRODUCT_NAME = BetterRSS;

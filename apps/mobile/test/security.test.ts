@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { MAX_OPML_FEEDS, readOpml, writeOpml } from '../src/lib/opml.ts';
 import { readerHtml, type ReaderDoc, type ReaderStyle } from '../src/lib/reader-html.ts';
+import { isPrivateFeedUrl } from '../src/lib/url.ts';
 
 const style: ReaderStyle = {
   background: '#fff', text: '#111', secondary: '#666', link: '#d9480f',
@@ -71,5 +72,15 @@ describe('readerHtml security invariants', () => {
     assert.ok(!html.includes('onerror="alert(1)'));
     assert.ok(html.includes('&lt;script&gt;'));
     assert.ok(html.includes('href="https://pub.test/a?x=1&amp;y=&quot;&gt;&lt;script&gt;"'));
+  });
+});
+
+describe('mobile isPrivateFeedUrl', () => {
+  it('flags unambiguous private feed URLs and allows public feeds', () => {
+    assert.strictEqual(isPrivateFeedUrl('https://news.substack.com/feed/private/secret123'), true);
+    assert.strictEqual(isPrivateFeedUrl('feed://example.com/rss?token=abc'), true);
+    assert.strictEqual(isPrivateFeedUrl('https://www.patreon.com/rss/creator?auth=xyz'), true);
+    assert.strictEqual(isPrivateFeedUrl('https://www.theverge.com'), false);
+    assert.strictEqual(isPrivateFeedUrl('https://daringfireball.net/feeds/main'), false);
   });
 });
