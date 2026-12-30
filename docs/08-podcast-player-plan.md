@@ -456,9 +456,9 @@ New and updated tests:
 - [x] Task A.3 — Regenerate DB types and add `ItemCard.media_url` on mobile
 
 ### Phase B: Synced Podcast Playback State
-- [ ] Task B.1 — Add `playback_state`, RLS, grants, and `set_playback`
-- [ ] Task B.2 — Merge guest playback state in `merge_guest`
-- [ ] Task B.3 — Regenerate DB types, add pure playback rules, and add the `usePlayback` query and `['playback']` mutation
+- [x] Task B.1 — Add `playback_state`, RLS, grants, and `set_playback`
+- [x] Task B.2 — Merge guest playback state in `merge_guest`
+- [x] Task B.3 — Regenerate DB types, add pure playback rules, and add the `usePlayback` query and `['playback']` mutation
 
 ### Phase C: Background iOS Audio Playback
 - [ ] Task C.1 — Add the `NativeAudio` TurboModule (`AVPlayer` load/play/pause/seek/rate and `onStatus`)

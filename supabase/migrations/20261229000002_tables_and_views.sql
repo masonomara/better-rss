@@ -259,6 +259,21 @@ create table public.reading_state (
   constraint reading_state_user_id_fkey foreign key (user_id) references auth.users(id) on delete cascade
 );
 
+create table public.playback_state (
+  user_id uuid not null default auth.uid(),
+  item_id bigint not null,
+  position_s integer not null,
+  updated_at timestamptz not null default now(),
+  constraint playback_state_pkey primary key (user_id, item_id),
+  constraint playback_state_position_s_check check (position_s >= 0),
+  constraint playback_state_updated_sane check (updated_at <= now() + interval '5 minutes'),
+  constraint playback_state_item_id_fkey foreign key (item_id) references public.items(id) on delete cascade,
+  constraint playback_state_user_id_fkey foreign key (user_id) references auth.users(id) on delete cascade
+);
+
+create index playback_state_item on public.playback_state (item_id);
+create index playback_state_recent on public.playback_state (user_id, updated_at desc);
+
 create table private.merge_tokens (
   token uuid not null default gen_random_uuid(),
   guest_id uuid not null,

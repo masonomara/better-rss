@@ -4,6 +4,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { followsKey, setFollow, type FollowContext, type FollowVars } from './follows.ts';
 import { byName, collectionsKey, savedKey, setSaved, type SaveContext, type SaveVars } from './library.ts';
 import { removeOffline, saveOffline } from './offline.ts';
+import { playbackKey, savePlayback, type PlaybackVars, type Playbacks } from './playback.ts';
 import { positionsKey, savePosition, type Positions, type PositionVars } from './position.ts';
 import { setFeedTag, tagsKey, type TagContext, type TagVars } from './tags.ts';
 
@@ -18,6 +19,18 @@ export function registerMutations(queryClient: QueryClient): void {
       queryClient.setQueryData<Positions>(positionsKey, (known = {}) =>
         isAhead(position, known[key]) ? { ...known, [key]: { ...position, read_at: at } } : known,
       );
+    },
+  });
+
+  queryClient.setMutationDefaults(['playback'], {
+    retry: 3,
+    retryDelay,
+    mutationFn: (vars: PlaybackVars) => savePlayback(vars),
+    onMutate: ({ itemId, position, at }: PlaybackVars) => {
+      queryClient.setQueryData<Playbacks>(playbackKey, (known = {}) => {
+        const stored = known[itemId];
+        return stored && stored.updated_at >= at ? known : { ...known, [itemId]: { position_s: Math.round(position), updated_at: at } };
+      });
     },
   });
 

@@ -308,6 +308,7 @@ describe('default-deny surface', () => {
       'follows',
       'items',
       'likes',
+      'playback_state',
       'preferences',
       'profiles',
       'reading_state',
@@ -319,6 +320,7 @@ describe('default-deny surface', () => {
       'feed_tags',
       'follows',
       'likes',
+      'playback_state',
       'preferences',
       'profiles',
       'reading_state',
@@ -372,6 +374,7 @@ describe('default-deny surface', () => {
       'request_refresh',
       'search_feeds',
       'search_topics',
+      'set_playback',
       'set_reading_position',
       'topic_feeds',
     ]);
@@ -383,6 +386,7 @@ describe('default-deny surface', () => {
       collections: ['color', 'icon', 'name'],
       feed_tags: [],
       likes: [],
+      playback_state: ['position_s', 'updated_at'],
       tags: ['name'],
     };
 
@@ -409,6 +413,7 @@ describe('default-deny surface', () => {
       'feed_tags',
       'follows',
       'likes',
+      'playback_state',
       'preferences',
       'profiles',
       'reading_state',

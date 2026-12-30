@@ -139,6 +139,20 @@ as $$
     where (excluded.top_sort_at, excluded.top_item_id) > (r.top_sort_at, r.top_item_id);
 $$;
 
+-- Security invoker: RLS decides which items the caller may store a position for.
+-- Newest p_at wins, so an offline replay never rewinds a newer position from another device.
+create or replace function public.set_playback(p_item_id bigint, p_position_s integer, p_at timestamptz)
+ returns void
+ language sql
+ set search_path = ''
+as $$
+  insert into public.playback_state as p (user_id, item_id, position_s, updated_at)
+  values ((select auth.uid()), p_item_id, greatest(p_position_s, 0), p_at)
+  on conflict (user_id, item_id) do update
+    set position_s = excluded.position_s, updated_at = excluded.updated_at
+    where excluded.updated_at > p.updated_at;
+$$;
+
 create or replace function public.ensure_collection(p_id uuid, p_name text)
  returns uuid
  language sql
@@ -458,6 +472,16 @@ begin
       delete from public.reading_state
       where user_id = v_guest and timeline = 'page:' || v_gfeed.id::text;
 
+      insert into public.playback_state as p (user_id, item_id, position_s, updated_at)
+      select auth.uid(), ai.id, g.position_s, g.updated_at
+      from public.playback_state g
+      join public.items gi on gi.id = g.item_id and gi.feed_id = v_gfeed.id
+      join public.items ai on ai.feed_id = v_afeed and ai.item_key = gi.item_key
+      where g.user_id = v_guest
+      on conflict (user_id, item_id) do update
+        set position_s = excluded.position_s, updated_at = excluded.updated_at
+        where excluded.updated_at > p.updated_at;
+
       update public.feeds set merged_into = v_afeed where merged_into = v_gfeed.id;
       delete from public.feeds where id = v_gfeed.id;
     end if;
@@ -499,6 +523,13 @@ begin
   on conflict (user_id, timeline) do update
     set top_sort_at = excluded.top_sort_at, top_item_id = excluded.top_item_id, updated_at = now()
     where (excluded.top_sort_at, excluded.top_item_id) > (r.top_sort_at, r.top_item_id);
+
+  insert into public.playback_state as p (user_id, item_id, position_s, updated_at)
+  select auth.uid(), g.item_id, g.position_s, g.updated_at
+  from public.playback_state g where g.user_id = v_guest
+  on conflict (user_id, item_id) do update
+    set position_s = excluded.position_s, updated_at = excluded.updated_at
+    where excluded.updated_at > p.updated_at;
 
   insert into public.preferences (user_id, text_size, theme, appearance, font, bold, customize, line_spacing,
                                   letter_spacing, word_spacing, margins, justify, tag_chips, updated_at)

@@ -494,6 +494,43 @@ export type Database = {
           },
         ];
       };
+      "playback_state": {
+        Row: {
+          "item_id": number;
+          "position_s": number;
+          "updated_at": string;
+          "user_id": string;
+        };
+        ComputedFields: never;
+        Insert: {
+          "item_id": number;
+          "position_s": number;
+          "updated_at"?: string;
+          "user_id"?: string;
+        };
+        Update: {
+          "item_id"?: number;
+          "position_s"?: number;
+          "updated_at"?: string;
+          "user_id"?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "playback_state_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "item_cards";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "playback_state_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       "preferences": {
         Row: {
           "appearance": string;
@@ -1086,6 +1123,10 @@ export type Database = {
           "name": string;
           "slug": string;
         }[];
+      };
+      "set_playback": {
+        Args: { "p_at": string; "p_item_id": number; "p_position_s": number };
+        Returns: undefined;
       };
       "set_reading_position": {
         Args: {

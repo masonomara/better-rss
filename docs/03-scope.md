@@ -49,7 +49,7 @@ Delivers: Users can open a podcast's episode list and listen in the background w
   - Depends on: none
   - Size: M
   - First release: yes
-- [ ] **Synced podcast playback state**: Store per-user episode playback positions that can move forward or backward for re-listening, synced across devices, merged on guest sign-up, and deleted with the account.
+- [x] **Synced podcast playback state**: Store per-user episode playback positions that can move forward or backward for re-listening, synced across devices, merged on guest sign-up, and deleted with the account.
   - Depends on: Podcast media catalog & durations
   - Size: S
   - First release: yes

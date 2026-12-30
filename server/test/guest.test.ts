@@ -111,6 +111,7 @@ describe('merge_guest', () => {
       insert into public.reading_state (user_id, timeline, top_sort_at, top_item_id) values ('${other}', 'feed', '2026-12-01T00:00:00Z', 10);
       insert into public.preferences (user_id, theme) values ('${other}', 'calm');
       insert into private.import_queue (user_id, url) values ('${other}', 'https://other-import.test/');
+      insert into public.playback_state (user_id, item_id, position_s) values ('${other}', 10, 77);
     `);
 
     await merge(await mintToken());
@@ -132,6 +133,8 @@ describe('merge_guest', () => {
     assert.strictEqual((await db.query(`select 1 from public.preferences where user_id = '${ACCOUNT}'`)).rows.length, 0);
     assert.strictEqual((await db.query(`select 1 from private.import_queue where user_id = '${other}'`)).rows.length, 1);
     assert.strictEqual((await db.query(`select 1 from private.import_queue where user_id = '${ACCOUNT}'`)).rows.length, 0);
+    assert.strictEqual((await db.query(`select 1 from public.playback_state where user_id = '${other}'`)).rows.length, 1);
+    assert.strictEqual((await db.query(`select 1 from public.playback_state where user_id = '${ACCOUNT}'`)).rows.length, 0);
   });
 });
 
@@ -266,6 +269,58 @@ describe('merge_guest tags, collections and places', () => {
       [ACCOUNT],
     );
     assert.deepStrictEqual(rows.rows, [{ icon: 'coffee', color: 'green' }]);
+  });
+});
+
+describe('merge_guest playback positions', () => {
+  const positions = async (user: string) =>
+    (
+      await db.query<{ item_id: number; position_s: number }>(
+        'select item_id::int, position_s from public.playback_state where user_id = $1 order by item_id',
+        [user],
+      )
+    ).rows;
+
+  beforeEach(async () => {
+    await db.exec(`
+      insert into public.items (id, feed_id, item_key, first_seen_at, sort_at) overriding system value values
+        (1, '${FEED_A}', 'x', now(), now()), (2, '${FEED_A}', 'y', now(), now()), (3, '${FEED_A}', 'z', now(), now());
+    `);
+  });
+
+  it('moves guest-only positions and keeps the newer side on overlap', async () => {
+    await db.exec(`
+      insert into public.playback_state (user_id, item_id, position_s, updated_at) values
+        ('${GUEST}', 1, 100, '2026-11-20T10:00:00Z'),
+        ('${GUEST}', 2, 200, '2026-11-20T12:00:00Z'),
+        ('${ACCOUNT}', 2, 50, '2026-11-20T11:00:00Z'),
+        ('${GUEST}', 3, 300, '2026-11-20T08:00:00Z'),
+        ('${ACCOUNT}', 3, 30, '2026-11-20T09:00:00Z');
+    `);
+    await merge(await mintToken());
+    assert.deepStrictEqual(await positions(ACCOUNT), [
+      { item_id: 1, position_s: 100 },
+      { item_id: 2, position_s: 200 },
+      { item_id: 3, position_s: 30 },
+    ]);
+    assert.deepStrictEqual(await positions(GUEST), []);
+  });
+
+  it('remaps positions on a deduplicated private feed by item_key', async () => {
+    const guestFeed = 'c0000000-0000-0000-0000-00000000000c';
+    const accountFeed = 'd0000000-0000-0000-0000-00000000000d';
+    await db.exec(`
+      insert into public.feeds (id, url, title, owner_id) values
+        ('${guestFeed}', 'https://private.test/feed?token=1', 'P', '${GUEST}'),
+        ('${accountFeed}', 'https://private.test/feed?token=1', 'P', '${ACCOUNT}');
+      insert into public.items (id, feed_id, item_key, first_seen_at, sort_at) overriding system value values
+        (20, '${guestFeed}', 'ep', now(), now()), (21, '${accountFeed}', 'ep', now(), now());
+      insert into public.playback_state (user_id, item_id, position_s) values ('${GUEST}', 20, 600);
+    `);
+    await merge(await mintToken());
+    assert.deepStrictEqual(await positions(ACCOUNT), [{ item_id: 21, position_s: 600 }]);
+    assert.strictEqual((await db.query('select 1 from public.items where id = 20')).rows.length, 0);
+    assert.deepStrictEqual(await positions(GUEST), []);
   });
 });
 
