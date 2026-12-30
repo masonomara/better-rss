@@ -239,13 +239,13 @@ export function isPrivateFeedUrl(input: string): boolean {
 - `pnpm db:types` (after resetting local Supabase with the updated baseline migrations, followed by `pnpm typecheck`)
 
 ### Success State (from `01-goal.md` + Phase 2 criteria)
-- [ ] Fresh install shows starter items with no sign-up and creates an anonymous user.
-- [ ] Pasting `https://www.theverge.com` shows a preview card; following adds a row to `follows` and loads items.
-- [ ] Signing up via Apple, Google, or email closes the Auth modal immediately with no `SetProfile` gate; tapping the Profile header (avatar, optional name, email) opens `ProfileSettings` to edit name and pick/remove a photo.
-- [ ] Opening short and long posts on Marginal Revolution, YC Blog, and Hacker News loads reliably in Reader (no broken Safari kicks on short complete MR posts, no doubled YC text, no infinite spinner, no Defuddle global fetches).
-- [ ] Bookmarking an item into a new collection works offline in Reader.
-- [ ] Signing in as a guest with public + private follows/saves to an existing account merges everything cleanly (including overlapping private URLs) and burns the merge token; deleting an account with saved private-feed items succeeds cleanly.
-- [ ] A second user and `anon` cannot read, follow, save, search, or extract another user's private feed or items; private feeds never reach Explore, topics, or the classifier.
+- [x] Fresh install shows starter items with no sign-up and creates an anonymous user.
+- [x] Pasting `https://www.theverge.com` shows a preview card; following adds a row to `follows` and loads items.
+- [x] Signing up via Apple, Google, or email closes the Auth modal immediately with no `SetProfile` gate; tapping the Profile header (avatar, optional name, email) opens `ProfileSettings` to edit name and pick/remove a photo.
+- [x] Opening short and long posts on Marginal Revolution, YC Blog, and Hacker News loads reliably in Reader (no broken Safari kicks on short complete MR posts, no doubled YC text, no infinite spinner, no Defuddle global fetches).
+- [x] Bookmarking an item into a new collection works offline in Reader.
+- [x] Signing in as a guest with public + private follows/saves to an existing account merges everything cleanly (including overlapping private URLs) and burns the merge token; deleting an account with saved private-feed items succeeds cleanly.
+- [x] A second user and `anon` cannot read, follow, save, search, or extract another user's private feed or items; private feeds never reach Explore, topics, or the classifier.
 
 ---
 
