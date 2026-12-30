@@ -119,7 +119,11 @@ function useOfflineSync(): void {
   const bookmarks = useSaved('bookmarks');
   const syncedUser = useRef<string | null>(null);
   useEffect(() => {
-    if (!userId || syncedUser.current === userId || !bookmarks.isSuccess || bookmarks.isFetching) return;
+    if (!userId) {
+      syncedUser.current = null;
+      return;
+    }
+    if (syncedUser.current === userId || !bookmarks.isSuccess || bookmarks.isFetching) return;
     syncedUser.current = userId;
     syncOffline(bookmarks.data);
   }, [userId, bookmarks.isSuccess, bookmarks.isFetching, bookmarks.data]);
