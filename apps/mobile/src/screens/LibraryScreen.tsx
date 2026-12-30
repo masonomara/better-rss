@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
-import { ActionSheetIOS, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText, Disclosure } from '../components/AppText.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
 import type { CollectionColor } from '../lib/api.ts';
 import { TopBar } from '../components/TopBar.tsx';
@@ -34,8 +35,10 @@ function Row({
       <View style={[styles.tile, { backgroundColor: palette ? (dark ? palette.dark : palette.light) : theme.surfaceOne }]}>
         <Icon name={icon} filled={false} color={palette ? palette.icon : theme.textHigh} size={18} />
       </View>
-      <Text style={[styles.label, styles.grow, { color: theme.textHigh }]}>{label}</Text>
-      <Text style={{ color: theme.textLow }}>›</Text>
+      <AppText role="body" tone="high" style={styles.grow}>
+        {label}
+      </AppText>
+      <Disclosure />
     </Pressable>
   );
 }
@@ -85,7 +88,9 @@ export function LibraryScreen() {
           }
           style={({ pressed }) => [styles.row, pressed ? { opacity: pressedOpacity } : null]}
         >
-          <Text style={[styles.label, { color: theme.textMedium }]}>New collection</Text>
+          <AppText role="body" tone="medium">
+            New collection
+          </AppText>
         </Pressable>
       </ScrollView>
     </View>
@@ -95,7 +100,6 @@ export function LibraryScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  label: { fontSize: 17 },
   grow: { flex: 1 },
   tile: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
 });

@@ -3,10 +3,11 @@ import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { track } from '../lib/analytics.ts';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
+import { AppText, Disclosure } from './AppText.tsx';
 import { FeedListRow } from './FeedListRow.tsx';
 import { FeedPreview, FeedPreviewSkeleton } from './FeedPreview.tsx';
 import { HelpRow } from './HelpRow.tsx';
@@ -87,7 +88,11 @@ export function SearchResults({
           case 'preview':
             return <FeedPreview feed={item.feed} source="url" />;
           case 'line':
-            return <Text style={[styles.line, { color: theme.textMedium }]}>{item.text}</Text>;
+            return (
+              <AppText role="subheadline" tone="medium" style={styles.line}>
+                {item.text}
+              </AppText>
+            );
           case 'feed':
             return <FeedListRow feed={item.feed} source="search" />;
           case 'topic':
@@ -97,8 +102,10 @@ export function SearchResults({
                 onPress={() => navigation.navigate('Topic', { topicId: item.topic.id })}
                 style={({ pressed }) => [styles.topic, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
               >
-                <Text style={[styles.topicLabel, { color: theme.textHigh }]}>{item.topic.name}</Text>
-                <Text style={{ color: theme.textLow }}>›</Text>
+                <AppText role="body" tone="high">
+                  {item.topic.name}
+                </AppText>
+                <Disclosure />
               </Pressable>
             );
           case 'help':
@@ -110,7 +117,6 @@ export function SearchResults({
 }
 
 const styles = StyleSheet.create({
-  line: { fontSize: 15, margin: space.l },
+  line: { margin: space.l },
   topic: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  topicLabel: { fontSize: 16 },
 });

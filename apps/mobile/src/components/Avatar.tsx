@@ -2,6 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import { StyleSheet, Image, Text, View } from 'react-native';
 import { useProfile } from '../data/profile.ts';
 import { useUser } from '../lib/session.ts';
+import { clampLegibleSize } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { Icon } from './Icon.tsx';
 
@@ -31,12 +32,15 @@ export function Avatar({ size }: { size: number }) {
   const picture = user && !user.is_anonymous ? providerPicture(user) : null;
   const initials = user && !user.is_anonymous ? initialsOf(profile?.nickname) ?? initialsOf(profile?.username) : null;
   const box = { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.surfaceOne };
+  const fontSize = clampLegibleSize(size * 0.4);
 
   if (picture) return <Image accessibilityIgnoresInvertColors source={{ uri: picture }} style={box} />;
   return (
     <View style={[styles.center, box]}>
       {initials ? (
-        <Text style={[styles.initials, { color: theme.textMedium, fontSize: size * 0.4 }]}>{initials}</Text>
+        <Text allowFontScaling={false} style={[styles.initials, { color: theme.textMedium, fontSize, lineHeight: Math.round(fontSize * 1.15) }]}>
+          {initials}
+        </Text>
       ) : (
         <Icon name="person" filled={false} color={theme.textMedium} size={size * 0.6} />
       )}

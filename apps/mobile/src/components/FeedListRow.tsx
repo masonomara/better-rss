@@ -3,11 +3,12 @@ import { displaySection } from '../lib/section.ts';
 import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import type { UseInfiniteQueryResult } from '@tanstack/react-query';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
+import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
 import { HelpRow } from './HelpRow.tsx';
@@ -26,13 +27,13 @@ export function FeedListRow({ feed, source }: { feed: FeedCard; source: FollowSo
       >
         <FeedImage feed={feed} size={48} />
         <View style={styles.text}>
-          <Text style={[styles.title, { color: theme.textHigh }]} numberOfLines={1}>
+          <AppText role="headline" tone="high" numberOfLines={1}>
             {feed.title}
-          </Text>
+          </AppText>
           {section || feed.description ? (
-            <Text style={[styles.description, { color: theme.textMedium }]} numberOfLines={1}>
+            <AppText role="footnote" tone="medium" style={styles.description} numberOfLines={1}>
               {section ?? feed.description}
-            </Text>
+            </AppText>
           ) : null}
         </View>
       </Pressable>
@@ -66,6 +67,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingRight: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: space.l },
   text: { flex: 1, marginLeft: space.m, marginRight: space.s },
-  title: { fontSize: 16, fontWeight: '600' },
-  description: { fontSize: 13, marginTop: space.xs },
+  description: { marginTop: space.xs },
 });

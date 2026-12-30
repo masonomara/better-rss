@@ -11,6 +11,7 @@ import { useSearch } from '../data/search.ts';
 import { useDebounced } from '../lib/use-debounced.ts';
 import type { TabParams } from '../navigation.tsx';
 import { radii, space, tapTarget } from '../theme/tokens.ts';
+import { typography } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 const SEARCH_DELAY_MS = 250;
@@ -67,5 +68,5 @@ export function ExploreScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  input: { minHeight: tapTarget, borderRadius: radii.card, marginHorizontal: space.l, marginTop: space.s, paddingHorizontal: space.l, fontSize: 17 },
+  input: { ...typography.body, minHeight: tapTarget, borderRadius: radii.card, marginHorizontal: space.l, marginTop: space.s, paddingHorizontal: space.l },
 });

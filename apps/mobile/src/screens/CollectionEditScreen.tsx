@@ -1,7 +1,8 @@
 import { COLLECTION_COLORS, COLLECTION_ICONS, type CollectionColor, type CollectionIcon } from '../lib/api.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText } from '../components/AppText.tsx';
 import { Field, PrimaryButton } from '../components/AuthParts.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { useCollectionActions } from '../data/collections.ts';
@@ -73,7 +74,9 @@ export function CollectionEditScreen({ route, navigation }: NativeStackScreenPro
           );
         })}
       </View>
-      <Text style={[styles.hint, { color: theme.textLow }]}>Icon and colour show in your Library.</Text>
+      <AppText role="footnote" tone="low">
+        Icon and colour show in your Library.
+      </AppText>
       <PrimaryButton label="Save" busy={busy} onPress={save} />
     </ScrollView>
   );
@@ -86,5 +89,4 @@ const styles = StyleSheet.create({
   cell: { width: tapTarget + 8, height: tapTarget + 8, borderRadius: radii.card, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: space.m, marginTop: space.s },
   dot: { width: 34, height: 34, borderRadius: 17, borderWidth: 3 },
-  hint: { fontSize: 13 },
 });

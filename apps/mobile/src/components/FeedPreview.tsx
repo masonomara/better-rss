@@ -1,9 +1,10 @@
 import type { FeedCard } from '../lib/api.ts';
 import { displaySection } from '../lib/section.ts';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
-import { fonts, radii, space } from '../theme/tokens.ts';
+import { radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
+import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
 
@@ -16,20 +17,20 @@ export function FeedPreview({ feed, source = 'url' }: { feed: FeedCard; source?:
       <View style={styles.header}>
         <FeedImage feed={feed} size={56} />
         <View style={styles.text}>
-          <Text style={[styles.title, { color: theme.textHigh }]} numberOfLines={2}>
+          <AppText role="title3" emphasized tone="high" numberOfLines={2}>
             {feed.title}
-          </Text>
+          </AppText>
           {section ? (
-            <Text style={[styles.section, { color: theme.textMedium }]} numberOfLines={1}>
+            <AppText role="footnote" tone="medium" style={styles.section} numberOfLines={1}>
               {section}
-            </Text>
+            </AppText>
           ) : null}
         </View>
       </View>
       {feed.description ? (
-        <Text style={[styles.description, { color: theme.textMedium }]} numberOfLines={3}>
+        <AppText role="subheadline" tone="medium" style={styles.description} numberOfLines={3}>
           {feed.description}
-        </Text>
+        </AppText>
       ) : null}
       <FollowButton feed={feed} source={source} />
     </View>
@@ -55,9 +56,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: radii.card, padding: space.l, marginTop: space.l, marginHorizontal: space.l },
   header: { flexDirection: 'row', alignItems: 'center' },
   text: { flex: 1, marginLeft: space.m },
-  title: { fontFamily: fonts.title, fontSize: 18, fontWeight: '600', letterSpacing: -0.2 },
-  section: { fontSize: 13, marginTop: space.xs },
-  description: { fontSize: 15, lineHeight: 21, marginTop: space.m },
+  section: { marginTop: space.xs },
+  description: { marginTop: space.m },
   skeletonImage: { width: 56, height: 56, borderRadius: 12 },
   bar: { height: 14, borderRadius: 7, marginBottom: space.s },
   barWide: { width: '60%' },

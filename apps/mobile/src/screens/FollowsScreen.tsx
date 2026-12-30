@@ -3,7 +3,8 @@ import { needsAttention } from '../lib/health-line.ts';
 import { displaySection } from '../lib/section.ts';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useRef } from 'react';
-import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, View } from 'react-native';
+import { AppText } from '../components/AppText.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
 import { useFollowToggle, useFollows } from '../data/follows.ts';
 import { dismissImportReport, exportOpml, pickAndImport, useImportStatus, useRefreshAfterImport } from '../data/opml.ts';
@@ -41,14 +42,14 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
         <View style={styles.text}>
           <View style={styles.titleRow}>
             {needsAttention(feed.health) ? <View accessibilityLabel="Not updating" style={styles.dot} /> : null}
-            <Text style={[styles.title, { color: theme.textHigh }]} numberOfLines={1}>
+            <AppText role="headline" tone="high" style={styles.title} numberOfLines={1}>
               {feed.title}
-            </Text>
+            </AppText>
           </View>
           {section ? (
-            <Text style={[styles.section, { color: theme.textMedium }]} numberOfLines={1}>
+            <AppText role="footnote" tone="medium" style={styles.section} numberOfLines={1}>
               {section}
-            </Text>
+            </AppText>
           ) : null}
         </View>
       </Pressable>
@@ -58,7 +59,9 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
         onPress={more}
         style={({ pressed }) => [styles.more, pressed ? { opacity: pressedOpacity } : null]}
       >
-        <Text style={[styles.moreLabel, { color: theme.textMedium }]}>…</Text>
+        <AppText role="title2" tone="medium" chrome>
+          …
+        </AppText>
       </Pressable>
     </View>
   );
@@ -128,17 +131,23 @@ export function FollowsScreen() {
         renderItem={({ item }) => <FeedRow feed={item} />}
         renderSectionHeader={({ section }) =>
           section.title ? (
-            <Text style={[styles.header, { color: theme.textMedium, backgroundColor: theme.background }]}>{section.title}</Text>
+            <AppText role="footnote" emphasized tone="medium" accessibilityRole="header" style={[styles.header, { backgroundColor: theme.background }]}>
+              {section.title}
+            </AppText>
           ) : null
         }
         ListHeaderComponent={
           <View>
             {queued > 0 ? (
-              <Text style={[styles.progress, { color: theme.textMedium }]}>{`Adding ${queued} feed${queued === 1 ? '' : 's'}…`}</Text>
+              <AppText role="footnote" tabular tone="medium" style={styles.progress}>
+                {`Adding ${queued} feed${queued === 1 ? '' : 's'}…`}
+              </AppText>
             ) : null}
             <View style={styles.actions}>
               <Pressable accessibilityRole="button" onPress={importFile} style={({ pressed }) => [styles.action, pressed ? { opacity: pressedOpacity } : null]}>
-                <Text style={[styles.actionLabel, { color: theme.textHigh }]}>Import OPML</Text>
+                <AppText role="subheadline" emphasized tone="high">
+                  Import OPML
+                </AppText>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -146,7 +155,9 @@ export function FollowsScreen() {
                 onPress={exportFile}
                 style={({ pressed }) => [styles.action, pressed ? { opacity: pressedOpacity } : null]}
               >
-                <Text style={[styles.actionLabel, { color: feeds.length === 0 ? theme.textLow : theme.textHigh }]}>Export OPML</Text>
+                <AppText role="subheadline" emphasized tone={feeds.length === 0 ? 'low' : 'high'}>
+                  Export OPML
+                </AppText>
               </Pressable>
             </View>
           </View>
@@ -155,7 +166,9 @@ export function FollowsScreen() {
         onRefresh={pull.onRefresh}
         ListEmptyComponent={
           follows.isPending ? undefined : (
-            <Text style={[styles.empty, { color: theme.textMedium }]}>You don't follow anything yet. Find feeds in Explore.</Text>
+            <AppText role="subheadline" tone="medium" style={styles.empty}>
+              You don't follow anything yet. Find feeds in Explore.
+            </AppText>
           )
         }
       />
@@ -165,19 +178,17 @@ export function FollowsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { fontSize: 13, fontWeight: '600', paddingHorizontal: space.l, paddingTop: space.l, paddingBottom: space.xs },
+  header: { paddingHorizontal: space.l, paddingTop: space.l, paddingBottom: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.l, minHeight: tapTarget + space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: tapTarget },
   text: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: warning },
-  title: { flexShrink: 1, fontSize: 17, fontWeight: '600' },
-  section: { fontSize: 13, marginTop: space.xs },
+  title: { flexShrink: 1 },
+  section: { marginTop: space.xs },
   more: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center' },
-  moreLabel: { fontSize: 22 },
-  progress: { fontSize: 14, paddingHorizontal: space.l, paddingTop: space.m },
+  progress: { paddingHorizontal: space.l, paddingTop: space.m },
   actions: { flexDirection: 'row', gap: space.l, paddingHorizontal: space.l, paddingTop: space.s },
   action: { minHeight: tapTarget, justifyContent: 'center' },
-  actionLabel: { fontSize: 15, fontWeight: '600' },
-  empty: { padding: space.xl, fontSize: 15, textAlign: 'center' },
+  empty: { padding: space.xl, textAlign: 'center' },
 });

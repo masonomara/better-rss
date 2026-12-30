@@ -1,7 +1,8 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FlashList } from '@shopify/flash-list';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '../components/AppText.tsx';
 import { CardRow } from '../components/CardRow.tsx';
 import { useCollections, useSaved } from '../data/library.ts';
 import { isOnlineOnly } from '../data/offline.ts';
@@ -38,14 +39,22 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
           <View>
             <CardRow card={item} />
             {place.kind !== 'liked' && isOnlineOnly(item.id) ? (
-              <Text style={[styles.online, { color: theme.textLow, borderColor: theme.border }]}>Online only</Text>
+              <AppText role="caption1" tone="low" style={[styles.online, { borderColor: theme.border }]}>
+                Online only
+              </AppText>
             ) : null}
           </View>
         )}
         getItemType={(item) => item.feed_kind}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
-        ListEmptyComponent={saved.isPending ? null : <Text style={[styles.empty, { color: theme.textMedium }]}>{empty}</Text>}
+        ListEmptyComponent={
+          saved.isPending ? null : (
+            <AppText role="subheadline" tone="medium" style={styles.empty}>
+              {empty}
+            </AppText>
+          )
+        }
       />
     </View>
   );
@@ -53,6 +62,6 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  online: { fontSize: 12, paddingHorizontal: space.l, paddingBottom: space.s, borderBottomWidth: StyleSheet.hairlineWidth },
-  empty: { padding: space.xl, fontSize: 15, textAlign: 'center' },
+  online: { paddingHorizontal: space.l, paddingBottom: space.s, borderBottomWidth: StyleSheet.hairlineWidth },
+  empty: { padding: space.xl, textAlign: 'center' },
 });

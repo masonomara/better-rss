@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { useNavigation } from '@react-navigation/native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText, Disclosure } from '../components/AppText.tsx';
 import { HelpRow } from '../components/HelpRow.tsx';
 import { useTopics } from '../data/explore.ts';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
@@ -21,8 +22,10 @@ export function TopicsScreen() {
             onPress={() => navigation.navigate('Topic', { topicId: item.id })}
             style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
           >
-            <Text style={[styles.label, { color: theme.textHigh }]}>{item.name}</Text>
-            <Text style={{ color: theme.textLow }}>›</Text>
+            <AppText role="body" tone="high">
+              {item.name}
+            </AppText>
+            <Disclosure />
           </Pressable>
         )}
         ListFooterComponent={<HelpRow />}
@@ -33,5 +36,4 @@ export function TopicsScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  label: { fontSize: 17 },
 });

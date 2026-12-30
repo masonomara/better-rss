@@ -1,11 +1,12 @@
 import type { FeedPage } from '../lib/api.ts';
 import { healthLine } from '../lib/health-line.ts';
 import { displaySection } from '../lib/section.ts';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import { openInApp } from '../lib/safari.ts';
-import { accent, danger, fonts, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
+import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
 
@@ -20,12 +21,18 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
   return (
     <View style={[styles.header, { borderColor: theme.border }]}>
       <FeedImage feed={feed} size={64} />
-      <Text style={[styles.title, { color: theme.textHigh }]}>{feed.title}</Text>
-      {section ? <Text style={[styles.section, { color: theme.textMedium }]}>{section}</Text> : null}
+      <AppText role="title2" emphasized tone="high" accessibilityRole="header" style={styles.title}>
+        {feed.title}
+      </AppText>
+      {section ? (
+        <AppText role="subheadline" tone="medium" style={styles.section}>
+          {section}
+        </AppText>
+      ) : null}
       {feed.description ? (
-        <Text style={[styles.description, { color: theme.textMedium }]} numberOfLines={4}>
+        <AppText role="subheadline" tone="medium" style={styles.description} numberOfLines={4}>
           {feed.description}
-        </Text>
+        </AppText>
       ) : null}
       {feed.site_url ? (
         <Pressable
@@ -34,14 +41,16 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
           onPress={() => feed.site_url && openInApp(feed.site_url)}
           style={({ pressed }) => [styles.site, pressed ? { opacity: pressedOpacity } : null]}
         >
-          <Text style={[styles.siteLabel, { color: accent }]} numberOfLines={1}>
+          <AppText role="subheadline" emphasized tone="accent" numberOfLines={1}>
             {siteLabel(feed.site_url)} ›
-          </Text>
+          </AppText>
         </Pressable>
       ) : null}
       {health ? (
         <View style={styles.health}>
-          <Text style={[styles.healthText, { color: health.gone ? danger : theme.textMedium }]}>{health.text}</Text>
+          <AppText role="footnote" tone={health.gone ? 'danger' : 'medium'} style={styles.healthText}>
+            {health.text}
+          </AppText>
           {health.gone && following ? (
             <Pressable
               accessibilityRole="button"
@@ -50,7 +59,9 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
               onPress={() => toggle(false)}
               style={({ pressed }) => [styles.unfollow, pressed ? { opacity: pressedOpacity } : null]}
             >
-              <Text style={[styles.unfollowLabel, { color: accent }]}>Unfollow</Text>
+              <AppText role="subheadline" emphasized tone="accent">
+                Unfollow
+              </AppText>
             </Pressable>
           ) : null}
         </View>
@@ -71,14 +82,12 @@ export function FeedHeaderSkeleton() {
 
 const styles = StyleSheet.create({
   header: { padding: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  title: { fontFamily: fonts.title, fontSize: 24, fontWeight: '600', marginTop: space.m },
-  section: { fontSize: 14, marginTop: space.xs },
+  title: { marginTop: space.m },
+  section: { marginTop: space.xs },
   health: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget, marginTop: space.s },
-  healthText: { flex: 1, fontSize: 14 },
+  healthText: { flex: 1 },
   unfollow: { minHeight: tapTarget, justifyContent: 'center', paddingLeft: space.m },
-  unfollowLabel: { fontSize: 15, fontWeight: '600' },
-  description: { fontSize: 15, lineHeight: 21, marginTop: space.m },
+  description: { marginTop: space.m },
   site: { minHeight: tapTarget, justifyContent: 'center', alignSelf: 'flex-start', marginTop: space.xs },
-  siteLabel: { fontSize: 15, fontWeight: '600' },
   skeleton: { width: 64, height: 64, borderRadius: 14 },
 });

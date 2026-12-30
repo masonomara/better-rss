@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useTags } from '../data/tags.ts';
 import { radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
+import { AppText } from './AppText.tsx';
 
 export function TagChips({ selected, onSelect }: { selected: string | null; onSelect: (id: string | null) => void }) {
   const theme = useTheme();
@@ -21,7 +22,9 @@ export function TagChips({ selected, onSelect }: { selected: string | null; onSe
             onPress={() => onSelect(chip.id)}
             style={[styles.chip, { backgroundColor: active ? theme.textHigh : theme.surfaceOne }]}
           >
-            <Text style={[styles.label, { color: active ? theme.background : theme.textHigh }]}>{chip.name}</Text>
+            <AppText role="subheadline" emphasized style={{ color: active ? theme.background : theme.textHigh }}>
+              {chip.name}
+            </AppText>
           </Pressable>
         );
       })}
@@ -33,5 +36,4 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
   row: { paddingHorizontal: space.l, paddingVertical: space.s, gap: space.s },
   chip: { minHeight: 36, borderRadius: radii.card, paddingHorizontal: space.l, justifyContent: 'center' },
-  label: { fontSize: 15, fontWeight: '600' },
 });

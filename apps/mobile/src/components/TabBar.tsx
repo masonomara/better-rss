@@ -1,8 +1,9 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pressedOpacity, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
+import { AppText } from './AppText.tsx';
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const theme = useTheme();
@@ -23,7 +24,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             }}
             style={({ pressed }) => [styles.tab, pressed ? { opacity: pressedOpacity } : null]}
           >
-            <Text style={[styles.label, { color: focused ? theme.textHigh : theme.textLow }]}>{route.name}</Text>
+            <AppText role="subheadline" emphasized chrome numberOfLines={1} tone={focused ? 'high' : 'low'}>
+              {route.name}
+            </AppText>
           </Pressable>
         );
       })}
@@ -34,5 +37,4 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
   tab: { flex: 1, minHeight: tapTarget, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 15, fontWeight: '600' },
 });

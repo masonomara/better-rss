@@ -1,8 +1,9 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, ScrollView, StyleSheet } from 'react-native';
 import { pending } from '../auth/pending.ts';
+import { AppText } from '../components/AppText.tsx';
 import { Field, PrimaryButton } from '../components/AuthParts.tsx';
 import { profileKey } from '../data/profile.ts';
 import { useDebounced } from '../lib/use-debounced.ts';
@@ -63,7 +64,9 @@ export function SetProfileScreen({ navigation }: NativeStackScreenProps<AuthPara
 
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={[styles.title, { color: theme.textHigh }]}>Choose a username</Text>
+      <AppText role="title1" emphasized tone="high" accessibilityRole="header" style={styles.title}>
+        Choose a username
+      </AppText>
       <Field
         value={username}
         onChangeText={(value) => setUsername(value.toLowerCase())}
@@ -80,5 +83,5 @@ export function SetProfileScreen({ navigation }: NativeStackScreenProps<AuthPara
 
 const styles = StyleSheet.create({
   content: { padding: space.l },
-  title: { fontSize: 24, fontWeight: '600', marginBottom: space.l },
+  title: { marginBottom: space.l },
 });
