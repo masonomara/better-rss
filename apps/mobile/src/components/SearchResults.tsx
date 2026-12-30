@@ -13,6 +13,7 @@ import { FeedPreview, FeedPreviewSkeleton } from './FeedPreview.tsx';
 import { HelpRow } from './HelpRow.tsx';
 
 type Entry =
+  | { kind: 'add'; url: string }
   | { kind: 'skeleton' }
   | { kind: 'preview'; feed: FeedCard }
   | { kind: 'line'; text: string }
@@ -45,17 +46,25 @@ function discoverEntries(discover: UseQueryResult<AddFeedResponse>, active: bool
 export function SearchResults({
   discover,
   discoverActive,
+  addUrl,
+  onAddUrl,
   feeds,
   topics,
 }: {
   discover: UseQueryResult<AddFeedResponse>;
   discoverActive: boolean;
+  addUrl?: string | null;
+  onAddUrl?: (url: string) => void;
   feeds: UseQueryResult<FeedCard[]>;
   topics: UseQueryResult<Topic[]>;
 }) {
   const theme = useTheme();
   const navigation = useNavigation();
-  const lead = discoverEntries(discover, discoverActive);
+  const lead: Entry[] = discoverActive
+    ? discoverEntries(discover, true)
+    : addUrl
+      ? [{ kind: 'add', url: addUrl }]
+      : [];
   const previewId = lead[0]?.kind === 'preview' ? lead[0].feed.id : null;
   const feedEntries: Entry[] = (feeds.data ?? []).filter((feed) => feed.id !== previewId).map((feed) => ({ kind: 'feed', feed }));
   const topicEntries: Entry[] = (topics.data ?? []).map((topic) => ({ kind: 'topic', topic }));
@@ -79,10 +88,29 @@ export function SearchResults({
       data={data}
       keyboardShouldPersistTaps="handled"
       keyExtractor={(entry, index) =>
-        entry.kind === 'feed' || entry.kind === 'preview' ? `${entry.kind}:${entry.feed.id}` : entry.kind === 'topic' ? `topic:${entry.topic.id}` : `${entry.kind}:${index}`
+        entry.kind === 'feed' || entry.kind === 'preview'
+          ? `${entry.kind}:${entry.feed.id}`
+          : entry.kind === 'topic'
+            ? `topic:${entry.topic.id}`
+            : entry.kind === 'add'
+              ? `add:${entry.url}`
+              : `${entry.kind}:${index}`
       }
       renderItem={({ item }) => {
         switch (item.kind) {
+          case 'add':
+            return (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => onAddUrl?.(item.url)}
+                style={({ pressed }) => [styles.topic, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+              >
+                <AppText role="headline" tone="accent">
+                  Add link
+                </AppText>
+                <Disclosure />
+              </Pressable>
+            );
           case 'skeleton':
             return <FeedPreviewSkeleton />;
           case 'preview':

@@ -15,11 +15,15 @@ async function addFeed(url: string, isPrivate: boolean): Promise<AddFeedResponse
   return data;
 }
 
-export function useDiscover(input: string, isPrivate = false) {
+export type DiscoverRequest = { url: string; isPrivate: boolean };
+
+export function useDiscover(request: DiscoverRequest | null) {
+  const input = request?.url ?? '';
+  const isPrivate = request?.isPrivate ?? false;
   const url = input ? normalizeUrl(input) : null;
   return useQuery({
     queryKey: ['discover', url, isPrivate],
-    enabled: url !== null,
+    enabled: request !== null && url !== null,
     networkMode: 'online',
     retry: false,
     staleTime: (query) => (query.state.data?.result === 'error' ? 0 : FRESH_MS),
