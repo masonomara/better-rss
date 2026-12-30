@@ -29,7 +29,10 @@ function linkDensityOf(html: string): number {
 export async function extract(html: string, url: string): Promise<Extraction> {
   const started = performance.now();
   const { document } = parseHTML(html);
-  const result = await Defuddle(document, url);
+  const result = await Defuddle(document, url, {
+    useAsync: false,
+    fetch: () => Promise.reject(new Error('Defuddle outbound fetch disabled')),
+  });
   const clean = sanitizeContent(result.content ?? '', url);
   const words = wordCount(clean.html);
   const linkDensity = linkDensityOf(clean.html);

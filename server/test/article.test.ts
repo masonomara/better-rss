@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { FAILED_TTL_MS, readArticle, type ArticleSource, type ArticleStore, type ExtractionRecord } from '@better-rss/server/article.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import { fixtureFetcher } from './support.ts';
@@ -34,6 +34,33 @@ describe('readArticle', () => {
     assert.strictEqual(records.length, 1);
     assert.partialDeepStrictEqual(records[0], { ok: true });
     assert.ok((records[0]?.words ?? 0) > 300);
+  });
+
+  it('records and returns a hostile page clean', async () => {
+    const hostile = page.replace(
+      '</article>',
+      '<p><img src="/x.png" onerror="steal()"> <a href="javascript:alert(1)">bad link</a> <a href="vbscript:x">worse link</a></p><script>alert(2)</script><iframe src="https://evil.test/x"></iframe></article>',
+    );
+    // Defuddle strips the script, onerror and javascript: itself; only the sanitizer drops vbscript: and the iframe.
+    const { store, records } = fakeStore({});
+    const result = await read(store, { [URL_A]: { body: hostile } });
+    assert.ok(result.source === 'extracted');
+    for (const html of [result.html, records[0]?.html ?? '']) {
+      assert.match(html, /bad link/);
+      assert.doesNotMatch(html, /<script|onerror|javascript:|vbscript:|evil\.test/i);
+    }
+  });
+
+  it('makes no global fetch for an x.com status page', async () => {
+    const url = 'https://x.com/someone/status/1234567890';
+    const global = mock.method(globalThis, 'fetch', async () => new Response('', { status: 404 }));
+    try {
+      const { store } = fakeStore({ url });
+      await read(store, { [url]: { body: '<!doctype html><html><head><title>X</title></head><body></body></html>' } });
+      assert.strictEqual(global.mock.callCount(), 0);
+    } finally {
+      global.mock.restore();
+    }
   });
 
   it('serves a cached extraction without fetching', async () => {
@@ -83,8 +110,12 @@ describe('readArticle', () => {
 
   it('falls back to feed text when rate limited, else says so', async () => {
     const html = `<p>${words(60)}</p>`;
-    assert.deepStrictEqual(await read(fakeStore({ contentHtml: html }, false).store), { source: 'feed', html, score: null });
-    assert.deepStrictEqual(await read(fakeStore({}, false).store), { source: 'browser', reason: 'rate_limited' });
+    const fetcher = fixtureFetcher({ [URL_A]: { body: page } });
+    const limited = (source: Partial<ArticleSource>) =>
+      readArticle(1, 'user', null, { store: fakeStore(source, false).store, fetcher, now: () => NOW });
+    assert.deepStrictEqual(await limited({ contentHtml: html }), { source: 'feed', html, score: null });
+    assert.deepStrictEqual(await limited({}), { source: 'browser', reason: 'rate_limited' });
+    assert.deepStrictEqual(fetcher.calls, []);
   });
 
   it('opens videos and missing items in the browser', async () => {
