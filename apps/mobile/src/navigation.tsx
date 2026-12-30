@@ -2,8 +2,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { NavigationContainer, createNavigationContainerRef, type NavigatorScreenParams } from '@react-navigation/native';
-import { useEffect, useRef } from 'react';
-import { Linking, StatusBar } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Linking, StatusBar, StyleSheet, View } from 'react-native';
+import { PlayerBar } from './components/PlayerBar.tsx';
 import { TabBar } from './components/TabBar.tsx';
 import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
@@ -23,6 +24,7 @@ import { FeedTagsScreen } from './screens/FeedTagsScreen.tsx';
 import { FollowsScreen } from './screens/FollowsScreen.tsx';
 import { LibraryScreen } from './screens/LibraryScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
+import { PlayerScreen } from './screens/PlayerScreen.tsx';
 import { ProfileSettingsScreen } from './screens/ProfileSettingsScreen.tsx';
 import { ReaderScreen } from './screens/ReaderScreen.tsx';
 import { SaveToScreen } from './screens/SaveToScreen.tsx';
@@ -55,6 +57,7 @@ export type RootStackParams = {
   ProfileSettings: undefined;
   Follows: undefined;
   Auth: NavigatorScreenParams<AuthParams>;
+  Player: undefined;
 };
 
 declare global {
@@ -64,6 +67,12 @@ declare global {
 }
 
 const navigationRef = createNavigationContainerRef<RootStackParams>();
+
+const OVERLAY_ROUTES = new Set<keyof RootStackParams>(['SaveTo', 'FeedTags', 'CollectionEdit', 'Appearance', 'Auth', 'Player']);
+
+/** The screen visually underneath any sheet decides where the mini player goes, so opening a sheet never moves it. */
+export const barHost = (routes: readonly { name: string }[]): string | undefined =>
+  [...routes].reverse().find((route) => !OVERLAY_ROUTES.has(route.name as keyof RootStackParams))?.name;
 
 function openExploreFeed(url: string): void {
   if (navigationRef.isReady()) navigationRef.navigate('Tabs', { screen: 'Explore', params: { url } });
@@ -118,6 +127,9 @@ function useOfflineSync(): void {
 
 export function RootNavigator() {
   const navigationTheme = useNavigationTheme();
+  // TabBar hosts the mini player on tab screens; this host covers pushed screens.
+  const [host, setHost] = useState<string | undefined>('Tabs');
+  const trackHost = () => setHost(barHost(navigationRef.getRootState()?.routes ?? []));
   useEffect(() => listenForFeedLinks(openExploreFeed), []);
   useOfflineSync();
   usePlaybackSync();
@@ -127,26 +139,40 @@ export function RootNavigator() {
       <NavigationContainer
         ref={navigationRef}
         theme={navigationTheme}
-        onReady={() => Linking.getInitialURL().then((url) => openFeedLink(url, openExploreFeed))}
+        onReady={() => {
+          trackHost();
+          Linking.getInitialURL().then((url) => openFeedLink(url, openExploreFeed));
+        }}
+        onStateChange={trackHost}
       >
-        <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-          <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
-          <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
-          <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
-          <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />
-          <Stack.Screen name="FeedList" component={FeedListScreen} options={{ title: '' }} />
-          <Stack.Screen name="Saved" component={SavedScreen} options={{ title: '' }} />
-          <Stack.Screen name="SaveTo" component={SaveToScreen} options={sheet} />
-          <Stack.Screen name="FeedTags" component={FeedTagsScreen} options={sheet} />
-          <Stack.Screen name="CollectionEdit" component={CollectionEditScreen} options={{ ...sheet, headerShown: true, title: 'Edit collection', sheetAllowedDetents: [0.75] }} />
-          <Stack.Screen name="Appearance" component={AppearanceScreen} options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
-          <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
-          <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Edit profile' }} />
-          <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
-          <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
-        </Stack.Navigator>
+        <View style={styles.column}>
+          <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+            <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
+            <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
+            <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
+            <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />
+            <Stack.Screen name="FeedList" component={FeedListScreen} options={{ title: '' }} />
+            <Stack.Screen name="Saved" component={SavedScreen} options={{ title: '' }} />
+            <Stack.Screen name="SaveTo" component={SaveToScreen} options={sheet} />
+            <Stack.Screen name="FeedTags" component={FeedTagsScreen} options={sheet} />
+            <Stack.Screen
+              name="CollectionEdit"
+              component={CollectionEditScreen}
+              options={{ ...sheet, headerShown: true, title: 'Edit collection', sheetAllowedDetents: [0.75] }}
+            />
+            <Stack.Screen name="Appearance" component={AppearanceScreen} options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
+            <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+            <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Edit profile' }} />
+            <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
+            <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
+            <Stack.Screen name="Player" component={PlayerScreen} options={{ ...sheet, sheetAllowedDetents: [1] }} />
+          </Stack.Navigator>
+          {host !== 'Tabs' ? <PlayerBar bottomInset /> : null}
+        </View>
       </NavigationContainer>
     </>
   );
 }
+
+const styles = StyleSheet.create({ column: { flex: 1 } });

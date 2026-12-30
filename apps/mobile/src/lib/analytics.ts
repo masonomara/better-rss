@@ -45,6 +45,8 @@ type Events = {
   login: { method: AuthMethod; merged: boolean };
   logout: Record<string, never>;
   account_delete: Record<string, never>;
+  episode_play: { source: 'row' | 'bar'; resumed: boolean };
+  player_open: Record<string, never>;
 };
 
 export function track<E extends keyof Events>(event: E, properties: Events[E]): void {

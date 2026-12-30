@@ -18,6 +18,10 @@ const PATHS = {
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   reader: 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8.5 8h7M8.5 12h7M8.5 16h4',
   external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  play: 'M8 5.5v13a.5.5 0 0 0 .77.42l10-6.5a.5.5 0 0 0 0-.84l-10-6.5A.5.5 0 0 0 8 5.5z',
+  pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
+  back: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5',
+  forward: 'M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

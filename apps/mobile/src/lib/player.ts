@@ -41,6 +41,9 @@ export function subscribePlayer(listener: () => void): () => void {
 
 export const usePlayer = (): PlayerState => useSyncExternalStore(subscribePlayer, getPlayer);
 
+/** Subscribes to one slice; return a primitive or a stable object so idle rows skip the 1 s ticks. */
+export const usePlayerSelect = <T>(select: (player: PlayerState) => T): T => useSyncExternalStore(subscribePlayer, () => select(state));
+
 NativeAudio.onStatus((status) => {
   if (!state.loaded) return;
   // The native duration wins once known; until then show the feed's.

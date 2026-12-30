@@ -70,7 +70,7 @@ export function FeedPageScreen({ route, navigation }: NativeStackScreenProps<Roo
         ListEmptyComponent={
           items.isPending ? null : (
             <AppText role="subheadline" tone="medium" style={styles.empty}>
-              No articles yet.
+              {feed.data?.kind === 'podcast' ? 'No episodes yet.' : 'No articles yet.'}
             </AppText>
           )
         }

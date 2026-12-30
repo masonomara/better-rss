@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fractionToSeconds, isPlayed, nextRate, RATES, remaining, resumeAt, shouldSave } from '../src/lib/playback.ts';
+import { episodeLabel, fractionToSeconds, isPlayed, nextRate, RATES, remaining, resumeAt, shouldSave } from '../src/lib/playback.ts';
 
 describe('isPlayed', () => {
   it('is true within the last 30 s and false without a duration', () => {
@@ -8,6 +8,7 @@ describe('isPlayed', () => {
     assert.strictEqual(isPlayed(569, 600), false);
     assert.strictEqual(isPlayed(600, null), false);
     assert.strictEqual(isPlayed(0, 0), false);
+    assert.strictEqual(isPlayed(0, 20), false);
   });
 });
 
@@ -59,5 +60,17 @@ describe('fractionToSeconds', () => {
     assert.strictEqual(fractionToSeconds(1.4, 600), 600);
     assert.strictEqual(fractionToSeconds(Number.NaN, 600), 0);
     assert.strictEqual(fractionToSeconds(0.5, 0), 0);
+  });
+});
+
+describe('episodeLabel', () => {
+  it('shows length, time left, or Played', () => {
+    assert.strictEqual(episodeLabel(0, 2520), '42 min');
+    assert.strictEqual(episodeLabel(0, 3900), '1 hr 5 min');
+    assert.strictEqual(episodeLabel(0, 3600), '1 hr');
+    assert.strictEqual(episodeLabel(0, 20), '1 min');
+    assert.strictEqual(episodeLabel(1440, 2520), '18 min left');
+    assert.strictEqual(episodeLabel(2500, 2520), 'Played');
+    assert.strictEqual(episodeLabel(0, null), '');
   });
 });
