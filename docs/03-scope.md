@@ -21,11 +21,11 @@ Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code, priv
   - Depends on: none
   - Size: M
   - First release: yes
-- [ ] **Cut unused topic states**: Remove the unused `crowd` topic source and `merged` topic status while keeping `rejected` for operator moderation.
+- [x] **Cut unused topic states**: Remove the unused `crowd` topic source and `merged` topic status while keeping `rejected` for operator moderation.
   - Depends on: none
   - Size: S
   - First release: yes
-- [ ] **Align mobile TypeScript version**: Align the mobile TypeScript version with the workspace.
+- [x] **Align mobile TypeScript version**: Align the mobile TypeScript version with the workspace.
   - Depends on: none (independent)
   - Size: S
   - First release: yes

@@ -89,13 +89,11 @@ create table public.topics (
   slug text not null,
   name text not null,
   status public.topic_status not null default 'proposed',
-  merged_into uuid,
   created_by public.topic_source not null,
   created_at timestamptz not null default now(),
   constraint topics_pkey primary key (id),
   constraint topics_slug_key unique (slug),
-  constraint topics_slug_check check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
-  constraint topics_merged_into_fkey foreign key (merged_into) references public.topics(id)
+  constraint topics_slug_check check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$')
 );
 
 create table public.feed_topics (
@@ -411,7 +409,7 @@ create view private.explore_feeds as
 
 create view private.feed_topic_weights as
   select ft.feed_id,
-         coalesce(t.merged_into, t.id) as topic_id,
+         ft.topic_id,
          max(ft.weight) as weight
   from public.feed_topics ft
   join public.topics t on t.id = ft.topic_id
@@ -419,7 +417,7 @@ create view private.feed_topic_weights as
     and (ft.source = 'admin' or not exists (
       select 1 from public.feed_topics a
       where a.feed_id = ft.feed_id and a.topic_id = ft.topic_id and a.source = 'admin'))
-  group by ft.feed_id, coalesce(t.merged_into, t.id)
+  group by ft.feed_id, ft.topic_id
   having max(ft.weight) > 0;
 
 create view private.visible_topics as

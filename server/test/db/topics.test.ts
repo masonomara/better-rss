@@ -164,12 +164,15 @@ describe('topic visibility', () => {
     assert.deepStrictEqual(await visible(), []);
   });
 
-  it('folds a merged topic into its target', async () => {
-    await feedsWith(2, space);
-    await pin(3);
-    await record(3, tagging({ slug: 'astronomy', name: 'Astronomy', weight: 0.9 }));
-    await db.exec(`update public.topics set status = 'merged', merged_into = (select id from public.topics where slug = 'space') where slug = 'astronomy'`);
-    assert.deepStrictEqual(await visible(), ['space']);
+  it('rejects removed crowd source and merged status enum values', async () => {
+    await assert.rejects(
+      db.exec(`insert into public.topics (slug, name, created_by) values ('crowd-test', 'Crowd', 'crowd')`),
+      { code: '22P02' },
+    );
+    await assert.rejects(
+      db.exec(`insert into public.topics (slug, name, status, created_by) values ('merged-test', 'Merged', 'merged', 'admin')`),
+      { code: '22P02' },
+    );
   });
 
   it('lets an admin row hide the AI row for the same pair', async () => {
@@ -215,7 +218,7 @@ describe('explore_topics and topic_feeds', () => {
     assert.deepStrictEqual(feeds.rows, []);
   });
 
-  it('lists active and proposed topic names for the tagger, not rejected or merged ones', async () => {
+  it('lists active and proposed topic names for the tagger, not rejected ones', async () => {
     await db.exec(`update public.topics set status = 'rejected' where slug = 'film'`);
     const names = await as(db, service, () => db.query<{ slug: string }>('select slug from public.topic_names()'));
     assert.deepStrictEqual(names.rows.map((row) => row.slug), ['space']);

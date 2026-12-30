@@ -265,7 +265,7 @@ export function isPrivateFeedUrl(input: string): boolean {
 ## Phases & Task Cards
 
 ### Phase A: TypeScript Verification & Unused Topic States
-- [ ] Task A.1 — Verify mobile TS `5.9.3` alignment and cut `crowd`, `merged`, and `topics.merged_into`
+- [x] Task A.1 — Verify mobile TS `5.9.3` alignment and cut `crowd`, `merged`, and `topics.merged_into`
 
 ### Phase B: Simplify Profiles to Private Preferred Name & Photo
 - [ ] Task B.1 — Update `public.profiles` schema, drop `set_profile`/`username_available`, and update RLS & DB tests
