@@ -164,4 +164,29 @@ describe('ingestUrl', () => {
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     assert.deepStrictEqual(await ingestUrl('https://blog.test/feed', { store, fetcher, now }), { result: 'error', reason: 'db down' });
   });
+
+  it('refuses typed private URLs without calling store or fetcher', async () => {
+    const { store, saves, finds } = fakeStore();
+    const fetcher = fixtureFetcher({});
+    const result = await ingestUrl('https://news.substack.com/feed/private/secret123', { store, fetcher, now });
+    assert.deepStrictEqual(result, { result: 'error', reason: 'private_not_supported' });
+    assert.deepStrictEqual(finds, []);
+    assert.deepStrictEqual(fetcher.calls, []);
+    assert.deepStrictEqual(saves, []);
+  });
+
+  it('refuses redirects to private URLs without saving', async () => {
+    const { store, saves } = fakeStore();
+    const fetcher = fixtureFetcher({
+      'https://public.test/feed': {
+        body: SAMPLE_RSS,
+        type: rss,
+        visited: ['https://public.test/feed', 'https://example.com/feed?token=secret'],
+        finalUrl: 'https://example.com/feed?token=secret',
+      },
+    });
+    const result = await ingestUrl('https://public.test/feed', { store, fetcher, now });
+    assert.deepStrictEqual(result, { result: 'error', reason: 'private_not_supported' });
+    assert.deepStrictEqual(saves, []);
+  });
 });

@@ -1,4 +1,4 @@
-import { normalizeUrl } from './url.ts';
+import { isPrivateFeedUrl, normalizeUrl } from './url.ts';
 import { directFeedUrl, discover } from './discover.ts';
 import { sha256Hex } from './hash.ts';
 import { normalizeFeed } from './normalize.ts';
@@ -26,6 +26,9 @@ export async function ingestUrl(input: string, deps: IngestDeps): Promise<Ingest
   const { store, fetcher = safeFetch, now = () => new Date(), random = Math.random } = deps;
   const typed = normalizeUrl(input);
   if (!typed) return { result: 'error', reason: 'invalid_url' };
+  if (isPrivateFeedUrl(input) || isPrivateFeedUrl(typed)) {
+    return { result: 'error', reason: 'private_not_supported' };
+  }
   const direct = directFeedUrl(typed);
   const url = direct ?? typed;
 
@@ -42,6 +45,9 @@ export async function ingestUrl(input: string, deps: IngestDeps): Promise<Ingest
     const inputKind: InputKind = direct ? 'platform' : found.kind === 'feed' && !found.site ? 'feed' : 'page';
     if (found.kind === 'no_feed') return { result: 'no_feed', inputKind, domain: new URL(typed).hostname };
     if (found.kind === 'not_modified') return { result: 'error', reason: 'unexpected_304' };
+    if ([found.res.url, found.res.canonicalUrl, ...found.res.visited].some(isPrivateFeedUrl)) {
+      return { result: 'error', reason: 'private_not_supported' };
+    }
 
     const fetchedAt = now();
     const { feed, items } = await normalizeFeed(found.raw, {

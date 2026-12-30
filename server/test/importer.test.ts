@@ -48,4 +48,24 @@ describe('runImports', () => {
       { id: 3, status: 'error', feedId: null },
     ]);
   });
+
+  it('refuses private URLs during OPML import without saving', async () => {
+    let saved = 0;
+    const trackingFeeds: FeedStore = {
+      ...feeds,
+      save: async () => {
+        saved++;
+        return { feedId: 'should-not-save', inserted: 0 };
+      },
+    };
+    const { store, finished } = queue([
+      { id: 1, user_id: 'u', url: 'https://example.com/feed?token=secret', tag: 'Paid' },
+    ]);
+    const fetcher = fixtureFetcher({});
+    const run = await runImports(store, { store: trackingFeeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') });
+    assert.deepStrictEqual(run, { claimed: 1, followed: 0, no_feed: 0, errors: 1 });
+    assert.deepStrictEqual(finished, [{ id: 1, status: 'error', feedId: null }]);
+    assert.strictEqual(saved, 0);
+    assert.deepStrictEqual(fetcher.calls, []);
+  });
 });

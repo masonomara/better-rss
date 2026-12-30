@@ -33,7 +33,7 @@ Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code, priv
   - Depends on: none (independent)
   - Size: M
   - First release: yes
-- [ ] **Refuse private feed URLs for now**: Detect URLs that look like they contain credentials and refuse to add or import them until private feeds ship, because every feed URL and its items are publicly readable today. Count the existing feeds that match.
+- [x] **Refuse private feed URLs for now**: Detect URLs that look like they contain credentials and refuse to add or import them until private feeds ship, because every feed URL and its items are publicly readable today. Count the existing feeds that match.
   - Depends on: none (independent)
   - Size: S
   - First release: yes

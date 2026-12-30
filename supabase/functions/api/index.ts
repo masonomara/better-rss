@@ -39,8 +39,9 @@ async function claimsUserId(admin: ServiceClient, jwt: string): Promise<string |
   return data?.claims.sub ?? null;
 }
 
-function addFeedErrorReason(reason: string): 'invalid_url' | 'blocked' | 'unreachable' {
+function addFeedErrorReason(reason: string): 'invalid_url' | 'blocked' | 'unreachable' | 'private_not_supported' {
   if (reason === 'invalid_url') return 'invalid_url';
+  if (reason === 'private_not_supported') return 'private_not_supported';
   if (reason.startsWith('blocked')) return 'blocked';
   return 'unreachable';
 }

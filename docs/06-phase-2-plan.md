@@ -283,8 +283,8 @@ export function isPrivateFeedUrl(input: string): boolean {
 - [x] Task D.2 — Strengthen cross-user write & isolation coverage in `rls`, `library`, `prefs`, `guest`, `import`, and `suggestions` DB tests
 
 ### Phase E: Refuse Private Feed URLs for Now (Standalone Milestone)
-- [ ] Task E.1 — Add high-precision `isPrivateFeedUrl()` in `server/src/url.ts` with unit tests
-- [ ] Task E.2 — Refuse private URLs in `ingest.ts`, `importer.ts`, `api/index.ts`, and mobile UI
+- [x] Task E.1 — Add high-precision `isPrivateFeedUrl()` in `server/src/url.ts` with unit tests
+- [x] Task E.2 — Refuse private URLs in `ingest.ts`, `importer.ts`, `api/index.ts`, and mobile UI
 
 ### Phase F: Full Private Feeds
 - [ ] Task F.1 — Add `feeds.owner_id`, `feeds_url_owner_key`, `NO ACTION` save FKs, column grants, private RLS, and `prune-private-feeds` cron

@@ -73,6 +73,6 @@ export type AddFeedResponse =
   | { result: 'no_feed'; input_kind: InputKind; domain: string }
   | {
       result: 'error';
-      reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked';
+      reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked' | 'private_not_supported';
       domain: string | null;
     };
