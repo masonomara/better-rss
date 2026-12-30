@@ -327,6 +327,10 @@ create table private.site_rules (
   constraint site_rules_host_check check (host = lower(host) and host !~ '^www\.')
 );
 
+insert into private.site_rules (host, mode, note) values
+  ('marginalrevolution.com', 'feed', 'Full posts are in the RSS feed; short posts extract poorly'),
+  ('ycombinator.com', 'feed', 'Full posts are in the RSS feed; Ghost hero figcaption duplicates body');
+
 create table private.extractions (
   item_id bigint not null,
   ok boolean not null,

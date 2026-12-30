@@ -29,7 +29,7 @@ Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code, priv
   - Depends on: none (independent)
   - Size: S
   - First release: yes
-- [ ] **Investigate & fix in-app Reader loading failures**: Diagnose why sites such as Marginal Revolution and Y Combinator fail to load properly in the in-app Reader view (checking feed HTML vs. Defuddle extraction, `reader-source` selection, `site_rules`, and WebView rendering) and fix the underlying extraction or routing behavior.
+- [x] **Investigate & fix in-app Reader loading failures**: Diagnose why sites such as Marginal Revolution and Y Combinator fail to load properly in the in-app Reader view (checking feed HTML vs. Defuddle extraction, `reader-source` selection, `site_rules`, and WebView rendering) and fix the underlying extraction or routing behavior.
   - Depends on: none (independent)
   - Size: M
   - First release: yes

@@ -84,7 +84,7 @@ export class FetchError extends Error {
   }
 }
 
-export type Validators = { etag?: string | null; lastModified?: string | null };
+export type Validators = { etag?: string | null; lastModified?: string | null; accept?: string };
 
 export type FetchResult = {
   status: number;
@@ -111,6 +111,7 @@ const defaultDeps: FetchDeps = {
 
 const ACCEPT =
   'application/rss+xml, application/atom+xml, application/feed+json, application/xml;q=0.9, text/html;q=0.8, */*;q=0.5';
+export const ACCEPT_HTML = 'text/html, application/xhtml+xml;q=0.9, */*;q=0.8';
 
 async function readCapped(response: Response): Promise<Uint8Array> {
   if (Number(response.headers.get('content-length') ?? 0) > MAX_BYTES) {
@@ -169,7 +170,7 @@ export function createSafeFetch(overrides: Partial<FetchDeps> = {}): Fetcher {
       for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
         await assertPublic(url);
         visited.push(url.toString());
-        const headers: Record<string, string> = { 'user-agent': USER_AGENT, accept: ACCEPT };
+        const headers: Record<string, string> = { 'user-agent': USER_AGENT, accept: validators.accept ?? ACCEPT };
         if (validators.etag) headers['if-none-match'] = validators.etag;
         if (validators.lastModified) headers['if-modified-since'] = validators.lastModified;
 

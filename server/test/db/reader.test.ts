@@ -17,6 +17,7 @@ type Source = {
 
 let db: PGlite;
 let itemId: number;
+let seededRules: { host: string; mode: string }[];
 
 const source = async (id: number) => {
   const result = await as(db, { role: 'service_role' }, () =>
@@ -30,6 +31,7 @@ const record = (id: number, result: object) =>
 
 before(async () => {
   db = await createDb();
+  seededRules = (await db.query<{ host: string; mode: string }>('select host, mode::text from private.site_rules order by host')).rows;
 });
 
 beforeEach(async () => {
@@ -44,6 +46,13 @@ beforeEach(async () => {
 });
 
 describe('site_rules', () => {
+  it('seeds full-text feed rules for marginalrevolution.com and ycombinator.com', () => {
+    assert.deepStrictEqual(seededRules, [
+      { host: 'marginalrevolution.com', mode: 'feed' },
+      { host: 'ycombinator.com', mode: 'feed' },
+    ]);
+  });
+
   it('rejects hosts with www. or uppercase', async () => {
     assert.strictEqual((await rejection(db.exec(`insert into private.site_rules (host, mode) values ('www.a.test', 'browser')`))).code, '23514');
     assert.strictEqual((await rejection(db.exec(`insert into private.site_rules (host, mode) values ('A.test', 'browser')`))).code, '23514');
@@ -58,6 +67,12 @@ describe('article_source', () => {
   it('matches a rule on the bare, lowercased host', async () => {
     await db.exec(`insert into private.site_rules (host, mode) values ('example.com', 'browser')`);
     assert.strictEqual((await source(itemId))?.mode, 'browser');
+  });
+
+  it('returns feed mode for seeded full-text hosts', async () => {
+    await db.exec(`insert into private.site_rules (host, mode) values ('marginalrevolution.com', 'feed')`);
+    await db.exec(`update public.items set url = 'https://marginalrevolution.com/marginalrevolution/2026/12/post.html' where id = ${itemId}`);
+    assert.strictEqual((await source(itemId))?.mode, 'feed');
   });
 
   it('returns nothing for an unknown item', async () => {

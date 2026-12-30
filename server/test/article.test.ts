@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
-import { FAILED_TTL_MS, readArticle, type ArticleSource, type ArticleStore, type ExtractionRecord } from '@better-rss/server/article.ts';
-import { FetchError } from '@better-rss/server/safe-fetch.ts';
+import { extract, FAILED_TTL_MS, readArticle, type ArticleSource, type ArticleStore, type ExtractionRecord } from '@better-rss/server/article.ts';
+import { ACCEPT_HTML, FetchError } from '@better-rss/server/safe-fetch.ts';
 import { fixtureFetcher } from './support.ts';
 
 const NOW = Date.parse('2026-12-01T12:00:00Z');
@@ -121,5 +121,61 @@ describe('readArticle', () => {
   it('opens videos and missing items in the browser', async () => {
     assert.deepStrictEqual(await read(fakeStore({ kind: 'video' }).store), { source: 'browser', reason: 'no_content' });
     assert.deepStrictEqual(await read(fakeStore(null).store), { source: 'browser', reason: 'no_content' });
+  });
+
+  it('requests HTML pages with ACCEPT_HTML', async () => {
+    const { store } = fakeStore({});
+    const fetcher = fixtureFetcher({ [URL_A]: { body: page } });
+    await readArticle(1, 'user', null, { store, fetcher, now: () => NOW });
+    assert.deepStrictEqual(fetcher.validators, [{ accept: ACCEPT_HTML }]);
+  });
+
+  it('keeps a short complete feed post in Reader when extraction is not meaningfully longer', async () => {
+    const shortFeed = `<p>${words(34)}</p>`;
+    const { store } = fakeStore({
+      contentHtml: shortFeed,
+      cached: { ok: true, html: `<p>${words(25)}</p>`, words: 25, score: 0.08, at: new Date(NOW).toISOString() },
+    });
+    assert.deepStrictEqual(await read(store), { source: 'feed', html: shortFeed, score: 0.08 });
+  });
+
+  it('accepts a clean short extracted article and rejects a high-link-density one', async () => {
+    const clean = fakeStore({
+      contentHtml: '<p>Comments</p>',
+      cached: { ok: true, html: `<p>${words(90)}</p>`, words: 90, score: (90 / 300) * 0.9, at: new Date(NOW).toISOString() },
+    });
+    assert.strictEqual((await read(clean.store)).source, 'extracted');
+
+    const noisy = fakeStore({
+      contentHtml: '<p>Comments</p>',
+      cached: { ok: true, html: `<p>${words(90)}</p>`, words: 90, score: (90 / 300) * 0.4, at: new Date(NOW).toISOString() },
+    });
+    assert.deepStrictEqual(await read(noisy.store), { source: 'browser', reason: 'unreachable' });
+  });
+
+  it('honors feed mode for any non-empty feed text', async () => {
+    const shortFeed = `<p>${words(20)}</p>`;
+    const { store, records } = fakeStore({ mode: 'feed', contentHtml: shortFeed });
+    assert.deepStrictEqual(await read(store, { [URL_A]: { body: page } }), { source: 'feed', html: shortFeed, score: null });
+    assert.deepStrictEqual(records, []);
+  });
+
+  it('strips Ghost-style duplicate long figcaptions while keeping unique long captions', async () => {
+    const duplicatedBody = words(100);
+    const dupHtml = `<!doctype html><html><head><title>YC</title></head><body><article>
+      <figure><img src="https://pub.test/hero.jpg"><figcaption>${duplicatedBody}</figcaption></figure>
+      <p>${duplicatedBody}</p>
+    </article></body></html>`;
+    const dupExtracted = await extract(dupHtml, URL_A);
+    assert.doesNotMatch(dupExtracted.html, /<figcaption/i);
+
+    const uniqueCaption = words(90).replaceAll('word', 'caption');
+    const uniqueBody = words(120).replaceAll('word', 'body');
+    const uniqueHtml = `<!doctype html><html><head><title>Unique</title></head><body><article>
+      <figure><img src="https://pub.test/hero.jpg"><figcaption>${uniqueCaption}</figcaption></figure>
+      <p>${uniqueBody}</p>
+    </article></body></html>`;
+    const uniqueExtracted = await extract(uniqueHtml, URL_A);
+    assert.match(uniqueExtracted.html, /<figcaption/i);
   });
 });

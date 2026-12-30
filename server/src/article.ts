@@ -1,7 +1,7 @@
 import { pickReaderSource, shouldExtract, type ExtractionSummary, type SiteMode } from './reader-source.ts';
 import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
-import { decodeBody, FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
+import { ACCEPT_HTML, decodeBody, FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
 import { plainText, sanitizeContent, wordCount } from './sanitize.ts';
 
 export type ArticleResponse =
@@ -18,6 +18,24 @@ export type Extraction = {
 };
 
 const FULL_ARTICLE_WORDS = 300;
+const DUPLICATE_FIGCAPTION_MIN_WORDS = 80;
+const DUPLICATE_SHINGLE_WORDS = 8;
+
+function stripDuplicateFigcaptions(html: string): string {
+  return html.replace(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi, (full, inner: string) => {
+    if (wordCount(inner) <= DUPLICATE_FIGCAPTION_MIN_WORDS) return full;
+    const captionWords = plainText(inner).toLowerCase().split(/\s+/).filter(Boolean);
+    const restText = plainText(html.replace(full, '')).toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!restText) return full;
+    const slices: string[] = [];
+    for (let i = 0; i + DUPLICATE_SHINGLE_WORDS <= captionWords.length; i += DUPLICATE_SHINGLE_WORDS) {
+      slices.push(captionWords.slice(i, i + DUPLICATE_SHINGLE_WORDS).join(' '));
+    }
+    if (slices.length === 0) return full;
+    const hits = slices.filter((slice) => restText.includes(slice)).length;
+    return hits * 2 >= slices.length ? '' : full;
+  });
+}
 
 function linkDensityOf(html: string): number {
   const text = plainText(html);
@@ -34,10 +52,11 @@ export async function extract(html: string, url: string): Promise<Extraction> {
     fetch: () => Promise.reject(new Error('Defuddle outbound fetch disabled')),
   });
   const clean = sanitizeContent(result.content ?? '', url);
-  const words = wordCount(clean.html);
-  const linkDensity = linkDensityOf(clean.html);
+  const deduped = stripDuplicateFigcaptions(clean.html);
+  const words = wordCount(deduped);
+  const linkDensity = linkDensityOf(deduped);
   const score = Math.min(1, words / FULL_ARTICLE_WORDS) * (1 - linkDensity);
-  return { html: clean.html, title: result.title ?? '', words, linkDensity, score, ms: performance.now() - started };
+  return { html: deduped, title: result.title ?? '', words, linkDensity, score, ms: performance.now() - started };
 }
 
 export const FAILED_TTL_MS = 24 * 60 * 60 * 1000;
@@ -79,7 +98,7 @@ function fresh(cached: ArticleSource['cached'], now: number): Extracted | null {
 async function run(url: string, fetcher: Fetcher): Promise<ExtractionRecord> {
   const started = performance.now();
   try {
-    const page = await fetcher(url);
+    const page = await fetcher(url, { accept: ACCEPT_HTML });
     const type = page.headers.get('content-type') ?? '';
     if (type && !/html|xml/i.test(type)) {
       return { ok: false, html: null, words: 0, link_density: 1, score: 0, ms: 0, reason: 'not_html' };

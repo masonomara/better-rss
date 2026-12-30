@@ -275,8 +275,8 @@ export function isPrivateFeedUrl(input: string): boolean {
 - [x] Task B.5 — Update `apps/web` privacy and delete pages to drop username wording
 
 ### Phase C: In-App Reader Reliability (Marginal Revolution, YC Blog & Hacker News)
-- [ ] Task C.1 — Fix `safeFetch` HTML `Accept` header, Defuddle `{ useAsync: false }` + `<figcaption>` guard, and `pickReaderSource`
-- [ ] Task C.2 — Seed `private.site_rules` for `marginalrevolution.com` & `ycombinator.com` and fix `ReaderScreen` error/reload bugs
+- [x] Task C.1 — Fix `safeFetch` HTML `Accept` header, Defuddle `{ useAsync: false }` + `<figcaption>` guard, and `pickReaderSource`
+- [x] Task C.2 — Seed `private.site_rules` for `marginalrevolution.com` & `ycombinator.com` and fix `ReaderScreen` error/reload bugs
 
 ### Phase D: Repair Cross-User & Auth Security Tests
 - [ ] Task D.1 — Rewrite `server/test/security.test.ts` with behavioral Edge Function auth checks and strict network scan
