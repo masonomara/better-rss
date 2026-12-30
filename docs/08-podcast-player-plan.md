@@ -423,7 +423,7 @@ New and updated tests:
 - [ ] On a fresh install, the Feed tab shows starter items with no sign-up, and a new anonymous user appears in `auth.users`.
 - [ ] Pasting `https://www.theverge.com` in Explore shows a preview card. Tapping Follow adds a row to `follows`, and the feed's items appear in the Feed tab after a pull to refresh.
 - [ ] Signing in as a guest with follows to an existing account merges the follows into that account, and `private.merge_tokens` holds no token for the guest.
-- [ ] Following a podcast (for example `https://feeds.npr.org/510289/podcast.xml`) shows its episodes in the feed screen with lengths and play buttons. Their `items` rows have `media_url` and `duration_s` set.
+- [x] Following a podcast (for example `https://feeds.npr.org/510289/podcast.xml`) shows its episodes in the feed screen with lengths and play buttons. Their `items` rows have `media_url` and `duration_s` set.
 - [ ] Tapping play starts audio. Locking the phone keeps it playing, and the lock screen shows the title, feed, artwork, scrubber, ±15/30 s, and play/pause, all of which work.
 - [ ] Removing AirPods or headphones pauses playback. An incoming call pauses it, and it resumes after the call ends.
 - [ ] Changing speed to 1.5× takes effect at once and shows the same speed on the lock screen.
@@ -461,14 +461,14 @@ New and updated tests:
 - [x] Task B.3 — Regenerate DB types, add pure playback rules, and add the `usePlayback` query and `['playback']` mutation
 
 ### Phase C: Background iOS Audio Playback
-- [ ] Task C.1 — Add the `NativeAudio` TurboModule (`AVPlayer` load/play/pause/seek/rate and `onStatus`)
+- [x] Task C.1 — Add the `NativeAudio` TurboModule (`AVPlayer` load/play/pause/seek/rate and `onStatus`)
 - [ ] Task C.2 — Add background audio, Now Playing, remote commands, and interruption and route handling
-- [ ] Task C.3 — Add the JS player store and `usePlaybackSync`
+- [x] Task C.3 — Add the JS player store and `usePlaybackSync`
 
 ### Phase D: Podcast View & Player Controls
-- [ ] Task D.1 — Add `EpisodeRow` and route playable podcast cards to it
-- [ ] Task D.2 — Add the persistent `PlayerBar` above the tabs and under pushed screens
-- [ ] Task D.3 — Add the accessible `Scrubber`
+- [x] Task D.1 — Add `EpisodeRow` and route playable podcast cards to it
+- [x] Task D.2 — Add the persistent `PlayerBar` above the tabs and under pushed screens
+- [x] Task D.3 — Add the accessible `Scrubber`
 - [ ] Task D.4 — Add `PlayerScreen` and the podcast empty state
 
 ---

@@ -39,7 +39,13 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
   const onRow = () => (current ? navigation.navigate('Player') : play());
 
   return (
-    <CardMenu card={card} onPress={onRow} label={`Episode, ${card.title}`} style={[styles.row, { borderColor: theme.border }]}>
+    <CardMenu
+      card={card}
+      onPress={onRow}
+      label={['Episode', label, card.title].filter(Boolean).join(', ')}
+      extraActions={[{ name: 'play', label: playing ? 'Pause' : 'Play', run: onButton }]}
+      style={[styles.row, { borderColor: theme.border }]}
+    >
       <MetaLine card={card} onFeedPage={onFeedPage} />
       {card.title ? (
         <Text dynamicTypeRamp={dynamicTypeRamp('headline')} style={[styles.title, titleStyle, { color: theme.textHigh }]} numberOfLines={2}>

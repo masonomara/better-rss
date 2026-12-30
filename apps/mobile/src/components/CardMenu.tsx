@@ -43,6 +43,7 @@ export function CardMenu({
   onPress,
   hint,
   label,
+  extraActions = [],
   style,
   children,
 }: {
@@ -50,6 +51,8 @@ export function CardMenu({
   onPress: () => void;
   hint?: string;
   label?: string;
+  /** VoiceOver actions for controls nested in the row, which VoiceOver can't reach on their own. */
+  extraActions?: { name: string; label: string; run: () => void }[];
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
@@ -57,13 +60,16 @@ export function CardMenu({
   const { actions, menu, run } = useCardMenu(card);
   const save = useSaveActions(card);
   const accessibilityActions = [
+    ...extraActions.map(({ name, label: actionLabel }) => ({ name, label: actionLabel })),
     { name: 'bookmark', label: save.bookmarkLabel },
     { name: 'like', label: save.likeLabel },
     ...actions.map((action) => ({ name: action.id, label: action.label })),
   ];
 
   const onAccessibilityAction = (name: string) => {
-    if (name === 'bookmark') save.bookmark();
+    const extra = extraActions.find((action) => action.name === name);
+    if (extra) extra.run();
+    else if (name === 'bookmark') save.bookmark();
     else if (name === 'like') save.like();
     else run(name);
   };
