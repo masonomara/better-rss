@@ -107,6 +107,13 @@ export function ProfileScreen() {
               <AppText role="body" tone="high" style={styles.grow} numberOfLines={1}>
                 {feed.title}
               </AppText>
+              {feed.is_private ? (
+                <View style={[styles.badge, { borderColor: theme.border }]}>
+                  <AppText role="caption1" emphasized tone="medium" chrome>
+                    Private
+                  </AppText>
+                </View>
+              ) : null}
             </Pressable>
           ))
         )}
@@ -165,5 +172,6 @@ const styles = StyleSheet.create({
   heading: { paddingHorizontal: space.l, paddingBottom: space.s },
   feedRow: { gap: space.m, justifyContent: 'flex-start' },
   grow: { flex: 1 },
+  badge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: space.s, paddingVertical: 2 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
 });

@@ -2558,7 +2558,7 @@ SPEC CHECKSUMS:
   React-viewtransitionnativemodule: 31dae72887e60de89cf6e1c8def004fdfe554119
   React-webperformancenativemodule: c376d2e7367b3c0d65df3b60ff162554791e7f92
   ReactAppDependencyProvider: 2dbb2d65f3a487b8a69449f5b1b12b44656d2204
-  ReactCodegen: 61248b9ec5e52861f1f60f4cd0c820002f050e25
+  ReactCodegen: 361714f63105fec39bce10e095e28f9cfed2cb30
   ReactCommon: b63ce798b898ed77c6cfdeb80b18080161f52ed5
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
   RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
@@ -2571,4 +2571,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 23e47ec67c84befc545871679ddc84a53c61bdf8
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.15.2

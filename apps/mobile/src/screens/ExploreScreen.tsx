@@ -1,4 +1,4 @@
-import { looksLikeUrl } from '../lib/url.ts';
+import { isPrivateFeedUrl, looksLikeUrl } from '../lib/url.ts';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
@@ -26,16 +26,17 @@ export function ExploreScreen() {
   const [pendingPrivate, setPendingPrivate] = useState(false);
   const trimmed = text.trim();
   const isUrl = looksLikeUrl(trimmed);
-  const query = useDebounced(trimmed, SEARCH_DELAY_MS);
+  const query = useDebounced(isUrl ? '' : trimmed, SEARCH_DELAY_MS);
   const discover = useDiscover(confirmed);
   const { feeds, topics } = useSearch(query);
   const route = useRoute<RouteProp<TabParams, 'Explore'>>();
   const navigation = useNavigation<BottomTabNavigationProp<TabParams, 'Explore'>>();
   const linked = route.params?.url;
+  const forcedPrivate = pendingUrl !== null && isPrivateFeedUrl(pendingUrl);
 
   const openConfirm = (url: string) => {
     Keyboard.dismiss();
-    setPendingPrivate(false);
+    setPendingPrivate(isPrivateFeedUrl(url));
     setPendingUrl(url);
   };
 
@@ -43,7 +44,7 @@ export function ExploreScreen() {
 
   const confirmAdd = () => {
     if (!pendingUrl) return;
-    setConfirmed({ url: pendingUrl, isPrivate: pendingPrivate });
+    setConfirmed({ url: pendingUrl, isPrivate: forcedPrivate || pendingPrivate });
     setPendingUrl(null);
   };
 
@@ -51,7 +52,7 @@ export function ExploreScreen() {
     if (!linked) return;
     setText(linked);
     setConfirmed(null);
-    setPendingPrivate(false);
+    setPendingPrivate(isPrivateFeedUrl(linked));
     setPendingUrl(linked);
     navigation.setParams({ url: undefined });
   }, [linked, navigation]);
@@ -105,7 +106,8 @@ export function ExploreScreen() {
               </AppText>
               <Switch
                 accessibilityLabel="Private feed"
-                value={pendingPrivate}
+                value={forcedPrivate || pendingPrivate}
+                disabled={forcedPrivate}
                 onValueChange={setPendingPrivate}
                 trackColor={{ true: accent }}
               />
