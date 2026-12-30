@@ -10,7 +10,7 @@ static const CGFloat kAvatarSize = 256.0;
 static const CGFloat kAvatarJpegQuality = 0.75;
 static const NSUInteger kMaxAvatarDataUriLength = 100000;
 
-@interface RCTNativeDevice () <UIDocumentPickerDelegate, PHPickerViewControllerDelegate>
+@interface RCTNativeDevice () <UIDocumentPickerDelegate, PHPickerViewControllerDelegate, UIAdaptivePresentationControllerDelegate>
 @property (nonatomic, copy, nullable) RCTPromiseResolveBlock pickResolve;
 @property (nonatomic, copy, nullable) RCTPromiseResolveBlock avatarResolve;
 @end
@@ -121,6 +121,8 @@ RCT_EXPORT_MODULE(NativeDevice)
   format.opaque = YES;
   UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(kAvatarSize, kAvatarSize) format:format];
   UIImage *resized = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+    [[UIColor whiteColor] setFill];
+    [context fillRect:CGRectMake(0, 0, kAvatarSize, kAvatarSize)];
     [image drawInRect:drawRect];
   }];
   NSData *jpeg = UIImageJPEGRepresentation(resized, kAvatarJpegQuality);
@@ -146,9 +148,19 @@ RCT_EXPORT_MODULE(NativeDevice)
     config.selectionLimit = 1;
     PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
     picker.delegate = self;
+    picker.presentationController.delegate = self;
     self.avatarResolve = resolve;
     [presenter presentViewController:picker animated:YES completion:nil];
   });
+}
+
+- (void)presentationControllerDidDismiss:(UIPresentationController *)presentationController
+{
+  if ([presentationController.presentedViewController isKindOfClass:[PHPickerViewController class]] && self.avatarResolve) {
+    RCTPromiseResolveBlock resolve = self.avatarResolve;
+    self.avatarResolve = nil;
+    resolve([NSNull null]);
+  }
 }
 
 - (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results

@@ -22,7 +22,7 @@ Automated check run during review: `pnpm typecheck && pnpm test` passed (`tsc -p
   - Files: `apps/mobile/src/screens/ReaderScreen.tsx`
   - Check: `pnpm typecheck`
 
-- [ ] 4. **Bug — `RCTNativeDevice.pickAvatar` leaves its JS promise unresolved on swipe-down dismissal (and renders transparent PNGs onto black)** (`apps/mobile/ios/BetterRSS/RCTNativeDevice.mm:13`, `apps/mobile/ios/BetterRSS/RCTNativeDevice.mm:119-125`, `apps/mobile/ios/BetterRSS/RCTNativeDevice.mm:144-170`):
+- [x] 4. **Bug — `RCTNativeDevice.pickAvatar` leaves its JS promise unresolved on swipe-down dismissal (and renders transparent PNGs onto black)** (`apps/mobile/ios/BetterRSS/RCTNativeDevice.mm:13`, `apps/mobile/ios/BetterRSS/RCTNativeDevice.mm:119-125`, `apps/mobile/ios/BetterRSS/RCTNativeDevice.mm:144-170`):
   `RCTNativeDevice` only conforms to `PHPickerViewControllerDelegate` and does not conform to `UIAdaptivePresentationControllerDelegate` or set `picker.presentationController.delegate = self`. On iOS, interactively swiping down a `PHPickerViewController` sheet fires `presentationControllerDidDismiss:`, not `picker:didFinishPicking:`, leaving `pickAvatar()` hanging and `self.avatarResolve` retained until another pick is started. Separately (minor), `encodeAvatarImage:` sets `format.opaque = YES` without filling a white background before `[image drawInRect:drawRect]`, so transparent PNGs encode as JPEGs with a solid black background.
   - Files: `apps/mobile/ios/BetterRSS/RCTNativeDevice.mm`
   - Check: Rebuild iOS in Xcode and verify swiping down the photo picker resolves cleanly and transparent PNGs render on a clean background.
