@@ -14,8 +14,8 @@ Delivers: New feeds reliably pass safety review and topic classification into Ex
   - Size: M
   - First release: yes
 
-## Phase 2: 1.0 Surface Cuts & Reader Reliability
-Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code and reliable in-app Reader loading across tricky sites.
+## Phase 2: 1.0 Surface Cuts, Private Feeds & Reader Reliability
+Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code, private feeds that only their owner can read, and reliable in-app Reader loading across tricky sites.
 
 - [ ] **Simplify profiles to private preferred name & photo**: Remove public `@username`s, `username_available`, the reserved-name list, and the post-signup `SetProfile` gate; keep accounts (`auth.users` + `merge_guest`) for cross-device and reinstall sync, and replace the profile flow with optional private Settings for a profile photo and preferred name ("what Better RSS calls you") paired with the account email in the Profile header.
   - Depends on: none
@@ -32,6 +32,14 @@ Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code and r
 - [ ] **Investigate & fix in-app Reader loading failures**: Diagnose why sites such as Marginal Revolution and Y Combinator fail to load properly in the in-app Reader view (checking feed HTML vs. Defuddle extraction, `reader-source` selection, `site_rules`, and WebView rendering) and fix the underlying extraction or routing behavior.
   - Depends on: none (independent)
   - Size: M
+  - First release: yes
+- [ ] **Refuse private feed URLs for now**: Detect URLs that look like they contain credentials and refuse to add or import them until private feeds ship, because every feed URL and its items are publicly readable today. Count the existing feeds that match.
+  - Depends on: none (independent)
+  - Size: S
+  - First release: yes
+- [ ] **Private feeds**: Let users follow feeds with a secret URL, such as paid newsletters and podcasts, that only they can read and that never reach Explore, other users' search, or the classifier. Repair the cross-user security tests first, then build the [private feeds design](06-private-feeds-plan.md), including guest merge, account deletion, an "Add as private" option, and cleanup of existing private URLs.
+  - Depends on: Refuse private feed URLs for now
+  - Size: L
   - First release: yes
 
 ## Phase 3: In-App Podcast Player
@@ -70,7 +78,7 @@ Delivers: Users can watch YouTube items inside the app in the foreground with Sh
 Delivers: A cohesive, Figma-backed design system implemented screen by screen while preserving Apple Books-style reading controls, verified and archived for App Store submission.
 
 - [ ] **Design system & screen-by-screen UX audit**: Audit the existing design system, tokens, and every 1.0 screen (including podcast and video views) against the [01-goal.md](01-goal.md) polish bar, producing structured findings to guide the Figma redesign.
-  - Depends on: Simplify profiles to private preferred name & photo, Podcast view & player controls, Foreground in-app video player
+  - Depends on: Simplify profiles to private preferred name & photo, Private feeds, Podcast view & player controls, Foreground in-app video player
   - Size: M
   - First release: yes
 - [ ] **Figma redesign & design system spec** *(user)*: Recreate the design system and screens in Figma from the audit findings and hand back mockups and tokens for implementation.
@@ -82,12 +90,12 @@ Delivers: A cohesive, Figma-backed design system implemented screen by screen wh
   - Size: L
   - First release: yes
 - [ ] **iOS 26 archive & privacy manifest check**: Confirm `PrivacyInfo.xcprivacy` covers required-reason APIs across MMKV, PostHog, Supabase, and the native audio player, and verify the 1.0 iOS app archives cleanly on Xcode 26 with all five [01-goal.md](01-goal.md) success flows plus in-app podcast and video playback passing.
-  - Depends on: Align mobile TypeScript version, Investigate & fix in-app Reader loading failures, Background iOS audio playback, Foreground in-app video player, Granular design system & screen implementation
+  - Depends on: Align mobile TypeScript version, Investigate & fix in-app Reader loading failures, Private feeds, Background iOS audio playback, Foreground in-app video player, Granular design system & screen implementation
   - Size: S
   - First release: yes
 
 ---
-**First public release line**: The app meets First Release in [01-goal.md](01-goal.md) here. Every core flow—zero-signup guest launch with starter feeds, URL/search/Explore discovery, reverse-chronological timeline with left-off position, clean Reader with reliable extraction (including Marginal Revolution and Y Combinator), offline bookmarks and collections, tags, OPML import/export, account upgrade with guest merge, account deletion, in-app podcast playback with background audio and synced resume position, and foreground YouTube video playback with Shorts filtered by default—is live; all 1.0 cuts, the tagger REST fold, and the post-audit Figma design system overhaul are complete; and the iOS build passes Apple's Xcode 26, privacy manifest, and Guidelines 4.8 / 5.1.1(v) gates.
+**First public release line**: The app meets First Release in [01-goal.md](01-goal.md) here. Every core flow—zero-signup guest launch with starter feeds, URL/search/Explore discovery, reverse-chronological timeline with left-off position, clean Reader with reliable extraction (including Marginal Revolution and Y Combinator), offline bookmarks and collections, tags, OPML import/export, private feeds visible only to their owner, account upgrade with guest merge, account deletion, in-app podcast playback with background audio and synced resume position, and foreground YouTube video playback with Shorts filtered by default—is live; all 1.0 cuts, the tagger REST fold, and the post-audit Figma design system overhaul are complete; and the iOS build passes Apple's Xcode 26, privacy manifest, and Guidelines 4.8 / 5.1.1(v) gates.
 ---
 
 ## Phase 6: Timeline & Discovery Refinements
