@@ -19,9 +19,9 @@ let db: PGlite;
 let itemId: number;
 let seededRules: { host: string; mode: string }[];
 
-const source = async (id: number) => {
+const source = async (id: number, userId = USER) => {
   const result = await as(db, { role: 'service_role' }, () =>
-    db.query<Source>('select url, kind, mode, cached_ok, cached_html, cached_words from public.article_source($1)', [id]),
+    db.query<Source>('select url, kind, mode, cached_ok, cached_html, cached_words from public.article_source($1, $2)', [id, userId]),
   );
   return result.rows[0];
 };
@@ -127,7 +127,7 @@ describe('prune', () => {
 
 describe('access', () => {
   for (const call of [
-    'article_source(1)',
+    `article_source(1, '${USER}')`,
     `record_extraction(1, '{}')`,
     `allow_article('${USER}', null)`,
     'videos_missing_duration(1)',

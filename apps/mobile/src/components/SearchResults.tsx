@@ -24,8 +24,6 @@ const errorLine = (response: Extract<AddFeedResponse, { result: 'error' }>) => {
   switch (response.reason) {
     case 'invalid_url':
       return "That isn't a link.";
-    case 'private_not_supported':
-      return "Private feeds aren't supported yet.";
     case 'rate_limited':
       return 'Try again in a few minutes.';
     default:

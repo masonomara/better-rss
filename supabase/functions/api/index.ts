@@ -4,6 +4,7 @@ import { readArticle } from '@better-rss/server/article.ts';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
 import { supabaseArticleStore, supabaseStore } from '@better-rss/server/store.ts';
 import type { AddFeedResponse } from '@better-rss/server/types.ts';
+import { isPrivateFeedUrl } from '@better-rss/server/url.ts';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { exchangeAuthorizationCode, revokeRefreshToken } from './apple.ts';
 
@@ -39,9 +40,8 @@ async function claimsUserId(admin: ServiceClient, jwt: string): Promise<string |
   return data?.claims.sub ?? null;
 }
 
-function addFeedErrorReason(reason: string): 'invalid_url' | 'blocked' | 'unreachable' | 'private_not_supported' {
+function addFeedErrorReason(reason: string): 'invalid_url' | 'blocked' | 'unreachable' {
   if (reason === 'invalid_url') return 'invalid_url';
-  if (reason === 'private_not_supported') return 'private_not_supported';
   if (reason.startsWith('blocked')) return 'blocked';
   return 'unreachable';
 }
@@ -50,31 +50,35 @@ async function handleAddFeed(req: Request, admin: ServiceClient, jwt: string): P
   const userId = await claimsUserId(admin, jwt);
   if (!userId) return unauthorized();
 
-  const input = (await readBody(req))?.url;
+  const body = await readBody(req);
+  const input = body?.url;
+  const isPrivate = body?.private === true;
   if (typeof input !== 'string') return replyFeed({ result: 'error', reason: 'invalid_url', domain: null });
   const domain = domainOf(input);
 
   const { data: allowed } = await admin.rpc('allow_discover', { p_user_id: userId, p_ip: clientIp(req) });
   if (!allowed) return replyFeed({ result: 'error', reason: 'rate_limited', domain });
 
-  const outcome = await ingestUrl(input, { store: supabaseStore(admin) });
+  const outcome = await ingestUrl(input, { store: supabaseStore(admin), userId, isPrivate });
   switch (outcome.result) {
     case 'no_feed':
-      await admin.rpc('note_requested_domain', { p_domain: outcome.domain });
+      if (!isPrivate && !isPrivateFeedUrl(input)) {
+        await admin.rpc('note_requested_domain', { p_domain: outcome.domain });
+      }
       return replyFeed({ result: 'no_feed', input_kind: outcome.inputKind, domain: outcome.domain });
     case 'error':
       return replyFeed({ result: 'error', reason: addFeedErrorReason(outcome.reason), domain });
     default: {
       const { data: feed, error } = await admin
         .from('feeds_public')
-        .select('id, title, section, description, image_url, kind')
+        .select('id, title, section, description, image_url, kind, is_private')
         .eq('id', outcome.feedId)
         .single();
       if (error) return replyFeed({ result: 'error', reason: 'unreachable', domain });
       return replyFeed({
         result: outcome.result,
         input_kind: outcome.inputKind,
-        feed: { ...feed, title: feed.title ?? '' },
+        feed: { ...feed, title: feed.title ?? '', is_private: feed.is_private ?? outcome.isPrivate },
       });
     }
   }

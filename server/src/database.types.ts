@@ -235,6 +235,7 @@ export type Database = {
           last_success_at: string | null;
           merged_into: string | null;
           next_fetch_at: string;
+          owner_id: string | null;
           redirect_hits: number;
           redirect_url: string | null;
           search_doc: unknown;
@@ -274,6 +275,7 @@ export type Database = {
           last_success_at?: string | null;
           merged_into?: string | null;
           next_fetch_at?: string;
+          owner_id?: string | null;
           redirect_hits?: number;
           redirect_url?: string | null;
           search_doc?: never;
@@ -312,6 +314,7 @@ export type Database = {
           last_success_at?: string | null;
           merged_into?: string | null;
           next_fetch_at?: string;
+          owner_id?: string | null;
           redirect_hits?: number;
           redirect_url?: string | null;
           search_doc?: never;
@@ -657,6 +660,7 @@ export type Database = {
           health: Database["public"]["Enums"]["feed_health"];
           id: string;
           image_url: string | null;
+          is_private: boolean;
           kind: Database["public"]["Enums"]["feed_kind"];
           last_success_at: string | null;
           section: string | null;
@@ -671,6 +675,7 @@ export type Database = {
           health?: Database["public"]["Enums"]["feed_health"] | null;
           id?: string | null;
           image_url?: never;
+          is_private?: never;
           kind?: Database["public"]["Enums"]["feed_kind"] | null;
           last_success_at?: string | null;
           section?: string | null;
@@ -684,6 +689,7 @@ export type Database = {
           health?: Database["public"]["Enums"]["feed_health"] | null;
           id?: string | null;
           image_url?: never;
+          is_private?: never;
           kind?: Database["public"]["Enums"]["feed_kind"] | null;
           last_success_at?: string | null;
           section?: string | null;
@@ -733,7 +739,7 @@ export type Database = {
       allow_article: { Args: { p_ip: unknown; p_user_id: string }; Returns: boolean };
       allow_discover: { Args: { p_ip: unknown; p_user_id: string }; Returns: boolean };
       article_source: {
-        Args: { p_item_id: number };
+        Args: { p_item_id: number; p_user_id: string };
         Returns: {
           cached_at: string;
           cached_html: string;
@@ -759,6 +765,7 @@ export type Database = {
           id: string;
           last_fetched_at: string;
           last_modified: string;
+          owner_id: string | null;
           redirect_hits: number;
           redirect_url: string;
           url: string;
@@ -823,7 +830,7 @@ export type Database = {
         }[];
       };
       find_feed: {
-        Args: { p_url: string };
+        Args: { p_url: string; p_user_id?: string };
         Returns: {
           consecutive_errors: number;
           content_hash: string;
@@ -835,6 +842,7 @@ export type Database = {
           id: string;
           last_fetched_at: string;
           last_modified: string;
+          owner_id: string | null;
           redirect_hits: number;
           redirect_url: string;
           url: string;
@@ -851,6 +859,7 @@ export type Database = {
           health: Database["public"]["Enums"]["feed_health"];
           id: string;
           image_url: string;
+          is_private: boolean;
           kind: Database["public"]["Enums"]["feed_kind"];
           last_success_at: string;
           section: string;
@@ -888,6 +897,7 @@ export type Database = {
           health: Database["public"]["Enums"]["feed_health"];
           id: string;
           image_url: string;
+          is_private: boolean;
           kind: Database["public"]["Enums"]["feed_kind"];
           section: string;
           site_url: string;
@@ -971,7 +981,7 @@ export type Database = {
       };
       import_opml: { Args: { p_feeds: Json }; Returns: Json };
       ingest_feed: {
-        Args: { p_aliases?: string[]; p_feed: Json; p_feed_id?: string; p_items: Json };
+        Args: { p_aliases?: string[]; p_feed: Json; p_feed_id?: string; p_items: Json; p_owner_id?: string };
         Returns: Json;
       };
       inline_suggestions: {

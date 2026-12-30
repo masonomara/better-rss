@@ -1,5 +1,5 @@
 import type { RawFeed } from './types.ts';
-import { absoluteUrl } from './url.ts';
+import { absoluteUrl, isPrivateFeedUrl } from './url.ts';
 import { Parser } from 'htmlparser2';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
 import { decodeBody, FetchError, type FetchResult, type Fetcher, type Validators } from './safe-fetch.ts';
@@ -62,6 +62,7 @@ export const youtubeChannelFeed = (channelId: string) =>
   `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
 
 export function directFeedUrl(input: string): string | null {
+  if (isPrivateFeedUrl(input)) return null;
   let url: URL;
   try {
     url = new URL(input);

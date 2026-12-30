@@ -19,7 +19,15 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
   const navigation = useNavigation();
   const section = displaySection(feed.section);
   const toggle = useFollowToggle(
-    { id: feed.id, title: feed.title, section: feed.section, description: null, image_url: feed.image_url, kind: feed.kind },
+    {
+      id: feed.id,
+      title: feed.title,
+      section: feed.section,
+      description: null,
+      image_url: feed.image_url,
+      kind: feed.kind,
+      is_private: feed.is_private,
+    },
     'follows',
   );
   const more = () =>
@@ -45,6 +53,13 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
             <AppText role="headline" tone="high" style={styles.title} numberOfLines={1}>
               {feed.title}
             </AppText>
+            {feed.is_private ? (
+              <View style={[styles.badge, { borderColor: theme.border }]}>
+                <AppText role="caption1" emphasized tone="medium" chrome>
+                  Private
+                </AppText>
+              </View>
+            ) : null}
           </View>
           {section ? (
             <AppText role="footnote" tone="medium" style={styles.section} numberOfLines={1}>
@@ -107,12 +122,22 @@ export function FollowsScreen() {
       Alert.alert('Could not import', error instanceof Error ? error.message || authMessage(error) : 'Something went wrong. Try again.');
     }
   };
-  const exportFile = async () => {
+  const runExport = async () => {
     try {
       await exportOpml(feeds, tags);
     } catch {
       Alert.alert('Could not export', 'Something went wrong. Try again.');
     }
+  };
+  const exportFile = () => {
+    if (feeds.some((feed) => feed.is_private)) {
+      Alert.alert('Export private feeds?', 'The file includes your private feed links.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Export', onPress: () => void runExport() },
+      ]);
+      return;
+    }
+    void runExport();
   };
 
   const sections =
@@ -185,6 +210,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: warning },
   title: { flexShrink: 1 },
+  badge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: space.s, paddingVertical: 2 },
   section: { marginTop: space.xs },
   more: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center' },
   progress: { paddingHorizontal: space.l, paddingTop: space.m },

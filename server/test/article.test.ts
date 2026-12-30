@@ -12,15 +12,18 @@ const page = `<!doctype html><html><head><title>A</title></head><body><nav><a hr
 
 function fakeStore(source: Partial<ArticleSource> | null, allowed = true) {
   const records: ExtractionRecord[] = [];
+  const sourceCalls: { itemId: number; userId: string }[] = [];
   const store: ArticleStore = {
-    source: async () =>
-      source === null ? null : { url: URL_A, kind: 'article', contentHtml: '<p>short</p>', mode: 'auto', cached: null, ...source },
+    source: async (itemId, userId) => {
+      sourceCalls.push({ itemId, userId });
+      return source === null ? null : { url: URL_A, kind: 'article', contentHtml: '<p>short</p>', mode: 'auto', cached: null, ...source };
+    },
     allow: async () => allowed,
     record: async (_id, result) => {
       records.push(result);
     },
   };
-  return { store, records };
+  return { store, records, sourceCalls };
 }
 
 const read = (store: ArticleStore, routes: Parameters<typeof fixtureFetcher>[0] = {}) =>
@@ -177,5 +180,11 @@ describe('readArticle', () => {
     </article></body></html>`;
     const uniqueExtracted = await extract(uniqueHtml, URL_A);
     assert.match(uniqueExtracted.html, /<figcaption/i);
+  });
+
+  it('forwards userId to store.source for private-feed authorization', async () => {
+    const { store, sourceCalls } = fakeStore({ contentHtml: `<p>${words(200)}</p>` });
+    await readArticle(42, 'caller-user-id', null, { store, fetcher: fixtureFetcher({}), now: () => NOW });
+    assert.deepStrictEqual(sourceCalls, [{ itemId: 42, userId: 'caller-user-id' }]);
   });
 });

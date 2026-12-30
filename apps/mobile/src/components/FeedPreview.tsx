@@ -17,9 +17,18 @@ export function FeedPreview({ feed, source = 'url' }: { feed: FeedCard; source?:
       <View style={styles.header}>
         <FeedImage feed={feed} size={56} />
         <View style={styles.text}>
-          <AppText role="title3" emphasized tone="high" numberOfLines={2}>
-            {feed.title}
-          </AppText>
+          <View style={styles.titleRow}>
+            <AppText role="title3" emphasized tone="high" numberOfLines={2} style={styles.title}>
+              {feed.title}
+            </AppText>
+            {feed.is_private ? (
+              <View style={[styles.badge, { borderColor: theme.border }]}>
+                <AppText role="caption1" emphasized tone="medium" chrome>
+                  Private
+                </AppText>
+              </View>
+            ) : null}
+          </View>
           {section ? (
             <AppText role="footnote" tone="medium" style={styles.section} numberOfLines={1}>
               {section}
@@ -56,6 +65,9 @@ const styles = StyleSheet.create({
   card: { borderRadius: radii.card, padding: space.l, marginTop: space.l, marginHorizontal: space.l },
   header: { flexDirection: 'row', alignItems: 'center' },
   text: { flex: 1, marginLeft: space.m },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  title: { flexShrink: 1 },
+  badge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: space.s, paddingVertical: 2 },
   section: { marginTop: space.xs },
   description: { marginTop: space.m },
   skeletonImage: { width: 56, height: 56, borderRadius: 12 },

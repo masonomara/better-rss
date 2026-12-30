@@ -37,7 +37,7 @@ Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code, priv
   - Depends on: none (independent)
   - Size: S
   - First release: yes
-- [ ] **Private feeds**: Let users follow feeds with a secret URL, such as paid newsletters and podcasts, that only they can read and that never reach Explore, other users' search, or the classifier. Repair the cross-user security tests first, then build the [private feeds design](06-private-feeds-plan.md), including guest merge, account deletion, an "Add as private" option, and cleanup of existing private URLs.
+- [x] **Private feeds**: Let users follow feeds with a secret URL, such as paid newsletters and podcasts, that only they can read and that never reach Explore, other users' search, or the classifier. Repair the cross-user security tests first, then build the [private feeds design](06-private-feeds-plan.md), including guest merge, account deletion, an "Add as private" option, and cleanup of existing private URLs.
   - Depends on: Refuse private feed URLs for now
   - Size: L
   - First release: yes

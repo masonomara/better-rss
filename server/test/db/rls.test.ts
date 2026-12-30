@@ -429,4 +429,60 @@ describe('default-deny surface', () => {
       assert.match(policy.with_check ?? '', /user_id/, `${policy.tablename} with_check must check user_id`);
     }
   });
+
+  it('grants only explicit safe columns on public.feeds and hides private rows', async () => {
+    const expectedColumns = [
+      'description',
+      'description_override',
+      'health',
+      'id',
+      'image_override',
+      'image_url',
+      'kind',
+      'last_success_at',
+      'merged_into',
+      'owner_id',
+      'section',
+      'site_url',
+      'starter',
+      'title',
+      'title_override',
+      'url',
+    ];
+    for (const role of ['anon', 'authenticated'] as const) {
+      const cols = await db.query<{ column_name: string }>(
+        `select a.attname as column_name
+         from pg_attribute a
+         join pg_class c on c.oid = a.attrelid
+         join pg_namespace n on n.oid = c.relnamespace
+         where n.nspname = 'public'
+           and c.relname = 'feeds'
+           and a.attnum > 0
+           and not a.attisdropped
+           and has_column_privilege($1, c.oid, a.attnum, 'SELECT')
+         order by a.attname`,
+        [role],
+      );
+      assert.deepStrictEqual(cols.rows.map((row) => row.column_name), expectedColumns, `${role} feeds columns`);
+    }
+
+    const privateFeed = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+    await db.exec(`insert into public.feeds (id, url, title, owner_id) values ('${privateFeed}', 'https://secret.test/feed?token=abc', 'Secret', '${ACCOUNT}')`);
+    try {
+      await as(db, { role: 'anon' }, async () => {
+        const res = await db.query(`select id from public.feeds where id = '${privateFeed}'`);
+        assert.strictEqual(res.rows.length, 0);
+      });
+      await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+        const res = await db.query(`select id from public.feeds where id = '${privateFeed}'`);
+        assert.strictEqual(res.rows.length, 0);
+      });
+      await as(db, { role: 'authenticated', claims: { sub: ACCOUNT, is_anonymous: false } }, async () => {
+        const res = await db.query(`select id from public.feeds where id = '${privateFeed}'`);
+        assert.strictEqual(res.rows.length, 1);
+      });
+    } finally {
+      await db.exec(`delete from public.feeds where id = '${privateFeed}'`);
+    }
+  });
 });

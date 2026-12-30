@@ -48,6 +48,7 @@ export type FollowedFeed = {
   followed_at: string;
   url: string;
   site_url: string | null;
+  is_private?: boolean;
 };
 
 export const asFollowedFeeds = (rows: Fn['get_follows']['Returns']): FollowedFeed[] => rows;
@@ -59,6 +60,7 @@ export type FeedCard = {
   description: string | null;
   image_url: string | null;
   kind: FeedKind;
+  is_private?: boolean;
 };
 
 export const asFeedCards = (rows: Fn['search_feeds']['Returns']): FeedCard[] => rows;
@@ -86,7 +88,7 @@ export type AddFeedResponse =
   | { result: 'no_feed'; input_kind: InputKind; domain: string }
   | {
       result: 'error';
-      reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked' | 'private_not_supported';
+      reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked';
       domain: string | null;
     };
 

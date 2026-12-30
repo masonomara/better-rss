@@ -68,11 +68,12 @@ export type AddFeedResponse =
         description: string | null;
         image_url: string | null;
         kind: FeedKind;
+        is_private: boolean;
       };
     }
   | { result: 'no_feed'; input_kind: InputKind; domain: string }
   | {
       result: 'error';
-      reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked' | 'private_not_supported';
+      reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked';
       domain: string | null;
     };

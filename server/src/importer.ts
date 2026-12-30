@@ -18,7 +18,7 @@ export async function runImports(store: ImportStore, deps: IngestDeps, limit = 1
     let status: ImportOutcome = 'error';
     let feedId: string | null = null;
     try {
-      const outcome = await ingestUrl(row.url, deps);
+      const outcome = await ingestUrl(row.url, { ...deps, userId: row.user_id });
       if (outcome.result === 'found' || outcome.result === 'discovered') {
         status = 'followed';
         feedId = outcome.feedId;

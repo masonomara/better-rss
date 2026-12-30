@@ -5,6 +5,7 @@ import { mapPool } from './pool.ts';
 import { decodeBody, FetchError, maxAgeSeconds, retryAfterSeconds, safeFetch, type Fetcher } from './safe-fetch.ts';
 import { nextUpdate, type FetchOutcome } from './schedule.ts';
 import type { DueFeed, FeedStore } from './store.ts';
+import { isPrivateFeedUrl } from './url.ts';
 
 export type RefreshDeps = { store: FeedStore; fetcher?: Fetcher; now?: () => Date; random?: () => number };
 
@@ -36,7 +37,8 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
     const res = await fetcher(feed.url, { etag: feed.etag, lastModified: feed.last_modified });
     const ms = performance.now() - started;
     bytes = res.bytes.length;
-    const movedTo = res.canonicalUrl !== feed.url ? res.canonicalUrl : null;
+    const candidateMove = res.canonicalUrl !== feed.url ? res.canonicalUrl : null;
+    const movedTo = !feed.owner_id && candidateMove && isPrivateFeedUrl(candidateMove) ? null : candidateMove;
     const hash = res.status === 304 ? null : await sha256Hex(res.bytes);
 
     if (hash === null || hash === feed.content_hash) {

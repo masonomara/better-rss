@@ -80,7 +80,7 @@ export type ExtractionRecord = {
 };
 
 export type ArticleStore = {
-  source(itemId: number): Promise<ArticleSource | null>;
+  source(itemId: number, userId: string): Promise<ArticleSource | null>;
   allow(userId: string, ip: string | null): Promise<boolean>;
   record(itemId: number, result: ExtractionRecord): Promise<void>;
 };
@@ -132,7 +132,7 @@ function answer(mode: SiteMode, feedHtml: string, feedWords: number, extraction:
 
 export async function readArticle(itemId: number, userId: string, ip: string | null, deps: ArticleDeps): Promise<ArticleResponse> {
   const { store, fetcher = safeFetch, now = Date.now } = deps;
-  const item = await store.source(itemId);
+  const item = await store.source(itemId, userId);
   if (!item?.url) return { source: 'browser', reason: 'no_content' };
 
   if (item.kind !== 'article') return { source: 'browser', reason: 'no_content' };

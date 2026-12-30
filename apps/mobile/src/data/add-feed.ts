@@ -7,16 +7,18 @@ import { supabase } from '../lib/supabase.ts';
 
 const FRESH_MS = 15 * 60 * 1000;
 
-async function addFeed(url: string): Promise<AddFeedResponse> {
-  const { data, error } = await supabase.functions.invoke<AddFeedResponse>('api/add-feed', { body: { url } });
+async function addFeed(url: string, isPrivate: boolean): Promise<AddFeedResponse> {
+  const { data, error } = await supabase.functions.invoke<AddFeedResponse>('api/add-feed', {
+    body: { url, private: isPrivate },
+  });
   if (error || !data) throw error ?? new Error('add-feed returned nothing');
   return data;
 }
 
-export function useDiscover(input: string) {
+export function useDiscover(input: string, isPrivate = false) {
   const url = input ? normalizeUrl(input) : null;
   return useQuery({
-    queryKey: ['discover', url],
+    queryKey: ['discover', url, isPrivate],
     enabled: url !== null,
     networkMode: 'online',
     retry: false,
@@ -24,7 +26,7 @@ export function useDiscover(input: string) {
     queryFn: async () => {
       await whenSignedIn();
       try {
-        const response = await addFeed(input);
+        const response = await addFeed(input, isPrivate);
         track('add_feed_attempt', {
           input_kind: response.result === 'error' ? 'invalid' : response.input_kind,
           result: response.result,

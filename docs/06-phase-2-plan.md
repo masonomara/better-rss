@@ -287,11 +287,11 @@ export function isPrivateFeedUrl(input: string): boolean {
 - [x] Task E.2 — Refuse private URLs in `ingest.ts`, `importer.ts`, `api/index.ts`, and mobile UI
 
 ### Phase F: Full Private Feeds
-- [ ] Task F.1 — Add `feeds.owner_id`, `feeds_url_owner_key`, `NO ACTION` save FKs, column grants, private RLS, and `prune-private-feeds` cron
-- [ ] Task F.2 — Make SQL RPCs private-aware (`find_feed`, `claim_due_feeds`, `ingest_feed`, `move_feed_url`, `article_source`, `claim_untagged_feeds`, `get_feed`, `get_follows`, `get_timeline`, `search_feeds`, `import_opml`, `merge_guest`)
-- [ ] Task F.3 — Wire private feeds through `discover.ts`, `ingest.ts`, `importer.ts`, `refresh.ts`, `article.ts`, `store.ts`, and `api/index.ts`
-- [ ] Task F.4 — Add mobile `"Private"` toggle, `"Private"` badges, and OPML export confirmation
-- [ ] Task F.5 — Add comprehensive `server/test/db/private-feeds.test.ts`, regenerate DB types, and tick `docs/03-scope.md`
+- [x] Task F.1 — Add `feeds.owner_id`, `feeds_url_owner_key`, `NO ACTION` save FKs, column grants, private RLS, and `prune-private-feeds` cron
+- [x] Task F.2 — Make SQL RPCs private-aware (`find_feed`, `claim_due_feeds`, `ingest_feed`, `move_feed_url`, `article_source`, `claim_untagged_feeds`, `get_feed`, `get_follows`, `get_timeline`, `search_feeds`, `import_opml`, `merge_guest`)
+- [x] Task F.3 — Wire private feeds through `discover.ts`, `ingest.ts`, `importer.ts`, `refresh.ts`, `article.ts`, `store.ts`, and `api/index.ts`
+- [x] Task F.4 — Add mobile `"Private"` toggle, `"Private"` badges, and OPML export confirmation
+- [x] Task F.5 — Add comprehensive `server/test/db/private-feeds.test.ts`, regenerate DB types, and tick `docs/03-scope.md`
 
 ---
 

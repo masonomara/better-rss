@@ -23,6 +23,7 @@ export type DueFeed = {
   redirect_url: string | null;
   redirect_hits: number;
   followers: number;
+  owner_id: string | null;
 };
 
 export const asDueFeeds = (rows: Database['public']['Functions']['claim_due_feeds']['Returns']): DueFeed[] => rows;
@@ -35,8 +36,14 @@ export type SavedFeed = FeedRow & {
 };
 
 export type FeedStore = {
-  find(url: string): Promise<DueFeed | null>;
-  save(feed: SavedFeed, items: ItemRow[], aliases: string[], feedId?: string): Promise<{ feedId: string; inserted: number }>;
+  find(url: string, userId?: string): Promise<DueFeed | null>;
+  save(
+    feed: SavedFeed,
+    items: ItemRow[],
+    aliases: string[],
+    feedId?: string,
+    ownerId?: string | null,
+  ): Promise<{ feedId: string; inserted: number }>;
   record(feedId: string, update: FeedUpdate): Promise<void>;
   moveUrl(feedId: string, url: string): Promise<string>;
 };
@@ -54,17 +61,18 @@ const failure = (error: { message: string; code: string }) => new Error(`${error
 
 export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
   return {
-    async find(url) {
-      const { data, error } = await db.rpc('find_feed', { p_url: url }).maybeSingle();
+    async find(url, userId) {
+      const { data, error } = await db.rpc('find_feed', { p_url: url, p_user_id: userId }).maybeSingle();
       if (error) throw failure(error);
       return data;
     },
-    async save(feed, items, aliases, feedId) {
+    async save(feed, items, aliases, feedId, ownerId) {
       const { data, error } = await db.rpc('ingest_feed', {
         p_feed: feed,
         p_items: items,
         p_aliases: aliases,
         p_feed_id: feedId,
+        p_owner_id: ownerId ?? undefined,
       });
       if (error) throw failure(error);
       const outcome = toOutcome(data);
@@ -104,8 +112,8 @@ export function supabaseTaggerStore(db: SupabaseClient<Database>): TaggerStore {
 
 export function supabaseArticleStore(db: SupabaseClient<Database>): ArticleStore {
   return {
-    async source(itemId) {
-      const { data, error } = await db.rpc('article_source', { p_item_id: itemId }).maybeSingle();
+    async source(itemId, userId) {
+      const { data, error } = await db.rpc('article_source', { p_item_id: itemId, p_user_id: userId }).maybeSingle();
       if (error) throw failure(error);
       if (!data) return null;
       return {

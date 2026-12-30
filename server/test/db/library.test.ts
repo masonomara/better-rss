@@ -72,7 +72,7 @@ for (const table of ['bookmarks', 'likes'] as const) {
   it('refuses to delete a saved item', async () => {
     await save(a, table, itemIds[0]);
     const failure = await rejection(db.exec(`delete from public.items where id = ${itemIds[0]}`));
-    assert.strictEqual(failure.code, '23001');
+    assert.strictEqual(failure.code, '23503');
   });
 
   it('cascades when the user is deleted', async () => {
