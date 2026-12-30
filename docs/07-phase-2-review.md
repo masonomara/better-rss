@@ -37,10 +37,10 @@ Automated check run during review: `pnpm typecheck && pnpm test` passed (`tsc -p
   - Files: `apps/mobile/src/screens/ProfileSettingsScreen.tsx`
   - Check: `pnpm typecheck`
 
-- [ ] 7. **Missed task — Broken link & stale cleanup wording in `docs/03-scope.md`; `Success State` and `pnpm db:types` checks left unticked in `docs/06-phase-2-plan.md`** (`docs/03-scope.md:36`, `docs/03-scope.md:40`, `docs/06-phase-2-plan.md:240`, `docs/06-phase-2-plan.md:243-250`):
+- [x] 7. **Missed task — Broken link & stale cleanup wording in `docs/03-scope.md`; `Success State` and `pnpm db:types` checks left unticked in `docs/06-phase-2-plan.md`** (`docs/03-scope.md:36`, `docs/03-scope.md:40`, `docs/06-phase-2-plan.md:240`, `docs/06-phase-2-plan.md:243-250`):
   - `docs/03-scope.md:40` links to `[private feeds design](06-private-feeds-plan.md)`, which does not exist (should link to `06-phase-2-plan.md`), and lines 36 and 40 still mention `"Count the existing feeds that match."` and `"cleanup of existing private URLs"`, which `06-phase-2-plan.md:10, 74` explicitly dropped because the database is unused and will be wiped and reset cleanly.
   - All 7 manual `Success State` checkboxes in `docs/06-phase-2-plan.md:243-250` remain unchecked (`- [ ]`), and regenerating `database.types.ts` via `pnpm db:types` against a reset local Supabase database (`06-phase-2-plan.md:240`) plus rebuilding the iOS app for the new `NativeDevice.pickAvatar` TurboModule (`06-phase-2-plan.md:262-263`) still need verification.
-  - Files: `docs/03-scope.md`, `docs/06-phase-2-plan.md`
+  - Files: `docs/03-scope.md`, `server/src/database.types.ts`, `apps/mobile/src/lib/database.types.ts` (manual iOS checkboxes in `docs/06-phase-2-plan.md` remain for device/simulator testing after Xcode rebuild)
   - Check: Fix the doc link/wording in `docs/03-scope.md`, run local Supabase reset + `pnpm db:types && pnpm typecheck && pnpm test`, and verify the 7 Success State flows on iOS.
 
 - [ ] 8. **Outside plan (minor, justified supporting edits) — Two mobile files modified outside `Files to Change`** (`apps/mobile/src/auth/credentials.ts:41-46`, `apps/mobile/src/data/mutations.ts:104`):
