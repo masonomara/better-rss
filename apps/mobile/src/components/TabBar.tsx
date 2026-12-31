@@ -1,21 +1,18 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { useContext } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pressedOpacity, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
-import { BarHostContext, PlayerBar } from './PlayerBar.tsx';
+import { PlayerBar } from './PlayerBar.tsx';
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  // Hidden while a pushed screen hosts the bar, so a push animation never shows two.
-  const host = useContext(BarHostContext);
 
   return (
     <View>
-      {host === 'Tabs' ? <PlayerBar /> : null}
+      <PlayerBar />
       <View style={[styles.bar, { backgroundColor: theme.background, borderColor: theme.border, paddingBottom: insets.bottom }]}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;

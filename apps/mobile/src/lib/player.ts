@@ -1,6 +1,6 @@
 import NativeAudio, { type AudioStatus } from '../../specs/NativeAudio.ts';
 import { useSyncExternalStore } from 'react';
-import { createMMKV } from 'react-native-mmkv';
+import { createMMKV, deleteMMKV } from 'react-native-mmkv';
 import type { ItemCard } from './api.ts';
 import { nextRate, resumeAt } from './playback.ts';
 
@@ -9,7 +9,11 @@ import { nextRate, resumeAt } from './playback.ts';
 // `durations` remembers each episode's real length from native, since feeds often get it wrong.
 export type PlayerState = { card: ItemCard | null; status: AudioStatus; rate: number; loaded: boolean; durations: ReadonlyMap<number, number> };
 
-const storage = createMMKV({ id: 'player' });
+/** False where the native player isn't built yet (Android); episodes then show as plain cards. */
+export const audioAvailable = NativeAudio !== null;
+
+const STORE = 'player';
+let storage = createMMKV({ id: STORE });
 const listeners = new Set<() => void>();
 const IDLE: AudioStatus = { position: 0, duration: 0, playing: false, buffering: false, ended: false, rate: 1, error: null };
 const MAX_DURATIONS = 300;
@@ -71,7 +75,7 @@ export const usePlayer = (): PlayerState => useSyncExternalStore(subscribePlayer
 /** Subscribes to one slice; return a primitive or a stable object so idle rows skip the 1 s ticks. */
 export const usePlayerSelect = <T>(select: (player: PlayerState) => T): T => useSyncExternalStore(subscribePlayer, () => select(state));
 
-NativeAudio.onStatus((status) => {
+NativeAudio?.onStatus((status) => {
   if (!state.loaded) return;
   // The native duration wins once known; until then show the feed's.
   const card = state.card;
@@ -84,7 +88,7 @@ NativeAudio.onStatus((status) => {
 
 function load(card: ItemCard, startAt: number): void {
   if (!card.media_url) return;
-  NativeAudio.load(card.media_url, card.title, card.feed_title, card.image_url ?? card.feed_image_url, startAt, state.rate);
+  NativeAudio?.load(card.media_url, card.title, card.feed_title, card.image_url ?? card.feed_image_url, startAt, state.rate);
   storage.set('card', JSON.stringify(card));
   storage.set('position', startAt);
   set({ card, loaded: true, status: { ...IDLE, position: startAt, duration: lengthOf(card) ?? 0, rate: state.rate } });
@@ -95,12 +99,12 @@ export function playEpisode(card: ItemCard, saved: number | undefined): boolean 
   if (!card.media_url) return false;
   // A failed load can't resume; load it again instead.
   if (state.loaded && state.card?.id === card.id && !state.status.error) {
-    NativeAudio.play();
+    NativeAudio?.play();
     return false;
   }
   const startAt = resumeAt(saved, lengthOf(card));
   load(card, startAt);
-  NativeAudio.play();
+  NativeAudio?.play();
   set({ status: { ...state.status, playing: true, buffering: true } });
   return startAt > 0;
 }
@@ -110,18 +114,19 @@ export function toggle(saved?: number): boolean | null {
   const { card, loaded, status } = state;
   if (!card) return null;
   if (!loaded || status.error) return playEpisode(card, saved ?? status.position);
-  if (status.playing) NativeAudio.pause();
-  else NativeAudio.play();
+  if (status.playing) NativeAudio?.pause();
+  else NativeAudio?.play();
   return null;
 }
 
 /** Stops audio and forgets the episode, so the next person on this phone doesn't see it. */
 export function resetPlayer(): void {
-  NativeAudio.stop();
-  storage.remove('card');
-  storage.remove('position');
-  // Which episodes were played is the last person's history too.
-  storage.remove('durations');
+  NativeAudio?.stop();
+  // MMKV never zeroes removed values, so delete the whole file. It holds the episode, its position, and
+  // which episodes were played: the last person's history. Only the speed preference carries over.
+  deleteMMKV(STORE);
+  storage = createMMKV({ id: STORE });
+  if (state.rate !== 1) storage.set('rate', state.rate);
   set({ card: null, loaded: false, durations: new Map(), status: { ...IDLE, rate: state.rate } });
 }
 
@@ -130,7 +135,7 @@ export function seekTo(seconds: number): void {
   if (!card) return;
   const target = Math.max(0, status.duration > 0 ? Math.min(seconds, status.duration) : seconds);
   if (!loaded) load(card, target);
-  else NativeAudio.seekTo(target);
+  else NativeAudio?.seekTo(target);
   set({ status: { ...state.status, position: target, ended: false } });
 }
 
@@ -139,6 +144,6 @@ export const seekBy = (delta: number): void => seekTo(state.status.position + de
 export function cycleRate(): void {
   const rate = nextRate(state.rate);
   storage.set('rate', rate);
-  if (state.loaded) NativeAudio.setRate(rate);
+  if (state.loaded) NativeAudio?.setRate(rate);
   set({ rate, status: { ...state.status, rate } });
 }

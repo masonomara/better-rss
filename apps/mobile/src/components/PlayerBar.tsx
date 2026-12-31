@@ -1,5 +1,4 @@
 import { useNavigation } from '@react-navigation/native';
-import { createContext } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePlayback } from '../data/playback.ts';
@@ -11,9 +10,6 @@ import { AppText } from './AppText.tsx';
 import { Artwork } from './Artwork.tsx';
 import { Icon } from './Icon.tsx';
 import { SkipButton } from './SkipButton.tsx';
-
-/** The route that shows the mini player: 'Tabs' means TabBar shows it, anything else means the root column does. */
-export const BarHostContext = createContext<string | undefined>('Tabs');
 
 /** The mini player. Renders nothing until an episode has been played. */
 export function PlayerBar({ bottomInset = false }: { bottomInset?: boolean }) {

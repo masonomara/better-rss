@@ -416,9 +416,9 @@ New and updated tests:
 
 ### Success State (from `01-goal.md`, plus Phase 3)
 
-- [ ] On a fresh install, the Feed tab shows starter items with no sign-up, and a new anonymous user appears in `auth.users`.
-- [ ] Pasting `https://www.theverge.com` in Explore shows a preview card. Tapping Follow adds a row to `follows`, and the feed's items appear in the Feed tab after a pull to refresh.
-- [ ] Signing in as a guest with follows to an existing account merges the follows into that account, and `private.merge_tokens` holds no token for the guest.
+- [x] On a fresh install, the Feed tab shows starter items with no sign-up, and a new anonymous user appears in `auth.users`.
+- [x] Pasting `https://www.theverge.com` in Explore shows a preview card (after the "Add feed" dialog's Add). Tapping Follow adds a row to `follows`, and the feed's items appear in the Feed tab after a pull to refresh.
+- [x] Signing in as a guest with follows to an existing account merges the follows into that account, and `private.merge_tokens` holds no token for the guest.
 - [x] Following a podcast (for example `https://feeds.npr.org/510289/podcast.xml`) shows its episodes in the feed screen with lengths and play buttons. Their `items` rows have `media_url` and `duration_s` set.
 - [ ] Tapping play starts audio. Locking the phone keeps it playing, and the lock screen shows the title, feed, artwork, scrubber, ±15/30 s, and play/pause, all of which work.
 - [ ] Removing AirPods or headphones pauses playback. An incoming call pauses it, and it resumes after the call ends.

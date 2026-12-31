@@ -2,9 +2,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { NavigationContainer, createNavigationContainerRef, type NavigatorScreenParams } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Linking, StatusBar, StyleSheet, View } from 'react-native';
-import { BarHostContext, PlayerBar } from './components/PlayerBar.tsx';
+import { PlayerBar } from './components/PlayerBar.tsx';
 import { TabBar } from './components/TabBar.tsx';
 import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
@@ -70,9 +70,19 @@ const navigationRef = createNavigationContainerRef<RootStackParams>();
 
 const OVERLAY_ROUTES = new Set<keyof RootStackParams>(['SaveTo', 'FeedTags', 'CollectionEdit', 'Appearance', 'Auth', 'Player']);
 
-/** The screen visually underneath any sheet decides where the mini player goes, so opening a sheet never moves it. */
-export const barHost = (routes: readonly { name: string }[]): string | undefined =>
-  [...routes].reverse().find((route) => !OVERLAY_ROUTES.has(route.name as keyof RootStackParams))?.name;
+/**
+ * Pushed screens carry their own mini player, so it slides in and out with the screen like a toolbar.
+ * Tabs get theirs from TabBar; sheets and modals show none and leave the one underneath in place.
+ */
+function withPlayerBar({ route, children }: { route: { name: string }; children: ReactNode }) {
+  if (route.name === 'Tabs' || OVERLAY_ROUTES.has(route.name as keyof RootStackParams)) return <>{children}</>;
+  return (
+    <View style={styles.column}>
+      {children}
+      <PlayerBar bottomInset />
+    </View>
+  );
+}
 
 function openExploreFeed(url: string): void {
   if (navigationRef.isReady()) navigationRef.navigate('Tabs', { screen: 'Explore', params: { url } });
@@ -127,9 +137,6 @@ function useOfflineSync(): void {
 
 export function RootNavigator() {
   const navigationTheme = useNavigationTheme();
-  // TabBar hosts the mini player on tab screens; this host covers pushed screens.
-  const [host, setHost] = useState<string | undefined>('Tabs');
-  const trackHost = () => setHost(barHost(navigationRef.getRootState()?.routes ?? []));
   useEffect(() => listenForFeedLinks(openExploreFeed), []);
   useOfflineSync();
   usePlaybackSync();
@@ -140,14 +147,10 @@ export function RootNavigator() {
         ref={navigationRef}
         theme={navigationTheme}
         onReady={() => {
-          trackHost();
           Linking.getInitialURL().then((url) => openFeedLink(url, openExploreFeed));
         }}
-        onStateChange={trackHost}
       >
-        <BarHostContext.Provider value={host}>
-        <View style={styles.column}>
-          <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+        <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }} screenLayout={withPlayerBar}>
             <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
             <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
@@ -168,10 +171,7 @@ export function RootNavigator() {
             <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
             <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
             <Stack.Screen name="Player" component={PlayerScreen} options={{ ...sheet, sheetAllowedDetents: [1] }} />
-          </Stack.Navigator>
-          {host !== 'Tabs' ? <PlayerBar bottomInset /> : null}
-        </View>
-        </BarHostContext.Provider>
+        </Stack.Navigator>
       </NavigationContainer>
     </>
   );
