@@ -151,27 +151,27 @@ export function RootNavigator() {
         }}
       >
         <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }} screenLayout={withPlayerBar}>
-            <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
-            <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
-            <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
-            <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
-            <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />
-            <Stack.Screen name="FeedList" component={FeedListScreen} options={{ title: '' }} />
-            <Stack.Screen name="Saved" component={SavedScreen} options={{ title: '' }} />
-            <Stack.Screen name="SaveTo" component={SaveToScreen} options={sheet} />
-            <Stack.Screen name="FeedTags" component={FeedTagsScreen} options={sheet} />
-            <Stack.Screen
-              name="CollectionEdit"
-              component={CollectionEditScreen}
-              options={{ ...sheet, headerShown: true, title: 'Edit collection', sheetAllowedDetents: [0.75] }}
-            />
-            <Stack.Screen name="Appearance" component={AppearanceScreen} options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
-            <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
-            <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Edit profile' }} />
-            <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
-            <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
-            <Stack.Screen name="Player" component={PlayerScreen} options={{ ...sheet, sheetAllowedDetents: [1] }} />
-        </Stack.Navigator>
+          <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
+          <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
+          <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
+          <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />
+          <Stack.Screen name="FeedList" component={FeedListScreen} options={{ title: '' }} />
+          <Stack.Screen name="Saved" component={SavedScreen} options={{ title: '' }} />
+          <Stack.Screen name="SaveTo" component={SaveToScreen} options={sheet} />
+          <Stack.Screen name="FeedTags" component={FeedTagsScreen} options={sheet} />
+          <Stack.Screen
+            name="CollectionEdit"
+            component={CollectionEditScreen}
+            options={{ ...sheet, headerShown: true, title: 'Edit collection', sheetAllowedDetents: [0.75] }}
+          />
+          <Stack.Screen name="Appearance" component={AppearanceScreen} options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
+          <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+          <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Edit profile' }} />
+          <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
+          <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
+          <Stack.Screen name="Player" component={PlayerScreen} options={{ ...sheet, sheetAllowedDetents: [1] }} />
+      </Stack.Navigator>
       </NavigationContainer>
     </>
   );

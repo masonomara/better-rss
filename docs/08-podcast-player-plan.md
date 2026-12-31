@@ -52,11 +52,13 @@ Finished episodes have no separate flag. An episode counts as played when `posit
 
 The module has a thin surface. It holds no queue and has no item IDs or knowledge of Supabase:
 
-- **Methods**: `load(url, title, artist, artworkUrl, startAt, rate)`, `play()`, `pause()`, `seekTo(seconds)`, `setRate(rate)`, `stop()`.
-- **One event**, `onStatus { position, duration, playing, buffering, ended, error }`, declared as a `CodegenTypes.EventEmitter`. This needs `RCTNativeAudio` to inherit from `NativeAudioSpecBase`, which provides `emitOnStatus:` (React Native docs, *Native Modules: Custom Events*, checked through Context7 on 2026-12-30).
+- **Methods**: `load(url, title, artist, artworkUrl, startAt, rate, token)`, `play()`, `pause()`, `seekTo(seconds)`, `setRate(rate)`, `stop()`.
+- **One event**, `onStatus { position, duration, playing, buffering, ended, rate, error, token }`, declared as a `CodegenTypes.EventEmitter`. This needs `RCTNativeAudio` to inherit from `NativeAudioSpecBase`, which provides `emitOnStatus:` (React Native docs, *Native Modules: Custom Events*, checked through Context7 on 2026-12-30).
 - **When it emits**: every 1 s through `addPeriodicTimeObserverForInterval`, and on `timeControlStatus` changes, `AVPlayerItemDidPlayToEndTimeNotification`, and item failure.
 - **Audio session**: category `AVAudioSessionCategoryPlayback` with mode `AVAudioSessionModeSpokenAudio`, activated on first `play`. Spoken-audio mode makes navigation prompts pause the podcast instead of talking over it.
-- **Rate**: `playImmediatelyAtRate:` stores the rate for later plays. The deployment target is iOS 15.1 (`project.pbxproj:279`), and `AVPlayer.defaultRate` is iOS 16+.
+- **Rate**: the module keeps the rate itself, because the deployment target is iOS 15.1 (`project.pbxproj:279`) and `AVPlayer.defaultRate` is iOS 16+. `play` sets `player.rate` rather than calling `playImmediatelyAtRate:`, which keeps AVPlayer's stall protection for streams. `onStatus` reports `rate`, so a lock-screen speed change reaches JS.
+- **Resume**: `play` holds the rate until the item is ready and the resume seek has landed, so audio never starts at 0:00. Until a seek lands, `position` reports the seek target rather than `currentTime`, so JS never saves about 0 as the resume point.
+- **Load token**: JS numbers each `load`, and every `onStatus` echoes that number. The store drops events from an older load, so a late tick from the previous episode isn't credited to the new one.
 - **Now Playing**: `MPNowPlayingInfoCenter` gets title, artist (the feed title), duration, elapsed time, rate, default rate, and artwork. Artwork is fetched once with `NSURLSession` and dropped if a different episode loaded in the meantime. It updates on load, play/pause, seek, and rate change, not every second, because iOS extrapolates from the rate.
 - **Remote commands**: `play`, `pause`, `togglePlayPause`, `skipBackward` (15 s), `skipForward` (30 s), `changePlaybackPosition` (lock-screen scrubbing), and `changePlaybackRate`. Next and previous track are disabled.
 - **Interruptions**: `AVAudioSessionInterruptionNotification` pauses on *began*, and resumes on *ended* only when `AVAudioSessionInterruptionOptionShouldResume` is set. `AVAudioSessionRouteChangeNotification` with `OldDeviceUnavailable` (headphones out, AirPods removed) pauses.
@@ -79,8 +81,9 @@ As [02-research.md](02-research.md) recommends, there's no new podcast route. `F
   - No helper text. The visible label comes from `episodeLabel` (`apps/mobile/src/lib/playback.ts`). VoiceOver gets `episodeLabel(…, true)`, which spells out the units ("1 hour 5 minutes left"). It doesn't use `spokenDuration`, because seconds would be noise in a rounded time-left label.
 - **`PlayerBar` (mini player)**: artwork, title, play/pause, and +30 s.
   - On tab screens it sits above the tabs inside the custom `TabBar` (`apps/mobile/src/components/TabBar.tsx`).
-  - On pushed screens (FeedPage, Reader, Saved, Topic, FeedList) it sits under the stack in a column in `RootNavigator`.
-  - The rule is one pure function of the root navigation state: the last route that isn't a sheet or modal. So opening a sheet over a screen never makes the bar jump.
+  - Each pushed screen (FeedPage, Reader, Saved, Topic, FeedList) renders its own bar at its bottom, through `Stack.Navigator screenLayout={withPlayerBar}`, so it slides in and out with the screen like a toolbar.
+  - Sheets and modals render none and leave the bar underneath in place, so opening a sheet never makes the bar jump.
+- **Measured lengths**: the store keeps up to 300 native-measured durations in MMKV (`player.ts`, `durations`), because feeds often get `itunes:duration` wrong. `lengthOf(card)` prefers them, and `EpisodeRow` uses it for its label.
 - **`PlayerScreen`** (formSheet, like `Appearance`): artwork, title, feed title, a `Scrubber`, −15 / play-pause / +30, and a speed button that cycles 1×, 1.25×, 1.5×, 1.75×, 2×, 0.75×.
   - `Scrubber` is a `View` with responder handlers, so no slider dependency.
   - It has `accessibilityRole="adjustable"`, with increment/decrement moving ±15 s and `accessibilityValue` reading "12 minutes 3 seconds of 45 minutes".
@@ -289,11 +292,13 @@ export type AudioStatus = {
   playing: boolean;
   buffering: boolean;
   ended: boolean;
+  rate: number;
   error: string | null;
+  token: number;
 };
 
 export interface Spec extends TurboModule {
-  load(url: string, title: string, artist: string, artworkUrl: string | null, startAt: number, rate: number): void;
+  load(url: string, title: string, artist: string, artworkUrl: string | null, startAt: number, rate: number, token: number): void;
   play(): void;
   pause(): void;
   seekTo(seconds: number): void;
@@ -370,16 +375,19 @@ export const nextRate = (rate: number): number => RATES[(RATES.indexOf(rate as (
 ```tsx
 const OVERLAY_ROUTES = new Set<keyof RootStackParams>(['SaveTo', 'FeedTags', 'CollectionEdit', 'Appearance', 'Auth', 'Player']);
 
-// The screen visually underneath any sheet decides where the bar goes.
-export const barHost = (routes: readonly { name: string }[]): string | undefined =>
-  routes.findLast((route) => !OVERLAY_ROUTES.has(route.name as keyof RootStackParams))?.name;
+// Pushed screens carry their own mini player, so it slides in and out with the screen like a toolbar.
+// Tabs get theirs from TabBar; sheets and modals show none and leave the one underneath in place.
+function withPlayerBar({ route, children }: { route: { name: string }; children: ReactNode }) {
+  if (route.name === 'Tabs' || OVERLAY_ROUTES.has(route.name as keyof RootStackParams)) return <>{children}</>;
+  return (
+    <View style={styles.column}>
+      {children}
+      <PlayerBar bottomInset />
+    </View>
+  );
+}
 
-// In RootNavigator: track root routes from NavigationContainer onStateChange, then
-// <View style={{ flex: 1 }}>
-//   <Stack.Navigator …/>
-//   {barHost(rootRoutes) !== 'Tabs' ? <PlayerBar /> : null}
-// </View>
-// TabBar renders <PlayerBar /> above the tabs itself.
+// <Stack.Navigator screenOptions={…} screenLayout={withPlayerBar}>
 ```
 
 ---
@@ -578,8 +586,8 @@ Simulator evidence for the three open player boxes, checked 2026-12-31 on iOS 26
   1. Add the spec (snippet 5).
   2. `RCTNativeAudio.h`: `@interface RCTNativeAudio : NativeAudioSpecBase <NativeAudioSpec>`.
   3. `RCTNativeAudio.mm`, using `RCT_EXPORT_MODULE(NativeAudio)`, `getTurboModule` as in `RCTNativeDevice.mm:27`, and all player work on the main queue:
-     - `load` replaces the `AVPlayerItem` and seeks to `startAt`
-     - `play` → `playImmediatelyAtRate:`
+     - `load` replaces the `AVPlayerItem`, and seeks to `startAt` once the item is ready
+     - `play` sets `player.rate`, held until the item is ready and the resume seek has landed
      - `pause`, `seekTo` (tolerance 0.5 s), `setRate`, `stop`
      - a 1 s periodic time observer
      - KVO on `timeControlStatus`
@@ -610,13 +618,13 @@ Simulator evidence for the three open player boxes, checked 2026-12-31 on iOS 26
 - Size: ~95 lines
 - Steps:
   1. `player.ts`:
-     - an external store `{ card: ItemCard | null; status: AudioStatus; rate: number }` with `usePlayer()` via `useSyncExternalStore`
+     - an external store `{ card: ItemCard | null; status: AudioStatus; rate: number; loaded: boolean; durations }` with `usePlayer()` via `useSyncExternalStore`
      - actions:
        - `playEpisode(card, savedPosition)`: if it's the same card, call `play`. Otherwise call `load(card.media_url, card.title, card.feed_title, card.image_url ?? card.feed_image_url, resumeAt(...), rate)`, then `play`.
        - `toggle`, `seekBy`, `seekTo`, `cycleRate` (`nextRate`)
      - subscribe once to `NativeAudio.onStatus`
      - persist `{ card, rate }` in `createMMKV({ id: 'player' })`, and restore it paused on launch
-  2. In `data/playback.ts`, add `usePlaybackSync()`. It subscribes to the player store, uses `useMutation({ mutationKey: ['playback'] })`, and saves when `shouldSave` says so. It also saves on `AppState` change to background.
+  2. In `player.ts`, add `watchPlayback(save)`, which subscribes to the store and calls `save` when `shouldSave` says so. It skips the flush when `resetPlayer` clears the card on sign-out. In `data/playback.ts`, add `usePlaybackSync()`, which feeds `watchPlayback` into `useMutation({ mutationKey: ['playback'] })` and flushes when `AppState` changes to background.
   3. Mount `usePlaybackSync()` in `RootNavigator` next to `useOfflineSync()`.
   4. Tick **Background iOS audio playback** in `docs/03-scope.md`.
 - Check: `pnpm typecheck && pnpm test`. On a device, call `playEpisode` from a temporary dev call, listen for 1 minute, and check the `playback_state` row in Supabase Studio.
@@ -645,7 +653,7 @@ Simulator evidence for the three open player boxes, checked 2026-12-31 on iOS 26
 - Steps:
   1. `PlayerBar`: nothing when `usePlayer().card` is null. Otherwise a hairline-topped row with 36 pt artwork, the title (1 line), play/pause, and +30 s, each with a 44 pt target. Pressing the row navigates to `Player` (registered in D.4; until then it's a no-op guarded by `navigation.getState().routeNames.includes('Player')`).
   2. `TabBar`: render `<PlayerBar />` above the tab row.
-  3. `navigation.tsx`: keep `rootRoutes` from `NavigationContainer onStateChange`. Wrap `Stack.Navigator` in a `flex: 1` `View` and render `<PlayerBar />` under it when `barHost(rootRoutes) !== 'Tabs'` (snippet 8).
+  3. `navigation.tsx`: pass `screenLayout={withPlayerBar}` to `Stack.Navigator`, so each pushed screen renders `<PlayerBar bottomInset />` under its content and tabs, sheets, and modals render none (snippet 8).
 - Check: `pnpm typecheck`. In the simulator, start an episode, then switch tabs, push FeedPage and Reader, and open SaveTo over FeedPage. The bar never doubles or jumps.
 - Done when: Exactly one bar shows on every non-sheet screen while audio is loaded, and its controls work.
 - Out of scope: Full player. Don't push.

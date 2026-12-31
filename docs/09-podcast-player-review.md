@@ -68,7 +68,7 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - Check: `pnpm test apps/mobile/test/playback.test.ts` (the spoken label spells out hours and minutes) and `pnpm typecheck`
   - Done: `episodeLabel(…, true)` spells out the units, and `EpisodeRow` uses it for the row label and the play button's `accessibilityValue`. The visible text stays "16 min left". I didn't use `spokenDuration`, because its seconds would be noise in a rounded label, and I updated plan §4 to say so. The test passes, and so does the typecheck. On the simulator the row now reads "Episode, 16 minutes left, The Rest of the Story, 2026".
 
-- [ ] 9. **Outside plan / plan drift — How the mini player is hosted, plus some native and store details, differ from the plan text** (`apps/mobile/src/navigation.tsx:71-85`, `:153`, `apps/mobile/ios/BetterRSS/RCTNativeAudio.mm:179-180`, `apps/mobile/specs/NativeAudio.ts:10`, `apps/mobile/src/lib/player.ts:9-10`, `:19-28`, `:51-59`):
+- [x] 9. **Outside plan / plan drift — How the mini player is hosted, plus some native and store details, differ from the plan text** (`apps/mobile/src/navigation.tsx:71-85`, `:153`, `apps/mobile/ios/BetterRSS/RCTNativeAudio.mm:179-180`, `apps/mobile/specs/NativeAudio.ts:10`, `apps/mobile/src/lib/player.ts:9-10`, `:19-28`, `:51-59`):
   - Pushed screens each render their own `PlayerBar` through `Stack.Navigator screenLayout={withPlayerBar}` (commit `2d828dc`). The plan still describes a single bar under the stack chosen by `barHost(rootRoutes)` (`08-podcast-player-plan.md:82-83`, snippet 8, D.2 step 3).
   - Native `play` sets `player.rate` rather than calling `playImmediatelyAtRate:` (plan `:59`, C.1 step 3).
   - `AudioStatus` gained a `rate` field that isn't in snippet 5.
@@ -77,6 +77,7 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - Each change looks reasonable. Update the plan so it matches the code.
   - Files: `docs/08-podcast-player-plan.md`
   - Check: the plan's §4, snippet 5, snippet 8, C.1 step 3, and D.2 step 3 describe the code as it is after items 1–4.
+  - Done: in the plan, §3 now covers the rate, the held resume, and the load token. §4 covers the per-screen `withPlayerBar` and the `durations` map. Snippet 5 gained `rate` and `token`, snippet 8 now shows `withPlayerBar` instead of `barHost`, and C.1 step 3, C.3 steps 1–2, and D.2 step 3 match the code. I dedented the `Stack.Screen` children in `navigation.tsx` and left the `onReady` braces alone, since they're harmless. Snippet 5's `getEnforcing` waits on the item 10 question. The typecheck passes.
 
 - [ ] 10. **Outside plan — Android launch support** (commit `b6c3f57`: `apps/mobile/specs/NativeAudio.ts:24`, `apps/mobile/specs/NativeDevice.ts`, `apps/mobile/src/lib/device.ts`, `apps/mobile/src/components/CardRow.tsx:7`, `apps/mobile/android/app/build.gradle:14-19`, `apps/mobile/android/settings.gradle`, and others):
   The plan lists Android as Phase 7 and out of scope (`08-podcast-player-plan.md:453`, D.4 out of scope). This branch switches both specs to `TurboModuleRegistry.get`, adds `device.ts` fallbacks (Safari → `Linking`, OPML export → `Share`, pickers → cancelled, Copy link hidden), hides episode rows behind `audioAvailable`, and repoints Gradle at the repo-root `node_modules`. It is low-risk, but it isn't in the plan.
