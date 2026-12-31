@@ -307,7 +307,7 @@ export interface Spec extends TurboModule {
   readonly onStatus: CodegenTypes.EventEmitter<AudioStatus>;
 }
 
-export default TurboModuleRegistry.getEnforcing<Spec>('NativeAudio');
+export default TurboModuleRegistry.get<Spec>('NativeAudio');
 ```
 
 ### 6. Interruptions and remote commands (`RCTNativeAudio.mm`, excerpt)
@@ -458,7 +458,7 @@ Simulator evidence for the three open player boxes, checked 2026-12-31 on iOS 26
 - **Background JS saves**: the 15 s saves rely on iOS keeping the app alive while audio plays. If the app is killed, the last save is at most 15 s old, and native `onStatus` on pause covers the common case.
 - **Codegen event emitters**: `RCTNativeAudio` must subclass `NativeAudioSpecBase`, and `emitOnStatus:` must run after JS subscribes. Guard emits with a `hasListeners`-style flag set in `load`.
 - **Remote-command lifetime**: `MPRemoteCommandCenter` targets are global. Register them once (module init), or they double-fire.
-- **Android**: `getEnforcing('NativeAudio')` throws on Android, as `NativeDevice` already does. Android is Phase 7 and out of scope.
+- **Android**: the full Android app is Phase 7 and out of scope. So the app still launches there, both specs load with `TurboModuleRegistry.get`, which returns `null` on Android. `player.ts` exports `audioAvailable`, and `CardRow` shows episodes as plain cards when it's false. `lib/device.ts` provides fallbacks for the rest: Safari opens through `Linking`, OPML export shares text, pickers act cancelled, and Copy link is hidden. Gradle points at the repo-root `node_modules`, where pnpm hoists React Native.
 - **Privacy**: never put `media_url` into analytics or crash events, because private-feed enclosures can carry tokens. `episode_play` sends only `{ source, resumed }`.
 
 ---

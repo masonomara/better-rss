@@ -33,7 +33,7 @@ How data moves (code):
 - No in-app admin UI. Operator work is `pnpm catalog:seed` (`supabase/seed.ts`) and ad-hoc SQL in Supabase Studio (code).
 - No push notifications (inferred: there's no notification library or code).
 - No paid tier, payments or per-user plans in 1.0. The app is free. The existing rate limits keep costs in check.
-- No Android or web app until iOS is up and running.
+- No Android or web app until iOS is up and running. The one exception: the app launches on Android without the iOS-only native modules (episodes show as plain cards), so it doesn't crash there. That is not Android work.
 - No in-app view for `social` items. They keep opening in the in-app browser.
 
 ## User Roles (core)
