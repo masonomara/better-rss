@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { formatDuration, spokenDuration } from '../lib/duration.ts';
-import { fractionToSeconds, remaining } from '../lib/playback.ts';
+import { fractionToSeconds, remaining, stepTo } from '../lib/playback.ts';
 import { accent, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
@@ -16,7 +16,7 @@ export function Scrubber({ position, duration, onSeek }: { position: number; dur
   const shown = Math.min(drag ?? position, duration || Infinity);
   const fraction = duration > 0 ? shown / duration : 0;
   const at = (event: GestureResponderEvent) => fractionToSeconds(width > 0 ? event.nativeEvent.locationX / width : 0, duration);
-  const step = (delta: number) => onSeek(Math.max(0, Math.min(duration, position + delta)));
+  const step = (delta: number) => onSeek(stepTo(position, delta, duration));
 
   return (
     <View>

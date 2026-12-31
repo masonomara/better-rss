@@ -38,3 +38,7 @@ export function episodeLabel(position: number, duration: number | null): string 
   if (!duration || duration <= 0) return '';
   return position > 0 ? `${minutesLabel(remaining(position, duration))} left` : minutesLabel(duration);
 }
+
+/** Where a VoiceOver ±15 s step lands: never below 0, and never past the end once the length is known. */
+export const stepTo = (position: number, delta: number, duration: number): number =>
+  Math.max(0, duration > 0 ? Math.min(duration, position + delta) : position + delta);

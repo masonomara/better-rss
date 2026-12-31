@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { episodeLabel, fractionToSeconds, isPlayed, nextRate, RATES, remaining, resumeAt, shouldSave } from '../src/lib/playback.ts';
+import { episodeLabel, fractionToSeconds, isPlayed, nextRate, RATES, remaining, resumeAt, shouldSave, stepTo } from '../src/lib/playback.ts';
 
 describe('isPlayed', () => {
   it('is true within the last 30 s and false without a duration', () => {
@@ -60,6 +60,18 @@ describe('fractionToSeconds', () => {
     assert.strictEqual(fractionToSeconds(1.4, 600), 600);
     assert.strictEqual(fractionToSeconds(Number.NaN, 600), 0);
     assert.strictEqual(fractionToSeconds(0.5, 0), 0);
+  });
+});
+
+describe('stepTo', () => {
+  it('stays within [0, duration]', () => {
+    assert.strictEqual(stepTo(100, 15, 600), 115);
+    assert.strictEqual(stepTo(590, 15, 600), 600);
+    assert.strictEqual(stepTo(10, -15, 600), 0);
+  });
+  it('steps forward while the duration is unknown', () => {
+    assert.strictEqual(stepTo(100, 15, 0), 115);
+    assert.strictEqual(stepTo(100, -15, 0), 85);
   });
 });
 
