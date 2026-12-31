@@ -103,6 +103,24 @@ describe('refreshFeed: content', () => {
     assert.strictEqual(report.outcome, 'failed');
     assert.partialDeepStrictEqual((await row())[0], { last_error: 'not_a_feed', consecutive_errors: 1 });
   });
+
+  it('lets a store error after the save propagate instead of counting it as a fetch failure', async () => {
+    const feed = await seed();
+    const real = store();
+    const records: string[] = [];
+    const failing = {
+      ...real,
+      record: async (feedId: string, update: Parameters<typeof real.record>[1]) => {
+        records.push(update.health);
+        if (records.length === 1) throw new Error('record failed');
+        return real.record(feedId, update);
+      },
+    };
+    const fetcher = fixtureFetcher({ [FEED]: { body: DUPE_GUID_RSS, type: rss } });
+    await assert.rejects(refreshFeed({ ...feed, content_hash: 'stale' }, { store: failing, fetcher, now: clock(t0), random: () => 0.5 }), /record failed/);
+    assert.strictEqual(records.length, 1);
+    assert.partialDeepStrictEqual((await row())[0], { consecutive_errors: 0, last_error: null });
+  });
 });
 
 describe('refreshFeed: health and politeness', () => {

@@ -42,11 +42,12 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - Check: `pnpm test apps/mobile/test/playback.test.ts` and `pnpm typecheck`
   - Done: the step is now `stepTo` in `lib/playback.ts`, which only clamps to the end when the duration is known. A test reproduced the rewind to 0 and now passes, and so does the typecheck.
 
-- [ ] 5. **Bug (minor, refactor outside plan) — `refreshFeed` now marks a feed as failed when `record`/`moveUrl` throws after a successful save** (`server/src/refresh.ts:107-139`, `:78`):
+- [x] 5. **Bug (minor, refactor outside plan) — `refreshFeed` now marks a feed as failed when `record`/`moveUrl` throws after a successful save** (`server/src/refresh.ts:107-139`, `:78`):
   `persistFeed` now runs `store.record` and `store.moveUrl` (through `recordAndMove`) inside `refreshFeed`'s `try`. If either throws after `store.save` succeeds (for example, a `moveUrl` conflict), the `catch` turns it into a fetch failure and `recordAndMove` runs a second time with a failure outcome. Before the refactor these calls ran after the `try`, so the error propagated and the feed's health and backoff were left alone.
   - Fix: return the outcome from inside the `try` and call `recordAndMove` once, after it, as before.
   - Files: `server/src/refresh.ts`, `server/test/refresh.test.ts`
   - Check: `pnpm test server/test/refresh.test.ts server/test/ingest.test.ts`
+  - Done (no code change): this doesn't reproduce. `failureOf` rethrows any error that isn't a `FetchError` or `NotAFeedError` (`refresh.ts:98`), and both stores throw plain `Error`s. So when `record` or `moveUrl` throws after a save, the error propagates, `recordAndMove` doesn't run again, and the feed's health is left alone, the same as before the refactor. I added a regression test in `refresh.test.ts` that makes `record` throw after the save and asserts this. Both test files pass.
 
 - [ ] 6. **Missed tasks — C.2 and D.4 are still open, along with three Success State boxes and two scope ticks** (`docs/08-podcast-player-plan.md:423-425`, `:472`, `:479`, `docs/03-scope.md`):
   - The lock-screen card, Control Center, AirPods removal, incoming-call interruption/resume, and lock-screen speed checks still need a real iPhone (`08-podcast-player-plan.md:437-440`).
