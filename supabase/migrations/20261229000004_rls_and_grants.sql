@@ -16,7 +16,6 @@ alter table public.collections enable row level security;
 alter table public.bookmarks enable row level security;
 alter table public.likes enable row level security;
 alter table public.reading_state enable row level security;
-alter table public.playback_state enable row level security;
 alter table private.merge_tokens enable row level security;
 
 -- RLS policies
@@ -79,17 +78,6 @@ create policy "own likes" on public.likes
   );
 create policy "own positions" on public.reading_state
   for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
-create policy "own playback" on public.playback_state
-  for all to authenticated
-  using ((select auth.uid()) = user_id)
-  with check (
-    (select auth.uid()) = user_id
-    and exists (
-      select 1 from public.items i
-      join public.feeds f on f.id = i.feed_id
-      where i.id = item_id and (f.owner_id is null or f.owner_id = (select auth.uid()))
-    )
-  );
 
 -- Schema and sequence grants
 grant usage on schema public to anon, authenticated, service_role;
@@ -117,8 +105,6 @@ grant select, insert, delete on public.tags, public.feed_tags, public.collection
 grant update (name) on public.tags to authenticated;
 grant update (name, icon, color) on public.collections to authenticated;
 grant update (item_id, collection_id, created_at) on public.bookmarks to authenticated;
-grant select, insert on public.playback_state to authenticated;
-grant update (position_s, updated_at) on public.playback_state to authenticated;
 
 -- Function execute grants (revoke default privileges first, then allowlist explicitly)
 revoke all on all functions in schema public from public, anon, authenticated;
@@ -152,7 +138,6 @@ grant execute on function
   public.request_refresh(),
   public.search_feeds(text, integer),
   public.search_topics(text, integer),
-  public.set_playback(bigint, integer, timestamptz),
   public.set_reading_position(text, timestamptz, bigint),
   public.topic_feeds(uuid, integer, integer)
   to authenticated;

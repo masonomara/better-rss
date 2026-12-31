@@ -7,9 +7,7 @@ Implements Phase 3 of [03-scope.md](03-scope.md) against [01-goal.md](01-goal.md
 3. **Background iOS audio playback**: a small `NativeAudio` TurboModule built on `AVPlayer`, with Now Playing, remote commands, and interruption and route-change handling.
 4. **Podcast view & player controls**: episode rows with duration and play buttons inside the existing feed screen, a persistent mini player, and a full player sheet.
 
-Database changes edit the 5 squashed baseline migrations (`supabase/migrations/20261229000001_init.sql` through `20261229000005_cron.sql`) in place, as Phase 2 did ([06-phase-2-plan.md](06-phase-2-plan.md)).
-
-NOTE: This assumes the database still gets wiped and reset from the baselines before 1.0. If production holds data you want to keep by the time this lands, add one forward migration instead (same SQL), plus `update public.feeds set content_hash = null, etag = null, last_modified = null where kind = 'podcast'` so the next refresh re-parses every podcast and backfills its episodes.
+Database changes went into one forward migration, `supabase/migrations/20261231000001_podcast_player.sql`, rather than into the 5 squashed baselines. Production already held a 324-feed catalog worth keeping, and its schema matched the baselines exactly. The migration is safe to re-run. It ends with `update public.feeds set content_hash = null, etag = null, last_modified = null where kind = 'podcast'`, so the next refresh re-parses every podcast and backfills its episodes. Line references below to `20261229000002`–`04` describe where each change was first written; the final SQL lives in the forward migration.
 
 ---
 
@@ -113,9 +111,7 @@ As [02-research.md](02-research.md) recommends, there's no new podcast route. `F
 | `server/src/types.ts` | change | `RawItem.durationS`; `ItemRow.media_url`, `media_type`, `duration_s` |
 | `server/src/parse.ts` | change | Map `itunes.duration` (RSS) and `duration_in_seconds` (JSON Feed) |
 | `server/src/normalize.ts` | change | `pickMedia`, `cleanDuration`, media-aware `detectKind`, new `ItemRow` fields |
-| `supabase/migrations/20261229000002_tables_and_views.sql` | change | `items.media_url`, `items.media_type`; `item_cards.media_url`; `public.playback_state` |
-| `supabase/migrations/20261229000003_functions.sql` | change | `ingest_feed` media and duration columns; `media_url` on `get_timeline`, `get_feed_items`, `get_saved`; `set_playback`; `merge_guest` |
-| `supabase/migrations/20261229000004_rls_and_grants.sql` | change | RLS, grants, and execute grant for `playback_state` / `set_playback` |
+| `supabase/migrations/20261231000001_podcast_player.sql` | new | `items.media_url`, `items.media_type`; `item_cards.media_url`; `public.playback_state` with RLS and grants; `ingest_feed` media and duration columns; `media_url` on `get_timeline`, `get_feed_items`, `get_saved`; `set_playback`; `merge_guest`; podcast validator reset |
 | `server/src/database.types.ts`, `apps/mobile/src/lib/database.types.ts` | generated | `pnpm db:types` |
 | `apps/mobile/src/lib/api.ts` | change | `ItemCard.media_url` |
 | `apps/mobile/src/data/saved-card.ts` | change | Copy `media_url` from `item_cards` |
