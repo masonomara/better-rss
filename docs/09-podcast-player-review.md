@@ -83,6 +83,7 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   The plan lists Android as Phase 7 and out of scope (`08-podcast-player-plan.md:453`, D.4 out of scope). This branch switches both specs to `TurboModuleRegistry.get`, adds `device.ts` fallbacks (Safari → `Linking`, OPML export → `Share`, pickers → cancelled, Copy link hidden), hides episode rows behind `audioAvailable`, and repoints Gradle at the repo-root `node_modules`. It is low-risk, but it isn't in the plan.
   - Files: `docs/08-podcast-player-plan.md` (or revert `b6c3f57`)
   - Check: the plan names the Android launch support, or the commit is reverted.
+  - **Question (conflicts with `01-goal.md`):** The goal says "Android and a web app are the same lower priority, and nobody works on them until iOS is up and running," and lists "No Android or web app until iOS is up and running" as a non-goal. `b6c3f57` is Android work. Keep it and add it to the plan (switching snippet 5 to `TurboModuleRegistry.get`), or revert it and restore `getEnforcing`? Keeping it costs little, because `get` plus `audioAvailable` is harmless on iOS. But it contradicts the goal as written, so either the goal or the branch should change.
 
 - [ ] 11. **Outside plan — Four refactor commits that come before the podcast work** (`3672b74`, `be1c348`, `7e1af68`, `6e63ca8`):
   - `3672b74` moves feed discovery into `server/src/ingest.ts` and changes how it behaves:
@@ -98,5 +99,6 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - None of these are in the plan. The tests still pass. The discovery change is the only one that changes user-visible behavior.
   - Files: `server/src/ingest.ts`, `server/test/ingest.test.ts` (only if the probes come back), `docs/08-podcast-player-plan.md`
   - Check: a decision on the discovery change; if the probes come back, `pnpm test server/test/ingest.test.ts`.
+  - **Question:** Was it intended to drop the `FEED_PROBES` fallback, the YouTube page `externalId` extraction, and the `not_modified` branch? `01-goal.md` only says `add-feed` "finds the feed in the page", so this doesn't contradict it. But a site with no `<link rel="alternate">` (and a YouTube channel page without one) now gets "{domain} doesn't publish a feed." where it used to be found. If they should come back, I'll restore the probes and the YouTube extraction in `ingest.ts` with tests. The other three refactor commits need nothing.
 
 ## My review
