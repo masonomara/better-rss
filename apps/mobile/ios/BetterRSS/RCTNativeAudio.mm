@@ -31,10 +31,15 @@ static double FiniteSeconds(CMTime time)
 @property (nonatomic, copy) NSString *artist;
 @property (nonatomic, strong, nullable) MPMediaItemArtwork *artwork;
 @property (nonatomic, copy, nullable) NSString *error;
+// Where the item is headed: the resume point before it's ready, then each seek's target until it lands.
 @property (nonatomic) double pendingSeek;
+@property (nonatomic) BOOL seeking;
+@property (nonatomic) NSUInteger seekToken;
 @property (nonatomic) float speed;
 @property (nonatomic) BOOL ended;
 @property (nonatomic) BOOL wantsPlay;
+// play was called but the rate is held until the item is ready and its seek has landed, so audio never starts at 0:00.
+@property (nonatomic) BOOL starting;
 @property (nonatomic) BOOL sessionActive;
 @property (nonatomic) NSUInteger loadToken;
 @end
@@ -156,8 +161,11 @@ RCT_EXPORT_MODULE(NativeAudio)
     self.speed = rate > 0 ? (float)rate : 1;
     self.ended = NO;
     self.wantsPlay = NO;
+    self.starting = NO;
     self.error = IsWebURL(media) ? nil : @"invalid_url";
     self.pendingSeek = MAX(0, startAt);
+    self.seeking = NO;
+    self.seekToken += 1;
     [self.player pause];
     [self replaceItem:IsWebURL(media) ? [AVPlayerItem playerItemWithURL:media] : nil];
     [self loadArtwork:artworkUrl token:self.loadToken];
@@ -176,8 +184,8 @@ RCT_EXPORT_MODULE(NativeAudio)
       [self.player seekToTime:kCMTimeZero];
     }
     self.wantsPlay = YES;
-    // Setting rate (rather than playImmediatelyAtRate:) keeps AVPlayer's stall protection for streams.
-    self.player.rate = self.speed;
+    self.starting = YES;
+    if (self.player.currentItem.status == AVPlayerItemStatusReadyToPlay && !self.seeking) [self startIfWaiting];
     [self updateNowPlaying];
     [self emitStatus];
   });
@@ -187,6 +195,7 @@ RCT_EXPORT_MODULE(NativeAudio)
 {
   dispatch_async(dispatch_get_main_queue(), ^{
     self.wantsPlay = NO;
+    self.starting = NO;
     [self.player pause];
     [self updateNowPlaying];
     [self emitStatus];
@@ -211,6 +220,10 @@ RCT_EXPORT_MODULE(NativeAudio)
 {
   dispatch_async(dispatch_get_main_queue(), ^{
     self.wantsPlay = NO;
+    self.starting = NO;
+    self.seeking = NO;
+    self.seekToken += 1;
+    self.pendingSeek = 0;
     self.loadToken += 1;
     [self.player pause];
     [self replaceItem:nil];
@@ -241,11 +254,13 @@ RCT_EXPORT_MODULE(NativeAudio)
   if (!item) return;
   double duration = FiniteSeconds(item.duration);
   double target = MAX(0, duration > 0 ? MIN(seconds, duration) : seconds);
-  if (item.status != AVPlayerItemStatusReadyToPlay) {
-    self.pendingSeek = target;
-    return;
-  }
+  self.pendingSeek = target;
+  // Not ready yet: the ready handler seeks there.
+  if (item.status != AVPlayerItemStatusReadyToPlay) return;
   self.ended = NO;
+  self.seeking = YES;
+  self.seekToken += 1;
+  NSUInteger token = self.seekToken;
   CMTime tolerance = CMTimeMakeWithSeconds(kSeekToleranceSeconds, NSEC_PER_SEC);
   __weak RCTNativeAudio *weakSelf = self;
   [self.player seekToTime:CMTimeMakeWithSeconds(target, NSEC_PER_SEC)
@@ -253,10 +268,34 @@ RCT_EXPORT_MODULE(NativeAudio)
            toleranceAfter:tolerance
         completionHandler:^(BOOL finished) {
           dispatch_async(dispatch_get_main_queue(), ^{
-            [weakSelf updateNowPlaying];
-            [weakSelf emitStatus];
+            RCTNativeAudio *strongSelf = weakSelf;
+            // A newer seek, load, or stop replaced this one; its own completion reports.
+            if (!strongSelf || strongSelf.seekToken != token) return;
+            strongSelf.seeking = NO;
+            strongSelf.pendingSeek = 0;
+            [strongSelf startIfWaiting];
+            [strongSelf updateNowPlaying];
+            [strongSelf emitStatus];
           });
         }];
+}
+
+// Applies the rate that play held back. Setting rate (rather than playImmediatelyAtRate:) keeps AVPlayer's
+// stall protection for streams.
+- (void)startIfWaiting
+{
+  if (!self.starting) return;
+  self.starting = NO;
+  self.player.rate = self.speed;
+}
+
+// The item's position, or where it's headed until it's ready and the latest seek has landed. Reporting
+// AVPlayer's currentTime then would read about 0, and JS would save that as the resume point.
+- (double)position
+{
+  AVPlayerItem *item = self.player.currentItem;
+  if (!item) return 0;
+  return self.seeking || item.status != AVPlayerItemStatusReadyToPlay ? self.pendingSeek : FiniteSeconds(self.player.currentTime);
 }
 
 - (void)applyRate:(double)rate
@@ -270,7 +309,7 @@ RCT_EXPORT_MODULE(NativeAudio)
 
 - (BOOL)isPlaying
 {
-  return self.player.timeControlStatus != AVPlayerTimeControlStatusPaused;
+  return self.starting || self.player.timeControlStatus != AVPlayerTimeControlStatusPaused;
 }
 
 - (void)itemEnded:(AVPlayerItem *)item
@@ -286,6 +325,7 @@ RCT_EXPORT_MODULE(NativeAudio)
 {
   if (item != self.player.currentItem) return;
   self.wantsPlay = NO;
+  self.starting = NO;
   self.error = error.localizedDescription ?: @"playback_failed";
   [self.player pause];
   [self updateNowPlaying];
@@ -309,9 +349,9 @@ RCT_EXPORT_MODULE(NativeAudio)
       if (item.status == AVPlayerItemStatusFailed) {
         [self item:item failed:item.error];
       } else if (item.status == AVPlayerItemStatusReadyToPlay) {
-        double start = self.pendingSeek;
-        self.pendingSeek = 0;
-        if (start > 0) [self seekToSeconds:start];
+        // Seek to the resume point before any audio plays; the seek's completion starts a waiting play.
+        if (self.pendingSeek > 0) [self seekToSeconds:self.pendingSeek];
+        else [self startIfWaiting];
         [self updateNowPlaying];
         [self emitStatus];
       }
@@ -325,13 +365,12 @@ RCT_EXPORT_MODULE(NativeAudio)
 {
   if (!_eventEmitterCallback) return;
   AVPlayerItem *item = self.player.currentItem;
-  AVPlayerTimeControlStatus status = self.player.timeControlStatus;
-  double position = item ? (item.status == AVPlayerItemStatusReadyToPlay ? FiniteSeconds(self.player.currentTime) : self.pendingSeek) : 0;
+  BOOL waiting = self.starting || self.player.timeControlStatus == AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate;
   [self emitOnStatus:@{
-    @"position" : @(position),
+    @"position" : @([self position]),
     @"duration" : @(item ? FiniteSeconds(item.duration) : 0),
-    @"playing" : @(item != nil && !self.error && status != AVPlayerTimeControlStatusPaused),
-    @"buffering" : @(item != nil && !self.error && status == AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate),
+    @"playing" : @(item != nil && !self.error && [self isPlaying]),
+    @"buffering" : @(item != nil && !self.error && waiting),
     @"ended" : @(self.ended),
     @"rate" : @(self.speed),
     @"error" : self.error ?: (id)[NSNull null],
@@ -355,6 +394,7 @@ RCT_EXPORT_MODULE(NativeAudio)
   if (type == AVAudioSessionInterruptionTypeBegan) {
     // AVPlayer has already paused; tell JS. wantsPlay stays set so we know to resume.
     self.sessionActive = NO;
+    self.starting = NO;
     [self updateNowPlaying];
     [self emitStatus];
   } else {
@@ -408,7 +448,7 @@ RCT_EXPORT_MODULE(NativeAudio)
   info[MPNowPlayingInfoPropertyMediaType] = @(MPNowPlayingInfoMediaTypeAudio);
   double duration = FiniteSeconds(item.duration);
   if (duration > 0) info[MPMediaItemPropertyPlaybackDuration] = @(duration);
-  info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = @(FiniteSeconds(self.player.currentTime));
+  info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = @([self position]);
   info[MPNowPlayingInfoPropertyPlaybackRate] = @([self isPlaying] ? self.speed : 0);
   info[MPNowPlayingInfoPropertyDefaultPlaybackRate] = @(self.speed);
   if (self.artwork) info[MPMediaItemPropertyArtwork] = self.artwork;
@@ -442,13 +482,13 @@ RCT_EXPORT_MODULE(NativeAudio)
   center.skipBackwardCommand.preferredIntervals = @[ @(kSkipBackwardSeconds) ];
   [center.skipBackwardCommand addTargetWithHandler:^MPRemoteCommandHandlerStatus(MPRemoteCommandEvent *event) {
     double interval = ((MPSkipIntervalCommandEvent *)event).interval ?: kSkipBackwardSeconds;
-    [weakSelf seekToSeconds:FiniteSeconds(weakSelf.player.currentTime) - interval];
+    [weakSelf seekToSeconds:[weakSelf position] - interval];
     return ready();
   }];
   center.skipForwardCommand.preferredIntervals = @[ @(kSkipForwardSeconds) ];
   [center.skipForwardCommand addTargetWithHandler:^MPRemoteCommandHandlerStatus(MPRemoteCommandEvent *event) {
     double interval = ((MPSkipIntervalCommandEvent *)event).interval ?: kSkipForwardSeconds;
-    [weakSelf seekToSeconds:FiniteSeconds(weakSelf.player.currentTime) + interval];
+    [weakSelf seekToSeconds:[weakSelf position] + interval];
     return ready();
   }];
 
