@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Animated, Pressable, StyleSheet } from 'react-native';
-import NativeDevice from '../../specs/NativeDevice.ts';
+import { device } from '../lib/device.ts';
 import { reduceMotion } from '../lib/motion.ts';
 import { accent, pressedOpacity, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -14,7 +14,7 @@ export function SaveIcon({ name, on, label, onPress }: { name: IconName; on: boo
 
   const press = () => {
     if (!on) {
-      NativeDevice.impact();
+      device.impact();
       if (!reduceMotion()) {
         Animated.sequence([
           Animated.timing(scale, { toValue: 1.2, duration: POP_MS, useNativeDriver: true }),

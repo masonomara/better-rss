@@ -1,6 +1,6 @@
 import type { ItemCard } from '../lib/api.ts';
 import { Share } from 'react-native';
-import NativeDevice from '../../specs/NativeDevice.ts';
+import { device, hasClipboard } from '../lib/device.ts';
 import { track } from '../lib/analytics.ts';
 import { openInApp } from '../lib/safari.ts';
 
@@ -22,7 +22,7 @@ export function cardActions(card: ItemCard, navigation: Navigation): CardAction[
         Share.share({ url });
       },
     });
-    actions.push({ id: 'copy', label: 'Copy link', symbol: 'link', run: () => NativeDevice.copy(url) });
+    if (hasClipboard) actions.push({ id: 'copy', label: 'Copy link', symbol: 'link', run: () => device.copy(url) });
   }
   actions.push({
     id: 'feed',

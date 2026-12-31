@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import NativeDevice from '../../specs/NativeDevice.ts';
+import { device } from '../lib/device.ts';
 import { AppText } from '../components/AppText.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { Field, PrimaryButton } from '../components/AuthParts.tsx';
@@ -27,7 +27,7 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
 
   const pickPhoto = async () => {
     try {
-      const picked = await NativeDevice.pickAvatar();
+      const picked = await device.pickAvatar();
       if (picked !== null) {
         avatarDirty.current = true;
         setAvatarData(picked);

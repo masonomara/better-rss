@@ -1,6 +1,6 @@
-import NativeDevice from '../../specs/NativeDevice.ts';
+import { device } from './device.ts';
 
 export function openInApp(url: string, readerMode = false): void {
   if (!/^https?:\/\//i.test(url)) return;
-  NativeDevice.openSafari(url, readerMode);
+  device.openSafari(url, readerMode);
 }

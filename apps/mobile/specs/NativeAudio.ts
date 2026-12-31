@@ -21,4 +21,4 @@ export interface Spec extends TurboModule {
   readonly onStatus: CodegenTypes.EventEmitter<AudioStatus>;
 }
 
-export default TurboModuleRegistry.getEnforcing<Spec>('NativeAudio');
+export default TurboModuleRegistry.get<Spec>('NativeAudio');

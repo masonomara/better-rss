@@ -1,7 +1,7 @@
 import { asImportResult, asImportStatus, type FollowedFeed, type ImportResult, type TagRow } from '../lib/api.ts';
 import { readOpml, writeOpml } from '../lib/opml.ts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import NativeDevice from '../../specs/NativeDevice.ts';
+import { device } from '../lib/device.ts';
 import { track } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';
 import { followsKey } from './follows.ts';
@@ -22,12 +22,12 @@ export async function importOpmlText(xml: string): Promise<ImportResult> {
 }
 
 export async function pickAndImport(): Promise<ImportResult | null> {
-  const xml = await NativeDevice.pickText(['opml', 'xml']);
+  const xml = await device.pickText(['opml', 'xml']);
   return xml === null ? null : importOpmlText(xml);
 }
 
 export async function importFromFile(url: string): Promise<ImportResult | null> {
-  const xml = await NativeDevice.readText(url);
+  const xml = await device.readText(url);
   return xml === null ? null : importOpmlText(xml);
 }
 
@@ -37,7 +37,7 @@ export async function exportOpml(follows: readonly FollowedFeed[], tags: readonl
     follows.map((feed) => ({ title: feed.title, url: feed.url, site_url: feed.site_url, tags: tagsOf(feed.id) })),
     new Date(),
   );
-  await NativeDevice.shareFile('Better RSS.opml', xml);
+  await device.shareFile('Better RSS.opml', xml);
   track('opml_export', { feeds: follows.length });
 }
 
