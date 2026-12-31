@@ -54,11 +54,13 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - C.3 step 4 says to tick **Background iOS audio playback** in `docs/03-scope.md`. It is still `[ ]`, which is consistent with C.2 being open. **Podcast view & player controls** (D.4 step 4) is also unticked.
   - Files: `docs/08-podcast-player-plan.md`, `docs/03-scope.md`
   - Check: Run the three open Success State checks on a device, then tick C.2, D.4, and both scope items.
+  - Open: this needs a real iPhone. The simulator can't show the lock-screen card or Control Center, simulate a call interruption, or change audio routes. Left unticked.
 
-- [ ] 7. **Missed test — `get_timeline` is never asserted to return `media_url`** (`server/test/feed-page.test.ts:78-83`, `server/test/timeline.test.ts`):
+- [x] 7. **Missed test — `get_timeline` is never asserted to return `media_url`** (`server/test/feed-page.test.ts:78-83`, `server/test/timeline.test.ts`):
   Verification (`08-podcast-player-plan.md:402`) and A.2 step 4 ask that both `get_feed_items` and `get_timeline` return `media_url`. Only `get_feed_items` is tested. `get_timeline` is security definer with its own select list, so it can drift independently.
   - Files: `server/test/timeline.test.ts`
   - Check: `pnpm test server/test/timeline.test.ts`
+  - Done: added a `get_timeline` test that asserts `media_url` comes back for a followed feed's items. It passes.
 
 - [ ] 8. **Missed (minor) — The episode row's VoiceOver label doesn't use `spokenDuration`** (`apps/mobile/src/components/EpisodeRow.tsx:31`, `:46`, `:60`, `apps/mobile/src/lib/playback.ts:28-40`):
   Plan §4 (`08-podcast-player-plan.md:79`) and D.1's check say the label comes from `spokenDuration` (`lib/duration.ts`). The row instead uses the new `minutesLabel`/`episodeLabel` ("42 min", "1 hr 5 min left") for both the visible text and `accessibilityValue`. Either update the plan, or pass `spokenDuration` to `accessibilityValue`.

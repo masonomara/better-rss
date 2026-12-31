@@ -118,6 +118,13 @@ describe('get_timeline sources', () => {
 
   const feeds = async (actor: Actor) => [...new Set((await timeline(actor)).rows.map((row) => row.feed_id))].sort();
 
+  it('returns media_url', async () => {
+    await follow(GUEST, 3);
+    await db.exec(`update public.items set media_url = 'https://cdn.test/a.mp3' where feed_id = '${feedId(3)}'`);
+    const rows = await as(db, guest, () => db.query<{ media_url: string | null }>('select media_url from public.get_timeline(null, null, 50)'));
+    assert.deepStrictEqual(rows.rows, [{ media_url: 'https://cdn.test/a.mp3' }, { media_url: 'https://cdn.test/a.mp3' }]);
+  });
+
   it('shows starter feeds to anon', async () => {
     assert.deepStrictEqual(await feeds({ role: 'anon' }), [feedId(1), feedId(2)]);
   });
