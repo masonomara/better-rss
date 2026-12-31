@@ -1,8 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
-import { shouldSave } from '../lib/playback.ts';
-import { getPlayer, subscribePlayer } from '../lib/player.ts';
+import { watchPlayback } from '../lib/player.ts';
 import { supabase } from '../lib/supabase.ts';
 
 export type SavedPlayback = { position_s: number; updated_at: string };
@@ -38,32 +37,12 @@ export function usePlaybackSync(): void {
   mutate.current = mutation.mutate;
 
   useEffect(() => {
-    let { card, status, loaded } = getPlayer();
-    let lastSaved: number | null = status.position;
-
-    const save = (itemId: number, position: number) => {
-      lastSaved = position;
-      mutate.current({ itemId, position, at: new Date().toISOString() });
-    };
-    const flush = () => {
-      if (card && loaded && (lastSaved === null || Math.abs(status.position - lastSaved) >= 1)) save(card.id, status.position);
-    };
-
-    const unsubscribe = subscribePlayer(() => {
-      const next = getPlayer();
-      if (next.card?.id !== card?.id) {
-        flush();
-        // A freshly loaded episode starts at its resume point, which is already stored.
-        lastSaved = next.status.position;
-      }
-      ({ card, status, loaded } = next);
-      if (card && loaded && shouldSave(lastSaved, status)) save(card.id, status.position);
-    });
+    const watch = watchPlayback((itemId, position) => mutate.current({ itemId, position, at: new Date().toISOString() }));
     const appState = AppState.addEventListener('change', (next) => {
-      if (next !== 'active') flush();
+      if (next !== 'active') watch.flush();
     });
     return () => {
-      unsubscribe();
+      watch.stop();
       appState.remove();
     };
   }, []);

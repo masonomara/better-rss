@@ -100,9 +100,10 @@ export function startSession(): () => void {
         const asked = signingOut;
         signingOut = false;
         track(asked ? 'logout' : 'session_lost', {});
+        // Reset the player first, so clear() also drops anything it queued.
+        resetPlayer();
         queryClient.clear();
         clearOffline();
-        resetPlayer();
         resetAnalytics();
         startGuest();
         return;

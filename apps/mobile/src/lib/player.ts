@@ -2,7 +2,7 @@ import NativeAudio, { type AudioStatus } from '../../specs/NativeAudio.ts';
 import { useSyncExternalStore } from 'react';
 import { createMMKV, deleteMMKV } from 'react-native-mmkv';
 import type { ItemCard } from './api.ts';
-import { nextRate, resumeAt } from './playback.ts';
+import { nextRate, resumeAt, shouldSave } from './playback.ts';
 
 // One source of truth for the current episode. Native owns the audio; this owns which card is loaded.
 // `loaded` is false after a relaunch: the last episode shows paused, and native loads it on first play.
@@ -146,4 +146,31 @@ export function cycleRate(): void {
   storage.set('rate', rate);
   if (state.loaded) NativeAudio?.setRate(rate);
   set({ rate, status: { ...state.status, rate } });
+}
+
+/** Calls `save` when the current episode's position should be stored: on pause, seek, end, and every 15 s of play. */
+export function watchPlayback(save: (itemId: number, position: number) => void): { flush: () => void; stop: () => void } {
+  let { card, status, loaded } = state;
+  let lastSaved: number | null = status.position;
+
+  const store = (itemId: number, position: number) => {
+    lastSaved = position;
+    save(itemId, position);
+  };
+  const flush = () => {
+    if (card && loaded && (lastSaved === null || Math.abs(status.position - lastSaved) >= 1)) store(card.id, status.position);
+  };
+
+  const stop = subscribePlayer(() => {
+    const next = state;
+    if (next.card?.id !== card?.id) {
+      // No card means resetPlayer ran on sign-out: the position belongs to the last user, so drop it.
+      if (next.card) flush();
+      // A freshly loaded episode starts at its resume point, which is already stored.
+      lastSaved = next.status.position;
+    }
+    ({ card, status, loaded } = next);
+    if (card && loaded && shouldSave(lastSaved, status)) store(card.id, status.position);
+  });
+  return { flush, stop };
 }

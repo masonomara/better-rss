@@ -140,6 +140,15 @@ describe('session changes', () => {
     for (const call of ['queryClient.clear', 'clearOffline', 'resetPlayer', 'resetAnalytics', 'signInAnonymously']) assert.ok(calls.includes(call), call);
   });
 
+  it('resets the player before clearing the caches, so nothing it queues survives', async () => {
+    state.session = user('account', false);
+    const stop = startSession();
+    state.listener?.('SIGNED_OUT', null);
+    await settle();
+    stop();
+    assert.ok(calls.indexOf('resetPlayer') < calls.indexOf('queryClient.clear'));
+  });
+
   it('reloads queries only when the user changes', async () => {
     state.session = user('account', false);
     const stop = startSession();
