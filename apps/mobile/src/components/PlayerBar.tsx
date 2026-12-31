@@ -1,7 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
+import { createContext } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePlayback } from '../data/playback.ts';
+import { track } from '../lib/analytics.ts';
 import { seekBy, toggle, usePlayerSelect } from '../lib/player.ts';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -9,6 +11,9 @@ import { AppText } from './AppText.tsx';
 import { Artwork } from './Artwork.tsx';
 import { Icon } from './Icon.tsx';
 import { SkipButton } from './SkipButton.tsx';
+
+/** The route that shows the mini player: 'Tabs' means TabBar shows it, anything else means the root column does. */
+export const BarHostContext = createContext<string | undefined>('Tabs');
 
 /** The mini player. Renders nothing until an episode has been played. */
 export function PlayerBar({ bottomInset = false }: { bottomInset?: boolean }) {
@@ -36,7 +41,10 @@ export function PlayerBar({ bottomInset = false }: { bottomInset?: boolean }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={playing ? 'Pause' : 'Play'}
-        onPress={() => toggle(saved)}
+        onPress={() => {
+          const resumed = toggle(saved);
+          if (resumed !== null) track('episode_play', { source: 'bar', resumed });
+        }}
         style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
       >
         <Icon name={playing ? 'pause' : 'play'} filled color={theme.textHigh} size={22} />

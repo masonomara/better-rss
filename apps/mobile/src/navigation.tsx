@@ -4,7 +4,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { NavigationContainer, createNavigationContainerRef, type NavigatorScreenParams } from '@react-navigation/native';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, StatusBar, StyleSheet, View } from 'react-native';
-import { PlayerBar } from './components/PlayerBar.tsx';
+import { BarHostContext, PlayerBar } from './components/PlayerBar.tsx';
 import { TabBar } from './components/TabBar.tsx';
 import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
@@ -145,6 +145,7 @@ export function RootNavigator() {
         }}
         onStateChange={trackHost}
       >
+        <BarHostContext.Provider value={host}>
         <View style={styles.column}>
           <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
             <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
@@ -170,6 +171,7 @@ export function RootNavigator() {
           </Stack.Navigator>
           {host !== 'Tabs' ? <PlayerBar bottomInset /> : null}
         </View>
+        </BarHostContext.Provider>
       </NavigationContainer>
     </>
   );

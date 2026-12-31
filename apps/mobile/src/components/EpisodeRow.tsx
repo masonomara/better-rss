@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePlayback } from '../data/playback.ts';
 import { track } from '../lib/analytics.ts';
 import { episodeLabel, isPlayed } from '../lib/playback.ts';
-import { playEpisode, toggle, usePlayerSelect } from '../lib/player.ts';
+import { lengthOf, playEpisode, toggle, usePlayerSelect } from '../lib/player.ts';
 import { cardTitleStyle } from '../lib/prefs-model.ts';
 import { usePrefs } from '../lib/prefs.ts';
 import { accent, onAccent, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
@@ -26,7 +26,8 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
   const current = usePlayerSelect((player) => player.card?.id === card.id);
 
   const position = live?.position ?? saved ?? 0;
-  const duration = live && live.duration > 0 ? live.duration : card.duration_s;
+  const known = usePlayerSelect((player) => lengthOf(card, player.durations));
+  const duration = live && live.duration > 0 ? live.duration : known;
   const label = live?.error ? "Can't play" : episodeLabel(position, duration);
   const progress = duration && position > 0 && !isPlayed(position, duration) ? Math.min(1, position / duration) : 0;
   const playing = live?.playing ?? false;

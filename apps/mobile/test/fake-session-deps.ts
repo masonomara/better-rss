@@ -77,6 +77,7 @@ Reflect.set(globalThis, '__fakes', {
     invalidateQueries: async () => {},
   },
   clearOffline: record('clearOffline'),
+  resetPlayer: record('resetPlayer'),
   resetAnalytics: record('resetAnalytics'),
   identify: (id: string) => calls.push(`identify ${id}`),
   track: () => {},
@@ -103,6 +104,7 @@ const FAKES: Record<string, string> = {
   './analytics.ts': fake('identify', 'resetAnalytics', 'track'),
   './prefs.ts': fake('pullPrefs'),
   '../data/offline.ts': fake('clearOffline'),
+  './player.ts': fake('resetPlayer'),
   '../data/profile.ts': 'data:text/javascript,export const profileKey = ["profile"];',
 };
 

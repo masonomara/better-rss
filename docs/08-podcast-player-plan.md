@@ -626,7 +626,7 @@ New and updated tests:
      - A row of a 44 pt play/pause `Pressable` (`accessibilityLabel` "Play" / "Pause"), the label (`formatDuration`-style minutes, "N min left", or "Played"), and a hairline progress bar from `usePlayback()` or the live player status.
      - Row press → `playEpisode`, or open `Player` if it's the current episode. Fire `track('episode_play', { source: 'row', resumed })`.
   2. `CardRow`: `card.feed_kind === 'podcast' && card.media_url ? <EpisodeRow …/>`.
-  3. `analytics.ts`: add `episode_play: { source: 'row' | 'bar'; resumed: boolean }` and `player_open: Record<string, never>`.
+  3. `analytics.ts`: add `episode_play: { source: 'row' | 'bar' | 'player'; resumed: boolean }` and `player_open: Record<string, never>`.
 - Check: `pnpm typecheck`. In the simulator, follow a podcast, open its feed screen, and tap play on an episode. VoiceOver reads "Play" plus the spoken duration.
 - Done when: Episodes show lengths, play from the row, and show progress after listening. Podcast items without `media_url` still open in the browser.
 - Out of scope: Mini player, full player. Don't push.

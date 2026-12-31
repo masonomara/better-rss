@@ -9,6 +9,7 @@ import { profileKey } from '../data/profile.ts';
 import { identify, resetAnalytics, track } from './analytics.ts';
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from './config.ts';
 import type { Json } from './database.types.ts';
+import { resetPlayer } from './player.ts';
 import { pullPrefs } from './prefs.ts';
 import { queryClient } from './query.tsx';
 import { supabase } from './supabase.ts';
@@ -101,6 +102,7 @@ export function startSession(): () => void {
         track(asked ? 'logout' : 'session_lost', {});
         queryClient.clear();
         clearOffline();
+        resetPlayer();
         resetAnalytics();
         startGuest();
         return;

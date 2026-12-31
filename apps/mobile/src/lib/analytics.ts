@@ -45,7 +45,7 @@ type Events = {
   login: { method: AuthMethod; merged: boolean };
   logout: Record<string, never>;
   account_delete: Record<string, never>;
-  episode_play: { source: 'row' | 'bar'; resumed: boolean };
+  episode_play: { source: 'row' | 'bar' | 'player'; resumed: boolean };
   player_open: Record<string, never>;
 };
 

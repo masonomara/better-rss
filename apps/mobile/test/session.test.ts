@@ -137,7 +137,7 @@ describe('session changes', () => {
     state.listener?.('SIGNED_OUT', null);
     await settle();
     stop();
-    for (const call of ['queryClient.clear', 'clearOffline', 'resetAnalytics', 'signInAnonymously']) assert.ok(calls.includes(call), call);
+    for (const call of ['queryClient.clear', 'clearOffline', 'resetPlayer', 'resetAnalytics', 'signInAnonymously']) assert.ok(calls.includes(call), call);
   });
 
   it('reloads queries only when the user changes', async () => {
@@ -148,5 +148,16 @@ describe('session changes', () => {
     await settle();
     stop();
     assert.strictEqual(calls.filter((call) => call === 'queryClient.resetQueries').length, 1);
+  });
+
+  it('keeps the episode playing when a guest signs in', async () => {
+    state.session = user('guest', true);
+    const stop = startSession();
+    state.listener?.('SIGNED_IN', state.session);
+    state.session = user('account', false);
+    state.listener?.('SIGNED_IN', state.session);
+    await settle();
+    stop();
+    assert.ok(!calls.includes('resetPlayer'));
   });
 });

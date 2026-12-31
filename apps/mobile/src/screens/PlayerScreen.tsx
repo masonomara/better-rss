@@ -53,7 +53,10 @@ export function PlayerScreen({ navigation }: NativeStackScreenProps<RootStackPar
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={playing ? 'Pause' : 'Play'}
-          onPress={() => toggle(saved)}
+          onPress={() => {
+            const resumed = toggle(saved);
+            if (resumed !== null) track('episode_play', { source: 'player', resumed });
+          }}
           style={({ pressed }) => [styles.play, pressed ? { opacity: pressedOpacity } : null]}
         >
           <Icon name={playing ? 'pause' : 'play'} filled color={onAccent} size={30} />
