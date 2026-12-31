@@ -85,4 +85,12 @@ describe('episodeLabel', () => {
     assert.strictEqual(episodeLabel(2500, 2520), 'Played');
     assert.strictEqual(episodeLabel(0, null), '');
   });
+  it('spells out hours and minutes for VoiceOver', () => {
+    assert.strictEqual(episodeLabel(0, 2520, true), '42 minutes');
+    assert.strictEqual(episodeLabel(0, 3900, true), '1 hour 5 minutes');
+    assert.strictEqual(episodeLabel(0, 7200, true), '2 hours');
+    assert.strictEqual(episodeLabel(0, 20, true), '1 minute');
+    assert.strictEqual(episodeLabel(1440, 2520, true), '18 minutes left');
+    assert.strictEqual(episodeLabel(2500, 2520, true), 'Played');
+  });
 });

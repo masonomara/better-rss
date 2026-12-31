@@ -29,6 +29,7 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
   const known = usePlayerSelect((player) => lengthOf(card, player.durations));
   const duration = live && live.duration > 0 ? live.duration : known;
   const label = live?.error ? "Can't play" : episodeLabel(position, duration);
+  const spokenLabel = live?.error ? label : episodeLabel(position, duration, true);
   const progress = duration && position > 0 && !isPlayed(position, duration) ? Math.min(1, position / duration) : 0;
   const playing = live?.playing ?? false;
 
@@ -43,7 +44,7 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
     <CardMenu
       card={card}
       onPress={onRow}
-      label={['Episode', label, card.title].filter(Boolean).join(', ')}
+      label={['Episode', spokenLabel, card.title].filter(Boolean).join(', ')}
       extraActions={[{ name: 'play', label: playing ? 'Pause' : 'Play', run: onButton }]}
       style={[styles.row, { borderColor: theme.border }]}
     >
@@ -57,7 +58,7 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={playing ? 'Pause' : 'Play'}
-          accessibilityValue={label ? { text: label } : undefined}
+          accessibilityValue={spokenLabel ? { text: spokenLabel } : undefined}
           onPress={onButton}
           style={({ pressed }) => [styles.play, pressed ? { opacity: pressedOpacity } : null]}
         >

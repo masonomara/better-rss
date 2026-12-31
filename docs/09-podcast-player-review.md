@@ -62,10 +62,11 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - Check: `pnpm test server/test/timeline.test.ts`
   - Done: added a `get_timeline` test that asserts `media_url` comes back for a followed feed's items. It passes.
 
-- [ ] 8. **Missed (minor) — The episode row's VoiceOver label doesn't use `spokenDuration`** (`apps/mobile/src/components/EpisodeRow.tsx:31`, `:46`, `:60`, `apps/mobile/src/lib/playback.ts:28-40`):
+- [x] 8. **Missed (minor) — The episode row's VoiceOver label doesn't use `spokenDuration`** (`apps/mobile/src/components/EpisodeRow.tsx:31`, `:46`, `:60`, `apps/mobile/src/lib/playback.ts:28-40`):
   Plan §4 (`08-podcast-player-plan.md:79`) and D.1's check say the label comes from `spokenDuration` (`lib/duration.ts`). The row instead uses the new `minutesLabel`/`episodeLabel` ("42 min", "1 hr 5 min left") for both the visible text and `accessibilityValue`. Either update the plan, or pass `spokenDuration` to `accessibilityValue`.
   - Files: `apps/mobile/src/lib/playback.ts`, `apps/mobile/src/components/EpisodeRow.tsx`, `apps/mobile/test/playback.test.ts`, `docs/08-podcast-player-plan.md`
   - Check: `pnpm test apps/mobile/test/playback.test.ts` (the spoken label spells out hours and minutes) and `pnpm typecheck`
+  - Done: `episodeLabel(…, true)` spells out the units, and `EpisodeRow` uses it for the row label and the play button's `accessibilityValue`. The visible text stays "16 min left". I didn't use `spokenDuration`, because its seconds would be noise in a rounded label, and I updated plan §4 to say so. The test passes, and so does the typecheck. On the simulator the row now reads "Episode, 16 minutes left, The Rest of the Story, 2026".
 
 - [ ] 9. **Outside plan / plan drift — How the mini player is hosted, plus some native and store details, differ from the plan text** (`apps/mobile/src/navigation.tsx:71-85`, `:153`, `apps/mobile/ios/BetterRSS/RCTNativeAudio.mm:179-180`, `apps/mobile/specs/NativeAudio.ts:10`, `apps/mobile/src/lib/player.ts:9-10`, `:19-28`, `:51-59`):
   - Pushed screens each render their own `PlayerBar` through `Stack.Navigator screenLayout={withPlayerBar}` (commit `2d828dc`). The plan still describes a single bar under the stack chosen by `barHost(rootRoutes)` (`08-podcast-player-plan.md:82-83`, snippet 8, D.2 step 3).

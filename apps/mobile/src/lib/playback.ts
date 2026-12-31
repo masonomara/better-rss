@@ -24,19 +24,20 @@ export const nextRate = (rate: number): number => RATES[(RATES.indexOf(rate as (
 export const fractionToSeconds = (fraction: number, duration: number): number =>
   Number.isFinite(fraction) && duration > 0 ? Math.min(duration, Math.max(0, fraction * duration)) : 0;
 
-/** "42 min", "1 hr 5 min"; never "0 min". */
-export function minutesLabel(seconds: number): string {
+/** "42 min", "1 hr 5 min", or spoken, "1 hour 5 minutes"; never "0 min". */
+export function minutesLabel(seconds: number, spoken = false): string {
   const total = Math.max(1, Math.round(seconds / 60));
   const h = Math.floor(total / 60);
   const m = total % 60;
-  return h > 0 ? (m > 0 ? `${h} hr ${m} min` : `${h} hr`) : `${m} min`;
+  const unit = (n: number, short: string, word: string) => (spoken ? `${n} ${word}${n === 1 ? '' : 's'}` : `${n} ${short}`);
+  return [h > 0 ? unit(h, 'hr', 'hour') : '', m > 0 || h === 0 ? unit(m, 'min', 'minute') : ''].filter(Boolean).join(' ');
 }
 
-/** The row label: length, time left once started, or Played. */
-export function episodeLabel(position: number, duration: number | null): string {
+/** The row label: length, time left once started, or Played. `spoken` spells out the units for VoiceOver. */
+export function episodeLabel(position: number, duration: number | null, spoken = false): string {
   if (isPlayed(position, duration)) return 'Played';
   if (!duration || duration <= 0) return '';
-  return position > 0 ? `${minutesLabel(remaining(position, duration))} left` : minutesLabel(duration);
+  return position > 0 ? `${minutesLabel(remaining(position, duration), spoken)} left` : minutesLabel(duration, spoken);
 }
 
 /** Where a VoiceOver ±15 s step lands: never below 0, and never past the end once the length is known. */

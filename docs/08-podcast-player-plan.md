@@ -76,7 +76,7 @@ As [02-research.md](02-research.md) recommends, there's no new podcast route. `F
 
 - **`EpisodeRow`**: MetaLine, title (2 lines), then a 44 pt play/pause button, the length ("42 min"), "18 min left" once started, or "Played", and a hairline progress bar.
   - Tapping the row plays the episode. If it's already the current episode, it opens the full player. Long-press keeps the existing `CardMenu` (Share, Copy link, View feed, Open in browser).
-  - No helper text. The label comes from `spokenDuration` (`apps/mobile/src/lib/duration.ts:15`).
+  - No helper text. The visible label comes from `episodeLabel` (`apps/mobile/src/lib/playback.ts`). VoiceOver gets `episodeLabel(…, true)`, which spells out the units ("1 hour 5 minutes left"). It doesn't use `spokenDuration`, because seconds would be noise in a rounded time-left label.
 - **`PlayerBar` (mini player)**: artwork, title, play/pause, and +30 s.
   - On tab screens it sits above the tabs inside the custom `TabBar` (`apps/mobile/src/components/TabBar.tsx`).
   - On pushed screens (FeedPage, Reader, Saved, Topic, FeedList) it sits under the stack in a column in `RootNavigator`.
