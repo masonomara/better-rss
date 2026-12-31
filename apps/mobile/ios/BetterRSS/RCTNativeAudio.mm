@@ -151,10 +151,11 @@ RCT_EXPORT_MODULE(NativeAudio)
     artworkUrl:(NSString *_Nullable)artworkUrl
        startAt:(double)startAt
           rate:(double)rate
+         token:(double)token
 {
   dispatch_async(dispatch_get_main_queue(), ^{
     NSURL *media = [NSURL URLWithString:url];
-    self.loadToken += 1;
+    self.loadToken = (NSUInteger)token;
     self.title = title;
     self.artist = artist;
     self.artwork = nil;
@@ -224,7 +225,8 @@ RCT_EXPORT_MODULE(NativeAudio)
     self.seeking = NO;
     self.seekToken += 1;
     self.pendingSeek = 0;
-    self.loadToken += 1;
+    // JS tokens start at 1, so nothing after a stop matches a load.
+    self.loadToken = 0;
     [self.player pause];
     [self replaceItem:nil];
     MPNowPlayingInfoCenter.defaultCenter.nowPlayingInfo = nil;
@@ -374,6 +376,7 @@ RCT_EXPORT_MODULE(NativeAudio)
     @"ended" : @(self.ended),
     @"rate" : @(self.speed),
     @"error" : self.error ?: (id)[NSNull null],
+    @"token" : @(self.loadToken),
   }];
 }
 

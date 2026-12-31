@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import type { ItemCard } from '../src/lib/api.ts';
 import { fromNative, nativeCalls } from './fake-player-deps.ts';
 
-const { playEpisode, resetPlayer, watchPlayback } = await import('../src/lib/player.ts');
+const { getPlayer, lengthOf, playEpisode, resetPlayer, watchPlayback } = await import('../src/lib/player.ts');
 
 const episode = (id: number): ItemCard => ({
   id,
@@ -34,26 +34,42 @@ beforeEach(() => {
 
 afterEach(() => watch.stop());
 
+/** The token native echoes for the most recent load. */
+const currentToken = () => Number(nativeCalls.findLast((call) => call.startsWith('load'))?.split(' ').at(-1));
+
 describe('saving playback positions', () => {
   it('saves every 15 s of play', () => {
     playEpisode(episode(1), undefined);
-    fromNative({ position: 10, duration: 3600, playing: true });
+    fromNative({ position: 10, duration: 3600, playing: true, token: currentToken() });
     assert.deepStrictEqual(saves, []);
-    fromNative({ position: 15, duration: 3600, playing: true });
+    fromNative({ position: 15, duration: 3600, playing: true, token: currentToken() });
     assert.deepStrictEqual(saves, [[1, 15]]);
   });
 
   it('saves the old episode when switching to another', () => {
     playEpisode(episode(1), undefined);
-    fromNative({ position: 10, duration: 3600, playing: true });
+    fromNative({ position: 10, duration: 3600, playing: true, token: currentToken() });
     playEpisode(episode(2), undefined);
     assert.deepStrictEqual(saves, [[1, 10]]);
   });
 
   it('saves nothing when the player is reset on sign-out', () => {
     playEpisode(episode(1), undefined);
-    fromNative({ position: 10, duration: 3600, playing: true });
+    fromNative({ position: 10, duration: 3600, playing: true, token: currentToken() });
     resetPlayer();
+    assert.deepStrictEqual(saves, []);
+  });
+});
+
+describe('status events', () => {
+  it('drops a late event from the previous episode', () => {
+    playEpisode(episode(1), undefined);
+    const old = currentToken();
+    playEpisode(episode(2), undefined);
+    assert.notStrictEqual(currentToken(), old);
+    fromNative({ position: 500, duration: 1800, playing: true, token: old });
+    assert.strictEqual(getPlayer().status.position, 0);
+    assert.strictEqual(lengthOf(episode(2)), 3600);
     assert.deepStrictEqual(saves, []);
   });
 });

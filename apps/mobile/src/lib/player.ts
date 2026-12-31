@@ -15,8 +15,10 @@ export const audioAvailable = NativeAudio !== null;
 const STORE = 'player';
 let storage = createMMKV({ id: STORE });
 const listeners = new Set<() => void>();
-const IDLE: AudioStatus = { position: 0, duration: 0, playing: false, buffering: false, ended: false, rate: 1, error: null };
+const IDLE: AudioStatus = { position: 0, duration: 0, playing: false, buffering: false, ended: false, rate: 1, error: null, token: 0 };
 const MAX_DURATIONS = 300;
+// Counts loads. Native tags each status with the token of its load; events from an older load are dropped.
+let loadToken = 0;
 
 function restoreDurations(): Map<number, number> {
   try {
@@ -76,7 +78,8 @@ export const usePlayer = (): PlayerState => useSyncExternalStore(subscribePlayer
 export const usePlayerSelect = <T>(select: (player: PlayerState) => T): T => useSyncExternalStore(subscribePlayer, () => select(state));
 
 NativeAudio?.onStatus((status) => {
-  if (!state.loaded) return;
+  // A tick from the previous episode can arrive after JS has switched cards; it must not be credited to the new one.
+  if (!state.loaded || status.token !== loadToken) return;
   // The native duration wins once known; until then show the feed's.
   const card = state.card;
   if (card && status.duration > 0 && Math.round(status.duration) !== state.durations.get(card.id)) remember(card.id, Math.round(status.duration));
@@ -88,7 +91,8 @@ NativeAudio?.onStatus((status) => {
 
 function load(card: ItemCard, startAt: number): void {
   if (!card.media_url) return;
-  NativeAudio?.load(card.media_url, card.title, card.feed_title, card.image_url ?? card.feed_image_url, startAt, state.rate);
+  loadToken += 1;
+  NativeAudio?.load(card.media_url, card.title, card.feed_title, card.image_url ?? card.feed_image_url, startAt, state.rate, loadToken);
   storage.set('card', JSON.stringify(card));
   storage.set('position', startAt);
   set({ card, loaded: true, status: { ...IDLE, position: startAt, duration: lengthOf(card) ?? 0, rate: state.rate } });
