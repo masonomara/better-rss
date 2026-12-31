@@ -243,13 +243,53 @@ describe('discover', () => {
     assert.deepStrictEqual(fetcher.calls, ['https://blog.test/', 'https://blog.test/feed/']);
   });
 
-  it('reports no_feed without probing fallback paths when no alternate links exist', async () => {
+  it('falls back to probe paths in order when no alternate links exist', async () => {
     const fetcher = fixtureFetcher({
-      'https://example.test/': { body: '<html></html>' },
-      'https://example.test/feed': { body: SAMPLE_RSS, type: rss },
+      'https://plain.test/': { body: '<html></html>' },
+      'https://plain.test/feed.xml': { body: SAMPLE_RSS, type: rss },
     });
+    const found = await discover('https://plain.test/', fetcher);
+    if (found.kind !== 'feed') throw new Error('expected a feed');
+    assert.strictEqual(found.res.url, 'https://plain.test/feed.xml');
+    assert.deepStrictEqual(fetcher.calls, [
+      'https://plain.test/',
+      'https://plain.test/feed',
+      'https://plain.test/rss',
+      'https://plain.test/atom.xml',
+      'https://plain.test/index.xml',
+      'https://plain.test/feed.xml',
+    ]);
+  });
+
+  it('reports no_feed when no alternate or probe parses', async () => {
+    const fetcher = fixtureFetcher({ 'https://example.test/': { body: '<html></html>' } });
     assert.strictEqual((await discover('https://example.test/', fetcher)).kind, 'no_feed');
-    assert.deepStrictEqual(fetcher.calls, ['https://example.test/']);
+  });
+
+  it('finds a YouTube channel feed from a handle page', async () => {
+    const channel = 'UCHnyfMqiRRG1u-2MsSQLbXA';
+    const feed = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel}`;
+    const page = `<html><head><title>Veritasium - YouTube</title></head><body><script>var ytInitialData = {"metadata":{"channelMetadataRenderer":{"externalId":"${channel}"}}};</script></body></html>`;
+    const fetcher = fixtureFetcher({ 'https://www.youtube.com/@veritasium': { body: page }, [feed]: { body: SAMPLE_RSS, type: rss } });
+    const found = await discover('https://www.youtube.com/@veritasium', fetcher);
+    if (found.kind !== 'feed') throw new Error('expected a feed');
+    assert.strictEqual(found.res.url, feed);
+    assert.deepStrictEqual(fetcher.calls, ['https://www.youtube.com/@veritasium', feed]);
+  });
+
+  it('falls back to the canonical channel link on a YouTube page', async () => {
+    const channel = 'UCHnyfMqiRRG1u-2MsSQLbXA';
+    const feed = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel}`;
+    const page = `<link rel="canonical" href="https://www.youtube.com/channel/${channel}">`;
+    const fetcher = fixtureFetcher({ 'https://youtube.com/@x': { body: page }, [feed]: { body: SAMPLE_RSS, type: rss } });
+    assert.strictEqual((await discover('https://youtube.com/@x', fetcher)).kind, 'feed');
+  });
+
+  it('looks for a YouTube channel id only on YouTube', async () => {
+    const page = `<script>{"externalId":"UCHnyfMqiRRG1u-2MsSQLbXA"}</script>`;
+    const fetcher = fixtureFetcher({ 'https://example.test/': { body: page } });
+    await discover('https://example.test/', fetcher);
+    assert.ok(!fetcher.calls.some((call) => call.includes('youtube.com')));
   });
 
   it('skips soft-404 HTML candidates', async () => {

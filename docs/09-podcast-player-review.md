@@ -86,7 +86,7 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - **Question (conflicts with `01-goal.md`):** The goal says "Android and a web app are the same lower priority, and nobody works on them until iOS is up and running," and lists "No Android or web app until iOS is up and running" as a non-goal. `b6c3f57` is Android work. Keep it and add it to the plan (switching snippet 5 to `TurboModuleRegistry.get`), or revert it and restore `getEnforcing`? Keeping it costs little, because `get` plus `audioAvailable` is harmless on iOS. But it contradicts the goal as written, so either the goal or the branch should change.
   - Answer: keep it. Done: the plan's Android bullet now describes the launch support (`get`, `audioAvailable`, the `device.ts` fallbacks, and the Gradle path), and snippet 5 uses `TurboModuleRegistry.get`. `01-goal.md`'s non-goal now notes this exception.
 
-- [ ] 11. **Outside plan — Four refactor commits that come before the podcast work** (`3672b74`, `be1c348`, `7e1af68`, `6e63ca8`):
+- [x] 11. **Outside plan — Four refactor commits that come before the podcast work** (`3672b74`, `be1c348`, `7e1af68`, `6e63ca8`):
   - `3672b74` moves feed discovery into `server/src/ingest.ts` and changes how it behaves:
     - The `FEED_PROBES` fallback (`/feed`, `/rss`, `/atom.xml`, …) is gone.
     - The YouTube page `externalId` extraction (`pageFeedCandidates`) is gone.
@@ -101,5 +101,6 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - Files: `server/src/ingest.ts`, `server/test/ingest.test.ts` (only if the probes come back), `docs/08-podcast-player-plan.md`
   - Check: a decision on the discovery change; if the probes come back, `pnpm test server/test/ingest.test.ts`.
   - **Question:** Was it intended to drop the `FEED_PROBES` fallback, the YouTube page `externalId` extraction, and the `not_modified` branch? `01-goal.md` only says `add-feed` "finds the feed in the page", so this doesn't contradict it. But a site with no `<link rel="alternate">` (and a YouTube channel page without one) now gets "{domain} doesn't publish a feed." where it used to be found. If they should come back, I'll restore the probes and the YouTube extraction in `ingest.ts` with tests. The other three refactor commits need nothing.
+  - Answer: restore them. Done: `discover` in `server/src/ingest.ts` again tries the YouTube channel feed found on a handle page (from `externalId` or the canonical link), then the page's alternate links, then `FEED_PROBES`, capped at `MAX_CANDIDATES`. I replaced the test that asserted no probing (it encoded the behavior that was reversed) with a probe-order test, and added three YouTube tests. Those failed first and pass now. I left `not_modified` out, because `discover` only runs for feeds that aren't in the catalog yet, so it never sends validators. A non-HTML response still returns `no_feed` right away. The ingest tests, the full suite (797), and the typecheck pass. Production gets this once the `api` Edge Function is redeployed.
 
 ## My review

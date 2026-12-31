@@ -14,6 +14,9 @@ const FEED_TYPES = new Set([
   'application/rdf+xml',
 ]);
 
+// Guessed when a page advertises no feed, tried after its alternate links.
+export const FEED_PROBES = ['/feed', '/rss', '/atom.xml', '/index.xml', '/feed.xml', '/rss.xml'];
+
 export type HtmlHead = { feeds: string[]; ogImage: string | null; title: string | null };
 
 const MAX_HEAD_CHARS = 512_000;
@@ -58,6 +61,7 @@ export function readHtmlHead(html: string, baseUrl: string): HtmlHead {
 }
 
 const YOUTUBE_PLAYLIST_ID = /^[\w-]+$/;
+const YOUTUBE_CHANNEL_ID = /^UC[\w-]{22}$/;
 
 const youtubeChannelFeed = (channelId: string) =>
   `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
@@ -93,6 +97,16 @@ export function directFeedUrl(input: string): string | null {
   return null;
 }
 
+/** A YouTube handle page (`/@name`) has no alternate link, but its HTML names the channel; its feed is derived from that. */
+function pageFeedCandidates(pageUrl: string, html: string): string[] {
+  const host = new URL(pageUrl).hostname.replace(/^(www|m)\./, '');
+  if (host !== 'youtube.com') return [];
+  const id =
+    html.match(/"externalId":"(UC[\w-]{22})"/)?.[1] ??
+    html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/)?.[1];
+  return id && YOUTUBE_CHANNEL_ID.test(id) ? [youtubeChannelFeed(id)] : [];
+}
+
 export type SiteInfo = { url: string; title: string | null; ogImage: string | null };
 
 export type Discovered =
@@ -125,7 +139,10 @@ export async function discover(url: string, fetcher: Fetcher): Promise<Discovere
   }
 
   const head = readHtmlHead(text, first.url);
-  const candidates = head.feeds.slice(0, MAX_CANDIDATES);
+  const origin = new URL(first.url).origin;
+  const candidates = [
+    ...new Set([...pageFeedCandidates(first.url, text), ...head.feeds, ...FEED_PROBES.map((path) => origin + path)]),
+  ].slice(0, MAX_CANDIDATES);
   const site: SiteInfo = { url: first.url, title: head.title, ogImage: head.ogImage };
 
   for (const candidate of candidates) {
