@@ -428,6 +428,17 @@ New and updated tests:
 - [x] Deleting the account leaves no `playback_state` rows for that user.
 - [x] An episode with an `http://` enclosure plays.
 
+Simulator evidence for the three open player boxes, checked 2026-12-31 on iOS 26.3 with a MediaRemote test tool:
+- **Verified:**
+  - Audio keeps playing and saving while locked, at the chosen speed.
+  - The app becomes the active Now Playing app.
+  - It publishes the title, feed, 768 px artwork, the real duration, elapsed time, and the playback and default rate (1.5, then 1.25, then 0 when paused).
+  - Play, pause, toggle, skip back 15 s, skip forward 30 s, seek to a position, and change rate all work, and the in-app player follows them.
+- **Still needs a real iPhone:**
+  - The simulator draws no Now Playing card on the lock screen and has no working Control Center.
+  - It mixes audio with other apps instead of interrupting, so a call can't be tested.
+  - It can't remove headphones.
+
 ---
 
 ## Risks
