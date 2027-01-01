@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { dueFeed, encode, fixtureFetcher, SAMPLE_RSS, stubFeedStore } from '../test/support.ts';
+import type { DueFeed, FeedStore } from './feed-store.ts';
 import { directFeedUrl, discover, FRESH_MS, ingestUrl, MAX_CANDIDATES, readHtmlHead } from './ingest.ts';
 import { FetchError } from './safe-fetch.ts';
 import type { FeedUpdate } from './schedule.ts';
-import type { DueFeed, FeedStore } from './store.ts';
 import { sha256Hex } from './util.ts';
 
 const now = () => new Date('2026-11-20T12:00:00Z');

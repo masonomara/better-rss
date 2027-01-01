@@ -1,7 +1,7 @@
 import { DefaultTheme, type Theme as NavigationTheme } from '@react-navigation/native';
 import { useColorScheme } from 'react-native';
 import { usePrefs } from '../lib/prefs.ts';
-import { isDark } from '../lib/prefs-model.ts';
+import { isDark } from '../lib/prefs-rules.ts';
 import { accent, type Theme, themes } from './tokens.ts';
 
 export function useIsDark(): boolean {

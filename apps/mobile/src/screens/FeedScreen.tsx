@@ -13,7 +13,7 @@ import { EmptyState } from '../components/EmptyState.tsx';
 import { FeedHeader, FeedHeaderSkeleton } from '../components/FeedHeader.tsx';
 import { FollowButton } from '../components/FollowButton.tsx';
 import { LeftOffRow } from '../components/LeftOffRow.tsx';
-import { useFeed, useFeedItems } from '../data/feed-page.ts';
+import { useFeed, useFeedItems } from '../data/feed.ts';
 import { useLeftOff, useRestorePosition } from '../data/reading-position.ts';
 import { buildRows, type Row } from '../data/rows.ts';
 import { loadMore } from '../lib/query.tsx';

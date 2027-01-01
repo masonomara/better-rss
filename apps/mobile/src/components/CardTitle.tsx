@@ -1,6 +1,6 @@
 import { type StyleProp, StyleSheet, Text, type TextStyle } from 'react-native';
 import { usePrefs } from '../lib/prefs.ts';
-import { cardTitleStyle } from '../lib/prefs-model.ts';
+import { cardTitleStyle } from '../lib/prefs-rules.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 /** A timeline card's headline, sized by the reader's Appearance prefs. Renders nothing for an untitled card. */

@@ -1,3 +1,5 @@
+import type { DueFeed, FeedStore } from './feed-store.ts';
+import type { RawFeed } from './feed-types.ts';
 import { type NormalizeContext, normalizeFeed } from './normalize.ts';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
 import {
@@ -10,8 +12,6 @@ import {
   safeFetch,
 } from './safe-fetch.ts';
 import { type FeedUpdate, type FetchOutcome, nextUpdate, type ScheduleState } from './schedule.ts';
-import type { DueFeed, FeedStore } from './store.ts';
-import type { RawFeed } from './types.ts';
 import { isPrivateFeedUrl } from './url.ts';
 import { mapPool, sha256Hex } from './util.ts';
 

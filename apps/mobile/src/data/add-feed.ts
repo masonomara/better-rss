@@ -16,14 +16,14 @@ async function addFeed(url: string, isPrivate: boolean): Promise<AddFeedResponse
   return data;
 }
 
-export type DiscoverRequest = { url: string; isPrivate: boolean };
+export type AddFeedInput = { url: string; isPrivate: boolean };
 
-export function useDiscover(request: DiscoverRequest | null) {
+export function useAddFeed(request: AddFeedInput | null) {
   const input = request?.url ?? '';
   const isPrivate = request?.isPrivate ?? false;
   const url = input ? normalizeUrl(input) : null;
   return useQuery({
-    queryKey: ['discover', url, isPrivate],
+    queryKey: ['add-feed', url, isPrivate],
     enabled: request !== null && url !== null,
     networkMode: 'online',
     retry: false,

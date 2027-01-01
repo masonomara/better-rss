@@ -1,7 +1,7 @@
 import type { ItemCard } from '../lib/api.ts';
 import { audioAvailable } from '../lib/player.ts';
+import { ArticleRow } from './ArticleRow.tsx';
 import { EpisodeRow } from './EpisodeRow.tsx';
-import { ItemRow } from './ItemRow.tsx';
 import { VideoRow } from './VideoRow.tsx';
 
 export function CardRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
@@ -10,6 +10,6 @@ export function CardRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
   return card.feed_kind === 'video' ? (
     <VideoRow card={card} onFeedPage={onFeedPage} />
   ) : (
-    <ItemRow card={card} onFeedPage={onFeedPage} />
+    <ArticleRow card={card} onFeedPage={onFeedPage} />
   );
 }

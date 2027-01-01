@@ -1,7 +1,7 @@
 import type { Json } from './database.types.ts';
+import type { FeedRow, ItemRow } from './feed-types.ts';
 import type { Rpc } from './rpc.ts';
 import type { FeedUpdate } from './schedule.ts';
-import type { FeedRow, ItemRow } from './types.ts';
 import { asObject } from './util.ts';
 
 export type DueFeed = {

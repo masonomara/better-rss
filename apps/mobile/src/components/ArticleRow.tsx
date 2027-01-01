@@ -2,7 +2,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { openTarget, useOpenItem } from '../data/open-item.ts';
 import type { ItemCard } from '../lib/api.ts';
 import { usePrefs } from '../lib/prefs.ts';
-import { cardSummaryStyle } from '../lib/prefs-model.ts';
+import { cardSummaryStyle } from '../lib/prefs-rules.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { CardControls } from './CardControls.tsx';
@@ -13,7 +13,7 @@ import { MetaLine } from './MetaLine.tsx';
 
 const hints = { reader: 'Opens in reader', video: 'Plays video', browser: 'Opens in browser' } as const;
 
-export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
+export function ArticleRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
   const open = useOpenItem();
   const theme = useTheme();
   const summaryStyle = cardSummaryStyle(usePrefs());

@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { parseOpml } from 'feedsmith';
 import type { Database } from '../packages/feeds/src/database.types.ts';
+import { feedStore } from '../packages/feeds/src/feed-store.ts';
 import { ingestUrl } from '../packages/feeds/src/ingest.ts';
 import { supabaseRpc } from '../packages/feeds/src/rpc.ts';
-import { feedStore } from '../packages/feeds/src/store.ts';
 import { mapPool } from '../packages/feeds/src/util.ts';
 
 const MAX_OPML_FEEDS = 1000;

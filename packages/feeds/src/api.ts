@@ -1,6 +1,6 @@
 // The JSON contract between the `api` Edge Function and the app. Both import these types, so a change here fails
 // typecheck on whichever side hasn't caught up. Types only: the app must not pull server code into its bundle.
-import type { FeedKind } from './types.ts';
+import type { FeedKind } from './feed-types.ts';
 
 /** What the user typed: a feed URL, a page that links to one, or a platform URL (YouTube, Reddit, Substack). */
 export type InputKind = 'feed' | 'page' | 'platform';

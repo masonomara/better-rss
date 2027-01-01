@@ -7,9 +7,9 @@ import type {
 } from '@better-rss/feeds/api.ts';
 import { articleStore, readArticle } from '@better-rss/feeds/article.ts';
 import type { Json } from '@better-rss/feeds/database.types.ts';
+import { feedStore } from '@better-rss/feeds/feed-store.ts';
 import { type IngestErrorReason, ingestUrl } from '@better-rss/feeds/ingest.ts';
 import { supabaseRpc } from '@better-rss/feeds/rpc.ts';
-import { feedStore } from '@better-rss/feeds/store.ts';
 import { isPrivateFeedUrl } from '@better-rss/feeds/url.ts';
 import { asObject, numberOr } from '@better-rss/feeds/util.ts';
 import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';

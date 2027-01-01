@@ -15,7 +15,7 @@ import {
   THEME_DEFAULTS,
   THEMES,
   themePatch,
-} from '../lib/prefs-model.ts';
+} from '../lib/prefs-rules.ts';
 import { accent, dimWhenPressed, radii, space, tapTarget, themes } from '../theme/tokens.ts';
 import { useIsDark, useTheme } from '../theme/useTheme.ts';
 

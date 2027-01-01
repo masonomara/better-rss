@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { usePlayback } from '../data/podcast-position.ts';
+import { usePlayback } from '../data/playback.ts';
 import { track } from '../lib/analytics.ts';
 import type { ItemCard } from '../lib/api.ts';
 import { lengthOf, playEpisode, toggle, usePlayerSelect } from '../lib/player.ts';

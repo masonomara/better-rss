@@ -4,7 +4,7 @@ import { isAhead } from '../lib/timeline-order.ts';
 import { type FollowContext, type FollowVars, followsKey, setFollow } from './follows.ts';
 import { byName, collectionsKey, type SaveContext, type SaveVars, savedKey, setSaved } from './library.ts';
 import { removeOffline, saveOffline } from './offline.ts';
-import { type Playbacks, type PlaybackVars, playbackKey, savePlayback } from './podcast-position.ts';
+import { type Playbacks, type PlaybackVars, playbackKey, savePlayback } from './playback.ts';
 import { type Positions, type PositionVars, positionsKey, savePosition } from './reading-position.ts';
 import { setFeedTag, type TagContext, type TagVars, tagsKey } from './tags.ts';
 

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
+import { type DueFeed, feedStore } from '@better-rss/feeds/feed-store.ts';
 import { ingestUrl } from '@better-rss/feeds/ingest.ts';
 import { refreshBatch, refreshFeed } from '@better-rss/feeds/refresh.ts';
 import { FetchError } from '@better-rss/feeds/safe-fetch.ts';
 import { GONE_AFTER_MS } from '@better-rss/feeds/schedule.ts';
-import { type DueFeed, feedStore } from '@better-rss/feeds/store.ts';
 import type { PGlite } from '@electric-sql/pglite';
 import { as, createDb, resetData, signedIn } from '../../../supabase/test/harness.ts';
 import { pgliteRpc } from '../../../supabase/test/pglite-rpc.ts';

@@ -32,11 +32,11 @@ const errorLine = (response: Extract<AddFeedResponse, { result: 'error' }>) => {
   }
 };
 
-function discoverEntries(discover: UseQueryResult<AddFeedResponse>, active: boolean): Entry[] {
+function addFeedEntries(addFeed: UseQueryResult<AddFeedResponse>, active: boolean): Entry[] {
   if (!active) return [];
-  if (discover.isFetching && !discover.data) return [{ kind: 'skeleton' }];
-  const response = discover.data;
-  if (discover.isError) return [{ kind: 'line', text: "Couldn't reach Better RSS." }];
+  if (addFeed.isFetching && !addFeed.data) return [{ kind: 'skeleton' }];
+  const response = addFeed.data;
+  if (addFeed.isError) return [{ kind: 'line', text: "Couldn't reach Better RSS." }];
   if (!response) return [];
   if (response.result === 'no_feed') return [{ kind: 'line', text: `${response.domain} doesn't publish a feed.` }];
   if (response.result === 'error') return [{ kind: 'line', text: errorLine(response) }];
@@ -58,22 +58,22 @@ function entryKey(entry: Entry, index: number): string {
 }
 
 export function SearchResults({
-  discover,
-  discoverActive,
+  addFeed,
+  addFeedActive,
   addUrl,
   onAddUrl,
   feeds,
   topics,
 }: {
-  discover: UseQueryResult<AddFeedResponse>;
-  discoverActive: boolean;
+  addFeed: UseQueryResult<AddFeedResponse>;
+  addFeedActive: boolean;
   addUrl?: string | null;
   onAddUrl?: (url: string) => void;
   feeds: UseQueryResult<FeedCard[]>;
   topics: UseQueryResult<Topic[]>;
 }) {
   const navigation = useNavigation();
-  const lead: Entry[] = discoverActive ? discoverEntries(discover, true) : addUrl ? [{ kind: 'add', url: addUrl }] : [];
+  const lead: Entry[] = addFeedActive ? addFeedEntries(addFeed, true) : addUrl ? [{ kind: 'add', url: addUrl }] : [];
   const previewId = lead[0]?.kind === 'preview' ? lead[0].feed.id : null;
   const feedEntries: Entry[] = (feeds.data ?? [])
     .filter((feed) => feed.id !== previewId)
@@ -81,8 +81,8 @@ export function SearchResults({
   const topicEntries: Entry[] = (topics.data ?? []).map((topic) => ({ kind: 'topic', topic }));
   const results = [...feedEntries, ...topicEntries];
   const searched = feeds.isSuccess && topics.isSuccess && !feeds.isFetching && !topics.isFetching;
-  const discovering = discoverActive && discover.isFetching;
-  const empty = searched && !discovering && results.length === 0 && lead.every((entry) => entry.kind === 'line');
+  const addingFeed = addFeedActive && addFeed.isFetching;
+  const empty = searched && !addingFeed && results.length === 0 && lead.every((entry) => entry.kind === 'line');
   const data: Entry[] = [
     ...lead,
     ...results,

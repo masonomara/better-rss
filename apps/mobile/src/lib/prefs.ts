@@ -11,7 +11,7 @@ import {
   oneOf,
   type Prefs,
   THEMES,
-} from './prefs-model.ts';
+} from './prefs-rules.ts';
 import { supabase } from './supabase.ts';
 
 const storage = createMMKV({ id: 'prefs' });

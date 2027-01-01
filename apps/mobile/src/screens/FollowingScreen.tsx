@@ -84,7 +84,7 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
   );
 }
 
-export function FollowsScreen() {
+export function FollowingScreen() {
   const theme = useTheme();
   const follows = useFollows();
   const pull = usePullRefresh(() => follows.refetch());

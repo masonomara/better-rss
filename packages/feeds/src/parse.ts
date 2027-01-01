@@ -1,5 +1,5 @@
 import { parseFeed } from 'feedsmith';
-import type { RawFeed, RawItem } from './types.ts';
+import type { RawFeed, RawItem } from './feed-types.ts';
 
 export class NotAFeedError extends Error {}
 

@@ -1,5 +1,7 @@
 import { Parser } from 'htmlparser2';
 import type { InputKind } from './api.ts';
+import type { FeedStore } from './feed-store.ts';
+import type { RawFeed } from './feed-types.ts';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
 import { persistFeed, refreshFeed } from './refresh.ts';
 import {
@@ -11,8 +13,6 @@ import {
   safeFetch,
 } from './safe-fetch.ts';
 import { NEW_FEED } from './schedule.ts';
-import type { FeedStore } from './store.ts';
-import type { RawFeed } from './types.ts';
 import { absoluteUrl, isPrivateFeedUrl, normalizeUrl } from './url.ts';
 
 const FEED_TYPES = new Set([

@@ -1,5 +1,5 @@
+import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from './feed-types.ts';
 import { needsExtraction, plainText, sanitizeContent, truncate } from './sanitize.ts';
-import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from './types.ts';
 import { absoluteUrl, hostLabel, normalizeUrl } from './url.ts';
 import { sha256Hex } from './util.ts';
 

@@ -1,5 +1,5 @@
 import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
-import type { ThemeName } from '../lib/prefs-model.ts';
+import type { ThemeName } from '../lib/prefs-rules.ts';
 
 export type Theme = {
   background: string;

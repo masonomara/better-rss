@@ -11,7 +11,7 @@ import { PlayerBar } from './components/PlayerBar.tsx';
 import { TabBar } from './components/TabBar.tsx';
 import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
-import { usePlaybackSync } from './data/podcast-position.ts';
+import { usePlaybackSync } from './data/playback.ts';
 import { listenForFeedLinks, openFeedLink } from './lib/feed-links.ts';
 import { type EmailStart, useUser } from './lib/session.ts';
 import { AppearanceScreen } from './screens/AppearanceScreen.tsx';
@@ -22,7 +22,7 @@ import { ExploreListScreen } from './screens/ExploreListScreen.tsx';
 import { ExploreScreen } from './screens/ExploreScreen.tsx';
 import { FeedScreen } from './screens/FeedScreen.tsx';
 import { FeedTagsScreen } from './screens/FeedTagsScreen.tsx';
-import { FollowsScreen } from './screens/FollowsScreen.tsx';
+import { FollowingScreen } from './screens/FollowingScreen.tsx';
 import { LibraryScreen } from './screens/LibraryScreen.tsx';
 import { PlayerScreen } from './screens/PlayerScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
@@ -60,7 +60,7 @@ export type RootStackParams = {
   CollectionEdit: { id: string };
   Profile: undefined;
   ProfileSettings: undefined;
-  Follows: undefined;
+  Following: undefined;
   Auth: NavigatorScreenParams<AuthParams>;
   Player: undefined;
 };
@@ -191,7 +191,7 @@ export function RootNavigator() {
           />
           <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
           <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Edit profile' }} />
-          <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
+          <Stack.Screen name="Following" component={FollowingScreen} options={{ title: 'Feeds' }} />
           <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="Player" component={PlayerScreen} options={{ ...sheet, sheetAllowedDetents: [1] }} />
         </Stack.Navigator>

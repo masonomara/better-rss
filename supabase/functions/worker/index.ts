@@ -1,8 +1,8 @@
 import { durationStore, fillDurations } from '@better-rss/feeds/durations.ts';
+import { feedStore } from '@better-rss/feeds/feed-store.ts';
 import { importStore, runImports } from '@better-rss/feeds/importer.ts';
 import { type RefreshReport, refreshBatch } from '@better-rss/feeds/refresh.ts';
 import { supabaseRpc } from '@better-rss/feeds/rpc.ts';
-import { feedStore } from '@better-rss/feeds/store.ts';
 import { assignTopics, cloudflareClassifier, topicStore } from '@better-rss/feeds/topics.ts';
 import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';
 

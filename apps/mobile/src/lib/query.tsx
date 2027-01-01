@@ -9,7 +9,7 @@ import { registerMutations } from '../data/mutations.ts';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const storage = createMMKV({ id: 'query' });
-const SKIPPED_KEYS = ['reader', 'discover', 'search'];
+const SKIPPED_KEYS = ['reader', 'add-feed', 'search'];
 
 onlineManager.setEventListener((setOnline) =>
   NetInfo.addEventListener((state) => setOnline(state.isConnected !== false)),

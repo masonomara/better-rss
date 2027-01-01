@@ -100,7 +100,7 @@ export function ProfileScreen() {
           ))
         )}
         {follows.length > 0 ? (
-          <DisclosureRow label={`View all (${follows.length})`} onPress={() => navigation.navigate('Follows')} />
+          <DisclosureRow label={`View all (${follows.length})`} onPress={() => navigation.navigate('Following')} />
         ) : null}
       </View>
       <View style={styles.group}>

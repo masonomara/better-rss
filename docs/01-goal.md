@@ -24,7 +24,7 @@ How data moves (code):
 3. **Timeline.** `get_timeline` pages through items from the user's follows, optionally filtered by one of their tags, using a `(sort_at, id)` cursor with 50 items per page. A user with no follows sees the feeds marked `starter`. The top item the user has seen is saved to `reading_state` per timeline, and a "left off" marker shows on the next visit.
 4. **Read.** Tapping an article opens the Reader. The `article` function chooses a source: the feed's own HTML if it has at least 150 words, otherwise a Defuddle extraction of the page cached in `private.extractions`, otherwise the browser. A per-host `site_rules` entry can force `feed` or `browser`. Video, podcast and social items open in the in-app browser.
 5. **Topics.** Every 10 minutes the `tagger` function sends untagged feeds to a Cloudflare Worker. The Worker runs Llama Guard for safety and Llama 3.1 8B for up to 3 topics. Explore shows only feeds rated `ok` that have at least 2 followers, unless an operator overrides that.
-6. **OPML import.** `import_opml` follows the feeds already in the catalog right away and queues the rest. The `importer` function, run every minute, discovers queued feeds and follows them. The Follows screen polls for progress and lists sites where no feed was found.
+6. **OPML import.** `import_opml` follows the feeds already in the catalog right away and queues the rest. The `importer` function, run every minute, discovers queued feeds and follows them. The Following screen polls for progress and lists sites where no feed was found.
 
 ## Non-Goals (core)
 
@@ -77,12 +77,12 @@ Failure: no readable source, or extraction rate-limited (120 per user or 600 per
 Failure: the article can only be read in the browser, so the item is marked "Online only" in the saved list (code).
 
 **Organize follows**
-1. Profile → Feeds → View all opens Follows, grouped by tag. Feeds that need attention show a warning dot (code).
+1. Profile → Feeds → View all opens Following (titled "Feeds"), grouped by tag. Feeds that need attention show a warning dot (code).
 2. Row "…" menu: View feed, Tags…, Unfollow (code).
 3. Tags… opens a sheet of the user's tags with a "New tag…" option (code).
 
 **Import and export OPML**
-1. Follows → Import OPML picks a file. Opening an `.opml` file into the app does the same (code).
+1. Following → Import OPML picks a file. Opening an `.opml` file into the app does the same (code).
 2. The alert reads "Following N", plus "Adding M more in the background." when feeds were queued (code).
 3. Progress shows "Adding N feeds…" and is polled every 10 s (code).
 4. When the queue finishes, sites with no feed are listed once in an alert (code).
@@ -116,7 +116,7 @@ Navigation is three bottom tabs plus a root stack (code). There are no web route
 - **CollectionEdit** (sheet) `{ id }`: name (1–60 characters, unique per user, case-insensitive), 8 icons, 6 colours (code).
 - **Appearance** (sheet): text size 14–24; theme (original, quiet, paper, bold, calm, focus); appearance (light, dark, system); 8 fonts; Bold Text; and under "Accessibility & Layout Options", line, character and word spacing, margins (steps 0–4) and Justify Text (code).
 - **Profile**: the account's profile photo, preferred name, and email, with Settings to edit preferred name and photo (planned; today shows Avatar, nickname, and `@username` in code), or the guest "Keep your feeds" card; first 6 follows plus "View all"; Tag chips switch; What is RSS? / Privacy / Terms (open betterrss.app); Log out and Delete account for accounts (code).
-- **Follows**: Import/Export OPML, import progress, follows grouped by tag (code).
+- **Following** (titled "Feeds"): Import/Export OPML, import progress, follows grouped by tag (code).
 - **Auth modal**: Continue (Apple, Google, email) → Code (6 digits) (code).
 - **Podcast view** (planned for 1.0, see Planned Changes): a podcast's episodes with durations and play controls, played in the in-app background audio player.
 - **Video player** (planned for 1.0, see Planned Changes): foreground in-app YouTube player opened on tap, paused on blur and app background.

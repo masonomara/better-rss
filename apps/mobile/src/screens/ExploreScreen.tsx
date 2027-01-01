@@ -7,7 +7,7 @@ import { ExploreHome } from '../components/ExploreHome.tsx';
 import { LinkButton, PrimaryButton } from '../components/FormControls.tsx';
 import { SearchResults } from '../components/SearchResults.tsx';
 import { TopBar } from '../components/TopBar.tsx';
-import { type DiscoverRequest, useDiscover } from '../data/add-feed.ts';
+import { type AddFeedInput, useAddFeed } from '../data/add-feed.ts';
 import { useSearch } from '../data/search.ts';
 import { isPrivateFeedUrl, looksLikeUrl } from '../lib/url.ts';
 import type { TabParams } from '../navigation.tsx';
@@ -30,13 +30,13 @@ function useDebounced<T>(value: T, ms: number): T {
 export function ExploreScreen() {
   const theme = useTheme();
   const [text, setText] = useState('');
-  const [confirmed, setConfirmed] = useState<DiscoverRequest | null>(null);
+  const [confirmed, setConfirmed] = useState<AddFeedInput | null>(null);
   const [pendingUrl, setPendingUrl] = useState<string | null>(null);
   const [pendingPrivate, setPendingPrivate] = useState(false);
   const trimmed = text.trim();
   const isUrl = looksLikeUrl(trimmed);
   const query = useDebounced(isUrl ? '' : trimmed, SEARCH_DELAY_MS);
-  const discover = useDiscover(confirmed);
+  const addFeed = useAddFeed(confirmed);
   const { feeds, topics } = useSearch(query);
   const route = useRoute<RouteProp<TabParams, 'Explore'>>();
   const navigation = useNavigation<BottomTabNavigationProp<TabParams, 'Explore'>>();
@@ -89,8 +89,8 @@ export function ExploreScreen() {
       />
       {trimmed ? (
         <SearchResults
-          discover={discover}
-          discoverActive={confirmed !== null}
+          addFeed={addFeed}
+          addFeedActive={confirmed !== null}
           addUrl={isUrl && confirmed === null ? trimmed : null}
           onAddUrl={openConfirm}
           feeds={feeds}

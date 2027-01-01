@@ -8,7 +8,7 @@ import { useArticle, useReader } from '../data/reader.ts';
 import { track } from '../lib/analytics.ts';
 import { openInApp } from '../lib/device.ts';
 import { usePrefs } from '../lib/prefs.ts';
-import { readingStyle } from '../lib/prefs-model.ts';
+import { readingStyle } from '../lib/prefs-rules.ts';
 import { type ReaderStyle, readerDate, readerHtml } from '../lib/reader-html.ts';
 import { readerBody } from '../lib/reader-source.ts';
 import type { RootStackParams } from '../navigation.tsx';

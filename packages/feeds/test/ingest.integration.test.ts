@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
+import { feedStore } from '@better-rss/feeds/feed-store.ts';
 import { ingestUrl } from '@better-rss/feeds/ingest.ts';
-import { feedStore } from '@better-rss/feeds/store.ts';
 import type { PGlite } from '@electric-sql/pglite';
 import { createDb } from '../../../supabase/test/harness.ts';
 import { pgliteRpc } from '../../../supabase/test/pglite-rpc.ts';

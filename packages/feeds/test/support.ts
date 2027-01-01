@@ -1,5 +1,5 @@
+import type { DueFeed, FeedStore } from '@better-rss/feeds/feed-store.ts';
 import { FetchError, type Fetcher, type FetchResult, type Validators } from '@better-rss/feeds/safe-fetch.ts';
-import type { DueFeed, FeedStore } from '@better-rss/feeds/store.ts';
 import type { ClassifyResponse } from '@better-rss/feeds/topics.ts';
 
 export type Route = {

@@ -8,7 +8,7 @@ The same files run under Deno (Edge Functions) and Node (tests, scripts), so npm
 
 ```
 api /add-feed    ─► ingest  ─┐
-                             ├─► safe-fetch ─► parse ─► normalize ─► store
+                             ├─► safe-fetch ─► parse ─► normalize ─► feed-store
 worker /refresh  ─► refresh ─┘
 ```
 
