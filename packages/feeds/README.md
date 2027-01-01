@@ -1,70 +1,53 @@
-# @better-rss/feeds
+# packages/feeds
 
-The feed engine: everything between a URL and rows in Postgres. It has no entry point of its own. The Edge Functions in `supabase/functions` import it (`api` and `worker`), `scripts/seed-catalog.ts` uses it to fill the catalog, and the app imports only its types (`api.ts`, `database.types.ts`).
+The feed engine (`@better-rss/feeds`). It takes a URL and leaves rows in Postgres. It has no entry point; the Edge Functions and three scripts call it. The app imports only its types.
 
-The same files run under Deno (Edge Functions) and Node (tests, scripts), so npm versions are pinned twice: in `packages/feeds/package.json` and in `supabase/functions/deno.json`. `test/deno-versions.test.ts` fails if they drift.
+`ingest` finds the feed behind a URL: a platform rule, the page's alternate links, or a guessed path. `refresh` skips parsing when the body hasn't changed. `schedule` decides when each feed is fetched next.
 
-## Pipeline
+Other jobs:
 
-```
-api /add-feed    ─► ingest  ─┐
-                             ├─► safe-fetch ─► parse ─► normalize ─► feed-store
-worker /refresh  ─► refresh ─┘
-```
+- `topics` (worker `/topics`): up to three topics and a safety verdict per feed, from Cloudflare Workers AI.
+- `importer` (worker `/importer`): works through queued OPML imports by way of `ingest`.
+- `durations` (worker `/refresh`): YouTube lengths, when `YOUTUBE_API_KEY` is set.
+- `article` (api `/article`): picks the Reader's text: the feed's, the extracted page's, or the browser.
 
-A refresh skips parsing when the feed is unchanged, and `schedule` decides when each feed is fetched next. The other jobs:
+## Stores
 
-- `worker /refresh` also runs `durations`, which fills in YouTube lengths when `YOUTUBE_API_KEY` is set.
-- `worker /importer` runs `importer`, which feeds the OPML import queue through `ingest`.
-- `worker /topics` runs `topics`, which gets up to three topics and a safety verdict from Cloudflare Workers AI.
-- `api /article` runs `article`, which picks the Reader's text: the feed's, the extracted page's, or the browser.
+A job never touches the database itself. It takes a store, and each store is built on `Rpc`, a typed call to a SQL function (`src/rpc.ts`). Production passes `supabaseRpc(db)`. Database tests pass `pgliteRpc(db)` from `supabase/test`, which answers as Supabase does. Unit tests pass fakes from `test/support.ts`.
 
-Every job takes its store and anything else it talks to (fetcher, clock, classifier) as arguments. Each store (`feedStore`, `topicStore`, `importStore`, `durationStore`, `articleStore`) is built on an `Rpc` from `src/rpc.ts`, a typed call to a Postgres function. Production passes `supabaseRpc(db)`; the database tests pass `pgliteRpc(db)` from `supabase/test/pglite-rpc.ts`, which answers the way Supabase does, so they run the same store code. Unit tests pass fakes from `test/support.ts` instead.
+The same code runs under Deno in the Edge Functions and under Node everywhere else. So npm versions are pinned twice, here and in `supabase/functions/deno.json`, and `test/deno-versions.test.ts` fails if they differ.
 
-## Try it on a real URL
+## Try it
 
 ```sh
-pnpm feed <url>                  # what ingest would save for a new feed; --json for every row
+pnpm feed <url>                  # what ingest would save; --json for every row
 pnpm feed <url> --save           # keep it as a test case in test/real-feeds/
-pnpm article <url>               # the Reader's decision and score for one article
-pnpm article <url> --feed <url>  # decide using that item's own feed text, as the app does; --html prints it
+pnpm article <url>               # the Reader's choice and score
+pnpm article <url> --feed <url>  # the same, with the item's own feed text
+pnpm catalog:seed <file.opml>    # ingest every feed in an OPML file into SUPABASE_URL
 ```
 
-Neither command touches a database. `--save` refuses private feeds and bodies over 256 KB.
-
-`pnpm catalog:seed <file.opml> [--explore]` is the one that writes: it ingests every feed in an OPML file into the Supabase at `SUPABASE_URL` (with `SUPABASE_SERVICE_ROLE_KEY`). Feeds in a group named "starter" become starter feeds, and `--explore` pins them all to Explore.
+Only `catalog:seed` writes to a database. It needs `SUPABASE_SERVICE_ROLE_KEY`. A group named "starter" marks starter feeds; `--explore` pins the feeds to Explore.
 
 ## To change X, edit Y
 
-- **What the app sends or gets from `api`:** `src/api.ts`, then fix whatever fails typecheck in the Edge Function and the app.
-- **How a typed URL becomes a feed** (platform URLs, discovery, guessed paths): `src/ingest.ts`.
-- **Which hosts, ports, sizes, redirects and timeouts are allowed:** `src/safe-fetch.ts`.
-- **Reading a feed format** (RSS, Atom, RDF, JSON Feed): `src/parse.ts`.
-- **Titles, item IDs, images, media, feed kind, categories, sort order:** `src/normalize.ts`.
-- **Which HTML survives, plain text, word counts:** `src/sanitize.ts`.
-- **URL cleanup, tracking parameters, private-feed detection:** `src/url.ts`. The app keeps its own copy; `test/url-cases.ts` runs against both.
-- **How often feeds are fetched, backoff, health, redirects that move a feed:** `src/schedule.ts`.
-- **What a refresh does with a fetch result:** `src/refresh.ts`.
-- **When the Reader extracts a page and which text it shows:** `src/article.ts`.
-- **Topic rules, prompts, models:** `src/topics.ts`.
-- **OPML import outcomes:** `src/importer.ts`.
-- **YouTube durations:** `src/durations.ts`.
-- **The SQL behind any store:** `supabase/migrations`, then `pnpm db:types` to regenerate `src/database.types.ts`. Never edit that file by hand.
+- What the app sends and receives: `src/api.ts`. Typecheck then shows what breaks.
+- How a URL becomes a feed: `src/ingest.ts`.
+- Allowed hosts, sizes, redirects, timeouts: `src/safe-fetch.ts`.
+- Reading RSS, Atom, RDF or JSON Feed: `src/parse.ts`.
+- Titles, IDs, images, media, kind, order: `src/normalize.ts`.
+- Which HTML survives: `src/sanitize.ts`.
+- URL cleanup and private-feed detection: `src/url.ts`. The app has a copy; `test/url-cases.ts` tests both.
+- Fetch timing, backoff, moved feeds: `src/schedule.ts`.
+- The SQL behind a store: `supabase/migrations`, then `pnpm db:types`. Never edit `src/database.types.ts` by hand.
 
 ## Tests
 
-`pnpm test:unit` runs in a couple of seconds, with no network or database:
+- `src/*.test.ts`: unit tests, beside each file.
+- `test/real-feeds.test.ts`: every saved feed in `test/real-feeds/`, parsed and compared with its snapshot.
+- `test/*.integration.test.ts`: ingest, refresh and topics against the real schema in PGlite. These run with `pnpm test:db`; the rest with `pnpm test:unit`.
 
-- **Unit tests** sit beside each file as `src/<file>.test.ts` and cover that file's logic.
-- **Real feeds:** `test/real-feeds.test.ts` runs every feed saved in `test/real-feeds/` through parse and normalize and compares the result with its snapshot.
-- **Version pins:** `test/deno-versions.test.ts` checks that `deno.json` matches `package.json`.
-- **Security:** `supabase/test/security.test.ts` checks that only allowlisted files in this package and the Edge Functions make network calls, and that every Edge Function route checks credentials. It lives with the Edge Function tests but needs no database, so it runs here.
-
-`pnpm test:db` runs the **integration tests** (`test/*.integration.test.ts`): ingest, refresh and topic assignment against the real schema in an in-memory Postgres (PGlite).
-
-`pnpm test` runs both; `pnpm test <file>` runs one file. Shared sample feeds, the fixture fetcher and stub stores are in `test/support.ts`.
-
-When a real-feed snapshot fails after a change you meant to make, accept it and review the diff:
+When a snapshot changes on purpose, update it and read the diff:
 
 ```sh
 pnpm test packages/feeds/test/real-feeds.test.ts --test-update-snapshots
