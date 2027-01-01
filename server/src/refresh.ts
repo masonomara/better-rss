@@ -153,21 +153,26 @@ async function settle(
   return { feedId: feed.id, outcome: outcome.kind, inserted: 0, movedTo, bytes };
 }
 
-/** Skips the fetch for a feed whose host just throttled us, pushing it back as if it had been throttled too. */
-function deferFeed(feed: DueFeed, deps: RefreshDeps): Promise<RefreshReport> {
-  const { store, now = () => new Date(), random = Math.random } = deps;
-  return settle(feed, { kind: 'throttled', status: null, retryAfterS: null }, 0, { store, now, random });
-}
+/** Recorded, without fetching, for a feed whose host just throttled us: it is pushed back as if throttled too. */
+const HOST_THROTTLED: FetchOutcome = { kind: 'throttled', status: null, retryAfterS: null };
 
 export type BatchOptions = RefreshDeps & { limit: number; hostsAtOnce?: number; budgetMs?: number };
 
 export type BatchResult = { claimed: number; reports: RefreshReport[]; errors: { feedId: string; message: string }[] };
 
 export async function refreshBatch(options: BatchOptions): Promise<BatchResult> {
-  const { limit, hostsAtOnce = 8, budgetMs = 100_000, ...deps } = options;
-  const now = deps.now ?? (() => new Date());
+  const {
+    limit,
+    hostsAtOnce = 8,
+    budgetMs = 100_000,
+    store,
+    fetcher = safeFetch,
+    now = () => new Date(),
+    random = Math.random,
+  } = options;
+  const deps = { store, fetcher, now, random };
   const started = now().getTime();
-  const feeds = await deps.store.claim(limit);
+  const feeds = await store.claim(limit);
   const byHost = Map.groupBy(feeds, (feed) => new URL(feed.url).hostname);
   const reports: RefreshReport[] = [];
   const errors: BatchResult['errors'] = [];
@@ -177,7 +182,9 @@ export async function refreshBatch(options: BatchOptions): Promise<BatchResult> 
     for (const feed of group) {
       if (now().getTime() - started > budgetMs) return;
       try {
-        const report: RefreshReport = paused ? await deferFeed(feed, deps) : await refreshFeed(feed, deps);
+        const report: RefreshReport = paused
+          ? await settle(feed, HOST_THROTTLED, 0, deps)
+          : await refreshFeed(feed, deps);
         reports.push(report);
         paused ||= report.outcome === 'throttled';
       } catch (failure) {

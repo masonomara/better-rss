@@ -65,13 +65,8 @@ const YOUTUBE_PLAYLIST_ID = /^[\w-]+$/;
 const youtubeChannelFeed = (channelId: string) => `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
 
 export function directFeedUrl(input: string): string | null {
-  if (isPrivateFeedUrl(input)) return null;
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return null;
-  }
+  const url = isPrivateFeedUrl(input) ? null : URL.parse(input);
+  if (!url) return null;
   const host = url.hostname.replace(/^(www|m|old)\./, '');
   const path = url.pathname;
 

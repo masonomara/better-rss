@@ -21,7 +21,7 @@ export type DueFeed = {
   owner_id: string | null;
 };
 
-export type SavedFeed = FeedRow & {
+type SavedFeed = FeedRow & {
   etag: string | null;
   last_modified: string | null;
   content_hash: string;
@@ -43,17 +43,13 @@ export type FeedStore = {
   moveUrl(feedId: string, url: string): Promise<string>;
 };
 
-type Outcome = { feed_id: string; inserted: number };
-
-function toOutcome(value: Json): Outcome | null {
-  const object = asObject(value);
-  if (!object) return null;
-  const { feed_id: feedId, inserted } = object;
-  return typeof feedId === 'string' && typeof inserted === 'number' ? { feed_id: feedId, inserted } : null;
+function toOutcome(value: Json): { feedId: string; inserted: number } | null {
+  const { feed_id: feedId, inserted } = asObject(value) ?? {};
+  return typeof feedId === 'string' && typeof inserted === 'number' ? { feedId, inserted } : null;
 }
 
-// Postgres counts come back as bigint; read followers as a number once, here.
-const dueFeed = (row: DueFeed): DueFeed => ({ ...row, followers: Number(row.followers) });
+/** Postgres counts come back as bigint; every store reads followers as a number here. */
+export const toDueFeed = (row: DueFeed): DueFeed => ({ ...row, followers: Number(row.followers) });
 
 // Supabase reports failures in the result instead of throwing; turn them into a thrown Error and return the data.
 export function unwrap<R extends { data: unknown; error: { message: string; code: string } | null }>(
@@ -66,11 +62,11 @@ export function unwrap<R extends { data: unknown; error: { message: string; code
 export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
   return {
     async claim(limit) {
-      return unwrap(await db.rpc('claim_due_feeds', { p_limit: limit })).map(dueFeed);
+      return unwrap(await db.rpc('claim_due_feeds', { p_limit: limit })).map(toDueFeed);
     },
     async find(url, userId) {
       const row = unwrap(await db.rpc('find_feed', { p_url: url, p_user_id: userId }).maybeSingle());
-      return row ? dueFeed(row) : null;
+      return row ? toDueFeed(row) : null;
     },
     async save({ feed, items, aliases, feedId, ownerId }) {
       const data = unwrap(
@@ -84,7 +80,7 @@ export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
       );
       const outcome = toOutcome(data);
       if (!outcome) throw new Error('ingest_feed returned an unexpected payload');
-      return { feedId: outcome.feed_id, inserted: outcome.inserted };
+      return outcome;
     },
     async record(feedId, update) {
       unwrap(await db.rpc('record_fetch', { p_feed_id: feedId, p_update: update }));

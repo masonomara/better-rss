@@ -10,53 +10,39 @@ import {
 } from '@better-rss/server/ingest.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import type { FeedUpdate } from '@better-rss/server/schedule.ts';
-import type { DueFeed, FeedStore, SavedFeed } from '@better-rss/server/store.ts';
+import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
 import { sha256Hex } from '@better-rss/server/util.ts';
-import type { ItemRow } from '../src/types.ts';
-import { encode, fixtureFetcher, SAMPLE_RSS } from './support.ts';
+import { dueFeed, encode, fixtureFetcher, SAMPLE_RSS, stubFeedStore } from './support.ts';
 
 const now = () => new Date('2026-11-20T12:00:00Z');
 const rss = 'application/rss+xml';
 
-type Saved = { feed: SavedFeed; items: ItemRow[]; aliases: string[]; feedId: string | undefined };
-
-const knownFeed = (overrides: Partial<DueFeed> = {}): DueFeed => ({
-  id: 'k1',
-  url: 'https://blog.test/feed',
-  etag: null,
-  last_modified: null,
-  content_hash: 'old',
-  last_fetched_at: new Date(now().getTime() - 2 * FRESH_MS).toISOString(),
-  fetch_interval_s: 3600,
-  consecutive_errors: 0,
-  gone_since: null,
-  fetch_ms_avg: null,
-  redirect_url: null,
-  redirect_hits: 0,
-  followers: 5,
-  owner_id: null,
-  ...overrides,
-});
+const knownFeed = (overrides: Partial<DueFeed> = {}): DueFeed =>
+  dueFeed({
+    id: 'k1',
+    content_hash: 'old',
+    last_fetched_at: new Date(now().getTime() - 2 * FRESH_MS).toISOString(),
+    ...overrides,
+  });
 
 function fakeStore(known: DueFeed | null = null) {
-  const saves: (Saved & { ownerId: string | null | undefined })[] = [];
+  const saves: Parameters<FeedStore['save']>[0][] = [];
   const records: { feedId: string; update: FeedUpdate }[] = [];
   const finds: { url: string; userId: string | undefined }[] = [];
-  const store: FeedStore = {
-    claim: async () => [],
+  const stub = stubFeedStore();
+  const store = stubFeedStore({
     find: async (url, userId) => {
       finds.push({ url, userId });
       return known;
     },
-    save: async ({ feed, items, aliases, feedId, ownerId }) => {
-      saves.push({ feed, items, aliases, feedId, ownerId });
-      return { feedId: feedId ?? 'feed-1', inserted: items.length };
+    save: async (input) => {
+      saves.push(input);
+      return stub.save(input);
     },
     record: async (feedId, update) => {
       records.push({ feedId, update });
     },
-    moveUrl: async (feedId) => feedId,
-  };
+  });
   return { store, saves, records, finds };
 }
 

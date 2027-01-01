@@ -6,7 +6,7 @@ import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import { GONE_AFTER_MS } from '@better-rss/server/schedule.ts';
 import type { DueFeed } from '@better-rss/server/store.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, resetData } from './harness.ts';
+import { as, createDb, resetData, signedIn } from './harness.ts';
 import { pgliteStore } from './pglite-store.ts';
 import { DUPE_GUID_RSS, fixtureFetcher, SAMPLE_RSS } from './support.ts';
 
@@ -239,10 +239,8 @@ describe('refreshFeed: moves', () => {
     const follows = await db.query<{ feed_id: string }>('select feed_id from public.follows');
     assert.deepStrictEqual(follows.rows, [{ feed_id: target.feedId }]);
     assert.strictEqual((await store().find(FEED))?.id, target.feedId);
-    const saved = await as(
-      db,
-      { role: 'authenticated', claims: { sub: '11111111-1111-1111-1111-111111111111', is_anonymous: true } },
-      () => db.query("select * from public.get_saved('bookmarks')"),
+    const saved = await as(db, signedIn('11111111-1111-1111-1111-111111111111'), () =>
+      db.query("select * from public.get_saved('bookmarks')"),
     );
     assert.strictEqual(saved.rows.length, 1);
   });

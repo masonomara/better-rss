@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, rejection, resetData, runCronJob } from './harness.ts';
+import { as, createDb, rejection, resetData, runCronJob, SERVICE, signedIn } from './harness.ts';
 
 const OWNER = '11111111-1111-1111-1111-111111111111';
 const OTHER = '22222222-2222-2222-2222-222222222222';
@@ -9,10 +9,9 @@ const GUEST = '33333333-3333-3333-3333-333333333333';
 const PRIV_URL = 'https://news.substack.com/feed/private/secret123';
 const PUB_FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 
-const owner: Actor = { role: 'authenticated', claims: { sub: OWNER, is_anonymous: false } };
-const other: Actor = { role: 'authenticated', claims: { sub: OTHER, is_anonymous: false } };
-const guest: Actor = { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } };
-const service: Actor = { role: 'service_role' };
+const owner = signedIn(OWNER, false);
+const other = signedIn(OTHER, false);
+const guest = signedIn(GUEST);
 
 let db: PGlite;
 
@@ -52,7 +51,7 @@ async function ingestPrivate(
   aliases: string[] = [],
   title = 'Secret Newsletter',
 ) {
-  const res = await as(db, service, () =>
+  const res = await as(db, SERVICE, () =>
     db.query<{ ingest_feed: { feed_id: string; inserted: number } }>(
       'select public.ingest_feed($1, $2, $3, $4, $5) as ingest_feed',
       [JSON.stringify(sampleFeed(url, title)), JSON.stringify(items), aliases, null, ownerId],
@@ -114,7 +113,7 @@ describe('private feed isolation', () => {
       assert.strictEqual((await db.query(`select 1 from public.search_feeds('Secret')`)).rows.length, 1);
     });
 
-    const ownerSource = await as(db, service, () =>
+    const ownerSource = await as(db, SERVICE, () =>
       db.query(`select 1 from public.article_source(${itemId}, '${OWNER}')`),
     );
     assert.strictEqual(ownerSource.rows.length, 1);
@@ -132,7 +131,7 @@ describe('private feed isolation', () => {
       assert.strictEqual((await db.query(`select 1 from public.search_feeds('Secret')`)).rows.length, 0);
     });
 
-    const otherSource = await as(db, service, () =>
+    const otherSource = await as(db, SERVICE, () =>
       db.query(`select 1 from public.article_source(${itemId}, '${OTHER}')`),
     );
     assert.strictEqual(otherSource.rows.length, 0);
@@ -172,13 +171,13 @@ describe('private feed isolation', () => {
     const idB = await ingestPrivate(OTHER, PRIV_URL, [sampleItem('k1', 'Copy B')]);
     assert.notStrictEqual(idA, idB);
 
-    const findA = await as(db, service, () =>
+    const findA = await as(db, SERVICE, () =>
       db.query<{ id: string }>('select id from public.find_feed($1, $2)', [PRIV_URL, OWNER]),
     );
-    const findB = await as(db, service, () =>
+    const findB = await as(db, SERVICE, () =>
       db.query<{ id: string }>('select id from public.find_feed($1, $2)', [PRIV_URL, OTHER]),
     );
-    const findPublic = await as(db, service, () =>
+    const findPublic = await as(db, SERVICE, () =>
       db.query<{ id: string }>('select id from public.find_feed($1, $2)', [PRIV_URL, null]),
     );
 
@@ -201,7 +200,7 @@ describe('private feed isolation', () => {
     );
     assert.ok(
       !(
-        await as(db, service, () => db.query<{ id: string }>('select id from public.claim_untagged_feeds(20)'))
+        await as(db, SERVICE, () => db.query<{ id: string }>('select id from public.claim_untagged_feeds(20)'))
       ).rows.some((r) => r.id === privId),
     );
 
@@ -229,7 +228,7 @@ describe('private feed isolation', () => {
     const idA = await ingestPrivate(OWNER, 'https://priv.test/old?token=a', [sampleItem('k1', 'A')]);
     const idB = await ingestPrivate(OTHER, 'https://priv.test/new?token=a', [sampleItem('k1', 'B')]);
 
-    const moved = await as(db, service, () =>
+    const moved = await as(db, SERVICE, () =>
       db.query<{ move_feed_url: string }>(`select public.move_feed_url($1, $2)`, [
         idA,
         'https://priv.test/new?token=a',
@@ -364,7 +363,7 @@ describe('private feeds merge_guest', () => {
     const ownerNew = await ingestPrivate(OWNER, newUrl, [sampleItem('n1', 'New Post')]);
 
     // Merge ownerOld into ownerNew so ownerOld keeps oldUrl with merged_into = ownerNew.
-    const moved = await as(db, service, () =>
+    const moved = await as(db, SERVICE, () =>
       db.query<{ move_feed_url: string }>('select public.move_feed_url($1, $2)', [ownerOld, newUrl]),
     );
     assert.strictEqual(moved.rows[0]?.move_feed_url, ownerNew);
@@ -429,7 +428,7 @@ describe('private feeds account deletion and pruning', () => {
       sampleItem('g1', 'Guest Private'),
     ]);
     await db.exec(`update auth.users set created_at = now() - interval '400 days' where id = '${GUEST}'`);
-    const pruned = await as(db, service, () => db.query<{ prune_guests: number }>('select public.prune_guests()'));
+    const pruned = await as(db, SERVICE, () => db.query<{ prune_guests: number }>('select public.prune_guests()'));
     assert.strictEqual(pruned.rows[0]?.prune_guests, 1);
     assert.strictEqual((await db.query(`select 1 from public.feeds where id = '${guestPriv}'`)).rows.length, 0);
   });

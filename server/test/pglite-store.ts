@@ -1,23 +1,23 @@
 import type { TaggerStore, UntaggedFeed } from '@better-rss/server/classify.ts';
-import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
+import { type DueFeed, type FeedStore, toDueFeed } from '@better-rss/server/store.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { as } from './harness.ts';
+import { as, SERVICE } from './harness.ts';
 
 type Outcome = { feed_id: string; inserted: number };
 
 export function pgliteStore(db: PGlite): FeedStore {
-  const service = <T>(run: () => Promise<T>) => as(db, { role: 'service_role' }, run);
+  const service = <T>(run: () => Promise<T>) => as(db, SERVICE, run);
   return {
     async claim(limit) {
       const result = await service(() => db.query<DueFeed>('select * from public.claim_due_feeds($1)', [limit]));
-      return result.rows.map((row) => ({ ...row, followers: Number(row.followers) }));
+      return result.rows.map(toDueFeed);
     },
     async find(url, userId) {
       const result = await service(() =>
         db.query<DueFeed>('select * from public.find_feed($1, $2)', [url, userId ?? null]),
       );
       const row = result.rows[0];
-      return row ? { ...row, followers: Number(row.followers) } : null;
+      return row ? toDueFeed(row) : null;
     },
     async save({ feed, items, aliases, feedId, ownerId }) {
       const result = await service(() =>
@@ -48,7 +48,7 @@ export function pgliteStore(db: PGlite): FeedStore {
 }
 
 export function pgliteTaggerStore(db: PGlite): TaggerStore {
-  const service = <T>(run: () => Promise<T>) => as(db, { role: 'service_role' }, run);
+  const service = <T>(run: () => Promise<T>) => as(db, SERVICE, run);
   return {
     async claim(limit) {
       const result = await service(() =>

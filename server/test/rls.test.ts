@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, rejection } from './harness.ts';
+import { as, createDb, rejection, signedIn } from './harness.ts';
 
 const GUEST = '11111111-1111-1111-1111-111111111111';
 const ACCOUNT = '22222222-2222-2222-2222-222222222222';
@@ -58,7 +58,7 @@ describe('catalog access', () => {
     await as(db, { role: 'anon' }, async () => {
       assert.strictEqual((await rejection(db.exec('select * from public.feed_aliases'))).code, '42501');
     });
-    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+    await as(db, signedIn(GUEST), async () => {
       assert.strictEqual((await rejection(db.exec('select * from public.feed_aliases'))).code, '42501');
     });
   });
@@ -66,13 +66,13 @@ describe('catalog access', () => {
 
 describe('library isolation', () => {
   it('shows a guest only their own follows', async () => {
-    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+    await as(db, signedIn(GUEST), async () => {
       assert.strictEqual(await count('public.follows'), 1);
     });
   });
 
   it('rejects writes on behalf of another user', async () => {
-    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+    await as(db, signedIn(GUEST), async () => {
       const result = await rejection(
         db.exec(`insert into public.follows (user_id, feed_id) values ('${ACCOUNT}', '${FEED_A}')`),
       );
@@ -81,7 +81,7 @@ describe('library isolation', () => {
   });
 
   it('defaults user_id to the caller', async () => {
-    await as(db, { role: 'authenticated', claims: { sub: ACCOUNT, is_anonymous: false } }, async () => {
+    await as(db, signedIn(ACCOUNT, false), async () => {
       await db.exec(`insert into public.follows (feed_id) values ('${FEED_A}')`);
       assert.strictEqual(await count('public.follows'), 2);
       await db.exec(`delete from public.follows where feed_id = '${FEED_A}'`);
@@ -119,7 +119,7 @@ describe('function surface', () => {
       await as(db, { role: 'anon' }, async () => {
         assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
       });
-      await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+      await as(db, signedIn(GUEST), async () => {
         assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
       });
     });
@@ -157,7 +157,7 @@ describe('function surface', () => {
     await as(db, { role: 'anon' }, async () => {
       assert.strictEqual((await rejection(db.exec('select * from public.requested_domains'))).code, '42501');
     });
-    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+    await as(db, signedIn(GUEST), async () => {
       assert.strictEqual((await rejection(db.exec('select * from public.requested_domains'))).code, '42501');
     });
   });
@@ -166,7 +166,7 @@ describe('function surface', () => {
     await as(db, { role: 'anon' }, async () => {
       assert.strictEqual((await rejection(db.exec('select * from public.bookmarks'))).code, '42501');
     });
-    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+    await as(db, signedIn(GUEST), async () => {
       await db.exec(`update public.bookmarks set collection_id = null, created_at = now()`);
       assert.strictEqual(
         (await rejection(db.exec(`update public.bookmarks set user_id = '${ACCOUNT}'`))).code,
@@ -176,14 +176,14 @@ describe('function surface', () => {
   });
 
   it('keeps the private schema out of reach', async () => {
-    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+    await as(db, signedIn(GUEST), async () => {
       assert.strictEqual((await rejection(db.exec('select * from private.merge_tokens'))).code, '42501');
     });
   });
 });
 
 describe('phase 2 surface', () => {
-  const guest = { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } } as const;
+  const guest = signedIn(GUEST);
   const userRpcs = [
     'select * from public.explore_popular()',
     'select * from public.explore_random()',
@@ -529,11 +529,11 @@ describe('default-deny surface', () => {
         const res = await db.query(`select id from public.feeds where id = '${privateFeed}'`);
         assert.strictEqual(res.rows.length, 0);
       });
-      await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+      await as(db, signedIn(GUEST), async () => {
         const res = await db.query(`select id from public.feeds where id = '${privateFeed}'`);
         assert.strictEqual(res.rows.length, 0);
       });
-      await as(db, { role: 'authenticated', claims: { sub: ACCOUNT, is_anonymous: false } }, async () => {
+      await as(db, signedIn(ACCOUNT, false), async () => {
         const res = await db.query(`select id from public.feeds where id = '${privateFeed}'`);
         assert.strictEqual(res.rows.length, 1);
       });

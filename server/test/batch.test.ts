@@ -3,24 +3,9 @@ import { describe, it } from 'node:test';
 import { refreshBatch } from '@better-rss/server/refresh.ts';
 import { FetchError, type Fetcher, type FetchResult } from '@better-rss/server/safe-fetch.ts';
 import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
-import { encode, SAMPLE_RSS } from './support.ts';
+import { dueFeed, encode, SAMPLE_RSS, stubFeedStore } from './support.ts';
 
-const feed = (id: string, url: string): DueFeed => ({
-  id,
-  url,
-  etag: null,
-  last_modified: null,
-  content_hash: null,
-  last_fetched_at: null,
-  fetch_interval_s: 3600,
-  consecutive_errors: 0,
-  gone_since: null,
-  fetch_ms_avg: null,
-  redirect_url: null,
-  redirect_hits: 0,
-  followers: 5,
-  owner_id: null,
-});
+const feed = (id: string, url: string) => dueFeed({ id, url });
 
 const now = () => new Date('2026-11-20T12:00:00Z');
 
@@ -62,18 +47,16 @@ function harness(options: { throttleHosts?: string[]; failStoreFor?: string } = 
     return result;
   };
 
-  const store: FeedStore = {
-    claim: async () => [],
-    find: async () => null,
-    save: async ({ items, feedId }) => {
-      if (feedId === options.failStoreFor) throw new Error('db down');
-      return { feedId: feedId ?? 'x', inserted: items.length };
+  const stub = stubFeedStore();
+  const store = stubFeedStore({
+    save: async (input) => {
+      if (input.feedId === options.failStoreFor) throw new Error('db down');
+      return stub.save(input);
     },
     record: async (feedId, update) => {
       recorded.push({ id: feedId, error: update.last_error });
     },
-    moveUrl: async (feedId) => feedId,
-  };
+  });
 
   return { fetcher, store, fetched, peak, recorded };
 }

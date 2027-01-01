@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, resetData } from './harness.ts';
+import { as, createDb, feedId, resetData, SERVICE, signedIn, userId } from './harness.ts';
 
-const feedId = (n: number) => `00000000-0000-0000-0002-${String(n).padStart(12, '0')}`;
-const service: Actor = { role: 'service_role' };
-const reader: Actor = {
-  role: 'authenticated',
-  claims: { sub: '00000000-0000-0000-0001-000000000001', is_anonymous: true },
-};
+const reader = signedIn(userId(1));
 
 type Tagging = {
   safety: string;
@@ -32,7 +27,7 @@ beforeEach(async () => {
 });
 
 const record = (feed: number, result: Tagging) =>
-  as(db, service, () => db.query('select public.record_tagging($1, $2)', [feedId(feed), JSON.stringify(result)]));
+  as(db, SERVICE, () => db.query('select public.record_tagging($1, $2)', [feedId(feed), JSON.stringify(result)]));
 
 const space = { slug: 'space', name: 'Space', weight: 0.9 };
 const tagging = (...topics: Tagging['topics']): Tagging => ({ safety: 'ok', model: 'test-model', topics });
@@ -106,7 +101,7 @@ describe('record_tagging', () => {
 
 describe('claim_untagged_feeds', () => {
   const claim = (limit = 10) =>
-    as(db, service, () =>
+    as(db, SERVICE, () =>
       db.query<{ id: string; item_titles: string[]; site_host: string | null }>(
         'select id, item_titles, site_host from public.claim_untagged_feeds($1)',
         [limit],
@@ -249,7 +244,7 @@ describe('explore_topics and topic_feeds', () => {
 
   it('lists active and proposed topic names for the tagger, not rejected ones', async () => {
     await db.exec(`update public.topics set status = 'rejected' where slug = 'film'`);
-    const names = await as(db, service, () => db.query<{ slug: string }>('select slug from public.topic_names()'));
+    const names = await as(db, SERVICE, () => db.query<{ slug: string }>('select slug from public.topic_names()'));
     assert.deepStrictEqual(
       names.rows.map((row) => row.slug),
       ['space'],

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { normalizeFeed } from '@better-rss/server/normalize.ts';
 import { parseFeedBody } from '@better-rss/server/parse.ts';
 import { decodeBody } from '@better-rss/server/safe-fetch.ts';
-import type { FeedRow, ItemRow } from '../src/types.ts';
+import type { FeedRow, ItemRow } from '@better-rss/server/types.ts';
 import { ATOM_XHTML, DUPE_GUID_RSS, encode, HOSTILE_MESSY_RSS, JSON_FEED, PODCAST_RSS } from './support.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');

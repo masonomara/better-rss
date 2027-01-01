@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, rejection, resetData, runCronJob } from './harness.ts';
+import { as, createDb, rejection, resetData, runCronJob, SERVICE, signedIn } from './harness.ts';
 
 const FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const USER = '11111111-1111-1111-1111-111111111111';
@@ -19,7 +19,7 @@ let db: PGlite;
 let itemId: number;
 
 const source = async (id: number, userId = USER) => {
-  const result = await as(db, { role: 'service_role' }, () =>
+  const result = await as(db, SERVICE, () =>
     db.query<Source>(
       'select url, kind, mode, cached_ok, cached_html, cached_words from public.article_source($1, $2)',
       [id, userId],
@@ -29,9 +29,7 @@ const source = async (id: number, userId = USER) => {
 };
 
 const record = (id: number, result: object) =>
-  as(db, { role: 'service_role' }, () =>
-    db.query('select public.record_extraction($1, $2)', [id, JSON.stringify(result)]),
-  );
+  as(db, SERVICE, () => db.query('select public.record_extraction($1, $2)', [id, JSON.stringify(result)]));
 
 before(async () => {
   db = await createDb();
@@ -100,7 +98,7 @@ describe('record_extraction', () => {
 
 describe('allow_article', () => {
   const allow = async (ip: string | null) => {
-    const result = await as(db, { role: 'service_role' }, () =>
+    const result = await as(db, SERVICE, () =>
       db.query<{ allow_article: boolean }>('select public.allow_article($1, $2::inet)', [USER, ip]),
     );
     return result.rows[0]?.allow_article;
@@ -147,10 +145,7 @@ describe('access', () => {
     `record_durations('[]')`,
   ]) {
     it(`keeps ${call} from anon and authenticated`, async () => {
-      for (const actor of [
-        { role: 'anon' } as const,
-        { role: 'authenticated', claims: { sub: USER, is_anonymous: true } } as const,
-      ]) {
+      for (const actor of [{ role: 'anon' } as const, signedIn(USER)]) {
         assert.strictEqual((await rejection(as(db, actor, () => db.query(`select public.${call}`)))).code, '42501');
       }
     });
@@ -165,7 +160,7 @@ describe('durations', () => {
         ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'v1', 'https://www.youtube.com/watch?v=a', 'A', now(), now()),
         ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'v2', 'https://www.youtube.com/watch?v=b', 'B', now() - interval '8 days', now());
     `);
-    const missing = await as(db, { role: 'service_role' }, () =>
+    const missing = await as(db, SERVICE, () =>
       db.query<{ id: number; url: string }>('select id, url from public.videos_missing_duration(50)'),
     );
     assert.deepStrictEqual(
@@ -173,10 +168,10 @@ describe('durations', () => {
       ['https://www.youtube.com/watch?v=a'],
     );
     const id = missing.rows[0]?.id ?? 0;
-    await as(db, { role: 'service_role' }, () =>
+    await as(db, SERVICE, () =>
       db.query('select public.record_durations($1)', [JSON.stringify([{ id, duration_s: 253 }])]),
     );
-    await as(db, { role: 'service_role' }, () =>
+    await as(db, SERVICE, () =>
       db.query('select public.record_durations($1)', [JSON.stringify([{ id, duration_s: 9 }])]),
     );
     const row = await db.query<{ duration_s: number }>('select duration_s from public.items where id = $1', [id]);

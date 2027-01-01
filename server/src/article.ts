@@ -52,7 +52,6 @@ export type ArticleResponse =
 
 type Extraction = {
   html: string;
-  title: string;
   words: number;
   linkDensity: number;
   score: number;
@@ -98,17 +97,19 @@ async function extract(html: string, url: string): Promise<Extraction> {
   const words = wordCount(content);
   const linkDensity = linkDensityOf(content);
   const score = Math.min(1, words / FULL_ARTICLE_WORDS) * (1 - linkDensity);
-  return { html: content, title: result.title ?? '', words, linkDensity, score, ms: performance.now() - started };
+  return { html: content, words, linkDensity, score, ms: performance.now() - started };
 }
 
 export const FAILED_TTL_MS = 24 * 60 * 60 * 1000;
+
+type Extracted = ExtractionSummary & { html: string | null };
 
 export type ArticleSource = {
   url: string | null;
   kind: string;
   contentHtml: string | null;
   mode: SiteMode;
-  cached: (ExtractionSummary & { html: string | null; at: string }) | null;
+  cached: (Extracted & { at: string }) | null;
 };
 
 export type ExtractionRecord = {
@@ -128,8 +129,6 @@ export type ArticleStore = {
 };
 
 export type ArticleDeps = { store: ArticleStore; fetcher?: Fetcher; now?: () => Date };
-
-type Extracted = ExtractionSummary & { html: string | null };
 
 function fresh(cached: ArticleSource['cached'], now: Date): Extracted | null {
   if (!cached) return null;

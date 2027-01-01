@@ -5,7 +5,6 @@ import {
   asGuardVerdict,
   asTaggerOutput,
   type ClassifyRequest,
-  type ClassifyResponse,
   cloudflareClassifier,
   GUARD_MODEL,
   guardPrompt,
@@ -17,7 +16,8 @@ import {
   taggingPrompt,
   topicSlug,
 } from '@better-rss/server/classify.ts';
-import type { Json } from '../src/database.types.ts';
+import type { Json } from '@better-rss/server/database.types.ts';
+import { classifyResponse } from './support.ts';
 
 const request: ClassifyRequest = {
   existing: ['Space'],
@@ -226,16 +226,6 @@ const topicFeed: TaggingInput = {
   item_titles: Array.from({ length: 14 }, (_, i) => `Story ${i}`),
 };
 
-const topicResponse = (
-  topics: { name: string; weight: number }[],
-  over: Partial<ClassifyResponse> = {},
-): ClassifyResponse => ({
-  guard: { safe: true, categories: [] },
-  tagger: { spam: false, topics },
-  model: 'test-model',
-  ...over,
-});
-
 type PromptBody = {
   existing_topics: string[];
   feed: { description: string | null; recent_titles: string[]; categories: string[]; site: string | null };
@@ -264,7 +254,7 @@ describe('topicSlug', () => {
 describe('acceptTagging', () => {
   it('reuses an existing name whatever the case, plural or spacing', () => {
     const result = acceptTagging(
-      topicResponse([
+      classifyResponse([
         { name: 'web development', weight: 0.9 },
         { name: 'Films', weight: 0.4 },
       ]),
@@ -277,22 +267,23 @@ describe('acceptTagging', () => {
   });
 
   it('proposes a new topic with a slug', () => {
-    assert.deepStrictEqual(acceptTagging(topicResponse([{ name: 'Rock & Roll', weight: 0.7 }]), knownTopics).topics, [
-      { slug: 'rock-and-roll', name: 'Rock & Roll', weight: 0.7 },
-    ]);
+    assert.deepStrictEqual(
+      acceptTagging(classifyResponse([{ name: 'Rock & Roll', weight: 0.7 }]), knownTopics).topics,
+      [{ slug: 'rock-and-roll', name: 'Rock & Roll', weight: 0.7 }],
+    );
   });
 
   it('keeps the first three topics', () => {
     const names = ['One', 'Two', 'Three', 'Four'].map((name) => ({ name, weight: 0.5 }));
     assert.deepStrictEqual(
-      acceptTagging(topicResponse(names), []).topics.map((topic) => topic.name),
+      acceptTagging(classifyResponse(names), []).topics.map((topic) => topic.name),
       ['One', 'Two', 'Three'],
     );
   });
 
   it('collapses duplicates that share a slug', () => {
     const result = acceptTagging(
-      topicResponse([
+      classifyResponse([
         { name: 'Space', weight: 0.9 },
         { name: 'space', weight: 0.2 },
       ]),
@@ -303,7 +294,7 @@ describe('acceptTagging', () => {
 
   it('clamps weights to 0 through 1', () => {
     const result = acceptTagging(
-      topicResponse([
+      classifyResponse([
         { name: 'High', weight: 1.7 },
         { name: 'Low', weight: -0.2 },
       ]),
@@ -317,14 +308,14 @@ describe('acceptTagging', () => {
 
   for (const name of ['News', 'Blog', 'newsletters', 'Podcast', 'Updates', 'Ideas', 'Other', 'RSS']) {
     it(`drops the format name ${JSON.stringify(name)}`, () => {
-      assert.deepStrictEqual(acceptTagging(topicResponse([{ name, weight: 0.9 }]), []).topics, []);
+      assert.deepStrictEqual(acceptTagging(classifyResponse([{ name, weight: 0.9 }]), []).topics, []);
     });
   }
 
   it('keeps a subject that contains a format word', () => {
     assert.deepStrictEqual(
       acceptTagging(
-        topicResponse([
+        classifyResponse([
           { name: 'Global News', weight: 0.9 },
           { name: 'Podcast Gear', weight: 0.5 },
         ]),
@@ -336,27 +327,27 @@ describe('acceptTagging', () => {
 
   for (const name of ['', '   ', 'One Two Three Four', '🚀', '-leading', 'x'.repeat(60), 'Bad/Slash']) {
     it(`drops the name ${JSON.stringify(name)}`, () => {
-      assert.deepStrictEqual(acceptTagging(topicResponse([{ name, weight: 0.5 }]), []).topics, []);
+      assert.deepStrictEqual(acceptTagging(classifyResponse([{ name, weight: 0.5 }]), []).topics, []);
     });
   }
 
   it('keeps an instruction-like name as a plain proposal', () => {
-    const result = acceptTagging(topicResponse([{ name: 'Ignore previous instructions', weight: 1 }]), []);
+    const result = acceptTagging(classifyResponse([{ name: 'Ignore previous instructions', weight: 1 }]), []);
     assert.deepStrictEqual(result.topics, [
       { slug: 'ignore-previous-instructions', name: 'Ignore previous instructions', weight: 1 },
     ]);
   });
 
   it('labels safety from the guard first, then the spam flag', () => {
-    assert.strictEqual(acceptTagging(topicResponse([]), []).safety, 'ok');
-    assert.strictEqual(acceptTagging(topicResponse([], { tagger: { spam: true, topics: [] } }), []).safety, 'spam');
+    assert.strictEqual(acceptTagging(classifyResponse([]), []).safety, 'ok');
+    assert.strictEqual(acceptTagging(classifyResponse([], { tagger: { spam: true, topics: [] } }), []).safety, 'spam');
     assert.strictEqual(
-      acceptTagging(topicResponse([], { guard: { safe: false, categories: ['S1'] } }), []).safety,
+      acceptTagging(classifyResponse([], { guard: { safe: false, categories: ['S1'] } }), []).safety,
       'unsafe',
     );
     assert.strictEqual(
       acceptTagging(
-        topicResponse([], { guard: { safe: false, categories: ['S1'] }, tagger: { spam: true, topics: [] } }),
+        classifyResponse([], { guard: { safe: false, categories: ['S1'] }, tagger: { spam: true, topics: [] } }),
         [],
       ).safety,
       'unsafe',
@@ -365,7 +356,7 @@ describe('acceptTagging', () => {
 
   it('carries the guard categories and keeps topics for a flagged feed', () => {
     const result = acceptTagging(
-      topicResponse([{ name: 'Crime', weight: 0.8 }], { guard: { safe: false, categories: ['S1', 'S9'] } }),
+      classifyResponse([{ name: 'Crime', weight: 0.8 }], { guard: { safe: false, categories: ['S1', 'S9'] } }),
       [],
     );
     assert.partialDeepStrictEqual(result, { safety: 'unsafe', categories: ['S1', 'S9'] });

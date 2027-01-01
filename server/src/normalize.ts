@@ -42,12 +42,8 @@ function tally(values: (string | null | undefined)[]): Map<string, number> {
 }
 
 function resolveLink(link: string | undefined, baseUrl: string): string | null {
-  if (!link) return null;
-  try {
-    return normalizeUrl(new URL(link, baseUrl).toString());
-  } catch {
-    return null;
-  }
+  const url = link ? URL.parse(link, baseUrl) : null;
+  return url && normalizeUrl(url.toString());
 }
 
 export async function assignItemKeys(items: RawItem[], baseUrl: string): Promise<string[]> {
@@ -120,15 +116,7 @@ export function pickMedia(
   base: string,
 ): { url: string; type: string | null } | null {
   const typed = (prefix: string) => enclosures.find((e) => e.type?.toLowerCase().startsWith(prefix));
-  const untyped = () =>
-    enclosures.find((e) => {
-      if (e.type) return false;
-      try {
-        return MEDIA_PATH.test(new URL(e.url, base).pathname);
-      } catch {
-        return false;
-      }
-    });
+  const untyped = () => enclosures.find((e) => !e.type && MEDIA_PATH.test(URL.parse(e.url, base)?.pathname ?? ''));
   const chosen = typed('audio/') ?? typed('video/') ?? untyped();
   // absoluteUrl, not normalizeUrl: keep tracking-redirect query strings intact. Upgrade http to https:
   // ATS blocks plain-http AVPlayer loads (NSAllowsArbitraryLoadsForMedia only covers encrypted media),

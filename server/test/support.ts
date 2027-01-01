@@ -1,4 +1,6 @@
+import type { ClassifyResponse } from '@better-rss/server/classify.ts';
 import { FetchError, type Fetcher, type FetchResult, type Validators } from '@better-rss/server/safe-fetch.ts';
+import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
 
 export type Route = {
   body?: string | Uint8Array;
@@ -121,6 +123,46 @@ export const SEAM_FEEDS = [
   ['json-feed.json', JSON_FEED, 'application/feed+json'],
   ['podcast.xml', PODCAST_RSS, 'application/rss+xml'],
 ] as const;
+
+/** A feed as the store hands it out for a refresh; tests override the fields they care about. */
+export const dueFeed = (overrides: Partial<DueFeed> = {}): DueFeed => ({
+  id: 'f1',
+  url: 'https://blog.test/feed',
+  etag: null,
+  last_modified: null,
+  content_hash: null,
+  last_fetched_at: null,
+  fetch_interval_s: 3600,
+  consecutive_errors: 0,
+  gone_since: null,
+  fetch_ms_avg: null,
+  redirect_url: null,
+  redirect_hits: 0,
+  followers: 5,
+  owner_id: null,
+  ...overrides,
+});
+
+/** A FeedStore that finds nothing, saves under the given id or 'feed-1', and records nothing. */
+export const stubFeedStore = (overrides: Partial<FeedStore> = {}): FeedStore => ({
+  claim: async () => [],
+  find: async () => null,
+  save: async ({ items, feedId }) => ({ feedId: feedId ?? 'feed-1', inserted: items.length }),
+  record: async () => {},
+  moveUrl: async (feedId) => feedId,
+  ...overrides,
+});
+
+/** A classifier answer: a safe, non-spam verdict with these topics unless `over` says otherwise. */
+export const classifyResponse = (
+  topics: { name: string; weight: number }[],
+  over: Partial<ClassifyResponse> = {},
+): ClassifyResponse => ({
+  guard: { safe: true, categories: [] },
+  tagger: { spam: false, topics },
+  model: 'test-model',
+  ...over,
+});
 
 export type FixtureFetcher = Fetcher & { calls: string[]; validators: (Validators | undefined)[] };
 

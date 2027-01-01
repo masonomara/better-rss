@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, rejection, resetData } from './harness.ts';
+import { as, createDb, rejection, resetData, SERVICE } from './harness.ts';
 
 type IngestResult = { feed_id: string; inserted: number; updated: number };
 
@@ -29,7 +29,7 @@ const item = (key: string, fields: Record<string, string | number | null> = {}) 
 let db: PGlite;
 
 const ingest = async (items: object[], aliases: string[] = [], overrides: object = {}) => {
-  const result = await as(db, { role: 'service_role' }, () =>
+  const result = await as(db, SERVICE, () =>
     db.query<{ ingest_feed: IngestResult }>('select public.ingest_feed($1, $2, $3) as ingest_feed', [
       JSON.stringify({ ...feed, ...overrides }),
       JSON.stringify(items),
@@ -63,7 +63,7 @@ describe('ingest_feed', () => {
       (await db.query<{ categories: string[] }>(`select categories from public.feeds where id = $1`, [created.feed_id]))
         .rows[0]?.categories;
     assert.deepStrictEqual(await read(), ['Space', 'Film']);
-    await as(db, { role: 'service_role' }, () =>
+    await as(db, SERVICE, () =>
       db.query('select public.ingest_feed($1, $2, $3, $4)', [
         JSON.stringify({ ...feed, categories: ['Music'] }),
         '[]',
@@ -72,7 +72,7 @@ describe('ingest_feed', () => {
       ]),
     );
     assert.deepStrictEqual(await read(), ['Music']);
-    await as(db, { role: 'service_role' }, () =>
+    await as(db, SERVICE, () =>
       db.query('select public.ingest_feed($1, $2, $3, $4)', [JSON.stringify(feed), '[]', [], created.feed_id]),
     );
     assert.deepStrictEqual(await read(), []);
@@ -105,13 +105,11 @@ describe('ingest_feed', () => {
 
   it('resolves a feed by its alias with find_feed', async () => {
     const { feed_id } = await ingest([item('a')], ['https://alias.test/x']);
-    const byAlias = await as(db, { role: 'service_role' }, () =>
+    const byAlias = await as(db, SERVICE, () =>
       db.query<{ id: string }>(`select * from public.find_feed('https://alias.test/x')`),
     );
     assert.strictEqual(byAlias.rows[0]?.id, feed_id);
-    const missing = await as(db, { role: 'service_role' }, () =>
-      db.query(`select * from public.find_feed('https://nope.test')`),
-    );
+    const missing = await as(db, SERVICE, () => db.query(`select * from public.find_feed('https://nope.test')`));
     assert.strictEqual(missing.rows.length, 0);
   });
 
@@ -165,7 +163,7 @@ describe('ingest_feed', () => {
 
 describe('ingest_feed by id', () => {
   const byId = async (feedId: string, items: object[], overrides: object = {}) => {
-    const result = await as(db, { role: 'service_role' }, () =>
+    const result = await as(db, SERVICE, () =>
       db.query<{ ingest_feed: IngestResult }>('select public.ingest_feed($1, $2, $3, $4) as ingest_feed', [
         JSON.stringify({ ...feed, ...overrides }),
         JSON.stringify(items),
@@ -221,16 +219,14 @@ describe('ingest_feed by id', () => {
 describe('find_feed', () => {
   it('skips merged feeds and returns follower counts', async () => {
     const { feed_id } = await ingest([item('a')]);
-    const found = await as(db, { role: 'service_role' }, () =>
+    const found = await as(db, SERVICE, () =>
       db.query<{ id: string; followers: number }>(
         `select id, followers::int as followers from public.find_feed('https://example.com/feed')`,
       ),
     );
     assert.partialDeepStrictEqual(found.rows[0], { id: feed_id, followers: 0 });
     await db.exec(`update public.feeds set merged_into = id`);
-    const gone = await as(db, { role: 'service_role' }, () =>
-      db.query(`select * from public.find_feed('https://example.com/feed')`),
-    );
+    const gone = await as(db, SERVICE, () => db.query(`select * from public.find_feed('https://example.com/feed')`));
     assert.strictEqual(gone.rows.length, 0);
   });
 });

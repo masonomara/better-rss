@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, resetData } from './harness.ts';
+import { as, createDb, resetData, SERVICE } from './harness.ts';
 
 const USER = '11111111-1111-1111-1111-111111111111';
 const user = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -17,7 +17,7 @@ beforeEach(async () => {
 });
 
 const allow = async (who: string, ip: string | null) => {
-  const result = await as(db, { role: 'service_role' }, () =>
+  const result = await as(db, SERVICE, () =>
     db.query<{ ok: boolean }>('select public.allow_discover($1, $2) as ok', [who, ip]),
   );
   return result.rows[0]?.ok;
@@ -47,7 +47,7 @@ describe('allow_discover', () => {
   });
 
   it('counts a domain request and lowercases it', async () => {
-    await as(db, { role: 'service_role' }, async () => {
+    await as(db, SERVICE, async () => {
       await db.query(`select public.note_requested_domain('Example.COM')`);
       await db.query(`select public.note_requested_domain('example.com')`);
     });

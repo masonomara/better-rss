@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, resetData } from './harness.ts';
+import { type Actor, as, createDb, feedId, resetData, signedIn } from './harness.ts';
 
 const GUEST = '11111111-1111-1111-1111-111111111111';
 const OTHER = '22222222-2222-2222-2222-222222222222';
-const feedId = (n: number) => `00000000-0000-0000-0000-00000000000${n}`;
 
-const guest: Actor = { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } };
-const other: Actor = { role: 'authenticated', claims: { sub: OTHER, is_anonymous: true } };
+const guest = signedIn(GUEST);
+const other = signedIn(OTHER);
 
 type Row = { id: number; feed_id: string; sort_at: string; feed_title: string };
 

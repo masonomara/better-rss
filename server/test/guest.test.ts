@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, rejection, resetData } from './harness.ts';
+import { as, createDb, rejection, resetData, SERVICE, signedIn } from './harness.ts';
 
 const GUEST = '11111111-1111-1111-1111-111111111111';
 const ACCOUNT = '22222222-2222-2222-2222-222222222222';
 const FEED_A = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const FEED_B = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
-const guest: Actor = { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } };
-const account: Actor = { role: 'authenticated', claims: { sub: ACCOUNT, is_anonymous: false } };
+const guest = signedIn(GUEST);
+const account = signedIn(ACCOUNT, false);
 
 let db: PGlite;
 
@@ -460,7 +460,7 @@ describe('merge_guest reading position, preferences and imports', () => {
 
 describe('store_apple_refresh_token', () => {
   it('replaces the stored secret for a user', async () => {
-    await as(db, { role: 'service_role' }, async () => {
+    await as(db, SERVICE, async () => {
       await db.query(`select public.store_apple_refresh_token($1, 'one')`, [ACCOUNT]);
       await db.query(`select public.store_apple_refresh_token($1, 'two')`, [ACCOUNT]);
     });
@@ -469,7 +469,7 @@ describe('store_apple_refresh_token', () => {
   });
 
   it('reads the stored secret back, or null', async () => {
-    await as(db, { role: 'service_role' }, async () => {
+    await as(db, SERVICE, async () => {
       await db.query(`select public.store_apple_refresh_token($1, 'one')`, [ACCOUNT]);
       const hit = await db.query<{ t: string | null }>(`select public.read_apple_refresh_token($1) as t`, [ACCOUNT]);
       const miss = await db.query<{ t: string | null }>(`select public.read_apple_refresh_token($1) as t`, [GUEST]);

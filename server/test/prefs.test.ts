@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, rejection, resetData } from './harness.ts';
+import { type Actor, as, createDb, rejection, resetData, signedIn } from './harness.ts';
 
 const A = '11111111-1111-1111-1111-111111111111';
 const B = '22222222-2222-2222-2222-222222222222';
-const a: Actor = { role: 'authenticated', claims: { sub: A, is_anonymous: true } };
-const b: Actor = { role: 'authenticated', claims: { sub: B, is_anonymous: true } };
+const a = signedIn(A);
+const b = signedIn(B);
 
 let db: PGlite;
 

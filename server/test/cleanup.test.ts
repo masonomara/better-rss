@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, resetData } from './harness.ts';
+import { as, createDb, feedId, resetData, SERVICE, userId } from './harness.ts';
 
-const userId = (n: number) => `00000000-0000-0000-0001-${String(n).padStart(12, '0')}`;
-const FEED = '00000000-0000-0000-0002-000000000001';
-const service: Actor = { role: 'service_role' };
+const FEED = feedId(1);
 
 let db: PGlite;
 
@@ -19,7 +17,7 @@ const addUser = (n: number, anonymous: boolean, age: string) =>
   );
 
 const prune = () =>
-  as(db, service, () => db.query<{ prune_guests: number }>('select public.prune_guests()')).then(
+  as(db, SERVICE, () => db.query<{ prune_guests: number }>('select public.prune_guests()')).then(
     (result) => result.rows[0]?.prune_guests,
   );
 const remaining = async () =>
@@ -104,7 +102,7 @@ describe('delete_apple_refresh_token', () => {
     await db.exec(
       `insert into vault.secrets (name, secret) values ('apple_refresh:${userId(1)}', 'a'), ('apple_refresh:${userId(2)}', 'b')`,
     );
-    await as(db, service, () => db.query('select public.delete_apple_refresh_token($1)', [userId(1)]));
+    await as(db, SERVICE, () => db.query('select public.delete_apple_refresh_token($1)', [userId(1)]));
     const left = await db.query<{ name: string }>('select name from vault.secrets');
     assert.deepStrictEqual(left.rows, [{ name: `apple_refresh:${userId(2)}` }]);
   });

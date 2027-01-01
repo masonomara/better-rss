@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { absoluteUrl, isPrivateFeedUrl, normalizeUrl } from '../src/url.ts';
+import { absoluteUrl, isPrivateFeedUrl, normalizeUrl } from '@better-rss/server/url.ts';
 import { PRIVATE_URLS, PUBLIC_URLS } from './url-cases.ts';
 
 describe('url security invariants', () => {

@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, resetData } from './harness.ts';
+import { type Actor, as, createDb, feedId, resetData, signedIn, userId } from './harness.ts';
 
-const userId = (n: number) => `00000000-0000-0000-0001-${String(n).padStart(12, '0')}`;
-const feedId = (n: number) => `00000000-0000-0000-0002-${String(n).padStart(12, '0')}`;
-
-const viewer = (n: number, anonymous = false): Actor => ({
-  role: 'authenticated',
-  claims: { sub: userId(n), is_anonymous: anonymous },
-});
+const viewer = (n: number, anonymous = false) => signedIn(userId(n), anonymous);
 
 let db: PGlite;
 

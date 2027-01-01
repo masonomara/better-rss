@@ -14,12 +14,8 @@ function parseIsoDuration(value: string): number | null {
 }
 
 function youtubeVideoId(url: string): string | null {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return null;
-  }
+  const parsed = URL.parse(url);
+  if (!parsed) return null;
   const host = parsed.hostname.replace(/^www\./, '');
   if (host === 'youtu.be') return parsed.pathname.slice(1) || null;
   if (host !== 'youtube.com' && host !== 'm.youtube.com') return null;

@@ -7,11 +7,7 @@ function coerceUrl(input: string): URL | null {
     .replace(/^feeds?:(\/\/)?/i, 'https://');
   if (!raw) return null;
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = `https://${raw.replace(/^\/+/, '')}`;
-  try {
-    return new URL(raw);
-  } catch {
-    return null;
-  }
+  return URL.parse(raw);
 }
 
 export function normalizeUrl(input: string): string | null {
@@ -28,7 +24,7 @@ export function normalizeUrl(input: string): string | null {
       removed = true;
     }
   }
-  const search = [...params.keys()].length === 0 ? '' : removed ? `?${params.toString()}` : url.search;
+  const search = params.size === 0 ? '' : removed ? `?${params.toString()}` : url.search;
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
   return `${url.protocol}//${url.host}${path}${search}`;
 }
@@ -36,12 +32,8 @@ export function normalizeUrl(input: string): string | null {
 const SECOND_LEVEL_LABELS = new Set(['co', 'com', 'org', 'net', 'gov', 'edu', 'ac']);
 
 export function hostLabel(url: string): string {
-  let hostname: string;
-  try {
-    hostname = new URL(url).hostname;
-  } catch {
-    return '';
-  }
+  const hostname = URL.parse(url)?.hostname;
+  if (hostname === undefined) return '';
   const parts = hostname.replace(/^www\./, '').split('.');
   if (parts.length < 2) return parts[0] ?? '';
   const second = parts[parts.length - 2] ?? '';
@@ -52,12 +44,8 @@ export function hostLabel(url: string): string {
 
 export function absoluteUrl(href: string | undefined | null, base: string): string | null {
   if (!href) return null;
-  try {
-    const url = new URL(href.trim(), base);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
-  } catch {
-    return null;
-  }
+  const url = URL.parse(href.trim(), base);
+  return url?.protocol === 'https:' || url?.protocol === 'http:' ? url.toString() : null;
 }
 
 const CREDENTIAL_PARAM =

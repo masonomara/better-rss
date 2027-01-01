@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
+import { NEW_FEED, nextUpdate } from '@better-rss/server/schedule.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { NEW_FEED, nextUpdate } from '../src/schedule.ts';
-import { type Actor, as, createDb, resetData } from './harness.ts';
+import { type Actor, as, createDb, feedId, resetData, SERVICE, signedIn } from './harness.ts';
 
 const A = '11111111-1111-1111-1111-111111111111';
-const feedId = (n: number) => `00000000-0000-0000-0000-00000000000${n}`;
-const user: Actor = { role: 'authenticated', claims: { sub: A, is_anonymous: true } };
-const service: Actor = { role: 'service_role' };
+const user = signedIn(A);
 
 let db: PGlite;
 
@@ -31,7 +29,7 @@ beforeEach(async () => {
 });
 
 const claim = (limit = 10, lease = 300) =>
-  as(db, service, () =>
+  as(db, SERVICE, () =>
     db.query<{ id: string; followers: string }>('select id, followers from public.claim_due_feeds($1, $2)', [
       limit,
       lease,
@@ -82,7 +80,7 @@ describe('record_fetch', () => {
       { kind: 'failed', status: 404, reason: 'http', ms: 120 },
       { now: new Date('2026-11-20T12:00:00Z'), random: 0.5, followers: 3 },
     );
-    await as(db, service, () => db.query('select public.record_fetch($1, $2)', [feedId(1), JSON.stringify(update)]));
+    await as(db, SERVICE, () => db.query('select public.record_fetch($1, $2)', [feedId(1), JSON.stringify(update)]));
     const row = await db.query<{
       health: string;
       consecutive_errors: number;
@@ -111,7 +109,7 @@ describe('record_fetch', () => {
       { kind: 'unchanged', status: 304, ms: 10, movedTo: null },
       { now: new Date(), random: 0.5, followers: 3 },
     );
-    await as(db, service, () => db.query('select public.record_fetch($1, $2)', [feedId(1), JSON.stringify(ok)]));
+    await as(db, SERVICE, () => db.query('select public.record_fetch($1, $2)', [feedId(1), JSON.stringify(ok)]));
     const row = await db.query<{ success: boolean }>(
       `select last_success_at is not null as success from public.feeds where id = '${feedId(1)}'`,
     );
@@ -167,7 +165,7 @@ describe('move_feed_url merge', () => {
       insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
       insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
     `);
-    await as(db, service, () =>
+    await as(db, SERVICE, () =>
       db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://three.test/feed']),
     );
     const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
@@ -181,7 +179,7 @@ describe('move_feed_url merge', () => {
       insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
       insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
     `);
-    await as(db, service, () =>
+    await as(db, SERVICE, () =>
       db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://new-home.test/feed']),
     );
     const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');

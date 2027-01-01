@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, rejection, resetData } from './harness.ts';
+import { type Actor, as, createDb, rejection, resetData, SERVICE, signedIn } from './harness.ts';
 
 const USER = '11111111-1111-1111-1111-111111111111';
 const FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const user: Actor = { role: 'authenticated', claims: { sub: USER, is_anonymous: true } };
-const service: Actor = { role: 'service_role' };
+const user = signedIn(USER);
 
 let db: PGlite;
 
@@ -28,13 +27,13 @@ const status = async () =>
 
 const claim = async (limit = 10) =>
   (
-    await as(db, service, () =>
+    await as(db, SERVICE, () =>
       db.query<{ id: number; url: string; tag: string | null }>('select * from public.claim_imports($1)', [limit]),
     )
   ).rows;
 
 const finish = (id: number, outcome: string, feed: string | null) =>
-  as(db, service, () => db.query('select public.finish_import($1, $2, $3)', [id, outcome, feed]));
+  as(db, SERVICE, () => db.query('select public.finish_import($1, $2, $3)', [id, outcome, feed]));
 
 before(async () => {
   db = await createDb();
@@ -128,7 +127,7 @@ describe('the importer queue', () => {
 
   it('isolates import status and dismissal per user', async () => {
     const OTHER = '22222222-2222-2222-2222-222222222222';
-    const other: Actor = { role: 'authenticated', claims: { sub: OTHER, is_anonymous: true } };
+    const other: Actor = signedIn(OTHER);
     await db.exec(`
       insert into auth.users (id, is_anonymous) values ('${OTHER}', true);
       insert into private.import_queue (user_id, url, status) values

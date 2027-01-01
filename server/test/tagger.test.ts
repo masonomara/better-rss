@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { type Classify, type ClassifyRequest, type ClassifyResponse, tagBatch } from '@better-rss/server/classify.ts';
+import { type Classify, type ClassifyRequest, tagBatch } from '@better-rss/server/classify.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { createDb, resetData } from './harness.ts';
+import { createDb, feedId, resetData } from './harness.ts';
 import { pgliteTaggerStore } from './pglite-store.ts';
-
-const feedId = (n: number) => `00000000-0000-0000-0002-${String(n).padStart(12, '0')}`;
+import { classifyResponse } from './support.ts';
 
 let db: PGlite;
 
@@ -19,16 +18,6 @@ beforeEach(async () => {
     await db.exec(`insert into public.feeds (id, url, title, last_success_at, created_at)
       values ('${feedId(n)}', 'https://f${n}.test/feed', 'Feed ${n}', now(), now() + interval '${n} seconds')`);
   }
-});
-
-const answer = (
-  topics: { name: string; weight: number }[],
-  over: Partial<ClassifyResponse> = {},
-): ClassifyResponse => ({
-  guard: { safe: true, categories: [] },
-  tagger: { spam: false, topics },
-  model: 'test-model',
-  ...over,
 });
 
 const run = (classify: Classify, limit = 10) => tagBatch({ store: pgliteTaggerStore(db), classify, limit });
@@ -45,7 +34,7 @@ describe('tagBatch', () => {
     const seen: string[][] = [];
     const report = await run(async (request: ClassifyRequest) => {
       seen.push(request.existing);
-      return answer([{ name: 'Space', weight: 0.9 }]);
+      return classifyResponse([{ name: 'Space', weight: 0.9 }]);
     });
     assert.deepStrictEqual(report, { claimed: 3, tagged: 3, flagged: 0, failed: 0 });
     assert.deepStrictEqual(seen, [[], ['Space'], ['Space']]);
@@ -53,7 +42,7 @@ describe('tagBatch', () => {
   });
 
   it('records the model and marks every feed tagged', async () => {
-    await run(async () => answer([]));
+    await run(async () => classifyResponse([]));
     assert.deepStrictEqual(
       (await reviews()).map((row) => row.model),
       ['test-model', 'test-model', 'test-model'],
@@ -65,8 +54,8 @@ describe('tagBatch', () => {
   it('records an unsafe verdict with its guard categories and keeps the topics', async () => {
     const report = await run(async (request) =>
       request.feed.title === 'Feed 1'
-        ? answer([{ name: 'Crime', weight: 0.8 }], { guard: { safe: false, categories: ['S1', 'S9'] } })
-        : answer([]),
+        ? classifyResponse([{ name: 'Crime', weight: 0.8 }], { guard: { safe: false, categories: ['S1', 'S9'] } })
+        : classifyResponse([]),
     );
     assert.partialDeepStrictEqual(report, { tagged: 2, flagged: 1 });
     assert.partialDeepStrictEqual((await reviews())[0], {
@@ -81,7 +70,7 @@ describe('tagBatch', () => {
   });
 
   it('records a spam flag', async () => {
-    await run(async () => answer([], { tagger: { spam: true, topics: [] } }), 1);
+    await run(async () => classifyResponse([], { tagger: { spam: true, topics: [] } }), 1);
     assert.deepStrictEqual(await reviews(), [
       { feed_id: feedId(1), safety: 'spam', categories: [], model: 'test-model' },
     ]);
@@ -90,16 +79,16 @@ describe('tagBatch', () => {
   it('keeps going when one classification fails and leaves that feed claimable after fifteen minutes', async () => {
     const report = await run(async (request) => {
       if (request.feed.title === 'Feed 2') throw new Error('classify answered 502');
-      return answer([]);
+      return classifyResponse([]);
     });
     assert.deepStrictEqual(report, { claimed: 3, tagged: 2, flagged: 0, failed: 1 });
     assert.deepStrictEqual(
       (await reviews()).map((row) => row.feed_id),
       [feedId(1), feedId(3)],
     );
-    assert.strictEqual((await run(async () => answer([]))).claimed, 0);
+    assert.strictEqual((await run(async () => classifyResponse([]))).claimed, 0);
     await db.exec(`update public.feeds set tag_claimed_at = now() - interval '16 minutes' where id = '${feedId(2)}'`);
-    assert.partialDeepStrictEqual(await run(async () => answer([])), { claimed: 1, tagged: 1 });
+    assert.partialDeepStrictEqual(await run(async () => classifyResponse([])), { claimed: 1, tagged: 1 });
   });
 
   it('claims at most the limit and passes the claimed feed’s details', async () => {
@@ -110,7 +99,7 @@ describe('tagBatch', () => {
     await db.exec(`update public.feeds set categories = array['Science'] where id = '${feedId(1)}'`);
     const report = await run(async (request) => {
       requests.push(request);
-      return answer([]);
+      return classifyResponse([]);
     }, 1);
     assert.strictEqual(report.claimed, 1);
     assert.partialDeepStrictEqual(requests[0]?.feed, {
@@ -124,6 +113,11 @@ describe('tagBatch', () => {
 
   it('does nothing when no feed is waiting', async () => {
     await db.exec(`update public.feeds set tagged_at = now()`);
-    assert.deepStrictEqual(await run(async () => answer([])), { claimed: 0, tagged: 0, flagged: 0, failed: 0 });
+    assert.deepStrictEqual(await run(async () => classifyResponse([])), {
+      claimed: 0,
+      tagged: 0,
+      flagged: 0,
+      failed: 0,
+    });
   });
 });

@@ -58,6 +58,18 @@ alter default privileges in schema public grant all on functions to anon, authen
 type Claims = { sub: string; is_anonymous: boolean };
 export type Actor = { role: 'anon' } | { role: 'authenticated'; claims: Claims } | { role: 'service_role' };
 
+export const SERVICE: Actor = { role: 'service_role' };
+
+/** A signed-in user; a guest unless `anonymous` is false. */
+export const signedIn = (sub: string, anonymous = true): Actor => ({
+  role: 'authenticated',
+  claims: { sub, is_anonymous: anonymous },
+});
+
+/** Fixed, ordered ids: `userId(n)` and `feedId(n)` differ only in their fourth group. */
+export const userId = (n: number) => `00000000-0000-0000-0001-${String(n).padStart(12, '0')}`;
+export const feedId = (n: number) => `00000000-0000-0000-0002-${String(n).padStart(12, '0')}`;
+
 export async function createDb(): Promise<PGlite> {
   const db = new PGlite({ extensions: { pg_trgm } });
   await db.exec(PRELUDE);
