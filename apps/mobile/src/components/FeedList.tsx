@@ -23,7 +23,7 @@ export function FeedListRow({ feed, source }: { feed: FeedCard; source: FollowSo
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={feed.title}
-        onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
+        onPress={() => navigation.navigate('Feed', { feedId: feed.id })}
         style={({ pressed }) => [styles.main, pressed ? { backgroundColor: theme.surfaceOne } : null]}
       >
         <FeedImage feed={feed} size={48} />

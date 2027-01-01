@@ -23,7 +23,7 @@ export function MetaLine({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
       accessibilityRole="link"
       accessibilityHint="Opens the feed"
       hitSlop={{ top: 12, bottom: 12 }}
-      onPress={() => navigation.navigate('FeedPage', { feedId: card.feed_id })}
+      onPress={() => navigation.navigate('Feed', { feedId: card.feed_id })}
       style={dimWhenPressed(styles.publication)}
     >
       <FeedImage feed={{ title: card.feed_title, image_url: card.feed_image_url }} size={34} />

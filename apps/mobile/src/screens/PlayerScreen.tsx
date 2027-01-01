@@ -31,7 +31,7 @@ export function PlayerScreen({ navigation }: NativeStackScreenProps<RootStackPar
   const artwork = Math.min(MAX_ARTWORK, width - space.xxl * 2);
   const openFeed = () => {
     navigation.goBack();
-    navigation.navigate('FeedPage', { feedId: card.feed_id });
+    navigation.navigate('Feed', { feedId: card.feed_id });
   };
 
   return (

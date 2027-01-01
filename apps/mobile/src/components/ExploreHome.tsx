@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { type FeedListKind, useExploreRow, useTopics } from '../data/explore.ts';
+import { type ExploreListKind, useExploreRow, useTopics } from '../data/explore.ts';
 import { followsKey } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';
 import type { FeedCard } from '../lib/api.ts';
@@ -55,7 +55,7 @@ export function ExploreHome() {
   const popular = useExploreRow('popular').data ?? [];
   const random = useExploreRow('random').data ?? [];
 
-  const list = (kind: FeedListKind) => () => navigation.navigate('FeedList', { list: kind });
+  const list = (kind: ExploreListKind) => () => navigation.navigate('ExploreList', { list: kind });
 
   return (
     <ScrollView

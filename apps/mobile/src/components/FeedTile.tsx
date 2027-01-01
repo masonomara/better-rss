@@ -18,7 +18,7 @@ export function FeedTile({ feed, source }: { feed: FeedCard; source: FollowSourc
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={feed.title}
-        onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
+        onPress={() => navigation.navigate('Feed', { feedId: feed.id })}
         style={dimWhenPressed()}
       >
         <FeedImage feed={feed} size={56} />

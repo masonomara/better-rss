@@ -18,9 +18,8 @@ import { AppearanceScreen } from './screens/AppearanceScreen.tsx';
 import { AuthScreen } from './screens/AuthScreen.tsx';
 import { CodeScreen } from './screens/CodeScreen.tsx';
 import { CollectionEditScreen } from './screens/CollectionEditScreen.tsx';
+import { ExploreListScreen } from './screens/ExploreListScreen.tsx';
 import { ExploreScreen } from './screens/ExploreScreen.tsx';
-import { FeedListScreen } from './screens/FeedListScreen.tsx';
-import { FeedPageScreen } from './screens/FeedPageScreen.tsx';
 import { FeedScreen } from './screens/FeedScreen.tsx';
 import { FeedTagsScreen } from './screens/FeedTagsScreen.tsx';
 import { FollowsScreen } from './screens/FollowsScreen.tsx';
@@ -31,12 +30,13 @@ import { ProfileSettingsScreen } from './screens/ProfileSettingsScreen.tsx';
 import { ReaderScreen } from './screens/ReaderScreen.tsx';
 import { SavedScreen } from './screens/SavedScreen.tsx';
 import { SaveToScreen } from './screens/SaveToScreen.tsx';
+import { TimelineScreen } from './screens/TimelineScreen.tsx';
 import { TopicScreen } from './screens/TopicScreen.tsx';
 import { TopicsScreen } from './screens/TopicsScreen.tsx';
 import { VideoScreen } from './screens/VideoScreen.tsx';
 import { useNavigationTheme } from './theme/useTheme.ts';
 
-export type TabParams = { Feed: undefined; Explore: { url?: string } | undefined; Library: undefined };
+export type TabParams = { Timeline: undefined; Explore: { url?: string } | undefined; Library: undefined };
 
 export type AuthParams = {
   Continue: undefined;
@@ -49,10 +49,10 @@ export type RootStackParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;
   Reader: { itemId: number };
   Video: { itemId: number };
-  FeedPage: { feedId: string };
+  Feed: { feedId: string };
   Topic: { topicId: string };
   Topics: undefined;
-  FeedList: { list: 'popular' | 'random' };
+  ExploreList: { list: 'popular' | 'random' };
   Saved: { place: SavedPlace };
   SaveTo: { itemId: number };
   FeedTags: { feedId: string };
@@ -111,7 +111,7 @@ const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 function TabsScreen() {
   return (
     <Tabs.Navigator tabBar={renderTabBar} screenOptions={{ headerShown: false }}>
-      <Tabs.Screen name="Feed" component={FeedScreen} />
+      <Tabs.Screen name="Timeline" component={TimelineScreen} options={{ title: 'Feed' }} />
       <Tabs.Screen name="Explore" component={ExploreScreen} />
       <Tabs.Screen name="Library" component={LibraryScreen} />
     </Tabs.Navigator>
@@ -172,14 +172,10 @@ export function RootNavigator() {
             options={{ title: '', fullScreenGestureEnabled: true }}
           />
           <Stack.Screen name="Video" component={VideoScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
-          <Stack.Screen
-            name="FeedPage"
-            component={FeedPageScreen}
-            options={{ title: '', fullScreenGestureEnabled: true }}
-          />
+          <Stack.Screen name="Feed" component={FeedScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
           <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
           <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />
-          <Stack.Screen name="FeedList" component={FeedListScreen} options={{ title: '' }} />
+          <Stack.Screen name="ExploreList" component={ExploreListScreen} options={{ title: '' }} />
           <Stack.Screen name="Saved" component={SavedScreen} options={{ title: '' }} />
           <Stack.Screen name="SaveTo" component={SaveToScreen} options={sheet} />
           <Stack.Screen name="FeedTags" component={FeedTagsScreen} options={sheet} />

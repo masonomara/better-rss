@@ -42,7 +42,7 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
     ActionSheetIOS.showActionSheetWithOptions(
       { options: ['View feed', 'Tags…', 'Unfollow', 'Cancel'], destructiveButtonIndex: 2, cancelButtonIndex: 3 },
       (index) => {
-        if (index === 0) navigation.navigate('FeedPage', { feedId: feed.id });
+        if (index === 0) navigation.navigate('Feed', { feedId: feed.id });
         if (index === 1) navigation.navigate('FeedTags', { feedId: feed.id });
         if (index === 2) toggle(false);
       },
@@ -51,7 +51,7 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
     <View style={[styles.row, { borderColor: theme.border }]}>
       <Pressable
         accessibilityRole="button"
-        onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
+        onPress={() => navigation.navigate('Feed', { feedId: feed.id })}
         style={dimWhenPressed(styles.main)}
       >
         <FeedImage feed={feed} size={32} />

@@ -6,9 +6,9 @@ const ROW_SIZE = 10;
 const PAGE = 30;
 const RANDOM_PAGE = 50;
 
-export type FeedListKind = 'popular' | 'random';
+export type ExploreListKind = 'popular' | 'random';
 
-export function useExploreRow(kind: FeedListKind) {
+export function useExploreRow(kind: ExploreListKind) {
   return useQuery({
     queryKey: ['explore', kind, 'row'],
     queryFn: async () => {
@@ -33,8 +33,8 @@ export function useTopics() {
   });
 }
 
-export function useFeedList(kind: FeedListKind) {
-  return useInfiniteQuery<FeedCard[], Error, FeedCard[], ['explore', FeedListKind, 'list'], number>({
+export function useExploreList(kind: ExploreListKind) {
+  return useInfiniteQuery<FeedCard[], Error, FeedCard[], ['explore', ExploreListKind, 'list'], number>({
     queryKey: ['explore', kind, 'list'],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {

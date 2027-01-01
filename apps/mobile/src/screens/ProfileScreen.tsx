@@ -87,7 +87,7 @@ export function ProfileScreen() {
             <Pressable
               key={feed.id}
               accessibilityRole="button"
-              onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
+              onPress={() => navigation.navigate('Feed', { feedId: feed.id })}
               style={dimWhenPressed(styles.row, styles.feedRow, { borderColor: theme.border })}
             >
               <FeedImage feed={feed} size={32} />

@@ -19,7 +19,7 @@ function SkeletonCard({ opacity }: { opacity: Animated.Value }) {
   );
 }
 
-export function BuildingFeed() {
+export function BuildingTimeline() {
   const theme = useTheme();
   const reduce = useReduceMotion();
   const opacity = useRef(new Animated.Value(reduce ? 1 : 0.5)).current;

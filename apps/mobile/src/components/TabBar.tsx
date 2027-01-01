@@ -6,7 +6,7 @@ import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { PlayerBar } from './PlayerBar.tsx';
 
-export function TabBar({ state, navigation }: BottomTabBarProps) {
+export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -33,7 +33,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               style={dimWhenPressed(styles.tab)}
             >
               <AppText role="subheadline" emphasized chrome numberOfLines={1} tone={focused ? 'high' : 'low'}>
-                {route.name}
+                {descriptors[route.key]?.options.title ?? route.name}
               </AppText>
             </Pressable>
           );

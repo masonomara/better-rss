@@ -3,7 +3,7 @@ import { track } from '../lib/analytics.ts';
 import type { ItemCard } from '../lib/api.ts';
 import { device, hasClipboard, openInApp } from '../lib/device.ts';
 
-type Navigation = { navigate(screen: 'FeedPage', params: { feedId: string }): void };
+type Navigation = { navigate(screen: 'Feed', params: { feedId: string }): void };
 
 type CardActionId = 'share' | 'copy' | 'feed' | 'browser';
 export type CardAction = { id: CardActionId; label: string; symbol: string; run: () => void };
@@ -29,7 +29,7 @@ export function cardActions(card: ItemCard, navigation: Navigation): CardAction[
     id: 'feed',
     label: 'View feed',
     symbol: 'dot.radiowaves.up.forward',
-    run: () => navigation.navigate('FeedPage', { feedId: card.feed_id }),
+    run: () => navigation.navigate('Feed', { feedId: card.feed_id }),
   });
   // Videos play in the app, so this is their way out to YouTube too.
   if (url && (card.reader_ready || card.feed_kind === 'article' || card.feed_kind === 'video')) {
