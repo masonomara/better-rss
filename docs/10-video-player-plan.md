@@ -5,7 +5,7 @@ Implements Phase 4 of [03-scope.md](03-scope.md) against [01-goal.md](01-goal.md
 1. **YouTube Shorts filter**: hide Shorts from the timeline and feed pages by default, with a synced "Show YouTube Shorts" preference.
 2. **Foreground in-app video player**: tapping a YouTube card opens a `Video` screen that plays the YouTube iframe embed inside the app. It pauses when the screen loses focus or the app leaves the foreground, and it never plays in the background or picture-in-picture.
 
-Database changes go into one forward migration, `supabase/migrations/20270101000001_video_player.sql`, on top of the Phase 3 migration. Production is migrated forward, not reset ([08-podcast-player-plan.md](08-podcast-player-plan.md)). The migration is safe to re-run. It changes no Edge Function, so the deploy order is `db push` first, then the app build that passes `p_shorts`.
+Database changes go into one forward migration, `supabase/migrations/20270101000001_video_player.sql`, on top of the Phase 3 migration. Production is migrated forward, not reset ([08-podcast-player-plan.md](08-podcast-player-plan.md)). The migration is safe to re-run. The Phase 4 work itself changes no Edge Function, but the refactor commits that followed it on this branch change server code bundled into `api` and `worker` (see Changes Made While Building). So the deploy order is `db push`, then `supabase functions deploy api worker`, then the app build that passes `p_shorts`. The migration doesn't depend on the new functions, so the first two steps may swap. After deploy, a `worker/refresh` call should return a `claimed` count and a non-null `durations`.
 
 One change from the scope's wording: the scope says "using worker-fetched video durations". The plan uses the feed's own `/shorts/` link as the main signal, and durations only as a backup. See Approach §1 for why.
 
@@ -373,6 +373,13 @@ Found during the Phase 4 simulator checks (2027-01-01) and folded into the code:
 - **Long-press Open in browser** was only offered for articles (`card-actions.ts`). Video cards now get it too, as their way out to YouTube.
 - **WebView ref type.** `WebView`'s class type defaults its generic to `undefined`, which makes the props `never` once a `ref` is passed. The screen uses `WebView<object>`.
 - **Topic** lists feeds, not item cards, so it has no video taps. Feed, feed page, and Saved were checked.
+
+Refactor commits after the video work, outside the plan. They change server code in both Edge Functions, so they reach production only through the function redeploy above:
+
+- **`safeFetch` blocks more addresses** (`4d04cdb`). `isPublicAddress` also rejects `::/96`, `fec0::/10`, 6to4 addresses that wrap a non-public IPv4 address, and IPv6 text with two `::`. Covered by `net.test.ts` and `safe-fetch.test.ts`.
+- **`refreshBatch` claims its own feeds** (`54abd29`). The worker response gains a `claimed` count. A failed `claim_due_feeds` now throws out of the worker, like the other three jobs, so the cron caller sees the Edge Runtime's generic 500 and the Postgres message is only in the function logs. `refresh.ts` and `durations.ts` use `Map.groupBy`.
+- **The duplicate-figcaption stripper is gone** (`dc41f01`). Reader extraction no longer removes a long `<figcaption>` that repeats the body text; the one known site has a feed site rule instead.
+- **Job signatures and helper modules** were reshuffled (`479f316`, `71543b5`, `40f4523`, `f9a89ac`) with no behavior change.
 
 ---
 
