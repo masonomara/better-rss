@@ -2,16 +2,16 @@ import type { Database } from './database.types.ts';
 
 export type FeedHealth = Database['public']['Enums']['feed_health'];
 
-export const MIN_INTERVAL_S = 5 * 60;
-export const FEW_FOLLOWERS = 3;
-export const FEW_FOLLOWERS_FLOOR_S = 15 * 60;
-export const MAX_INTERVAL_S = 24 * 60 * 60;
-export const THROTTLE_WAIT_S = 15 * 60;
-export const JITTER = 0.1;
-export const SLOW_MS = 10_000;
-export const FAILING_AFTER = 3;
+const MIN_INTERVAL_S = 5 * 60;
+const FEW_FOLLOWERS = 3;
+const FEW_FOLLOWERS_FLOOR_S = 15 * 60;
+const MAX_INTERVAL_S = 24 * 60 * 60;
+const THROTTLE_WAIT_S = 15 * 60;
+const JITTER = 0.1;
+const SLOW_MS = 10_000;
+const FAILING_AFTER = 3;
 export const GONE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
-export const REDIRECT_HITS_TO_MOVE = 3;
+const REDIRECT_HITS_TO_MOVE = 3;
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MS_WEIGHT = 0.3;

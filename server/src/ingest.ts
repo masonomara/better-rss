@@ -15,7 +15,7 @@ const FEED_TYPES = new Set([
 ]);
 
 // Guessed when a page advertises no feed, tried after its alternate links.
-export const FEED_PROBES = ['/feed', '/rss', '/atom.xml', '/index.xml', '/feed.xml', '/rss.xml'];
+const FEED_PROBES = ['/feed', '/rss', '/atom.xml', '/index.xml', '/feed.xml', '/rss.xml'];
 
 export type HtmlHead = { feeds: string[]; ogImage: string | null; title: string | null };
 
@@ -106,7 +106,7 @@ function pageFeedCandidates(pageUrl: string, html: string): string[] {
   return id ? [youtubeChannelFeed(id)] : [];
 }
 
-export type SiteInfo = { url: string; title: string | null; ogImage: string | null };
+type SiteInfo = { url: string; title: string | null; ogImage: string | null };
 
 export type Discovered =
   | { kind: 'feed'; res: FetchResult; raw: RawFeed; site?: SiteInfo }

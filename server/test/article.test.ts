@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
-import { extract, FAILED_TTL_MS, readArticle, type ArticleSource, type ArticleStore, type ExtractionRecord } from '@better-rss/server/article.ts';
+import { FAILED_TTL_MS, readArticle, type ArticleSource, type ArticleStore, type ExtractionRecord } from '@better-rss/server/article.ts';
 import { ACCEPT_HTML, FetchError } from '@better-rss/server/safe-fetch.ts';
 import { fixtureFetcher } from './support.ts';
 

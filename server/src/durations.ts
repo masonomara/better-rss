@@ -4,14 +4,14 @@ import { FetchError, type Fetcher } from './safe-fetch.ts';
 
 const ISO_DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/;
 
-export function parseIsoDuration(value: string): number | null {
+function parseIsoDuration(value: string): number | null {
   const match = ISO_DURATION.exec(value);
   if (!match || value === 'P' || value.endsWith('T')) return null;
   const part = (index: number) => Number(match[index] ?? 0);
   return ((part(1) * 24 + part(2)) * 60 + part(3)) * 60 + part(4);
 }
 
-export function youtubeVideoId(url: string): string | null {
+function youtubeVideoId(url: string): string | null {
   let parsed: URL;
   try {
     parsed = new URL(url);

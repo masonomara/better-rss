@@ -1,7 +1,7 @@
 import type { Json } from './database.types.ts';
 import { asObject, parseJson, stringsOf, type FeedKind } from './types.ts';
 
-export const MAX_TOPICS_PER_FEED = 3;
+const MAX_TOPICS_PER_FEED = 3;
 
 export type TaggingInput = {
   title: string;
@@ -13,12 +13,12 @@ export type TaggingInput = {
   item_titles: string[];
 };
 
-export type Safety = 'ok' | 'unsafe' | 'spam';
+type Safety = 'ok' | 'unsafe' | 'spam';
 export type GuardVerdict = { safe: boolean; categories: string[] };
 export type TaggerOutput = { spam: boolean; topics: { name: string; weight: number }[] };
 export type ClassifyRequest = { feed: TaggingInput; existing: string[] };
 export type ClassifyResponse = { guard: GuardVerdict; tagger: TaggerOutput; model: string };
-export type AcceptedTopic = { slug: string; name: string; weight: number };
+type AcceptedTopic = { slug: string; name: string; weight: number };
 export type TaggingResult = { safety: Safety; categories: string[]; topics: AcceptedTopic[] };
 
 export const TAGGING_SCHEMA = {

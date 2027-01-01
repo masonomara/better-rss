@@ -7,10 +7,10 @@ import type { DurationStore } from './durations.ts';
 import type { ImportStore } from './importer.ts';
 import type { TaggerStore } from './classify.ts';
 
-export const SITE_MODES = ['auto', 'feed', 'browser'] as const;
+const SITE_MODES = ['auto', 'feed', 'browser'] as const;
 export type SiteMode = (typeof SITE_MODES)[number];
 
-export function siteMode(value: string | null | undefined): SiteMode {
+function siteMode(value: string | null | undefined): SiteMode {
   return SITE_MODES.find((mode) => mode === value) ?? 'auto';
 }
 
