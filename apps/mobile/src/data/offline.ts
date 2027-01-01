@@ -48,7 +48,7 @@ export function readOffline(id: number): OfflineArticle | null {
   return { source, html, image: src && original ? { src, original } : null };
 }
 
-export const hasOffline = (id: number): boolean => storage.contains(key(id, 'source'));
+const hasOffline = (id: number): boolean => storage.contains(key(id, 'source'));
 
 export async function saveOffline(id: number, imageUrl: string | null): Promise<boolean> {
   if (hasOffline(id)) return true;
@@ -76,7 +76,7 @@ export function removeOffline(id: number): void {
   for (const part of PARTS) storage.remove(key(id, part));
 }
 
-export const offlineIds = (): number[] =>
+const offlineIds = (): number[] =>
   storage
     .getAllKeys()
     .filter((name) => name.endsWith(':source') || name.endsWith(':online'))

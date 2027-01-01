@@ -8,7 +8,7 @@ export type FollowContext = { previous: FollowedFeed[] | undefined };
 
 export const followsKey = ['library', 'follows'] as const;
 
-export async function fetchFollows(): Promise<FollowedFeed[]> {
+async function fetchFollows(): Promise<FollowedFeed[]> {
   const { data, error } = await supabase.rpc('get_follows');
   if (error) throw error;
   return asFollowedFeeds(data);

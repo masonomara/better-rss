@@ -1,6 +1,6 @@
 export type Position = { sort_at: string; id: number };
 
-export function comparePosition(a: Position, b: Position): number {
+function comparePosition(a: Position, b: Position): number {
   const byTime = Date.parse(a.sort_at) - Date.parse(b.sort_at);
   return byTime !== 0 ? byTime : a.id - b.id;
 }

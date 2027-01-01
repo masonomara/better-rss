@@ -1,7 +1,7 @@
 import type { Database, Json } from './database.types.ts';
 
 export type FeedHealth = Database['public']['Enums']['feed_health'];
-export type FeedKind = 'article' | 'video' | 'podcast' | 'social';
+type FeedKind = 'article' | 'video' | 'podcast' | 'social';
 
 type Fn = Database['public']['Functions'];
 

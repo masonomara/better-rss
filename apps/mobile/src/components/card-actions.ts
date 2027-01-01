@@ -6,7 +6,7 @@ import { openInApp } from '../lib/safari.ts';
 
 type Navigation = { navigate(screen: 'FeedPage', params: { feedId: string }): void };
 
-export type CardActionId = 'share' | 'copy' | 'feed' | 'browser';
+type CardActionId = 'share' | 'copy' | 'feed' | 'browser';
 export type CardAction = { id: CardActionId; label: string; symbol: string; run: () => void };
 
 export function cardActions(card: ItemCard, navigation: Navigation): CardAction[] {

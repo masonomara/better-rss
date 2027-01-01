@@ -40,7 +40,7 @@ export type AuthParams = {
   Code: EmailStart;
 };
 
-export type SavedPlace = { kind: 'liked' } | { kind: 'bookmarks' } | { kind: 'collection'; id: string };
+type SavedPlace = { kind: 'liked' } | { kind: 'bookmarks' } | { kind: 'collection'; id: string };
 
 export type RootStackParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;

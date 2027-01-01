@@ -209,7 +209,7 @@ export function resolveRoleMetrics(role: TextRole, options: RoleStyleOptions = {
   return metrics;
 }
 
-export type ScaledRole = {
+type ScaledRole = {
   fontSize: number;
   lineHeight: number;
   fontWeight: HigFontWeight;
@@ -219,7 +219,7 @@ export type ScaledRole = {
  * Scales an Apple HIG text role proportionally to the user's chosen reader body size
  * (exact HIG Large-default numbers at 17pt, clamped to >= MIN_LEGIBLE_SIZE).
  */
-export function scaleRoleForBody(role: TextRole, bodySize: number, emphasized = false): ScaledRole {
+function scaleRoleForBody(role: TextRole, bodySize: number, emphasized = false): ScaledRole {
   const spec = TYPOGRAPHY_SPEC[role];
   const ratio = bodySize / TYPOGRAPHY_SPEC.body.fontSize;
   const fontSize = Math.max(MIN_LEGIBLE_SIZE, Math.round(spec.fontSize * ratio));

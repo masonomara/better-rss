@@ -1,6 +1,6 @@
 import { randomBytes } from './random.ts';
 
-export function uuidV4(bytes: Uint8Array): string {
+function uuidV4(bytes: Uint8Array): string {
   if (bytes.length !== 16) throw new Error('a UUID needs 16 bytes');
   const b = Uint8Array.from(bytes);
   b[6] = ((b[6] ?? 0) & 0x0f) | 0x40;

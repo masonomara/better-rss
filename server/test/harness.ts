@@ -55,7 +55,7 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `;
 
-export type Claims = { sub: string; is_anonymous: boolean };
+type Claims = { sub: string; is_anonymous: boolean };
 export type Actor = { role: 'anon' } | { role: 'authenticated'; claims: Claims } | { role: 'service_role' };
 
 export async function createDb(): Promise<PGlite> {

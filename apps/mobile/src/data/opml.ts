@@ -7,9 +7,9 @@ import { supabase } from '../lib/supabase.ts';
 import { followsKey } from './follows.ts';
 import { tagsKey } from './tags.ts';
 
-export const importStatusKey = ['import', 'status'] as const;
+const importStatusKey = ['import', 'status'] as const;
 
-export async function importOpmlText(xml: string): Promise<ImportResult> {
+async function importOpmlText(xml: string): Promise<ImportResult> {
   const feeds = readOpml(xml);
   if (feeds.length === 0) throw new Error('No feeds in that file.');
   const { data, error } = await supabase.rpc('import_opml', {

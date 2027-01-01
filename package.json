@@ -10,12 +10,16 @@
     "typecheck": "tsc -p server && pnpm --filter @better-rss/mobile exec tsc --noEmit && deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
     "test": "sh -c 'if [ $# -eq 0 ]; then exec node --test --test-timeout=120000 \"server/test/**/*.test.ts\" \"apps/mobile/test/**/*.test.ts\"; else exec node --test --test-timeout=120000 \"$@\"; fi' --",
     "db:types": "supabase gen types --lang typescript --local > server/src/database.types.ts.tmp && mv server/src/database.types.ts.tmp server/src/database.types.ts && deno fmt server/src/database.types.ts && cp server/src/database.types.ts apps/mobile/src/lib/database.types.ts",
-    "catalog:seed": "node supabase/seed.ts"
+    "catalog:seed": "node supabase/seed.ts",
+    "knip": "knip"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.17",
+    "@supabase/supabase-js": "2.119.2",
     "@types/node": "24.19.2",
     "deno": "2.9.6",
+    "feedsmith": "3.1.0",
+    "knip": "6.59.0",
     "typescript": "5.9.3"
   }
 }

@@ -13,7 +13,7 @@ export type SaveContext = { previous: SavedCard[] | undefined; previousCollectio
 export const savedKey = (list: SavedList) => ['library', list] as const;
 export const collectionsKey = ['library', 'collections'] as const;
 
-export async function fetchSaved(list: SavedList): Promise<SavedCard[]> {
+async function fetchSaved(list: SavedList): Promise<SavedCard[]> {
   const { data, error } = await supabase.rpc('get_saved', { p_list: list });
   if (error) throw error;
   return asSavedCards(data);
@@ -46,7 +46,7 @@ export async function setSaved(vars: SaveVars): Promise<void> {
 
 export const byName = (a: { name: string }, b: { name: string }): number => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
 
-export async function fetchCollections(): Promise<Collection[]> {
+async function fetchCollections(): Promise<Collection[]> {
   const { data, error } = await supabase.from('collections').select('id, name, icon, color');
   if (error) throw error;
   return data.map(asCollection).sort(byName);

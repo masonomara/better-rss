@@ -8,7 +8,7 @@ export type TagContext = { previous: TagRow[] | undefined };
 
 export const tagsKey = ['library', 'tags'] as const;
 
-export async function fetchTags(): Promise<TagRow[]> {
+async function fetchTags(): Promise<TagRow[]> {
   const { data, error } = await supabase.rpc('get_tags');
   if (error) throw error;
   return asTagRows(data);

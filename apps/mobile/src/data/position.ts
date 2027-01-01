@@ -17,7 +17,7 @@ export const positionsKey = ['library', 'positions'] as const;
 
 export type Positions = Record<string, SavedPosition>;
 
-export function usePositions() {
+function usePositions() {
   return useQuery({
     queryKey: positionsKey,
     queryFn: async (): Promise<Positions> => {

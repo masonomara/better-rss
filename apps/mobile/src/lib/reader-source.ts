@@ -1,6 +1,6 @@
-export const READER_MIN_WORDS = 150;
+const READER_MIN_WORDS = 150;
 
-export function hasEnoughText(html: string | null | undefined): boolean {
+function hasEnoughText(html: string | null | undefined): boolean {
   if (!html) return false;
   const words = html.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean);
   return words.length >= READER_MIN_WORDS;

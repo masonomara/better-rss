@@ -67,7 +67,7 @@ function set(next: Partial<PlayerState>): void {
 
 export const getPlayer = (): PlayerState => state;
 
-export function subscribePlayer(listener: () => void): () => void {
+function subscribePlayer(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }

@@ -5,7 +5,7 @@ export type Row =
   | { type: 'marker'; readAt: string | null }
   | { type: 'suggestion'; feed: FeedCard; slot: number };
 
-export const SUGGESTION_SLOTS = [3, 8, 14] as const;
+const SUGGESTION_SLOTS = [3, 8, 14] as const;
 
 export function buildRows(
   items: readonly ItemCard[],

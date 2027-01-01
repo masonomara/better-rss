@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { watchPlayback } from '../lib/player.ts';
 import { supabase } from '../lib/supabase.ts';
 
-export type SavedPlayback = { position_s: number; updated_at: string };
+type SavedPlayback = { position_s: number; updated_at: string };
 export type Playbacks = Record<number, SavedPlayback>;
 export type PlaybackVars = { itemId: number; position: number; at: string };
 

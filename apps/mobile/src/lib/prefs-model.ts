@@ -9,7 +9,7 @@ export const MAX_SIZE = 24;
 export const BASE_SIZE = TYPOGRAPHY_SPEC.body.fontSize;
 
 export type ThemeName = (typeof THEMES)[number];
-export type Appearance = (typeof APPEARANCES)[number];
+type Appearance = (typeof APPEARANCES)[number];
 export type FontName = (typeof FONT_NAMES)[number];
 
 export type Font = { label: string; css: string; native: string | undefined; serif: boolean };
@@ -35,13 +35,13 @@ export const THEME_DEFAULTS: Record<ThemeName, { font: FontName; bold: boolean }
 };
 
 // Each slider has five stops, 0–4.
-export const LINE_HEIGHTS = [1.3, 1.45, 1.6, 1.8, 2] as const;
-export const LETTER_SPACINGS_EM = [0, 0.02, 0.04, 0.06, 0.08] as const;
-export const WORD_SPACINGS_EM = [0, 0.1, 0.2, 0.3, 0.4] as const;
-export const MARGINS_PX = [8, 14, 20, 32, 48] as const;
+const LINE_HEIGHTS = [1.3, 1.45, 1.6, 1.8, 2] as const;
+const LETTER_SPACINGS_EM = [0, 0.02, 0.04, 0.06, 0.08] as const;
+const WORD_SPACINGS_EM = [0, 0.1, 0.2, 0.3, 0.4] as const;
+const MARGINS_PX = [8, 14, 20, 32, 48] as const;
 export const MAX_STEP = 4;
 
-export const LAYOUT_DEFAULTS = { line_spacing: 2, letter_spacing: 0, word_spacing: 0, margins: 2, justify: false } as const;
+const LAYOUT_DEFAULTS = { line_spacing: 2, letter_spacing: 0, word_spacing: 0, margins: 2, justify: false } as const;
 
 export type Prefs = {
   text_size: number;
@@ -87,7 +87,7 @@ export const themePatch = (theme: ThemeName): Pick<Prefs, 'theme' | 'font' | 'bo
 
 export const resetTheme = (theme: ThemeName) => ({ ...THEME_DEFAULTS[theme], customize: false, ...LAYOUT_DEFAULTS });
 
-export const sizeDelta = (prefs: Pick<Prefs, 'text_size'>): number => prefs.text_size - BASE_SIZE;
+const sizeDelta = (prefs: Pick<Prefs, 'text_size'>): number => prefs.text_size - BASE_SIZE;
 
 export type ReadingStyle = {
   font: Font;
@@ -149,8 +149,8 @@ export function asPrefs(row: PrefsRow): Prefs {
   };
 }
 
-export const CARD_TITLE_SIZE = TYPOGRAPHY_SPEC.headline.fontSize;
-export const CARD_SUMMARY_SIZE = TYPOGRAPHY_SPEC.subheadline.fontSize;
+const CARD_TITLE_SIZE = TYPOGRAPHY_SPEC.headline.fontSize;
+const CARD_SUMMARY_SIZE = TYPOGRAPHY_SPEC.subheadline.fontSize;
 
 type ReadingPrefs = Omit<Prefs, 'theme' | 'appearance' | 'tag_chips' | 'show_shorts'>;
 

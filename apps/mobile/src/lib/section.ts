@@ -1,4 +1,4 @@
-export const MAX_SECTION_WORDS = 4;
+const MAX_SECTION_WORDS = 4;
 
 export function displaySection(section: string | null): string | null {
   if (!section) return null;

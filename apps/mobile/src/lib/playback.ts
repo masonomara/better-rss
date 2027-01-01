@@ -1,7 +1,7 @@
 // Pure podcast playback rules, shared by the player store, rows, and tests.
 
-export const PLAYED_TAIL_S = 30;
-export const SAVE_EVERY_S = 15;
+const PLAYED_TAIL_S = 30;
+const SAVE_EVERY_S = 15;
 export const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75] as const;
 
 /** An episode counts as played once it has started and is within the last 30 s. */
@@ -25,7 +25,7 @@ export const fractionToSeconds = (fraction: number, duration: number): number =>
   Number.isFinite(fraction) && duration > 0 ? Math.min(duration, Math.max(0, fraction * duration)) : 0;
 
 /** "42 min", "1 hr 5 min", or spoken, "1 hour 5 minutes"; never "0 min". */
-export function minutesLabel(seconds: number, spoken = false): string {
+function minutesLabel(seconds: number, spoken = false): string {
   const total = Math.max(1, Math.round(seconds / 60));
   const h = Math.floor(total / 60);
   const m = total % 60;
