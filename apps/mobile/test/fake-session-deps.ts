@@ -101,6 +101,7 @@ const FAKES: Record<string, string> = {
   '@react-native-google-signin/google-signin': fake('GoogleSignin'),
   './supabase.ts': fake('supabase'),
   './query.tsx': fake('queryClient'),
+  './random.ts': 'data:text/javascript,export const randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n));',
   './analytics.ts': fake('identify', 'resetAnalytics', 'track'),
   './prefs.ts': fake('pullPrefs'),
   '../data/offline.ts': fake('clearOffline'),

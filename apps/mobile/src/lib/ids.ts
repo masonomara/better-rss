@@ -1,3 +1,5 @@
+import { randomBytes } from './random.ts';
+
 export function uuidV4(bytes: Uint8Array): string {
   if (bytes.length !== 16) throw new Error('a UUID needs 16 bytes');
   const b = Uint8Array.from(bytes);
@@ -7,4 +9,4 @@ export function uuidV4(bytes: Uint8Array): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export const newId = (): string => uuidV4(crypto.getRandomValues(new Uint8Array(16)));
+export const newId = (): string => uuidV4(randomBytes(16));

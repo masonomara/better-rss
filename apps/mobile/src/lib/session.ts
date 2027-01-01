@@ -12,6 +12,7 @@ import type { Json } from './database.types.ts';
 import { resetPlayer } from './player.ts';
 import { pullPrefs } from './prefs.ts';
 import { queryClient } from './query.tsx';
+import { randomBytes } from './random.ts';
 import { supabase } from './supabase.ts';
 
 const storage = createMMKV({ id: 'session' });
@@ -145,7 +146,7 @@ type ProviderCredential = {
 };
 
 const randomNonce = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  Array.from(randomBytes(16), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 async function appleCredential(): Promise<ProviderCredential> {
   const nonce = randomNonce();

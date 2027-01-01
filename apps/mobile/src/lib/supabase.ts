@@ -1,4 +1,4 @@
-import 'react-native-get-random-values';
+import './random.ts'; // installs crypto.getRandomValues; auth-js falls back to Math.random for PKCE without it
 import 'react-native-url-polyfill/auto';
 import type { Database } from './database.types.ts';
 import { createClient } from '@supabase/supabase-js';
