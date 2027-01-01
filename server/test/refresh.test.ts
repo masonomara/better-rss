@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
-import { refreshFeed } from '@better-rss/server/refresh.ts';
+import { refreshBatch, refreshFeed } from '@better-rss/server/refresh.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import { GONE_AFTER_MS } from '@better-rss/server/schedule.ts';
 import type { DueFeed } from '@better-rss/server/store.ts';
@@ -287,5 +287,25 @@ describe('refreshFeed: moves', () => {
     const rows = await db.query<{ url: string }>('select url from public.feeds where id = $1', [feed.id]);
     assert.deepStrictEqual(rows.rows, [{ url: nextPrivateUrl }]);
     assert.strictEqual((await db.query('select 1 from public.feed_aliases')).rows.length, 0);
+  });
+});
+
+describe('refreshBatch against the database', () => {
+  it('claims only due feeds, reads followers as a number and refreshes them', async () => {
+    await seed();
+    await db.exec(`update public.feeds set starter = true, next_fetch_at = now() - interval '1 minute'`);
+    const claimed = await store().claim(10);
+    assert.strictEqual(claimed.length, 1);
+    assert.strictEqual(typeof claimed[0]?.followers, 'number');
+
+    await db.exec(`update public.feeds set next_fetch_at = now() - interval '1 minute'`);
+    const fetcher = fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss } });
+    const result = await refreshBatch({ store: store(), limit: 10, fetcher, now: clock(t0), random: () => 0.5 });
+    assert.strictEqual(result.claimed, 1);
+    assert.deepStrictEqual(result.errors, []);
+    assert.deepStrictEqual(
+      result.reports.map((report) => report.outcome),
+      ['unchanged'],
+    );
   });
 });

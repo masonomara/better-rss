@@ -24,6 +24,19 @@ const feed = (id: string, url: string): DueFeed => ({
 
 const now = () => new Date('2026-11-20T12:00:00Z');
 
+/** Hands out `feeds` when the batch claims its work, and remembers the limit it asked for. */
+function claiming(store: FeedStore, feeds: DueFeed[]) {
+  const limits: number[] = [];
+  const claimed: FeedStore = {
+    ...store,
+    claim: async (limit) => {
+      limits.push(limit);
+      return feeds;
+    },
+  };
+  return { store: claimed, limits };
+}
+
 function harness(options: { throttleHosts?: string[]; failStoreFor?: string } = {}) {
   const active = new Map<string, number>();
   const peak = new Map<string, number>();
@@ -50,6 +63,7 @@ function harness(options: { throttleHosts?: string[]; failStoreFor?: string } = 
   };
 
   const store: FeedStore = {
+    claim: async () => [],
     find: async () => null,
     save: async ({ items, feedId }) => {
       if (feedId === options.failStoreFor) throw new Error('db down');
@@ -74,7 +88,10 @@ describe('refreshBatch', () => {
       feed('b1', 'https://b.test/1'),
       feed('b2', 'https://b.test/2'),
     ];
-    const { reports } = await refreshBatch({ store, feeds, fetcher, now, random: () => 0.5 });
+    const batch = claiming(store, feeds);
+    const { claimed, reports } = await refreshBatch({ store: batch.store, limit: 40, fetcher, now, random: () => 0.5 });
+    assert.deepStrictEqual(batch.limits, [40]);
+    assert.strictEqual(claimed, 5);
     assert.strictEqual(reports.length, 5);
     assert.strictEqual(peak.get('a.test'), 1);
     assert.strictEqual(peak.get('b.test'), 1);
@@ -83,7 +100,13 @@ describe('refreshBatch', () => {
   it('pauses a host after a 429 and defers its remaining feeds without fetching', async () => {
     const { fetcher, store, fetched, recorded } = harness({ throttleHosts: ['a.test'] });
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('b1', 'https://b.test/1')];
-    const { reports } = await refreshBatch({ store, feeds, fetcher, now, random: () => 0.5 });
+    const { reports } = await refreshBatch({
+      store: claiming(store, feeds).store,
+      limit: 40,
+      fetcher,
+      now,
+      random: () => 0.5,
+    });
     assert.deepStrictEqual(fetched.sort(), ['https://a.test/1', 'https://b.test/1']);
     assert.deepStrictEqual(
       reports
@@ -105,7 +128,13 @@ describe('refreshBatch', () => {
   it('counts an exception and keeps going with the rest of the batch', async () => {
     const { fetcher, store } = harness({ failStoreFor: 'a1' });
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('b1', 'https://b.test/1')];
-    const { reports, errors } = await refreshBatch({ store, feeds, fetcher, now, random: () => 0.5 });
+    const { reports, errors } = await refreshBatch({
+      store: claiming(store, feeds).store,
+      limit: 40,
+      fetcher,
+      now,
+      random: () => 0.5,
+    });
     assert.deepStrictEqual(errors, [{ feedId: 'a1', message: 'db down' }]);
     assert.deepStrictEqual(reports.map((report) => report.feedId).sort(), ['a2', 'b1']);
   });
@@ -116,8 +145,8 @@ describe('refreshBatch', () => {
     const ticking = () => new Date(now().getTime() + tick++ * 60_000);
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('a3', 'https://a.test/3')];
     const { reports } = await refreshBatch({
-      store,
-      feeds,
+      store: claiming(store, feeds).store,
+      limit: 40,
       fetcher,
       now: ticking,
       random: () => 0.5,

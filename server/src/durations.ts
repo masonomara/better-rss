@@ -44,14 +44,8 @@ function parseItems(bytes: Uint8Array): Json[] {
 }
 
 export async function fetchDurations(rows: readonly VideoRow[], key: string, fetcher: Fetcher): Promise<DurationRow[]> {
-  const byVideo = new Map<string, number[]>();
-  for (const row of rows) {
-    const video = youtubeVideoId(row.url);
-    if (!video) continue;
-    const list = byVideo.get(video);
-    if (list) list.push(row.id);
-    else byVideo.set(video, [row.id]);
-  }
+  const byVideo = Map.groupBy(rows, (row) => youtubeVideoId(row.url));
+  byVideo.delete(null);
   const found = new Map<number, number>();
   if (byVideo.size > 0) {
     const ids = [...byVideo.keys()].slice(0, VIDEOS_PER_CALL).join(',');
@@ -61,9 +55,9 @@ export async function fetchDurations(rows: readonly VideoRow[], key: string, fet
     for (const entry of parseItems(response.bytes)) {
       const item = asObject(entry);
       const details = asObject(item?.contentDetails);
-      const itemIds = typeof item?.id === 'string' ? byVideo.get(item.id) : undefined;
+      const videoRows = typeof item?.id === 'string' ? byVideo.get(item.id) : undefined;
       const seconds = typeof details?.duration === 'string' ? parseIsoDuration(details.duration) : null;
-      if (itemIds && seconds !== null) for (const id of itemIds) found.set(id, seconds);
+      if (videoRows && seconds !== null) for (const row of videoRows) found.set(row.id, seconds);
     }
   }
   return rows.map((row) => ({ id: row.id, duration_s: found.get(row.id) ?? 0 }));

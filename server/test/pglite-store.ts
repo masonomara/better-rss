@@ -8,6 +8,10 @@ type Outcome = { feed_id: string; inserted: number };
 export function pgliteStore(db: PGlite): FeedStore {
   const service = <T>(run: () => Promise<T>) => as(db, { role: 'service_role' }, run);
   return {
+    async claim(limit) {
+      const result = await service(() => db.query<DueFeed>('select * from public.claim_due_feeds($1)', [limit]));
+      return result.rows.map((row) => ({ ...row, followers: Number(row.followers) }));
+    },
     async find(url, userId) {
       const result = await service(() =>
         db.query<DueFeed>('select * from public.find_feed($1, $2)', [url, userId ?? null]),

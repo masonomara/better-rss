@@ -5,6 +5,7 @@ import type { FeedStore } from '@better-rss/server/store.ts';
 import { fixtureFetcher } from './support.ts';
 
 const feeds: FeedStore = {
+  claim: async () => [],
   find: async () => null,
   save: async () => ({ feedId: 'new-feed', inserted: 1 }),
   record: async () => {},

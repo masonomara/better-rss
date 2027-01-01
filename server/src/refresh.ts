@@ -120,7 +120,7 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
         contentHash: hash,
         feedId: feed.id,
         state: feed,
-        followers: Number(feed.followers),
+        followers: feed.followers,
         ms,
         movedTo,
         fetchedAt: now(),
@@ -147,7 +147,7 @@ async function settle(
   const update = nextUpdate(feed, outcome, {
     now: deps.now(),
     random: deps.random(),
-    followers: Number(feed.followers),
+    followers: feed.followers,
   });
   const movedTo = await recordAndMove(deps.store, feed.id, update);
   return { feedId: feed.id, outcome: outcome.kind, inserted: 0, movedTo, bytes };
@@ -159,29 +159,20 @@ function deferFeed(feed: DueFeed, deps: RefreshDeps): Promise<RefreshReport> {
   return settle(feed, { kind: 'throttled', status: null, retryAfterS: null }, 0, { store, now, random });
 }
 
-export type BatchOptions = RefreshDeps & { feeds: DueFeed[]; hostsAtOnce?: number; budgetMs?: number };
+export type BatchOptions = RefreshDeps & { limit: number; hostsAtOnce?: number; budgetMs?: number };
 
-export type BatchResult = { reports: RefreshReport[]; errors: { feedId: string; message: string }[] };
-
-function groupByHost(feeds: DueFeed[]): DueFeed[][] {
-  const groups = new Map<string, DueFeed[]>();
-  for (const feed of feeds) {
-    const host = new URL(feed.url).hostname;
-    const list = groups.get(host);
-    if (list) list.push(feed);
-    else groups.set(host, [feed]);
-  }
-  return [...groups.values()];
-}
+export type BatchResult = { claimed: number; reports: RefreshReport[]; errors: { feedId: string; message: string }[] };
 
 export async function refreshBatch(options: BatchOptions): Promise<BatchResult> {
-  const { feeds, hostsAtOnce = 8, budgetMs = 100_000, ...deps } = options;
+  const { limit, hostsAtOnce = 8, budgetMs = 100_000, ...deps } = options;
   const now = deps.now ?? (() => new Date());
   const started = now().getTime();
+  const feeds = await deps.store.claim(limit);
+  const byHost = Map.groupBy(feeds, (feed) => new URL(feed.url).hostname);
   const reports: RefreshReport[] = [];
   const errors: BatchResult['errors'] = [];
 
-  await mapPool(groupByHost(feeds), hostsAtOnce, async (group) => {
+  await mapPool([...byHost.values()], hostsAtOnce, async (group) => {
     let paused = false;
     for (const feed of group) {
       if (now().getTime() - started > budgetMs) return;
@@ -195,5 +186,5 @@ export async function refreshBatch(options: BatchOptions): Promise<BatchResult> 
     }
   });
 
-  return { reports, errors };
+  return { claimed: feeds.length, reports, errors };
 }

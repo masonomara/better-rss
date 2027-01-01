@@ -43,6 +43,7 @@ function fakeStore(known: DueFeed | null = null) {
   const records: { feedId: string; update: FeedUpdate }[] = [];
   const finds: { url: string; userId: string | undefined }[] = [];
   const store: FeedStore = {
+    claim: async () => [],
     find: async (url, userId) => {
       finds.push({ url, userId });
       return known;

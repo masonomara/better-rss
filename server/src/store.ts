@@ -29,6 +29,8 @@ export type SavedFeed = FeedRow & {
 };
 
 export type FeedStore = {
+  /** Leases up to `limit` feeds that are due a refresh. */
+  claim(limit: number): Promise<DueFeed[]>;
   find(url: string, userId?: string): Promise<DueFeed | null>;
   save(input: {
     feed: SavedFeed;
@@ -50,6 +52,9 @@ function toOutcome(value: Json): Outcome | null {
   return typeof feedId === 'string' && typeof inserted === 'number' ? { feed_id: feedId, inserted } : null;
 }
 
+// Postgres counts come back as bigint; read followers as a number once, here.
+const dueFeed = (row: DueFeed): DueFeed => ({ ...row, followers: Number(row.followers) });
+
 // Supabase reports failures in the result instead of throwing; turn them into a thrown Error and return the data.
 export function unwrap<R extends { data: unknown; error: { message: string; code: string } | null }>(
   result: R,
@@ -60,8 +65,12 @@ export function unwrap<R extends { data: unknown; error: { message: string; code
 
 export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
   return {
+    async claim(limit) {
+      return unwrap(await db.rpc('claim_due_feeds', { p_limit: limit })).map(dueFeed);
+    },
     async find(url, userId) {
-      return unwrap(await db.rpc('find_feed', { p_url: url, p_user_id: userId }).maybeSingle());
+      const row = unwrap(await db.rpc('find_feed', { p_url: url, p_user_id: userId }).maybeSingle());
+      return row ? dueFeed(row) : null;
     },
     async save({ feed, items, aliases, feedId, ownerId }) {
       const data = unwrap(

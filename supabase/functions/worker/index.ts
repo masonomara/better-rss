@@ -41,15 +41,12 @@ async function hasSecret(req: Request, header: string, secret: string | undefine
 
 async function handleRefresh(db: ServiceClient): Promise<Response> {
   const started = Date.now();
-  const { data: due, error } = await db.rpc('claim_due_feeds', { p_limit: REFRESH_BATCH });
-  if (error) return new Response(error.message, { status: 500 });
-
-  const { reports, errors } = await refreshBatch({ store: supabaseStore(db), feeds: due });
+  const { claimed, reports, errors } = await refreshBatch({ store: supabaseStore(db), limit: REFRESH_BATCH });
   for (const failure of errors) console.error(failure.feedId, failure.message);
 
   const count = (kind: RefreshReport['outcome']) => reports.filter((report) => report.outcome === kind).length;
   const run = {
-    claimed: due.length,
+    claimed,
     fetched: count('fetched'),
     unchanged: count('unchanged'),
     failed: count('failed'),
