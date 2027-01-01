@@ -1,4 +1,4 @@
-import type { FeedCard, ItemCard } from '../lib/api.ts';
+import type { FeedCard, ItemCard } from './api.ts';
 
 export type Row =
   | { type: 'item'; card: ItemCard }

@@ -6,7 +6,7 @@ import { AppState } from 'react-native';
 import { type NewCount, track } from '../lib/analytics.ts';
 import { supabase } from '../lib/supabase.ts';
 import { isAhead, markerIndex, newestOf, type Position } from '../lib/timeline-order.ts';
-import { markerRowIndex, type Row } from './rows.ts';
+import { markerRowIndex, type Row } from '../lib/timeline-rows.ts';
 
 export type TimelineKey = 'feed' | `tag:${string}` | `page:${string}`;
 export type SavedPosition = Position & { read_at: string };

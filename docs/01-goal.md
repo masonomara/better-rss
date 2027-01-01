@@ -4,7 +4,7 @@
 
 **The bar**: as polished as Linear's website or Apple Notes. That means a simple purpose, simple design, simple architecture and simple implementation. Every decision should make things better for the user (UX), the developer (DX) and coding agents (AX) together, without breaking anything. When a choice helps one and costs another, pick something simpler.
 
-Better RSS is a mobile RSS reader with a shared feed catalog and a discovery tab. The app is React Native and the bundle is `BetterRSS` at version 1.0.0 (code). It ships on iOS (the app uses `ActionSheetIOS`, `Alert.prompt` and native Safari and Device modules, and the README says "iOS first"). iOS comes first. Android and a web app are the same lower priority, and nobody works on them until iOS is up and running. Supabase is the backend (code).
+Better RSS is a mobile RSS reader with a shared feed catalog and a discovery tab. The app is React Native and the bundle is `BetterRSS` at version 1.0.0 (code). It ships on iOS (the app uses `ActionSheetIOS`, `Alert.prompt` and native Safari and Device modules). iOS comes first. Android and a web app are the same lower priority, and nobody works on them until iOS is up and running. Supabase is the backend (code).
 
 People use it to:
 
@@ -30,7 +30,7 @@ How data moves (code):
 
 - No social features and no public identity. Users don't get public usernames (see Planned Changes: public usernames are cut, leaving only an optional private preferred name and profile photo in Settings).
 - No user-run feed fetching on the device. All fetching happens on the server (code).
-- No in-app admin UI. Operator work is `pnpm catalog:seed` (`supabase/seed.ts`) and ad-hoc SQL in Supabase Studio (code).
+- No in-app admin UI. Operator work is `pnpm catalog:seed` (`packages/feeds/scripts/seed-catalog.ts`) and ad-hoc SQL in Supabase Studio (code).
 - No push notifications (inferred: there's no notification library or code).
 - No paid tier, payments or per-user plans in 1.0. The app is free. The existing rate limits keep costs in check.
 - No Android or web app until iOS is up and running. The one exception: the app launches on Android without the iOS-only native modules (episodes show as plain cards), so it doesn't crash there. That is not Android work.
@@ -125,7 +125,7 @@ Field constraints (code):
 - Tag name: 1–40 characters trimmed, unique per user, case-insensitive
 - Collection name: 1–60 characters trimmed, unique per user, case-insensitive
 
-**Website** (`apps/web`, Next.js): landing page, `/rss` (what RSS is), `/privacy`, `/terms`, `/contact` (bot contact page, which the fetcher's User-Agent links to), `/delete` (how to delete your account) (code).
+**Website** (`apps/web`, static HTML pages): landing page, `/rss` (what RSS is), `/privacy`, `/terms`, `/contact` (bot contact page, which the fetcher's User-Agent links to), `/delete` (how to delete your account) (code).
 
 ## Key Mutations (core)
 

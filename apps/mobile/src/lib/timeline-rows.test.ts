@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { FeedCard, ItemCard } from '../lib/api.ts';
-import { buildRows, markerRowIndex, type Row } from './rows.ts';
+import type { FeedCard, ItemCard } from './api.ts';
+import { buildRows, markerRowIndex, type Row } from './timeline-rows.ts';
 
 const card = (id: number): ItemCard => ({
   id,

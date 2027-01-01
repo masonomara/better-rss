@@ -1,6 +1,6 @@
 # @better-rss/feeds
 
-The feed engine: everything between a URL and rows in Postgres. It has no entry point of its own. The Edge Functions in `supabase/functions` import it (`api` and `worker`), `supabase/seed.ts` uses it to fill the catalog, and the app imports only its types (`api.ts`, `database.types.ts`).
+The feed engine: everything between a URL and rows in Postgres. It has no entry point of its own. The Edge Functions in `supabase/functions` import it (`api` and `worker`), `scripts/seed-catalog.ts` uses it to fill the catalog, and the app imports only its types (`api.ts`, `database.types.ts`).
 
 The same files run under Deno (Edge Functions) and Node (tests, scripts), so npm versions are pinned twice: in `packages/feeds/package.json` and in `supabase/functions/deno.json`. `test/deno-versions.test.ts` fails if they drift.
 
@@ -31,6 +31,8 @@ pnpm article <url> --feed <url>  # decide using that item's own feed text, as th
 ```
 
 Neither command touches a database. `--save` refuses private feeds and bodies over 256 KB.
+
+`pnpm catalog:seed <file.opml> [--explore]` is the one that writes: it ingests every feed in an OPML file into the Supabase at `SUPABASE_URL` (with `SUPABASE_SERVICE_ROLE_KEY`). Feeds in a group named "starter" become starter feeds, and `--explore` pins them all to Explore.
 
 ## To change X, edit Y
 
