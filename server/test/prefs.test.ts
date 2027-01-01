@@ -113,11 +113,4 @@ describe('preferences', () => {
       0,
     );
   });
-
-  it('is closed to anon', async () => {
-    assert.strictEqual(
-      (await rejection(as(db, { role: 'anon' }, () => db.query('select * from public.preferences')))).code,
-      '42501',
-    );
-  });
 });

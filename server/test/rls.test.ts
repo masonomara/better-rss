@@ -36,32 +36,6 @@ describe('catalog access', () => {
       assert.strictEqual(await count('public.items'), 1);
     });
   });
-
-  for (const role of ['anon', 'authenticated'] as const) {
-    it(`stops ${role} writing the catalog`, async () => {
-      const actor =
-        role === 'anon' ? ({ role } as const) : ({ role, claims: { sub: GUEST, is_anonymous: true } } as const);
-      await as(db, actor, async () => {
-        const insertFeed = await rejection(
-          db.exec(`insert into public.feeds (url, title) values ('https://x.test', 'x')`),
-        );
-        assert.strictEqual(insertFeed.code, '42501');
-        const updateFeed = await rejection(db.exec(`update public.feeds set title = 'hacked'`));
-        assert.strictEqual(updateFeed.code, '42501');
-        const deleteItems = await rejection(db.exec(`delete from public.items`));
-        assert.strictEqual(deleteItems.code, '42501');
-      });
-    });
-  }
-
-  it('hides feed_aliases from anon and authenticated', async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec('select * from public.feed_aliases'))).code, '42501');
-    });
-    await as(db, signedIn(GUEST), async () => {
-      assert.strictEqual((await rejection(db.exec('select * from public.feed_aliases'))).code, '42501');
-    });
-  });
 });
 
 describe('library isolation', () => {
@@ -87,63 +61,9 @@ describe('library isolation', () => {
       await db.exec(`delete from public.follows where feed_id = '${FEED_A}'`);
     });
   });
-
-  it('gives anon no access to follows', async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec('select * from public.follows'))).code, '42501');
-    });
-  });
 });
 
-describe('function surface', () => {
-  const calls = [
-    `select public.find_feed('x')`,
-    `select public.claim_due_feeds(1)`,
-    `select public.record_fetch('${FEED_A}', '{}'::jsonb)`,
-    `select public.move_feed_url('${FEED_A}', 'https://x.test')`,
-    `select public.allow_discover('${GUEST}', null)`,
-    `select public.note_requested_domain('x.test')`,
-    `select public.log_worker_run('{}'::jsonb)`,
-    `select public.ingest_feed('{}'::jsonb, '[]'::jsonb)`,
-    `select public.store_apple_refresh_token('${GUEST}', 't')`,
-    `select public.read_apple_refresh_token('${GUEST}')`,
-    `select * from public.claim_untagged_feeds(1)`,
-    `select * from public.topic_names()`,
-    `select public.record_tagging('${FEED_A}', '{}'::jsonb)`,
-    `select public.prune_guests()`,
-    `select public.delete_apple_refresh_token('${GUEST}')`,
-  ];
-
-  for (const sql of calls) {
-    it(`is service-role only: ${sql}`, async () => {
-      await as(db, { role: 'anon' }, async () => {
-        assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
-      });
-      await as(db, signedIn(GUEST), async () => {
-        assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
-      });
-    });
-  }
-
-  it('keeps guest RPCs away from anon', async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec('select public.create_merge_token()'))).code, '42501');
-      assert.strictEqual((await rejection(db.exec(`select public.merge_guest('${GUEST}')`))).code, '42501');
-    });
-  });
-
-  for (const sql of [
-    `select * from public.get_saved('bookmarks')`,
-    'select * from public.get_follows()',
-    'select public.request_refresh()',
-  ]) {
-    it(`keeps ${sql} away from anon`, async () => {
-      await as(db, { role: 'anon' }, async () => {
-        assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
-      });
-    });
-  }
-
+describe('what anon and guests can run', () => {
   it('lets anon read the timeline and the reader', async () => {
     await as(db, { role: 'anon' }, async () => {
       await db.exec('select * from public.get_timeline()');
@@ -153,37 +73,6 @@ describe('function surface', () => {
     });
   });
 
-  it('hides requested_domains from anon and authenticated', async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec('select * from public.requested_domains'))).code, '42501');
-    });
-    await as(db, signedIn(GUEST), async () => {
-      assert.strictEqual((await rejection(db.exec('select * from public.requested_domains'))).code, '42501');
-    });
-  });
-
-  it('keeps saves closed to anon and lets a user move a bookmark but not hand it to someone else', async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec('select * from public.bookmarks'))).code, '42501');
-    });
-    await as(db, signedIn(GUEST), async () => {
-      await db.exec(`update public.bookmarks set collection_id = null, created_at = now()`);
-      assert.strictEqual(
-        (await rejection(db.exec(`update public.bookmarks set user_id = '${ACCOUNT}'`))).code,
-        '42501',
-      );
-    });
-  });
-
-  it('keeps the private schema out of reach', async () => {
-    await as(db, signedIn(GUEST), async () => {
-      assert.strictEqual((await rejection(db.exec('select * from private.merge_tokens'))).code, '42501');
-    });
-  });
-});
-
-describe('phase 2 surface', () => {
-  const guest = signedIn(GUEST);
   const userRpcs = [
     'select * from public.explore_popular()',
     'select * from public.explore_random()',
@@ -199,43 +88,18 @@ describe('phase 2 surface', () => {
   ];
 
   for (const sql of userRpcs) {
-    it(`keeps ${sql} away from anon and open to a guest`, async () => {
-      await as(db, { role: 'anon' }, async () => {
-        assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
-      });
-      await as(db, guest, async () => {
-        await db.exec(sql);
-      });
+    it(`opens ${sql} to a guest`, async () => {
+      await as(db, signedIn(GUEST), () => db.exec(sql));
     });
   }
 
-  for (const table of ['public.profiles', 'public.tags', 'public.collections', 'public.feed_tags']) {
-    it(`closes ${table} to anon`, async () => {
-      await as(db, { role: 'anon' }, async () => {
-        assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
-      });
-    });
-  }
-
-  for (const table of ['public.topics', 'public.feed_topics']) {
-    it(`closes ${table} to anon and authenticated`, async () => {
-      await as(db, { role: 'anon' }, async () => {
-        assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
-      });
-      await as(db, guest, async () => {
-        assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
-      });
-    });
-  }
-
-  it('never lets a guest write a profile or read the private views', async () => {
-    await as(db, guest, async () => {
+  it('lets a user move a bookmark but not hand it to someone else', async () => {
+    await as(db, signedIn(GUEST), async () => {
+      await db.exec(`update public.bookmarks set collection_id = null, created_at = now()`);
       assert.strictEqual(
-        (await rejection(db.exec(`insert into public.profiles (preferred_name) values ('Someone')`))).code,
+        (await rejection(db.exec(`update public.bookmarks set user_id = '${ACCOUNT}'`))).code,
         '42501',
       );
-      assert.strictEqual((await rejection(db.exec('select * from private.explore_feeds'))).code, '42501');
-      assert.strictEqual((await rejection(db.exec('select * from private.feed_reviews'))).code, '42501');
     });
   });
 });

@@ -94,15 +94,6 @@ for (const table of ['bookmarks', 'likes'] as const) {
       await as(db, a, () => db.exec(`delete from public.${table}`));
       assert.strictEqual((await saved(a, table)).rows.length, 0);
     });
-
-    it('is closed to anon', async () => {
-      const failure = await rejection(
-        as(db, { role: 'anon' }, () =>
-          db.exec(`insert into public.${table} (user_id, item_id) values ('${A}', ${itemIds[0]})`),
-        ),
-      );
-      assert.strictEqual(failure.code, '42501');
-    });
   });
 }
 

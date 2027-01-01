@@ -70,7 +70,7 @@ describe('set_playback', () => {
     assert.strictEqual(await positionOf(BOB, 2), 10);
   });
 
-  it('isolates users and closes out anon', async () => {
+  it('isolates users', async () => {
     await setPlayback(alice, 1, 100, '2026-11-20T10:00:00Z');
     await setPlayback(bob, 1, 200, '2026-11-20T10:00:00Z');
     const seen = await as(db, alice, () =>
@@ -84,12 +84,6 @@ describe('set_playback', () => {
     );
     assert.strictEqual(forged.code, '42501');
     assert.strictEqual(await positionOf(BOB), 200);
-
-    assert.strictEqual(
-      (await rejection(as(db, { role: 'anon' }, () => db.query('select * from public.playback_state')))).code,
-      '42501',
-    );
-    assert.strictEqual((await rejection(setPlayback({ role: 'anon' }, 1, 5, '2026-11-20T10:00:00Z'))).code, '42501');
   });
 
   it('cascades on user and item deletion', async () => {

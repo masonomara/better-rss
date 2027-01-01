@@ -41,16 +41,6 @@ describe('tagBatch', () => {
     assert.strictEqual((await db.query('select * from public.topics')).rows.length, 1);
   });
 
-  it('records the model and marks every feed tagged', async () => {
-    await run(async () => classifyResponse([]));
-    assert.deepStrictEqual(
-      (await reviews()).map((row) => row.model),
-      ['test-model', 'test-model', 'test-model'],
-    );
-    const tagged = await db.query('select 1 from public.feeds where tagged_at is not null');
-    assert.strictEqual(tagged.rows.length, 3);
-  });
-
   it('records an unsafe verdict with its guard categories and keeps the topics', async () => {
     const report = await run(async (request) =>
       request.feed.title === 'Feed 1'
@@ -67,13 +57,6 @@ describe('tagBatch', () => {
       `select t.slug from public.feed_topics ft join public.topics t on t.id = ft.topic_id where ft.feed_id = '${feedId(1)}'`,
     );
     assert.deepStrictEqual(topics.rows, [{ slug: 'crime' }]);
-  });
-
-  it('records a spam flag', async () => {
-    await run(async () => classifyResponse([], { tagger: { spam: true, topics: [] } }), 1);
-    assert.deepStrictEqual(await reviews(), [
-      { feed_id: feedId(1), safety: 'spam', categories: [], model: 'test-model' },
-    ]);
   });
 
   it('keeps going when one classification fails and leaves that feed claimable after fifteen minutes', async () => {

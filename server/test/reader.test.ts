@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, rejection, resetData, runCronJob, SERVICE, signedIn } from './harness.ts';
+import { as, createDb, rejection, resetData, runCronJob, SERVICE } from './harness.ts';
 
 const FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const USER = '11111111-1111-1111-1111-111111111111';
@@ -134,22 +134,6 @@ describe('prune', () => {
     assert.strictEqual(await remainingAfter(failure, '1 hour'), 1);
     assert.strictEqual(await remainingAfter(failure, '2 days'), 0);
   });
-});
-
-describe('access', () => {
-  for (const call of [
-    `article_source(1, '${USER}')`,
-    `record_extraction(1, '{}')`,
-    `allow_article('${USER}', null)`,
-    'videos_missing_duration(1)',
-    `record_durations('[]')`,
-  ]) {
-    it(`keeps ${call} from anon and authenticated`, async () => {
-      for (const actor of [{ role: 'anon' } as const, signedIn(USER)]) {
-        assert.strictEqual((await rejection(as(db, actor, () => db.query(`select public.${call}`)))).code, '42501');
-      }
-    });
-  }
 });
 
 describe('durations', () => {

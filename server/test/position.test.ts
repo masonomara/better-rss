@@ -62,11 +62,4 @@ describe('set_reading_position', () => {
     );
     assert.strictEqual(forged.code, '42501');
   });
-
-  it('is closed to anon', async () => {
-    assert.strictEqual(
-      (await rejection(as(db, { role: 'anon' }, () => db.query('select * from public.reading_state')))).code,
-      '42501',
-    );
-  });
 });

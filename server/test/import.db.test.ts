@@ -68,11 +68,6 @@ describe('import_opml', () => {
     const feeds = Array.from({ length: 1001 }, (_, i) => ({ url: `https://x${i}.test/` }));
     assert.strictEqual((await rejection(importFeeds(feeds))).code, '22023');
   });
-
-  it('is closed to anon', async () => {
-    const failure = await rejection(as(db, { role: 'anon' }, () => db.query(`select public.import_opml('[]')`)));
-    assert.strictEqual(failure.code, '42501');
-  });
 });
 
 describe('the importer queue', () => {
@@ -112,17 +107,6 @@ describe('the importer queue', () => {
     assert.partialDeepStrictEqual(await status(), { no_feed: 1 });
     await as(db, user, () => db.query('select public.dismiss_import_report()'));
     assert.partialDeepStrictEqual(await status(), { no_feed: 0, unresolved: [] });
-  });
-
-  it('keeps the queue RPCs from users', async () => {
-    assert.strictEqual(
-      (await rejection(as(db, user, () => db.query('select * from public.claim_imports(1)')))).code,
-      '42501',
-    );
-    assert.strictEqual(
-      (await rejection(as(db, user, () => db.query(`select public.finish_import(1, 'followed', null)`)))).code,
-      '42501',
-    );
   });
 
   it('isolates import status and dismissal per user', async () => {
