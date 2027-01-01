@@ -215,4 +215,40 @@ describe('security invariants', () => {
       );
     });
   });
+
+  it('rejects a project API key (well-formed JWT with no user) on every api route', async () => {
+    // The anon key is a signed JWT with role "anon" and no `sub`. The auth server refuses it as a user token.
+    const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const anonKey = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ iss: 'supabase', role: 'anon', exp: 4102444800 })}.sig`;
+
+    const apiRoutes = extractRoutes(join(ROOT, 'supabase/functions/api/index.ts'));
+    assert.ok(apiRoutes.length > 0);
+
+    await withEdgeRuntime(async ({ api }) => {
+      for (const route of apiRoutes) {
+        await withMockFetch(
+          (target) => {
+            if (target.startsWith('https://auth.test/auth/v1/')) {
+              return new Response(
+                JSON.stringify({ code: 403, error_code: 'bad_jwt', msg: 'invalid claim: missing sub claim' }),
+                { status: 403, headers: { 'content-type': 'application/json' } },
+              );
+            }
+            throw new Error(`unexpected outbound request to ${target} for api ${route}`);
+          },
+          async (calls) => {
+            const response = await api.default.fetch(
+              new Request(`https://edge.test/functions/v1/api${route}`, {
+                method: 'POST',
+                headers: { authorization: `Bearer ${anonKey}`, 'content-type': 'application/json' },
+                body: JSON.stringify({ url: 'https://example.com', item_id: 1, code: 'abc' }),
+              }),
+            );
+            assert.strictEqual(response.status, 401, `api ${route} accepted a project API key`);
+            assert.ok(calls.every((target) => target.startsWith('https://auth.test/auth/v1/')), `api ${route} leaked call`);
+          },
+        );
+      }
+    });
+  });
 });

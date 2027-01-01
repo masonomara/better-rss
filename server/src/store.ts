@@ -57,34 +57,38 @@ function toOutcome(value: Json): Outcome | null {
 
 const failure = (error: { message: string; code: string }) => new Error(`${error.message} (${error.code})`);
 
+// Supabase reports failures in the result instead of throwing; turn them into a thrown Error and return the data.
+function unwrap<R extends { data: unknown; error: { message: string; code: string } | null }>(
+  result: R,
+): Extract<R, { error: null }>['data'] {
+  if (result.error) throw failure(result.error);
+  return result.data;
+}
+
 export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
   return {
     async find(url, userId) {
-      const { data, error } = await db.rpc('find_feed', { p_url: url, p_user_id: userId }).maybeSingle();
-      if (error) throw failure(error);
-      return data;
+      return unwrap(await db.rpc('find_feed', { p_url: url, p_user_id: userId }).maybeSingle());
     },
     async save(feed, items, aliases, feedId, ownerId) {
-      const { data, error } = await db.rpc('ingest_feed', {
-        p_feed: feed,
-        p_items: items,
-        p_aliases: aliases,
-        p_feed_id: feedId,
-        p_owner_id: ownerId ?? undefined,
-      });
-      if (error) throw failure(error);
+      const data = unwrap(
+        await db.rpc('ingest_feed', {
+          p_feed: feed,
+          p_items: items,
+          p_aliases: aliases,
+          p_feed_id: feedId,
+          p_owner_id: ownerId ?? undefined,
+        }),
+      );
       const outcome = toOutcome(data);
       if (!outcome) throw new Error('ingest_feed returned an unexpected payload');
       return { feedId: outcome.feed_id, inserted: outcome.inserted };
     },
     async record(feedId, update) {
-      const { error } = await db.rpc('record_fetch', { p_feed_id: feedId, p_update: update });
-      if (error) throw failure(error);
+      unwrap(await db.rpc('record_fetch', { p_feed_id: feedId, p_update: update }));
     },
     async moveUrl(feedId, url) {
-      const { data, error } = await db.rpc('move_feed_url', { p_feed_id: feedId, p_new_url: url });
-      if (error) throw failure(error);
-      return data;
+      return unwrap(await db.rpc('move_feed_url', { p_feed_id: feedId, p_new_url: url }));
     },
   };
 }
@@ -92,18 +96,13 @@ export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
 export function supabaseTaggerStore(db: SupabaseClient<Database>): TaggerStore {
   return {
     async claim(limit) {
-      const { data, error } = await db.rpc('claim_untagged_feeds', { p_limit: limit });
-      if (error) throw failure(error);
-      return data;
+      return unwrap(await db.rpc('claim_untagged_feeds', { p_limit: limit }));
     },
     async topics() {
-      const { data, error } = await db.rpc('topic_names');
-      if (error) throw failure(error);
-      return data;
+      return unwrap(await db.rpc('topic_names'));
     },
     async record(feedId, result, model) {
-      const { error } = await db.rpc('record_tagging', { p_feed_id: feedId, p_result: { ...result, model } });
-      if (error) throw failure(error);
+      unwrap(await db.rpc('record_tagging', { p_feed_id: feedId, p_result: { ...result, model } }));
     },
   };
 }
@@ -111,8 +110,7 @@ export function supabaseTaggerStore(db: SupabaseClient<Database>): TaggerStore {
 export function supabaseArticleStore(db: SupabaseClient<Database>): ArticleStore {
   return {
     async source(itemId, userId) {
-      const { data, error } = await db.rpc('article_source', { p_item_id: itemId, p_user_id: userId }).maybeSingle();
-      if (error) throw failure(error);
+      const data = unwrap(await db.rpc('article_source', { p_item_id: itemId, p_user_id: userId }).maybeSingle());
       if (!data) return null;
       return {
         url: data.url,
@@ -132,13 +130,11 @@ export function supabaseArticleStore(db: SupabaseClient<Database>): ArticleStore
       };
     },
     async allow(userId, ip) {
-      const { data, error } = await db.rpc('allow_article', { p_user_id: userId, p_ip: ip ?? undefined });
-      if (error) throw failure(error);
+      const data = unwrap(await db.rpc('allow_article', { p_user_id: userId, p_ip: ip ?? undefined }));
       return data === true;
     },
     async record(itemId, result) {
-      const { error } = await db.rpc('record_extraction', { p_item_id: itemId, p_result: result });
-      if (error) throw failure(error);
+      unwrap(await db.rpc('record_extraction', { p_item_id: itemId, p_result: result }));
     },
   };
 }
@@ -146,13 +142,11 @@ export function supabaseArticleStore(db: SupabaseClient<Database>): ArticleStore
 export function supabaseDurationStore(db: SupabaseClient<Database>): DurationStore {
   return {
     async missing(limit) {
-      const { data, error } = await db.rpc('videos_missing_duration', { p_limit: limit });
-      if (error) throw failure(error);
+      const data = unwrap(await db.rpc('videos_missing_duration', { p_limit: limit }));
       return data.flatMap((row) => (row.url ? [{ id: row.id, url: row.url }] : []));
     },
     async record(rows) {
-      const { error } = await db.rpc('record_durations', { p_rows: rows });
-      if (error) throw failure(error);
+      unwrap(await db.rpc('record_durations', { p_rows: rows }));
     },
   };
 }
@@ -160,13 +154,10 @@ export function supabaseDurationStore(db: SupabaseClient<Database>): DurationSto
 export function supabaseImportStore(db: SupabaseClient<Database>): ImportStore {
   return {
     async claim(limit) {
-      const { data, error } = await db.rpc('claim_imports', { p_limit: limit });
-      if (error) throw failure(error);
-      return data;
+      return unwrap(await db.rpc('claim_imports', { p_limit: limit }));
     },
     async finish(id, status, feedId) {
-      const { error } = await db.rpc('finish_import', { p_id: id, p_status: status, p_feed_id: feedId ?? undefined });
-      if (error) throw failure(error);
+      unwrap(await db.rpc('finish_import', { p_id: id, p_status: status, p_feed_id: feedId ?? undefined }));
     },
   };
 }
