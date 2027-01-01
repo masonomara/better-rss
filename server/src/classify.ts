@@ -1,4 +1,6 @@
-import type { Json } from './database.types.ts';
+import type { Database, Json } from './database.types.ts';
+import { unwrap } from './store.ts';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { FeedKind } from './types.ts';
 import { asObject, parseJson, stringsOf } from './util.ts';
 
@@ -257,4 +259,18 @@ export async function tagBatch(store: TaggerStore, classify: Classify, limit: nu
     }
   }
   return report;
+}
+
+export function supabaseTaggerStore(db: SupabaseClient<Database>): TaggerStore {
+  return {
+    async claim(limit) {
+      return unwrap(await db.rpc('claim_untagged_feeds', { p_limit: limit }));
+    },
+    async topics() {
+      return unwrap(await db.rpc('topic_names'));
+    },
+    async record(feedId, result, model) {
+      unwrap(await db.rpc('record_tagging', { p_feed_id: feedId, p_result: { ...result, model } }));
+    },
+  };
 }

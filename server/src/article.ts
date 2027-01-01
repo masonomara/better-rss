@@ -2,7 +2,16 @@ import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
 import { ACCEPT_HTML, decodeBody, FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
 import { plainText, READER_MIN_WORDS, sanitizeContent, wordCount } from './sanitize.ts';
-import type { SiteMode } from './store.ts';
+import type { Database } from './database.types.ts';
+import { unwrap } from './store.ts';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+const SITE_MODES = ['auto', 'feed', 'browser'] as const;
+type SiteMode = (typeof SITE_MODES)[number];
+
+function siteMode(value: string | null | undefined): SiteMode {
+  return SITE_MODES.find((mode) => mode === value) ?? 'auto';
+}
 
 const FEED_FALLBACK_WORDS = 40;
 const EXTRACT_MIN_SCORE = 0.5;
@@ -166,4 +175,36 @@ export async function readArticle(itemId: number, userId: string, ip: string | n
     extraction = record;
   }
   return answer(item.mode, feedHtml, feedWords, extraction);
+}
+
+export function supabaseArticleStore(db: SupabaseClient<Database>): ArticleStore {
+  return {
+    async source(itemId, userId) {
+      const data = unwrap(await db.rpc('article_source', { p_item_id: itemId, p_user_id: userId }).maybeSingle());
+      if (!data) return null;
+      return {
+        url: data.url,
+        kind: data.kind,
+        contentHtml: data.content_html,
+        mode: siteMode(data.mode),
+        cached:
+          data.cached_ok === null
+            ? null
+            : {
+                ok: data.cached_ok,
+                html: data.cached_html,
+                words: data.cached_words ?? 0,
+                score: data.cached_score ?? 0,
+                at: data.cached_at ?? new Date(0).toISOString(),
+              },
+      };
+    },
+    async allow(userId, ip) {
+      const data = unwrap(await db.rpc('allow_article', { p_user_id: userId, p_ip: ip ?? undefined }));
+      return data === true;
+    },
+    async record(itemId, result) {
+      unwrap(await db.rpc('record_extraction', { p_item_id: itemId, p_result: result }));
+    },
+  };
 }

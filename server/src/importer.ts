@@ -1,5 +1,8 @@
 import { ingestUrl, type IngestDeps } from './ingest.ts';
 import { mapPool } from './util.ts';
+import type { Database } from './database.types.ts';
+import { unwrap } from './store.ts';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type QueuedImport = { id: number; user_id: string; url: string; tag: string | null };
 export type ImportOutcome = 'followed' | 'no_feed' | 'error';
@@ -33,4 +36,15 @@ export async function runImports(store: ImportStore, deps: IngestDeps, limit = 1
     else run.errors++;
   });
   return run;
+}
+
+export function supabaseImportStore(db: SupabaseClient<Database>): ImportStore {
+  return {
+    async claim(limit) {
+      return unwrap(await db.rpc('claim_imports', { p_limit: limit }));
+    },
+    async finish(id, status, feedId) {
+      unwrap(await db.rpc('finish_import', { p_id: id, p_status: status, p_feed_id: feedId ?? undefined }));
+    },
+  };
 }

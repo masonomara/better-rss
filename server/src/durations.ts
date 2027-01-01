@@ -1,4 +1,6 @@
-import type { Json } from './database.types.ts';
+import type { Database, Json } from './database.types.ts';
+import { unwrap } from './store.ts';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { asObject, parseJson } from './util.ts';
 import { FetchError, type Fetcher } from './safe-fetch.ts';
 
@@ -78,4 +80,16 @@ export async function fillDurations(store: DurationStore, key: string, fetcher: 
     if (error instanceof FetchError) return { filled: 0, error: error.status ? `youtube HTTP ${error.status}` : `youtube ${error.reason}` };
     return { filled: 0, error: 'youtube request failed' };
   }
+}
+
+export function supabaseDurationStore(db: SupabaseClient<Database>): DurationStore {
+  return {
+    async missing(limit) {
+      const data = unwrap(await db.rpc('videos_missing_duration', { p_limit: limit }));
+      return data.flatMap((row) => (row.url ? [{ id: row.id, url: row.url }] : []));
+    },
+    async record(rows) {
+      unwrap(await db.rpc('record_durations', { p_rows: rows }));
+    },
+  };
 }
