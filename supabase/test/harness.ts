@@ -167,6 +167,11 @@ export async function as<T>(db: PGlite, actor: Actor, run: () => Promise<T>): Pr
   }
 }
 
+/** How many rows a query returns, as whichever role is current. */
+export async function countRows(db: PGlite, sql: string, params?: unknown[]): Promise<number> {
+  return (await db.query(sql, params)).rows.length;
+}
+
 export async function rejection(promise: Promise<unknown>): Promise<{ code?: string; message: string }> {
   try {
     await promise;

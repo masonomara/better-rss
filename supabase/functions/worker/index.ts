@@ -1,25 +1,9 @@
 import { cloudflareClassifier, supabaseTaggerStore, tagBatch } from '@better-rss/server/classify.ts';
-import type { Database } from '@better-rss/server/database.types.ts';
 import { fillDurations, supabaseDurationStore } from '@better-rss/server/durations.ts';
 import { runImports, supabaseImportStore } from '@better-rss/server/importer.ts';
 import { type RefreshReport, refreshBatch } from '@better-rss/server/refresh.ts';
 import { supabaseStore } from '@better-rss/server/store.ts';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-
-type ServiceClient = SupabaseClient<Database>;
-
-function serviceClient(): ServiceClient {
-  return createClient<Database>(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
-    auth: { persistSession: false },
-  });
-}
-
-function routeOf(req: Request): string {
-  const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (path.endsWith('/worker')) return '/';
-  const idx = path.indexOf('/worker/');
-  return idx === -1 ? path || '/' : path.slice(idx + '/worker'.length);
-}
+import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';
 
 const REFRESH_BATCH = 40;
 const TAG_BATCH = 10;
@@ -85,7 +69,7 @@ export default {
     }
 
     const db = serviceClient();
-    const route = routeOf(req);
+    const route = routeOf(req, 'worker');
 
     // A job that throws (e.g. a failed claim RPC) answers 500 with its message, so the cron caller sees the cause
     // and not the runtime's generic error. The caller already proved it holds WORKER_KEY.

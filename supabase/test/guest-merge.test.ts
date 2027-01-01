@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, rejection, resetData, SERVICE, signedIn } from './harness.ts';
+import { as, countRows, createDb, rejection, resetData, SERVICE, signedIn } from './harness.ts';
 
 const GUEST = '11111111-1111-1111-1111-111111111111';
 const ACCOUNT = '22222222-2222-2222-2222-222222222222';
@@ -52,8 +52,7 @@ describe('merge_guest', () => {
     assert.strictEqual(result.rows[0]?.merge_guest.moved, 1);
     assert.deepStrictEqual(await followsOf(ACCOUNT), [FEED_A, FEED_B]);
     assert.deepStrictEqual(await followsOf(GUEST), []);
-    const users = await db.query<{ id: string }>('select id from auth.users where id = $1', [GUEST]);
-    assert.strictEqual(users.rows.length, 0);
+    assert.strictEqual(await countRows(db, 'select 1 from auth.users where id = $1', [GUEST]), 0);
   });
 
   it('is single-use', async () => {
@@ -81,11 +80,8 @@ describe('merge_guest', () => {
   });
 
   it('is a no-op when merging into yourself', async () => {
-    const result = await as(db, guest, () =>
-      db.query<{ create_merge_token: string }>('select public.create_merge_token()'),
-    );
+    const token = await mintToken();
     await db.exec(`update private.merge_tokens set guest_id = '${ACCOUNT}'`);
-    const token = result.rows[0]?.create_merge_token ?? '';
     const merged = await merge(token);
     assert.strictEqual(merged.rows[0]?.merge_guest.moved, 0);
     assert.deepStrictEqual(await followsOf(ACCOUNT), [FEED_B]);
@@ -97,8 +93,7 @@ describe('merge_guest', () => {
     const token = '44444444-4444-4444-4444-444444444444';
     await db.exec(`insert into private.merge_tokens (token, guest_id) values ('${token}', '${other}')`);
     await merge(token);
-    const users = await db.query<{ id: string }>('select id from auth.users where id = $1', [other]);
-    assert.strictEqual(users.rows.length, 1);
+    assert.strictEqual(await countRows(db, 'select 1 from auth.users where id = $1', [other]), 1);
   });
 
   it('never touches or copies a third user’s rows across all merged tables', async () => {
@@ -123,77 +118,26 @@ describe('merge_guest', () => {
 
     await merge(await mintToken());
 
-    assert.strictEqual((await db.query(`select 1 from public.follows where user_id = '${other}'`)).rows.length, 1);
-    assert.strictEqual(
-      (await db.query(`select 1 from public.tags where user_id = '${other}' and id = '${otherTag}'`)).rows.length,
-      1,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.tags where user_id = '${ACCOUNT}' and name = 'OtherTag'`)).rows.length,
-      0,
-    );
-    assert.strictEqual((await db.query(`select 1 from public.feed_tags where user_id = '${other}'`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from public.feed_tags where user_id = '${ACCOUNT}'`)).rows.length, 0);
-    assert.strictEqual(
-      (await db.query(`select 1 from public.collections where user_id = '${other}' and id = '${otherCollection}'`)).rows
-        .length,
-      1,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.collections where user_id = '${ACCOUNT}' and name = 'OtherCol'`)).rows
-        .length,
-      0,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.bookmarks where user_id = '${other}' and item_id = 10`)).rows.length,
-      1,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.bookmarks where user_id = '${ACCOUNT}' and item_id = 10`)).rows.length,
-      0,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.likes where user_id = '${other}' and item_id = 10`)).rows.length,
-      1,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.likes where user_id = '${ACCOUNT}' and item_id = 10`)).rows.length,
-      0,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.reading_state where user_id = '${other}' and top_item_id = 10`)).rows
-        .length,
-      1,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.reading_state where user_id = '${ACCOUNT}' and top_item_id = 10`)).rows
-        .length,
-      0,
-    );
-    assert.deepStrictEqual(
-      (await db.query<{ theme: string }>(`select theme from public.preferences where user_id = '${other}'`)).rows,
-      [{ theme: 'calm' }],
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.preferences where user_id = '${ACCOUNT}'`)).rows.length,
-      0,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from private.import_queue where user_id = '${other}'`)).rows.length,
-      1,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from private.import_queue where user_id = '${ACCOUNT}'`)).rows.length,
-      0,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.playback_state where user_id = '${other}'`)).rows.length,
-      1,
-    );
-    assert.strictEqual(
-      (await db.query(`select 1 from public.playback_state where user_id = '${ACCOUNT}'`)).rows.length,
-      0,
-    );
+    // Per table: the filter that finds the third user's row, and the one that would spot a copy of it on the
+    // account (null where the account legitimately has rows of its own).
+    const tables: [table: string, theirs: string, copy: string | null][] = [
+      ['public.follows', '', null],
+      ['public.tags', `id = '${otherTag}'`, `name = 'OtherTag'`],
+      ['public.feed_tags', '', ''],
+      ['public.collections', `id = '${otherCollection}'`, `name = 'OtherCol'`],
+      ['public.bookmarks', 'item_id = 10', 'item_id = 10'],
+      ['public.likes', 'item_id = 10', 'item_id = 10'],
+      ['public.reading_state', 'top_item_id = 10', 'top_item_id = 10'],
+      ['public.preferences', `theme = 'calm'`, ''],
+      ['private.import_queue', '', ''],
+      ['public.playback_state', '', ''],
+    ];
+    const rowsOf = (table: string, user: string, filter: string) =>
+      countRows(db, `select 1 from ${table} where user_id = '${user}'${filter && ` and ${filter}`}`);
+    for (const [table, theirs, copy] of tables) {
+      assert.strictEqual(await rowsOf(table, other, theirs), 1, `${table} kept`);
+      if (copy !== null) assert.strictEqual(await rowsOf(table, ACCOUNT, copy), 0, `${table} not copied`);
+    }
   });
 });
 
@@ -315,8 +259,7 @@ describe('merge_guest tags, collections and places', () => {
   it('leaves nothing behind for the guest', async () => {
     await merge(await mintToken());
     for (const table of ['tags', 'feed_tags', 'collections', 'bookmarks']) {
-      const rows = await db.query(`select 1 from public.${table} where user_id = $1`, [GUEST]);
-      assert.strictEqual(rows.rows.length, 0);
+      assert.strictEqual(await countRows(db, `select 1 from public.${table} where user_id = $1`, [GUEST]), 0);
     }
   });
 
@@ -392,7 +335,7 @@ describe('merge_guest playback positions', () => {
     `);
     await merge(await mintToken());
     assert.deepStrictEqual(await positions(ACCOUNT), [{ item_id: 21, position_s: 600 }]);
-    assert.strictEqual((await db.query('select 1 from public.items where id = 20')).rows.length, 0);
+    assert.strictEqual(await countRows(db, 'select 1 from public.items where id = 20'), 0);
     assert.deepStrictEqual(await positions(GUEST), []);
   });
 });

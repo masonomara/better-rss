@@ -84,10 +84,10 @@ describe('search_feeds', () => {
   it('breaks ties with follower counts', async () => {
     await seed({ title: 'Space Alpha' });
     await seed({ title: 'Space Beta' });
-    await db.exec(`insert into auth.users (id, is_anonymous) values ('00000000-0000-0000-0001-000000000002', false)`);
-    await db.exec(
-      `insert into public.follows (user_id, feed_id) values ('00000000-0000-0000-0001-000000000002', '${feedId(2)}')`,
-    );
+    await db.exec(`
+      insert into auth.users (id, is_anonymous) values ('${userId(2)}', false);
+      insert into public.follows (user_id, feed_id) values ('${userId(2)}', '${feedId(2)}');
+    `);
     assert.deepStrictEqual(await search('space'), ['Space Beta', 'Space Alpha']);
   });
 
