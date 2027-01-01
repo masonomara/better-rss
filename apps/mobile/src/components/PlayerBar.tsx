@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { usePlayback } from '../data/playback.ts';
+import { usePlayback } from '../data/podcast-position.ts';
 import { track } from '../lib/analytics.ts';
 import { seekBy, toggle, usePlayerSelect } from '../lib/player.ts';
 import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';

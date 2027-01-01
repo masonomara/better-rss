@@ -6,7 +6,7 @@ import { Artwork } from '../components/Artwork.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Scrubber } from '../components/Scrubber.tsx';
 import { SkipButton } from '../components/SkipButton.tsx';
-import { usePlayback } from '../data/playback.ts';
+import { usePlayback } from '../data/podcast-position.ts';
 import { track } from '../lib/analytics.ts';
 import { cycleRate, seekBy, seekTo, toggle, usePlayer } from '../lib/player.ts';
 import type { RootStackParams } from '../navigation.tsx';

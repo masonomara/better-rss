@@ -15,10 +15,10 @@ import { AppText } from '../components/AppText.tsx';
 import { CardControls } from '../components/CardControls.tsx';
 import { ShareButton } from '../components/HeaderButton.tsx';
 import { MetaLine } from '../components/MetaLine.tsx';
-import { useItemCard } from '../data/saved-card.ts';
+import { useItemCard } from '../data/item-card.ts';
 import { track } from '../lib/analytics.ts';
+import { openInApp } from '../lib/device.ts';
 import { pauseAudio } from '../lib/player.ts';
-import { openInApp } from '../lib/safari.ts';
 import {
   allowedInPlayer,
   EMBED_ORIGIN,

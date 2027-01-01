@@ -3,20 +3,29 @@ import { type RouteProp, useNavigation, useRoute } from '@react-navigation/nativ
 import { useEffect, useState } from 'react';
 import { Keyboard, Modal, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { AppText } from '../components/AppText.tsx';
-import { LinkButton, PrimaryButton } from '../components/AuthParts.tsx';
 import { ExploreHome } from '../components/ExploreHome.tsx';
+import { LinkButton, PrimaryButton } from '../components/FormControls.tsx';
 import { SearchResults } from '../components/SearchResults.tsx';
 import { TopBar } from '../components/TopBar.tsx';
 import { type DiscoverRequest, useDiscover } from '../data/add-feed.ts';
 import { useSearch } from '../data/search.ts';
 import { isPrivateFeedUrl, looksLikeUrl } from '../lib/url.ts';
-import { useDebounced } from '../lib/use-debounced.ts';
 import type { TabParams } from '../navigation.tsx';
 import { accent, radii, space, tapTarget } from '../theme/tokens.ts';
 import { typography } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 const SEARCH_DELAY_MS = 250;
+
+/** `value`, once it has stopped changing for `ms`. */
+function useDebounced<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
 
 export function ExploreScreen() {
   const theme = useTheme();

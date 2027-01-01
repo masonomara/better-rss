@@ -1,11 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { asCollection, type Collection, type FollowedFeed, type SavedCard, type TagRow } from '../lib/api.ts';
-import { isAhead } from '../lib/position.ts';
+import { isAhead } from '../lib/timeline-order.ts';
 import { type FollowContext, type FollowVars, followsKey, setFollow } from './follows.ts';
 import { byName, collectionsKey, type SaveContext, type SaveVars, savedKey, setSaved } from './library.ts';
 import { removeOffline, saveOffline } from './offline.ts';
-import { type Playbacks, type PlaybackVars, playbackKey, savePlayback } from './playback.ts';
-import { type Positions, type PositionVars, positionsKey, savePosition } from './position.ts';
+import { type Playbacks, type PlaybackVars, playbackKey, savePlayback } from './podcast-position.ts';
+import { type Positions, type PositionVars, positionsKey, savePosition } from './reading-position.ts';
 import { setFeedTag, type TagContext, type TagVars, tagsKey } from './tags.ts';
 
 // Three retries, each waiting twice as long as the last, up to 8 s.

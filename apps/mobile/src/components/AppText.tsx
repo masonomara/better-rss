@@ -1,8 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 import { accent, danger, onAccent } from '../theme/tokens.ts';
 import {
-  dynamicTypeRamp,
-  type Leading,
   MAX_CHROME_FONT_SCALE,
   type TextRole,
   typeStyle,
@@ -16,7 +14,6 @@ export type TextTone = 'high' | 'medium' | 'low' | 'accent' | 'onAccent' | 'dang
 export type AppTextProps = Omit<TextProps, 'role'> & {
   role?: TextRole;
   emphasized?: boolean;
-  leading?: Leading;
   tabular?: boolean;
   /** Cap Dynamic Type scaling on fixed-height chrome (nav bar title, tab bar, badges). */
   chrome?: boolean;
@@ -26,7 +23,6 @@ export type AppTextProps = Omit<TextProps, 'role'> & {
 export function AppText({
   role = 'body',
   emphasized = false,
-  leading = 'standard',
   tabular = false,
   chrome = false,
   tone,
@@ -35,10 +31,9 @@ export function AppText({
   ...props
 }: AppTextProps) {
   const theme = useTheme();
-  const baseStyle =
-    leading === 'standard' && !tabular
-      ? (emphasized ? typographyEmphasized : typography)[role]
-      : typeStyle(role, { emphasized, leading, tabular });
+  const baseStyle = tabular
+    ? typeStyle(role, { emphasized, tabular })
+    : (emphasized ? typographyEmphasized : typography)[role];
 
   const toneColor: Record<TextTone, string> = {
     high: theme.textHigh,
@@ -52,7 +47,7 @@ export function AppText({
 
   return (
     <Text
-      dynamicTypeRamp={dynamicTypeRamp(role)}
+      dynamicTypeRamp={role}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? (chrome ? MAX_CHROME_FONT_SCALE : undefined)}
       {...props}
       style={[baseStyle, color ? { color } : null, style]}

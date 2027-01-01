@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native';
 import { WEB_URL } from '../lib/config.ts';
-import { openInApp } from '../lib/safari.ts';
+import { openInApp } from '../lib/device.ts';
 import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { AppText } from './AppText.tsx';
 

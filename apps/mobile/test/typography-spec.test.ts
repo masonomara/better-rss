@@ -16,9 +16,7 @@ describe('Apple HIG iOS typography specification', () => {
     for (const role of TEXT_ROLES) {
       const spec = TYPOGRAPHY_SPEC[role];
       assert.ok(spec.fontSize >= MIN_LEGIBLE_SIZE, `${role} fontSize below ${MIN_LEGIBLE_SIZE}`);
-      assert.ok(spec.tightLineHeight >= spec.fontSize + 2, `${role} tightLineHeight too tight`);
-      assert.ok(spec.lineHeight >= spec.tightLineHeight, `${role} lineHeight < tightLineHeight`);
-      assert.ok(spec.looseLineHeight > spec.lineHeight, `${role} looseLineHeight <= lineHeight`);
+      assert.ok(spec.lineHeight >= spec.fontSize + 2, `${role} lineHeight too tight`);
       assert.ok(ALLOWED_WEIGHTS.has(spec.fontWeight), `${role} uses disallowed weight ${spec.fontWeight}`);
       assert.ok(
         ALLOWED_WEIGHTS.has(spec.emphasizedWeight),

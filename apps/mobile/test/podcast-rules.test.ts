@@ -10,7 +10,7 @@ import {
   resumeAt,
   shouldSave,
   stepTo,
-} from '../src/lib/playback.ts';
+} from '../src/lib/podcast-rules.ts';
 
 describe('isPlayed', () => {
   it('is true within the last 30 s and false without a duration', () => {

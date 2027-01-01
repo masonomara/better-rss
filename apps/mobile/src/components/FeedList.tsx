@@ -4,7 +4,7 @@ import type { UseInfiniteQueryResult } from '@tanstack/react-query';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
 import type { FeedCard } from '../lib/api.ts';
-import { displaySection } from '../lib/section.ts';
+import { displaySection } from '../lib/feed-labels.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -42,7 +42,7 @@ export function FeedListRow({ feed, source }: { feed: FeedCard; source: FollowSo
   );
 }
 
-export function FeedRowList({ feeds, source }: { feeds: UseInfiniteQueryResult<FeedCard[]>; source: FollowSource }) {
+export function FeedList({ feeds, source }: { feeds: UseInfiniteQueryResult<FeedCard[]>; source: FollowSource }) {
   const theme = useTheme();
   const pull = usePullRefresh(() => feeds.refetch());
   return (

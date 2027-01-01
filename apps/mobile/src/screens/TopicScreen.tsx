@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect } from 'react';
-import { FeedRowList } from '../components/FeedListRow.tsx';
+import { FeedList } from '../components/FeedList.tsx';
 import { useTopicFeeds, useTopics } from '../data/explore.ts';
 import type { RootStackParams } from '../navigation.tsx';
 
@@ -11,5 +11,5 @@ export function TopicScreen({ route, navigation }: NativeStackScreenProps<RootSt
   useEffect(() => {
     navigation.setOptions({ title: name });
   }, [navigation, name]);
-  return <FeedRowList feeds={feeds} source="category" />;
+  return <FeedList feeds={feeds} source="category" />;
 }

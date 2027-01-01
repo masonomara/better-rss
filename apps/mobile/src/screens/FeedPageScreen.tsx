@@ -14,7 +14,7 @@ import { FeedHeader, FeedHeaderSkeleton } from '../components/FeedHeader.tsx';
 import { FollowButton } from '../components/FollowButton.tsx';
 import { LeftOffRow } from '../components/LeftOffRow.tsx';
 import { useFeed, useFeedItems } from '../data/feed-page.ts';
-import { useLeftOff, useRestorePosition } from '../data/position.ts';
+import { useLeftOff, useRestorePosition } from '../data/reading-position.ts';
 import { buildRows, type Row } from '../data/rows.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import type { RootStackParams } from '../navigation.tsx';

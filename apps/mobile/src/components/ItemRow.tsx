@@ -4,7 +4,6 @@ import type { ItemCard } from '../lib/api.ts';
 import { usePrefs } from '../lib/prefs.ts';
 import { cardSummaryStyle } from '../lib/prefs-model.ts';
 import { space } from '../theme/tokens.ts';
-import { dynamicTypeRamp } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { CardControls } from './CardControls.tsx';
 import { CardMenu } from './CardMenu.tsx';
@@ -32,7 +31,7 @@ export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
       <CardTitle title={card.title} lines={3} />
       {card.summary ? (
         <Text
-          dynamicTypeRamp={dynamicTypeRamp('subheadline')}
+          dynamicTypeRamp="subheadline"
           style={[styles.summary, summaryStyle, { color: theme.textMedium }]}
           numberOfLines={2}
         >

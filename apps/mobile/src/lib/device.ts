@@ -17,3 +17,9 @@ const fallback: Spec = {
 };
 
 export const device: Spec = NativeDevice ?? fallback;
+
+/** Opens an http(s) link in in-app Safari; anything else is ignored. */
+export function openInApp(url: string, readerMode = false): void {
+  if (!/^https?:\/\//i.test(url)) return;
+  device.openSafari(url, readerMode);
+}

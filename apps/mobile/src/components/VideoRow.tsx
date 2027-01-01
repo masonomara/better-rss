@@ -1,7 +1,7 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { openTarget, useOpenItem } from '../data/open-item.ts';
 import type { ItemCard } from '../lib/api.ts';
-import { formatDuration, spokenDuration } from '../lib/duration.ts';
+import { formatDuration, spokenDuration } from '../lib/time-format.ts';
 import { badgeBackground, radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';

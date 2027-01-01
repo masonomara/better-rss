@@ -1,0 +1,6 @@
+{
+  // The tests run in Node 24, so they get Node's types and its newer built-ins on top of the app's settings.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node"], "lib": ["es2024"], "noEmit": true },
+  "include": ["."]
+}

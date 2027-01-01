@@ -1,14 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import {
-  AuthHeader,
-  AuthPage,
-  Divider,
-  Field,
-  PrimaryButton,
-  ProviderButtons,
-  useBanner,
-} from '../components/AuthParts.tsx';
+import { AuthHeader, AuthPage, Divider, ProviderButtons, useBanner } from '../components/AuthParts.tsx';
+import { Field, PrimaryButton } from '../components/FormControls.tsx';
 import { authMessage, startEmail } from '../lib/session.ts';
 import type { AuthParams } from '../navigation.tsx';
 

@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { relativeAge } from '../lib/relative-age.ts';
+import { relativeAge } from '../lib/time-format.ts';
 import { accent, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';

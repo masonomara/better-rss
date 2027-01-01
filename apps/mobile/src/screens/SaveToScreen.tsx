@@ -1,8 +1,8 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { CheckRow } from '../components/ListRow.tsx';
+import { useItemCard } from '../data/item-card.ts';
 import { useBookmarkAction, useBookmarkPlace, useCollections, useIsSaved, useLikeToggle } from '../data/library.ts';
-import { useItemCard } from '../data/saved-card.ts';
 import type { ItemCard } from '../lib/api.ts';
 import { newId } from '../lib/ids.ts';
 import type { RootStackParams } from '../navigation.tsx';

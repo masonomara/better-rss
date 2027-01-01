@@ -12,7 +12,7 @@ import { TagChips } from '../components/TagChips.tsx';
 import { TopBar } from '../components/TopBar.tsx';
 import { useInlineSuggestions } from '../data/explore.ts';
 import { useFollows } from '../data/follows.ts';
-import { type TimelineKey, useLeftOff, useRestorePosition } from '../data/position.ts';
+import { type TimelineKey, useLeftOff, useRestorePosition } from '../data/reading-position.ts';
 import { buildRows, type Row } from '../data/rows.ts';
 import { useTags } from '../data/tags.ts';
 import { useTimeline } from '../data/timeline.ts';

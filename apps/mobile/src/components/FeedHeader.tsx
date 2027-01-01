@@ -1,9 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import type { FeedPage } from '../lib/api.ts';
-import { healthLine } from '../lib/health-line.ts';
-import { openInApp } from '../lib/safari.ts';
-import { displaySection } from '../lib/section.ts';
+import { openInApp } from '../lib/device.ts';
+import { displaySection, healthLine } from '../lib/feed-labels.ts';
 import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';

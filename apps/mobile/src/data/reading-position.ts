@@ -4,9 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { type NewCount, track } from '../lib/analytics.ts';
-import { RESTORE_POSITION } from '../lib/config.ts';
-import { isAhead, markerIndex, newestOf, type Position } from '../lib/position.ts';
 import { supabase } from '../lib/supabase.ts';
+import { isAhead, markerIndex, newestOf, type Position } from '../lib/timeline-order.ts';
 import { markerRowIndex, type Row } from './rows.ts';
 
 export type TimelineKey = 'feed' | `tag:${string}` | `page:${string}`;
@@ -104,6 +103,6 @@ export function useRestorePosition(
     restored.current = true;
     track('position_restore', { new_count: newCountBucket(marker ?? 0) });
     const index = markerRowIndex(rows);
-    if (RESTORE_POSITION && index > 0) listRef.current?.scrollToIndex({ index, viewPosition: 0, animated: false });
+    if (index > 0) listRef.current?.scrollToIndex({ index, viewPosition: 0, animated: false });
   }, [listRef, ready, marker, rows]);
 }

@@ -1,5 +1,5 @@
 // Pure podcast playback rules, shared by the player store, rows, and tests.
-import { spokenUnit } from './duration.ts';
+import { spokenUnit } from './time-format.ts';
 
 const PLAYED_TAIL_S = 30;
 const SAVE_EVERY_S = 15;

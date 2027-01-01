@@ -7,7 +7,7 @@ import { track } from '../lib/analytics.ts';
 import type { AddFeedResponse, FeedCard, Topic } from '../lib/api.ts';
 import { space } from '../theme/tokens.ts';
 import { AppText } from './AppText.tsx';
-import { FeedListRow } from './FeedListRow.tsx';
+import { FeedListRow } from './FeedList.tsx';
 import { FeedPreview, FeedPreviewSkeleton } from './FeedPreview.tsx';
 import { HelpRow } from './HelpRow.tsx';
 import { DisclosureRow } from './ListRow.tsx';

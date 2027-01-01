@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ItemCard } from '../lib/api.ts';
-import { relativeAge } from '../lib/relative-age.ts';
+import { relativeAge } from '../lib/time-format.ts';
 import { dimWhenPressed, space } from '../theme/tokens.ts';
 import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';

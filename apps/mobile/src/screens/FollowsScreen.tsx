@@ -16,8 +16,7 @@ import {
 } from '../data/opml.ts';
 import { useTags } from '../data/tags.ts';
 import type { FollowedFeed } from '../lib/api.ts';
-import { needsAttention } from '../lib/health-line.ts';
-import { displaySection } from '../lib/section.ts';
+import { displaySection, needsAttention } from '../lib/feed-labels.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { dimWhenPressed, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';

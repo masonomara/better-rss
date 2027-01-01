@@ -1,60 +1,10 @@
 import { AppleButton, appleAuth } from '@invertase/react-native-apple-authentication';
 import { type ReactNode, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  type TextInputProps,
-  View,
-} from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { authMessage, continueWith } from '../lib/session.ts';
-import { accent, danger, dimWhenPressed, onAccent, radii, space, tapTarget } from '../theme/tokens.ts';
-import { typography } from '../theme/typography.ts';
+import { danger, dimWhenPressed, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
-
-export function Field(props: TextInputProps) {
-  const theme = useTheme();
-  return (
-    <View style={styles.field}>
-      <TextInput
-        placeholderTextColor={theme.textLow}
-        autoCapitalize="none"
-        autoCorrect={false}
-        spellCheck={false}
-        {...props}
-        style={[styles.input, { backgroundColor: theme.surfaceOne, color: theme.textHigh }, props.style]}
-      />
-    </View>
-  );
-}
-
-export function PrimaryButton({ label, busy, onPress }: { label: string; busy?: boolean; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" disabled={busy} onPress={onPress} style={dimWhenPressed(styles.primary)}>
-      {busy ? (
-        <ActivityIndicator color={onAccent} />
-      ) : (
-        <AppText role="headline" tone="onAccent">
-          {label}
-        </AppText>
-      )}
-    </Pressable>
-  );
-}
-
-export function LinkButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={dimWhenPressed(styles.link)}>
-      <AppText role="subheadline" tone="medium">
-        {label}
-      </AppText>
-    </Pressable>
-  );
-}
 
 export function AuthHeader({ title, line }: { title: string; line: string }) {
   return (
@@ -163,17 +113,6 @@ export function ProviderButtons({ onDone, onError }: { onDone: () => void; onErr
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: space.l },
-  field: { marginBottom: space.m },
-  input: { ...typography.body, minHeight: tapTarget, borderRadius: radii.card, paddingHorizontal: space.l },
-  primary: {
-    minHeight: tapTarget,
-    borderRadius: radii.card,
-    backgroundColor: accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: space.s,
-  },
-  link: { minHeight: tapTarget, alignItems: 'center', justifyContent: 'center' },
   banner: {
     position: 'absolute',
     top: space.s,

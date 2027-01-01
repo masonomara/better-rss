@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
-import { formatDuration, spokenDuration } from '../lib/duration.ts';
-import { fractionToSeconds, remaining, stepTo } from '../lib/playback.ts';
+import { fractionToSeconds, remaining, stepTo } from '../lib/podcast-rules.ts';
+import { formatDuration, spokenDuration } from '../lib/time-format.ts';
 import { accent, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';

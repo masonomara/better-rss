@@ -1,8 +1,7 @@
 import { Share } from 'react-native';
 import { track } from '../lib/analytics.ts';
 import type { ItemCard } from '../lib/api.ts';
-import { device, hasClipboard } from '../lib/device.ts';
-import { openInApp } from '../lib/safari.ts';
+import { device, hasClipboard, openInApp } from '../lib/device.ts';
 
 type Navigation = { navigate(screen: 'FeedPage', params: { feedId: string }): void };
 

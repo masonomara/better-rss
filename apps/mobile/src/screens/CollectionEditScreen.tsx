@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText.tsx';
-import { Field, PrimaryButton } from '../components/AuthParts.tsx';
+import { Field, PrimaryButton } from '../components/FormControls.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { useCollectionActions } from '../data/collections.ts';
 import { useCollections } from '../data/library.ts';

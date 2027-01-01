@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { createMMKV, deleteMMKV } from 'react-native-mmkv';
 import NativeAudio, { type AudioStatus } from '../../specs/NativeAudio.ts';
 import type { ItemCard } from './api.ts';
-import { nextRate, resumeAt, shouldSave } from './playback.ts';
+import { nextRate, resumeAt, shouldSave } from './podcast-rules.ts';
 
 // One source of truth for the current episode. Native owns the audio; this owns which card is loaded.
 // `loaded` is false after a relaunch: the last episode shows paused, and native loads it on first play.

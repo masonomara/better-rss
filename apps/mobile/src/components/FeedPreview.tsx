@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
 import type { FeedCard } from '../lib/api.ts';
-import { displaySection } from '../lib/section.ts';
+import { displaySection } from '../lib/feed-labels.ts';
 import { radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';

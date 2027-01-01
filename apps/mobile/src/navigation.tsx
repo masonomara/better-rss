@@ -1,5 +1,4 @@
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { type BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   createNavigationContainerRef,
   NavigationContainer,
@@ -12,7 +11,7 @@ import { PlayerBar } from './components/PlayerBar.tsx';
 import { TabBar } from './components/TabBar.tsx';
 import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
-import { usePlaybackSync } from './data/playback.ts';
+import { usePlaybackSync } from './data/podcast-position.ts';
 import { listenForFeedLinks, openFeedLink } from './lib/feed-links.ts';
 import { type EmailStart, useUser } from './lib/session.ts';
 import { AppearanceScreen } from './screens/AppearanceScreen.tsx';
