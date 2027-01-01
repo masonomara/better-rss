@@ -9,9 +9,8 @@ export function useIsDark(): boolean {
 }
 
 export function useTheme(): Theme {
-  const prefs = usePrefs();
-  const dark = isDark(prefs, useColorScheme() === 'dark');
-  return themes[prefs.theme][dark ? 'dark' : 'light'];
+  const dark = useIsDark();
+  return themes[usePrefs().theme][dark ? 'dark' : 'light'];
 }
 
 export function useNavigationTheme(): NavigationTheme {

@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ItemCard } from '../lib/api.ts';
 import { relativeAge } from '../lib/relative-age.ts';
-import { pressedOpacity, space } from '../theme/tokens.ts';
+import { dimWhenPressed, space } from '../theme/tokens.ts';
 import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
 
@@ -24,7 +24,7 @@ export function MetaLine({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
       accessibilityHint="Opens the feed"
       hitSlop={{ top: 12, bottom: 12 }}
       onPress={() => navigation.navigate('FeedPage', { feedId: card.feed_id })}
-      style={({ pressed }) => [styles.publication, pressed ? { opacity: pressedOpacity } : null]}
+      style={dimWhenPressed(styles.publication)}
     >
       <FeedImage feed={{ title: card.feed_title, image_url: card.feed_image_url }} size={34} />
       <View style={styles.info}>

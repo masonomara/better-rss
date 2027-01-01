@@ -9,6 +9,7 @@ import { useFollows, useFollowToggle } from '../data/follows.ts';
 import {
   dismissImportReport,
   exportOpml,
+  importAndReport,
   pickAndImport,
   useImportStatus,
   useRefreshAfterImport,
@@ -18,7 +19,7 @@ import type { FollowedFeed } from '../lib/api.ts';
 import { needsAttention } from '../lib/health-line.ts';
 import { displaySection } from '../lib/section.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
-import { pressedOpacity, space, tapTarget, warning } from '../theme/tokens.ts';
+import { dimWhenPressed, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 function FeedRow({ feed }: { feed: FollowedFeed }) {
@@ -51,7 +52,7 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
       <Pressable
         accessibilityRole="button"
         onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
-        style={({ pressed }) => [styles.main, pressed ? { opacity: pressedOpacity } : null]}
+        style={dimWhenPressed(styles.main)}
       >
         <FeedImage feed={feed} size={32} />
         <View style={styles.text}>
@@ -73,7 +74,7 @@ function FeedRow({ feed }: { feed: FollowedFeed }) {
         accessibilityRole="button"
         accessibilityLabel={`More for ${feed.title}`}
         onPress={more}
-        style={({ pressed }) => [styles.more, pressed ? { opacity: pressedOpacity } : null]}
+        style={dimWhenPressed(styles.more)}
       >
         <AppText role="title2" tone="medium" chrome>
           …
@@ -110,22 +111,7 @@ export function FollowsScreen() {
     ]);
   }, [status.data?.unresolved, refreshAfterImport]);
 
-  const importFile = async () => {
-    try {
-      const result = await pickAndImport();
-      if (!result) return;
-      await refreshAfterImport();
-      Alert.alert(
-        `Following ${result.followed}`,
-        result.queued > 0 ? `Adding ${result.queued} more in the background.` : undefined,
-      );
-    } catch (error) {
-      Alert.alert(
-        'Could not import',
-        error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.',
-      );
-    }
-  };
+  const importFile = () => importAndReport(pickAndImport, refreshAfterImport);
   const runExport = async () => {
     try {
       await exportOpml(feeds, tags);
@@ -179,11 +165,7 @@ export function FollowsScreen() {
               </AppText>
             ) : null}
             <View style={styles.actions}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={importFile}
-                style={({ pressed }) => [styles.action, pressed ? { opacity: pressedOpacity } : null]}
-              >
+              <Pressable accessibilityRole="button" onPress={importFile} style={dimWhenPressed(styles.action)}>
                 <AppText role="subheadline" emphasized tone="high">
                   Import OPML
                 </AppText>
@@ -192,7 +174,7 @@ export function FollowsScreen() {
                 accessibilityRole="button"
                 disabled={feeds.length === 0}
                 onPress={exportFile}
-                style={({ pressed }) => [styles.action, pressed ? { opacity: pressedOpacity } : null]}
+                style={dimWhenPressed(styles.action)}
               >
                 <AppText role="subheadline" emphasized tone={feeds.length === 0 ? 'low' : 'high'}>
                   Export OPML

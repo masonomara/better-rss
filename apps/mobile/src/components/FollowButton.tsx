@@ -2,7 +2,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';
 import type { FeedCard } from '../lib/api.ts';
-import { accent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, dimWhenPressed, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 
@@ -15,11 +15,9 @@ export function FollowButton({ feed, source, compact }: { feed: FeedCard; source
       accessibilityRole="button"
       accessibilityLabel={`${following ? 'Unfollow' : 'Follow'} ${feed.title}`}
       onPress={() => toggle(!following)}
-      style={({ pressed }) => [
-        compact ? styles.compact : styles.full,
-        { backgroundColor: following ? theme.border : accent },
-        pressed ? { opacity: pressedOpacity } : null,
-      ]}
+      style={dimWhenPressed(compact ? styles.compact : styles.full, {
+        backgroundColor: following ? theme.border : accent,
+      })}
     >
       <AppText
         role={compact ? 'footnote' : 'headline'}

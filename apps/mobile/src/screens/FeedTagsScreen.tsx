@@ -1,6 +1,6 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
-import { CheckRow } from '../components/CheckRow.tsx';
+import { CheckRow } from '../components/ListRow.tsx';
 import { useFeedTagToggle, useTags } from '../data/tags.ts';
 import { newId } from '../lib/ids.ts';
 import type { RootStackParams } from '../navigation.tsx';

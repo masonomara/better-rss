@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { AppText } from './AppText.tsx';
 import { Avatar } from './Avatar.tsx';
 
@@ -15,7 +15,7 @@ export function TopBar({ title, right }: { title: string; right?: ReactNode }) {
         accessibilityRole="button"
         accessibilityLabel="Profile"
         onPress={() => navigation.navigate('Profile')}
-        style={({ pressed }) => [styles.side, pressed ? { opacity: pressedOpacity } : null]}
+        style={dimWhenPressed(styles.side)}
       >
         <Avatar size={32} />
       </Pressable>

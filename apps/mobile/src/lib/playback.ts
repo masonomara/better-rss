@@ -1,4 +1,5 @@
 // Pure podcast playback rules, shared by the player store, rows, and tests.
+import { spokenUnit } from './duration.ts';
 
 const PLAYED_TAIL_S = 30;
 const SAVE_EVERY_S = 15;
@@ -33,8 +34,7 @@ function minutesLabel(seconds: number, spoken = false): string {
   const total = Math.max(1, Math.round(seconds / 60));
   const h = Math.floor(total / 60);
   const m = total % 60;
-  const unit = (n: number, short: string, word: string) =>
-    spoken ? `${n} ${word}${n === 1 ? '' : 's'}` : `${n} ${short}`;
+  const unit = (n: number, short: string, word: string) => (spoken ? spokenUnit(n, word) : `${n} ${short}`);
   return [h > 0 ? unit(h, 'hr', 'hour') : '', m > 0 || h === 0 ? unit(m, 'min', 'minute') : '']
     .filter(Boolean)
     .join(' ');

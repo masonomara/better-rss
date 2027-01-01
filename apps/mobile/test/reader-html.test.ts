@@ -55,3 +55,15 @@ describe('readerHtml security invariants', () => {
     assert.ok(html.includes('href="https://pub.test/a?x=1&amp;y=&quot;&gt;&lt;script&gt;"'));
   });
 });
+
+describe('readerHtml spacing', () => {
+  it('emits letter and word spacing only when set', () => {
+    const html = readerHtml(baseDoc, style);
+    assert.ok(!html.includes('letter-spacing:'));
+    assert.ok(!html.includes('word-spacing:'));
+
+    const custom = readerHtml(baseDoc, { ...style, letterSpacingEm: 0.04, wordSpacingEm: 0.1 });
+    assert.ok(custom.includes('letter-spacing: 0.04em;'));
+    assert.ok(custom.includes('word-spacing: 0.1em;'));
+  });
+});

@@ -1,9 +1,9 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { AppText } from '../components/AppText.tsx';
-import { Icon } from '../components/Icon.tsx';
+import { HeaderButton, ShareButton } from '../components/HeaderButton.tsx';
 import { useArticle } from '../data/article.ts';
 import { useReader } from '../data/reader.ts';
 import { track } from '../lib/analytics.ts';
@@ -13,7 +13,7 @@ import { type ReaderStyle, readerDate, readerHtml } from '../lib/reader-html.ts'
 import { readerBody } from '../lib/reader-source.ts';
 import { openInApp } from '../lib/safari.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { accent, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { accent, dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootStackParams, 'Reader'>) {
@@ -74,33 +74,12 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
     navigation.setOptions({
       headerRight: () => (
         <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Text appearance"
-            hitSlop={8}
-            onPress={() => navigation.navigate('Appearance')}
-            style={styles.button}
-          >
-            <Icon name="aa" filled={false} color={theme.textHigh} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Share"
-            hitSlop={8}
-            disabled={!item?.url}
-            onPress={() => {
-              if (!item?.url) return;
-              track('share', {});
-              Share.share({ url: item.url });
-            }}
-            style={styles.button}
-          >
-            <Icon name="share" filled={false} color={item?.url ? theme.textHigh : theme.textLow} />
-          </Pressable>
+          <HeaderButton icon="aa" label="Text appearance" onPress={() => navigation.navigate('Appearance')} />
+          <ShareButton url={item?.url} />
         </View>
       ),
     });
-  }, [navigation, theme, item?.url]);
+  }, [navigation, item?.url]);
 
   useEffect(() => {
     if (!result || !item || tracked.current) return;
@@ -132,7 +111,7 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
           <Pressable
             accessibilityRole="button"
             onPress={() => openInApp(item.url!)}
-            style={({ pressed }) => [styles.openButton, pressed ? { opacity: pressedOpacity } : null]}
+            style={dimWhenPressed(styles.openButton)}
           >
             <AppText role="subheadline" emphasized tone="accent">
               Open in browser
@@ -176,11 +155,4 @@ const styles = StyleSheet.create({
   fallback: { gap: space.m, padding: space.l },
   openButton: { minHeight: tapTarget, justifyContent: 'center', paddingHorizontal: space.m },
   actions: { flexDirection: 'row' },
-  button: {
-    width: tapTarget,
-    height: tapTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: -space.s,
-  },
 });

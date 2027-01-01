@@ -59,12 +59,3 @@ export function AppText({
     />
   );
 }
-
-/** Standard iOS list-row disclosure chevron, hidden from VoiceOver to avoid redundant announcements. */
-export function Disclosure() {
-  return (
-    <AppText role="headline" tone="low" chrome accessibilityElementsHidden importantForAccessibility="no">
-      ›
-    </AppText>
-  );
-}

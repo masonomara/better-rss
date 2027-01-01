@@ -1,8 +1,17 @@
 import { AppleButton, appleAuth } from '@invertase/react-native-apple-authentication';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  type TextInputProps,
+  View,
+} from 'react-native';
 import { authMessage, continueWith } from '../lib/session.ts';
-import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, danger, dimWhenPressed, onAccent, radii, space, tapTarget } from '../theme/tokens.ts';
 import { typography } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
@@ -25,12 +34,7 @@ export function Field(props: TextInputProps) {
 
 export function PrimaryButton({ label, busy, onPress }: { label: string; busy?: boolean; onPress: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={busy}
-      onPress={onPress}
-      style={({ pressed }) => [styles.primary, pressed ? { opacity: pressedOpacity } : null]}
-    >
+    <Pressable accessibilityRole="button" disabled={busy} onPress={onPress} style={dimWhenPressed(styles.primary)}>
       {busy ? (
         <ActivityIndicator color={onAccent} />
       ) : (
@@ -44,11 +48,7 @@ export function PrimaryButton({ label, busy, onPress }: { label: string; busy?: 
 
 export function LinkButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.link, pressed ? { opacity: pressedOpacity } : null]}
-    >
+    <Pressable accessibilityRole="button" onPress={onPress} style={dimWhenPressed(styles.link)}>
       <AppText role="subheadline" tone="medium">
         {label}
       </AppText>
@@ -82,7 +82,7 @@ export function Divider() {
   );
 }
 
-export function Banner({ message }: { message: string | null }) {
+function Banner({ message }: { message: string | null }) {
   return message ? (
     <View accessibilityRole="alert" style={styles.banner}>
       <AppText role="subheadline" emphasized tone="onAccent" style={styles.bannerLabel}>
@@ -90,6 +90,19 @@ export function Banner({ message }: { message: string | null }) {
       </AppText>
     </View>
   ) : null;
+}
+
+/** A sign-in screen: an error banner pinned over a scrolling form. */
+export function AuthPage({ message, children }: { message: string | null; children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <Banner message={message} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    </View>
+  );
 }
 
 const BANNER_MS = 5000;
@@ -137,11 +150,7 @@ export function ProviderButtons({ onDone, onError }: { onDone: () => void; onErr
       <Pressable
         accessibilityRole="button"
         onPress={() => run('google')}
-        style={({ pressed }) => [
-          styles.google,
-          { backgroundColor: theme.surfaceOne },
-          pressed ? { opacity: pressedOpacity } : null,
-        ]}
+        style={dimWhenPressed(styles.google, { backgroundColor: theme.surfaceOne })}
       >
         <AppText role="headline" tone="high">
           Continue with Google
@@ -152,6 +161,8 @@ export function ProviderButtons({ onDone, onError }: { onDone: () => void; onErr
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { padding: space.l },
   field: { marginBottom: space.m },
   input: { ...typography.body, minHeight: tapTarget, borderRadius: radii.card, paddingHorizontal: space.l },
   primary: {

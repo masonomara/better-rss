@@ -3,6 +3,8 @@
 
 export const MIN_LEGIBLE_SIZE = 11;
 
+export const clampLegibleSize = (size: number): number => Math.max(MIN_LEGIBLE_SIZE, Math.round(size));
+
 // Cap Dynamic Type scaling on fixed-height chrome (inline nav bar titles, tab bar labels, overlay badges)
 // so chrome remains legible without clipping or overlapping adjacent controls.
 export const MAX_CHROME_FONT_SCALE = 1.35;
@@ -190,17 +192,13 @@ export type ResolvedRoleMetrics = {
   letterSpacing?: number;
 };
 
+const LEADING_KEYS = { standard: 'lineHeight', tight: 'tightLineHeight', loose: 'looseLineHeight' } as const;
+
 export function resolveRoleMetrics(role: TextRole, options: RoleStyleOptions = {}): ResolvedRoleMetrics {
   const spec = TYPOGRAPHY_SPEC[role];
-  const lineHeight =
-    options.leading === 'tight'
-      ? spec.tightLineHeight
-      : options.leading === 'loose'
-        ? spec.looseLineHeight
-        : spec.lineHeight;
   const metrics: ResolvedRoleMetrics = {
     fontSize: spec.fontSize,
-    lineHeight,
+    lineHeight: spec[LEADING_KEYS[options.leading ?? 'standard']],
     fontWeight: options.emphasized ? spec.emphasizedWeight : spec.fontWeight,
   };
   if (options.includeTracking && spec.tracking !== 0) {
@@ -209,11 +207,7 @@ export function resolveRoleMetrics(role: TextRole, options: RoleStyleOptions = {
   return metrics;
 }
 
-type ScaledRole = {
-  fontSize: number;
-  lineHeight: number;
-  fontWeight: HigFontWeight;
-};
+type ScaledRole = Omit<ResolvedRoleMetrics, 'letterSpacing'>;
 
 /**
  * Scales an Apple HIG text role proportionally to the user's chosen reader body size
@@ -222,7 +216,7 @@ type ScaledRole = {
 function scaleRoleForBody(role: TextRole, bodySize: number, emphasized = false): ScaledRole {
   const spec = TYPOGRAPHY_SPEC[role];
   const ratio = bodySize / TYPOGRAPHY_SPEC.body.fontSize;
-  const fontSize = Math.max(MIN_LEGIBLE_SIZE, Math.round(spec.fontSize * ratio));
+  const fontSize = clampLegibleSize(spec.fontSize * ratio);
   const lineHeight = Math.max(fontSize + 2, Math.round(spec.lineHeight * ratio));
   return {
     fontSize,
@@ -262,5 +256,3 @@ export function readerTypeScale(bodySize: number): ReaderTypeScale {
     codeSize: Math.max(MIN_LEGIBLE_SIZE + 1, Math.round(bodySize * 0.88)),
   };
 }
-
-export const clampLegibleSize = (size: number): number => Math.max(MIN_LEGIBLE_SIZE, Math.round(size));

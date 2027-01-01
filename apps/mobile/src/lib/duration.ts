@@ -12,10 +12,16 @@ export function formatDuration(seconds: number): string {
   return `${h > 0 ? `${h}:` : ''}${mm}:${String(s).padStart(2, '0')}`;
 }
 
+/** "1 minute", "2 minutes". */
+export const spokenUnit = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 export function spokenDuration(seconds: number): string {
   const { h, m, s } = splitDuration(seconds);
-  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  return [h > 0 ? unit(h, 'hour') : '', m > 0 ? unit(m, 'minute') : '', s > 0 || seconds === 0 ? unit(s, 'second') : '']
+  return [
+    h > 0 ? spokenUnit(h, 'hour') : '',
+    m > 0 ? spokenUnit(m, 'minute') : '',
+    s > 0 || seconds === 0 ? spokenUnit(s, 'second') : '',
+  ]
     .filter(Boolean)
     .join(' ');
 }

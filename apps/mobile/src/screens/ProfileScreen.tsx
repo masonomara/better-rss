@@ -1,9 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { AppText, Disclosure } from '../components/AppText.tsx';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText } from '../components/AppText.tsx';
 import { Avatar } from '../components/Avatar.tsx';
-import { DisclosureRow } from '../components/DisclosureRow.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
+import { Disclosure, DisclosureRow, ListRow, SwitchRow } from '../components/ListRow.tsx';
 import { PrivateBadge } from '../components/PrivateBadge.tsx';
 import { useFollows } from '../data/follows.ts';
 import { useProfile } from '../data/profile.ts';
@@ -12,7 +12,7 @@ import { needsAttention } from '../lib/health-line.ts';
 import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { openInApp } from '../lib/safari.ts';
 import { deleteAccount, logOut, useUser } from '../lib/session.ts';
-import { accent, pressedOpacity, radii, space, tapTarget, warning } from '../theme/tokens.ts';
+import { accent, dimWhenPressed, radii, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 const PREVIEW = 6;
@@ -32,11 +32,7 @@ export function ProfileScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => navigation.navigate('ProfileSettings')}
-          style={({ pressed }) => [
-            styles.accountRow,
-            { borderColor: theme.border },
-            pressed ? { opacity: pressedOpacity } : null,
-          ]}
+          style={dimWhenPressed(styles.accountRow, { borderColor: theme.border })}
         >
           <Avatar size={56} />
           <View style={styles.accountText}>
@@ -68,7 +64,7 @@ export function ProfileScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate('Auth', { screen: 'Continue' })}
-              style={({ pressed }) => [styles.primary, pressed ? { opacity: pressedOpacity } : null]}
+              style={dimWhenPressed(styles.primary)}
             >
               <AppText role="headline" tone="onAccent">
                 Continue
@@ -92,12 +88,7 @@ export function ProfileScreen() {
               key={feed.id}
               accessibilityRole="button"
               onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
-              style={({ pressed }) => [
-                styles.row,
-                styles.feedRow,
-                { borderColor: theme.border },
-                pressed ? { opacity: pressedOpacity } : null,
-              ]}
+              style={dimWhenPressed(styles.row, styles.feedRow, { borderColor: theme.border })}
             >
               <FeedImage feed={feed} size={32} />
               {needsAttention(feed.health) ? <View accessibilityLabel="Not updating" style={styles.dot} /> : null}
@@ -113,28 +104,18 @@ export function ProfileScreen() {
         ) : null}
       </View>
       <View style={styles.group}>
-        <View style={[styles.row, { borderColor: theme.border }]}>
-          <AppText role="body" tone="high">
-            Tag chips
-          </AppText>
-          <Switch
-            accessibilityLabel="Tag chips above the timeline"
-            value={prefs.tag_chips}
-            onValueChange={(value) => setPrefs({ tag_chips: value })}
-            trackColor={{ true: accent }}
-          />
-        </View>
-        <View style={[styles.row, { borderColor: theme.border }]}>
-          <AppText role="body" tone="high">
-            Show YouTube Shorts
-          </AppText>
-          <Switch
-            accessibilityLabel="Show YouTube Shorts in the timeline"
-            value={prefs.show_shorts}
-            onValueChange={(value) => setPrefs({ show_shorts: value })}
-            trackColor={{ true: accent }}
-          />
-        </View>
+        <SwitchRow
+          label="Tag chips"
+          accessibilityLabel="Tag chips above the timeline"
+          value={prefs.tag_chips}
+          onChange={(value) => setPrefs({ tag_chips: value })}
+        />
+        <SwitchRow
+          label="Show YouTube Shorts"
+          accessibilityLabel="Show YouTube Shorts in the timeline"
+          value={prefs.show_shorts}
+          onChange={(value) => setPrefs({ show_shorts: value })}
+        />
       </View>
       <View style={styles.group}>
         <DisclosureRow label="What is RSS?" onPress={() => openInApp(`${WEB_URL}/rss`)} />
@@ -144,8 +125,9 @@ export function ProfileScreen() {
       {account ? (
         <View style={styles.group}>
           <DisclosureRow label="Log out" onPress={() => logOut()} />
-          <Pressable
-            accessibilityRole="button"
+          <ListRow
+            label="Delete account"
+            tone="danger"
             onPress={() =>
               Alert.alert(
                 'Delete your account?',
@@ -156,16 +138,7 @@ export function ProfileScreen() {
                 ],
               )
             }
-            style={({ pressed }) => [
-              styles.row,
-              { borderColor: theme.border },
-              pressed ? { opacity: pressedOpacity } : null,
-            ]}
-          >
-            <AppText role="body" tone="danger">
-              Delete account
-            </AppText>
-          </Pressable>
+          />
         </View>
       ) : null}
     </ScrollView>

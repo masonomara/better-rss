@@ -10,7 +10,7 @@ import { usePlayback } from '../data/playback.ts';
 import { track } from '../lib/analytics.ts';
 import { cycleRate, seekBy, seekTo, toggle, usePlayer } from '../lib/player.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { accent, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
+import { accent, dimWhenPressed, onAccent, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 const PLAY_SIZE = 72;
@@ -42,11 +42,7 @@ export function PlayerScreen({ navigation }: NativeStackScreenProps<RootStackPar
       <AppText role="title3" emphasized numberOfLines={3} style={styles.center}>
         {card.title}
       </AppText>
-      <Pressable
-        accessibilityRole="link"
-        onPress={openFeed}
-        style={({ pressed }) => [styles.feed, pressed ? { opacity: pressedOpacity } : null]}
-      >
+      <Pressable accessibilityRole="link" onPress={openFeed} style={dimWhenPressed(styles.feed)}>
         <AppText role="subheadline" tone="accent" numberOfLines={1} style={styles.center}>
           {card.feed_title}
         </AppText>
@@ -61,7 +57,7 @@ export function PlayerScreen({ navigation }: NativeStackScreenProps<RootStackPar
             const resumed = toggle(saved);
             if (resumed !== null) track('episode_play', { source: 'player', resumed });
           }}
-          style={({ pressed }) => [styles.play, pressed ? { opacity: pressedOpacity } : null]}
+          style={dimWhenPressed(styles.play)}
         >
           <Icon name={playing ? 'pause' : 'play'} filled color={onAccent} size={30} />
         </Pressable>
@@ -72,11 +68,7 @@ export function PlayerScreen({ navigation }: NativeStackScreenProps<RootStackPar
         accessibilityLabel="Playback speed"
         accessibilityValue={{ text: `${rate}×` }}
         onPress={cycleRate}
-        style={({ pressed }) => [
-          styles.speed,
-          { borderColor: theme.border },
-          pressed ? { opacity: pressedOpacity } : null,
-        ]}
+        style={dimWhenPressed(styles.speed, { borderColor: theme.border })}
       >
         <AppText role="subheadline" emphasized tabular>
           {`${rate}×`}

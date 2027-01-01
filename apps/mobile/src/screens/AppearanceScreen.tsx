@@ -16,7 +16,7 @@ import {
   THEMES,
   themePatch,
 } from '../lib/prefs-model.ts';
-import { accent, pressedOpacity, radii, space, tapTarget, themes } from '../theme/tokens.ts';
+import { accent, dimWhenPressed, radii, space, tapTarget, themes } from '../theme/tokens.ts';
 import { useIsDark, useTheme } from '../theme/useTheme.ts';
 
 const THEME_LABELS = {
@@ -33,6 +33,35 @@ const STOPS = Array.from({ length: MAX_STEP + 1 }, (_, step) => step);
 function change(setting: AaSetting, patch: Partial<Prefs>): void {
   track('aa_change', { setting });
   setPrefs(patch);
+}
+
+function SizeButton({
+  label,
+  glyph,
+  step,
+  limit,
+}: {
+  label: string;
+  glyph: 'callout' | 'title1';
+  step: -1 | 1;
+  limit: number;
+}) {
+  const theme = useTheme();
+  const size = usePrefs().text_size;
+  const atLimit = step < 0 ? size <= limit : size >= limit;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={atLimit}
+      onPress={() => change('size', { text_size: size + step })}
+      style={dimWhenPressed(styles.size, { backgroundColor: theme.surfaceOne })}
+    >
+      <AppText role={glyph} emphasized allowFontScaling={false} tone={atLimit ? 'low' : 'high'}>
+        A
+      </AppText>
+    </Pressable>
+  );
 }
 
 function Segments<T extends string>({
@@ -133,46 +162,8 @@ export function AppearanceScreen() {
         Themes & Settings
       </AppText>
       <View style={styles.sizes}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Smaller text"
-          disabled={prefs.text_size <= MIN_SIZE}
-          onPress={() => change('size', { text_size: prefs.text_size - 1 })}
-          style={({ pressed }) => [
-            styles.size,
-            { backgroundColor: theme.surfaceOne },
-            pressed ? { opacity: pressedOpacity } : null,
-          ]}
-        >
-          <AppText
-            role="callout"
-            emphasized
-            allowFontScaling={false}
-            tone={prefs.text_size <= MIN_SIZE ? 'low' : 'high'}
-          >
-            A
-          </AppText>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Larger text"
-          disabled={prefs.text_size >= MAX_SIZE}
-          onPress={() => change('size', { text_size: prefs.text_size + 1 })}
-          style={({ pressed }) => [
-            styles.size,
-            { backgroundColor: theme.surfaceOne },
-            pressed ? { opacity: pressedOpacity } : null,
-          ]}
-        >
-          <AppText
-            role="title1"
-            emphasized
-            allowFontScaling={false}
-            tone={prefs.text_size >= MAX_SIZE ? 'low' : 'high'}
-          >
-            A
-          </AppText>
-        </Pressable>
+        <SizeButton label="Smaller text" glyph="callout" step={-1} limit={MIN_SIZE} />
+        <SizeButton label="Larger text" glyph="title1" step={1} limit={MAX_SIZE} />
       </View>
 
       <Segments
@@ -229,11 +220,7 @@ export function AppearanceScreen() {
               accessibilityLabel={FONTS[name].label}
               accessibilityState={{ selected: active }}
               onPress={() => change('font', { font: name })}
-              style={({ pressed }) => [
-                styles.row,
-                { borderColor: theme.border },
-                pressed ? { opacity: pressedOpacity } : null,
-              ]}
+              style={dimWhenPressed(styles.row, { borderColor: theme.border })}
             >
               <AppText role="title3" tone="high" style={{ fontFamily: FONTS[name].native }}>
                 {FONTS[name].label}
@@ -286,7 +273,7 @@ export function AppearanceScreen() {
         accessibilityRole="button"
         accessibilityLabel="Reset Theme"
         onPress={() => change('reset', resetTheme(prefs.theme))}
-        style={({ pressed }) => [styles.reset, pressed ? { opacity: pressedOpacity } : null]}
+        style={dimWhenPressed(styles.reset)}
       >
         <AppText role="headline" tone="accent">
           Reset Theme

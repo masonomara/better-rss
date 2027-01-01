@@ -25,6 +25,9 @@ const STEP_KEYS = {
   margins: 'margin_step',
 } as const;
 
+const readStep = (name: keyof typeof STEP_KEYS): number =>
+  clampStep(storage.getNumber(STEP_KEYS[name]) ?? DEFAULT_PREFS[name], DEFAULT_PREFS[name]);
+
 function read(): Prefs {
   return {
     text_size: clampSize(storage.getNumber('text_size') ?? DEFAULT_PREFS.text_size),
@@ -33,19 +36,10 @@ function read(): Prefs {
     font: oneOf(FONT_NAMES, storage.getString('font'), DEFAULT_PREFS.font),
     bold: storage.getBoolean('bold') ?? DEFAULT_PREFS.bold,
     customize: storage.getBoolean('customize') ?? DEFAULT_PREFS.customize,
-    line_spacing: clampStep(
-      storage.getNumber(STEP_KEYS.line_spacing) ?? DEFAULT_PREFS.line_spacing,
-      DEFAULT_PREFS.line_spacing,
-    ),
-    letter_spacing: clampStep(
-      storage.getNumber(STEP_KEYS.letter_spacing) ?? DEFAULT_PREFS.letter_spacing,
-      DEFAULT_PREFS.letter_spacing,
-    ),
-    word_spacing: clampStep(
-      storage.getNumber(STEP_KEYS.word_spacing) ?? DEFAULT_PREFS.word_spacing,
-      DEFAULT_PREFS.word_spacing,
-    ),
-    margins: clampStep(storage.getNumber(STEP_KEYS.margins) ?? DEFAULT_PREFS.margins, DEFAULT_PREFS.margins),
+    line_spacing: readStep('line_spacing'),
+    letter_spacing: readStep('letter_spacing'),
+    word_spacing: readStep('word_spacing'),
+    margins: readStep('margins'),
     justify: storage.getBoolean('justify') ?? DEFAULT_PREFS.justify,
     tag_chips: storage.getBoolean('tag_chips') ?? DEFAULT_PREFS.tag_chips,
     show_shorts: storage.getBoolean('show_shorts') ?? DEFAULT_PREFS.show_shorts,

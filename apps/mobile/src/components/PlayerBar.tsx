@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePlayback } from '../data/playback.ts';
 import { track } from '../lib/analytics.ts';
 import { seekBy, toggle, usePlayerSelect } from '../lib/player.ts';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { Artwork } from './Artwork.tsx';
@@ -36,7 +36,7 @@ export function PlayerBar({ bottomInset = false }: { bottomInset?: boolean }) {
         accessibilityRole="button"
         accessibilityLabel={card.title}
         onPress={() => navigation.navigate('Player')}
-        style={({ pressed }) => [styles.open, pressed ? { opacity: pressedOpacity } : null]}
+        style={dimWhenPressed(styles.open)}
       >
         <Artwork card={card} size={36} radius={6} />
         <AppText role="subheadline" emphasized numberOfLines={1} style={styles.title}>
@@ -50,7 +50,7 @@ export function PlayerBar({ bottomInset = false }: { bottomInset?: boolean }) {
           const resumed = toggle(saved);
           if (resumed !== null) track('episode_play', { source: 'bar', resumed });
         }}
-        style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
+        style={dimWhenPressed(styles.button)}
       >
         <Icon name={playing ? 'pause' : 'play'} filled color={theme.textHigh} size={22} />
       </Pressable>

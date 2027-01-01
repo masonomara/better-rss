@@ -61,10 +61,12 @@ async function fetchCollections(): Promise<Collection[]> {
   return data.map(asCollection).sort(byName);
 }
 
+const savedQuery = (list: SavedList) => ({ queryKey: savedKey(list), queryFn: () => fetchSaved(list) });
+
 const idsOf = (rows: SavedCard[]) => new Set(rows.map((row) => row.id));
 
 export function useSaved(list: SavedList) {
-  return useQuery({ queryKey: savedKey(list), queryFn: () => fetchSaved(list) });
+  return useQuery(savedQuery(list));
 }
 
 export function useCollections() {
@@ -72,16 +74,12 @@ export function useCollections() {
 }
 
 export function useIsSaved(list: SavedList, itemId: number): boolean {
-  const { data } = useQuery({ queryKey: savedKey(list), queryFn: () => fetchSaved(list), select: idsOf });
+  const { data } = useQuery({ ...savedQuery(list), select: idsOf });
   return data?.has(itemId) ?? false;
 }
 
 export function useBookmarkPlace(itemId: number): string | null | undefined {
-  const { data } = useQuery({
-    queryKey: savedKey('bookmarks'),
-    queryFn: () => fetchSaved('bookmarks'),
-    select: (rows) => rows.find((row) => row.id === itemId),
-  });
+  const { data } = useQuery({ ...savedQuery('bookmarks'), select: (rows) => rows.find((row) => row.id === itemId) });
   return data === undefined ? undefined : data.collection_id;
 }
 
@@ -101,14 +99,12 @@ export function useBookmarkAction(card: ItemCard) {
     mutationKey: ['save'],
     scope: { id: `bookmarks:${card.id}` },
   });
+  const mutate = (on: boolean, collection: CollectionRef | null) => {
+    track('save', { list: 'bookmarks', on });
+    mutation.mutate({ list: 'bookmarks', card, on, at: new Date().toISOString(), collection });
+  };
   return {
-    save(collection: CollectionRef | null) {
-      track('save', { list: 'bookmarks', on: true });
-      mutation.mutate({ list: 'bookmarks', card, on: true, at: new Date().toISOString(), collection });
-    },
-    remove() {
-      track('save', { list: 'bookmarks', on: false });
-      mutation.mutate({ list: 'bookmarks', card, on: false, at: new Date().toISOString(), collection: null });
-    },
+    save: (collection: CollectionRef | null) => mutate(true, collection),
+    remove: () => mutate(false, null),
   };
 }

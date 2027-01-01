@@ -1,8 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import { View } from 'react-native';
-import { DisclosureRow } from '../components/DisclosureRow.tsx';
 import { HelpRow } from '../components/HelpRow.tsx';
+import { DisclosureRow } from '../components/ListRow.tsx';
 import { useTopics } from '../data/explore.ts';
 import { useTheme } from '../theme/useTheme.ts';
 

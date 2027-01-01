@@ -4,7 +4,7 @@ import type { FeedPage } from '../lib/api.ts';
 import { healthLine } from '../lib/health-line.ts';
 import { openInApp } from '../lib/safari.ts';
 import { displaySection } from '../lib/section.ts';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
@@ -43,7 +43,7 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
           accessibilityRole="link"
           accessibilityHint="Opens the website"
           onPress={() => feed.site_url && openInApp(feed.site_url)}
-          style={({ pressed }) => [styles.site, pressed ? { opacity: pressedOpacity } : null]}
+          style={dimWhenPressed(styles.site)}
         >
           <AppText role="subheadline" emphasized tone="accent" numberOfLines={1}>
             {siteLabel(feed.site_url)} ›
@@ -61,7 +61,7 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
               accessibilityLabel={`Unfollow ${feed.title}`}
               hitSlop={8}
               onPress={() => toggle(false)}
-              style={({ pressed }) => [styles.unfollow, pressed ? { opacity: pressedOpacity } : null]}
+              style={dimWhenPressed(styles.unfollow)}
             >
               <AppText role="subheadline" emphasized tone="accent">
                 Unfollow

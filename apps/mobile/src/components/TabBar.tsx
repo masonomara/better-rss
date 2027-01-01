@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { pressedOpacity, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { PlayerBar } from './PlayerBar.tsx';
@@ -30,7 +30,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                 const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
               }}
-              style={({ pressed }) => [styles.tab, pressed ? { opacity: pressedOpacity } : null]}
+              style={dimWhenPressed(styles.tab)}
             >
               <AppText role="subheadline" emphasized chrome numberOfLines={1} tone={focused ? 'high' : 'low'}>
                 {route.name}

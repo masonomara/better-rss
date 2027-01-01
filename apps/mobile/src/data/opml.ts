@@ -1,4 +1,5 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert } from 'react-native';
 import { track } from '../lib/analytics.ts';
 import { asImportResult, asImportStatus, type FollowedFeed, type ImportResult, type TagRow } from '../lib/api.ts';
 import { device } from '../lib/device.ts';
@@ -59,13 +60,37 @@ export async function dismissImportReport(): Promise<void> {
   await supabase.rpc('dismiss_import_report');
 }
 
+/** Refetches what an import adds to: follows, tags and the timeline. */
+export const refreshImported = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: followsKey }),
+    queryClient.invalidateQueries({ queryKey: tagsKey }),
+    queryClient.invalidateQueries({ queryKey: ['timeline'] }),
+  ]);
+
 export function useRefreshAfterImport() {
   const queryClient = useQueryClient();
   return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: followsKey }),
-      queryClient.invalidateQueries({ queryKey: tagsKey }),
-      queryClient.invalidateQueries({ queryKey: ['timeline'] }),
-      queryClient.invalidateQueries({ queryKey: importStatusKey }),
-    ]);
+    Promise.all([refreshImported(queryClient), queryClient.invalidateQueries({ queryKey: importStatusKey })]);
+}
+
+/** Runs an import, then refreshes and reports how many feeds it followed, or why it failed. A cancelled pick does nothing. */
+export async function importAndReport(
+  load: () => Promise<ImportResult | null>,
+  refresh: () => Promise<unknown>,
+): Promise<void> {
+  try {
+    const result = await load();
+    if (!result) return;
+    await refresh();
+    Alert.alert(
+      `Following ${result.followed}`,
+      result.queued > 0 ? `Adding ${result.queued} more in the background.` : undefined,
+    );
+  } catch (error) {
+    Alert.alert(
+      'Could not import',
+      error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.',
+    );
+  }
 }

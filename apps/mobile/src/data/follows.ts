@@ -25,12 +25,14 @@ export async function setFollow({ feed, on, at }: FollowVars): Promise<void> {
 
 const idsOf = (rows: FollowedFeed[]) => new Set(rows.map((row) => row.id));
 
+const followsQuery = { queryKey: followsKey, queryFn: fetchFollows };
+
 export function useFollows() {
-  return useQuery({ queryKey: followsKey, queryFn: fetchFollows });
+  return useQuery(followsQuery);
 }
 
 export function useIsFollowing(feedId: string): boolean {
-  const { data } = useQuery({ queryKey: followsKey, queryFn: fetchFollows, select: idsOf });
+  const { data } = useQuery({ ...followsQuery, select: idsOf });
   return data?.has(feedId) ?? false;
 }
 

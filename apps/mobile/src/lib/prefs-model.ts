@@ -1,12 +1,12 @@
 // Modelled on Apple Books' Themes & Settings. Apple publishes no slider values, so the steps are close approximations.
-import { clampLegibleSize, type HigFontWeight, TYPOGRAPHY_SPEC } from '../theme/typography-spec.ts';
+import { clampLegibleSize, type HigFontWeight, type TextRoleSpec, TYPOGRAPHY_SPEC } from '../theme/typography-spec.ts';
 
 export const THEMES = ['original', 'quiet', 'paper', 'bold', 'calm', 'focus'] as const;
 export const APPEARANCES = ['light', 'dark', 'system'] as const;
 export const FONT_NAMES = ['athelas', 'charter', 'georgia', 'iowan', 'palatino', 'sf', 'seravek', 'times'] as const;
 export const MIN_SIZE = 14;
 export const MAX_SIZE = 24;
-export const BASE_SIZE = TYPOGRAPHY_SPEC.body.fontSize;
+const BASE_SIZE = TYPOGRAPHY_SPEC.body.fontSize;
 
 export type ThemeName = (typeof THEMES)[number];
 type Appearance = (typeof APPEARANCES)[number];
@@ -93,9 +93,13 @@ export const themePatch = (theme: ThemeName): Pick<Prefs, 'theme' | 'font' | 'bo
   ...THEME_DEFAULTS[theme],
 });
 
-export const resetTheme = (theme: ThemeName) => ({ ...THEME_DEFAULTS[theme], customize: false, ...LAYOUT_DEFAULTS });
+export const resetTheme = (theme: ThemeName): Partial<Prefs> => ({
+  ...THEME_DEFAULTS[theme],
+  customize: false,
+  ...LAYOUT_DEFAULTS,
+});
 
-const sizeDelta = (prefs: Pick<Prefs, 'text_size'>): number => prefs.text_size - BASE_SIZE;
+type ReadingPrefs = Omit<Prefs, 'theme' | 'appearance' | 'tag_chips' | 'show_shorts'>;
 
 export type ReadingStyle = {
   font: Font;
@@ -109,7 +113,7 @@ export type ReadingStyle = {
 };
 
 // Books ignores the layout sliders until "Accessibility & Layout Options" (customize) is on.
-export function readingStyle(prefs: Omit<Prefs, 'theme' | 'appearance' | 'tag_chips' | 'show_shorts'>): ReadingStyle {
+export function readingStyle(prefs: ReadingPrefs): ReadingStyle {
   const layout = prefs.customize ? prefs : LAYOUT_DEFAULTS;
   return {
     font: FONTS[prefs.font],
@@ -157,11 +161,6 @@ export function asPrefs(row: PrefsRow): Prefs {
   };
 }
 
-const CARD_TITLE_SIZE = TYPOGRAPHY_SPEC.headline.fontSize;
-const CARD_SUMMARY_SIZE = TYPOGRAPHY_SPEC.subheadline.fontSize;
-
-type ReadingPrefs = Omit<Prefs, 'theme' | 'appearance' | 'tag_chips' | 'show_shorts'>;
-
 export type CardTextStyle = {
   fontFamily?: string;
   fontSize: number;
@@ -170,23 +169,18 @@ export type CardTextStyle = {
   letterSpacing?: number;
 };
 
-function buildCardStyle(
-  prefs: ReadingPrefs,
-  baseSize: number,
-  baseLineHeight: number,
-  regularWeight: HigFontWeight,
-  boldWeight: HigFontWeight,
-): CardTextStyle {
-  const fontSize = clampLegibleSize(baseSize + sizeDelta(prefs));
+/** A HIG role's size moved by the reader's size change from the 17 pt default, with its leading, font and weight. */
+function buildCardStyle(prefs: ReadingPrefs, role: TextRoleSpec, boldWeight: HigFontWeight): CardTextStyle {
+  const fontSize = clampLegibleSize(role.fontSize + (prefs.text_size - BASE_SIZE));
   const style = readingStyle({ ...prefs, text_size: fontSize });
-  const defaultLeadingRatio = baseLineHeight / baseSize;
+  const defaultLeadingRatio = role.lineHeight / role.fontSize;
   const lineHeightRatio = prefs.customize
     ? defaultLeadingRatio * (style.lineHeight / LINE_HEIGHTS[LAYOUT_DEFAULTS.line_spacing])
     : defaultLeadingRatio;
   const result: CardTextStyle = {
     fontSize,
     lineHeight: Math.max(fontSize + 2, Math.round(fontSize * lineHeightRatio)),
-    fontWeight: style.bold ? boldWeight : regularWeight,
+    fontWeight: style.bold ? boldWeight : role.fontWeight,
   };
   if (style.font.native) result.fontFamily = style.font.native;
   // Omit letterSpacing when 0 so iOS SF Pro keeps native optical kerning and dynamic tracking.
@@ -196,22 +190,10 @@ function buildCardStyle(
 
 /** Apple HIG Headline (17/22, Semibold; Bold when Bold Text is on) scaled by user Appearance prefs. */
 export function cardTitleStyle(prefs: ReadingPrefs): CardTextStyle {
-  return buildCardStyle(
-    prefs,
-    CARD_TITLE_SIZE,
-    TYPOGRAPHY_SPEC.headline.lineHeight,
-    TYPOGRAPHY_SPEC.headline.fontWeight,
-    '700',
-  );
+  return buildCardStyle(prefs, TYPOGRAPHY_SPEC.headline, '700');
 }
 
 /** Apple HIG Subheadline (15/20, Regular; Semibold when Bold Text is on) scaled by user Appearance prefs. */
 export function cardSummaryStyle(prefs: ReadingPrefs): CardTextStyle {
-  return buildCardStyle(
-    prefs,
-    CARD_SUMMARY_SIZE,
-    TYPOGRAPHY_SPEC.subheadline.lineHeight,
-    TYPOGRAPHY_SPEC.subheadline.fontWeight,
-    TYPOGRAPHY_SPEC.subheadline.emphasizedWeight,
-  );
+  return buildCardStyle(prefs, TYPOGRAPHY_SPEC.subheadline, TYPOGRAPHY_SPEC.subheadline.emphasizedWeight);
 }

@@ -1,18 +1,16 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { AppText } from '../components/AppText.tsx';
-import { AuthHeader, Banner, Field, LinkButton, PrimaryButton, useBanner } from '../components/AuthParts.tsx';
+import { AuthHeader, AuthPage, Field, LinkButton, PrimaryButton, useBanner } from '../components/AuthParts.tsx';
 import { authMessage, finishEmail, resendCode } from '../lib/session.ts';
 import type { AuthParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
-import { useTheme } from '../theme/useTheme.ts';
 
 const CODE_LENGTH = 6;
 const RESEND_SECONDS = 30;
 
 export function CodeScreen({ navigation, route }: NativeStackScreenProps<AuthParams, 'Code'>) {
-  const theme = useTheme();
   const start = route.params;
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,38 +48,33 @@ export function CodeScreen({ navigation, route }: NativeStackScreenProps<AuthPar
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <Banner message={banner.message} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <AuthHeader title="Check your email" line={`Enter the 6-digit code we sent to ${start.email}.`} />
-        <Field
-          value={code}
-          onChangeText={(value) => {
-            const digits = value.replace(/\D/g, '').slice(0, CODE_LENGTH);
-            setCode(digits);
-            if (digits.length === CODE_LENGTH) submit(digits);
-          }}
-          placeholder="Code"
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          autoComplete="one-time-code"
-          autoFocus
-        />
-        <PrimaryButton label="Continue" busy={busy} onPress={() => submit(code)} />
-        {wait > 0 ? (
-          <AppText role="subheadline" tabular tone="low" style={styles.wait}>
-            {`Send a new code in ${wait}s`}
-          </AppText>
-        ) : (
-          <LinkButton label="Send a new code" onPress={resend} />
-        )}
-      </ScrollView>
-    </View>
+    <AuthPage message={banner.message}>
+      <AuthHeader title="Check your email" line={`Enter the 6-digit code we sent to ${start.email}.`} />
+      <Field
+        value={code}
+        onChangeText={(value) => {
+          const digits = value.replace(/\D/g, '').slice(0, CODE_LENGTH);
+          setCode(digits);
+          if (digits.length === CODE_LENGTH) submit(digits);
+        }}
+        placeholder="Code"
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        autoComplete="one-time-code"
+        autoFocus
+      />
+      <PrimaryButton label="Continue" busy={busy} onPress={() => submit(code)} />
+      {wait > 0 ? (
+        <AppText role="subheadline" tabular tone="low" style={styles.wait}>
+          {`Send a new code in ${wait}s`}
+        </AppText>
+      ) : (
+        <LinkButton label="Send a new code" onPress={resend} />
+      )}
+    </AuthPage>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { padding: space.l },
   wait: { textAlign: 'center', paddingVertical: space.m },
 });

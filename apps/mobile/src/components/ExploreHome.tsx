@@ -7,7 +7,7 @@ import { followsKey } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';
 import type { FeedCard } from '../lib/api.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { FeedTile } from './FeedTile.tsx';
@@ -20,11 +20,7 @@ function Section({ title, onSeeAll, children }: { title: string; onSeeAll: () =>
         <AppText role="title2" emphasized tone="high" accessibilityRole="header">
           {title}
         </AppText>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onSeeAll}
-          style={({ pressed }) => [styles.seeAll, pressed ? { opacity: pressedOpacity } : null]}
-        >
+        <Pressable accessibilityRole="button" onPress={onSeeAll} style={dimWhenPressed(styles.seeAll)}>
           <AppText role="subheadline" tone="medium">
             See all
           </AppText>
@@ -74,11 +70,7 @@ export function ExploreHome() {
                 key={topic.id}
                 accessibilityRole="button"
                 onPress={() => navigation.navigate('Topic', { topicId: topic.id })}
-                style={({ pressed }) => [
-                  styles.chip,
-                  { backgroundColor: theme.surfaceOne },
-                  pressed ? { opacity: pressedOpacity } : null,
-                ]}
+                style={dimWhenPressed(styles.chip, { backgroundColor: theme.surfaceOne })}
               >
                 <AppText role="subheadline" emphasized tone="high">
                   {topic.name}

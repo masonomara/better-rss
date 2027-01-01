@@ -1,17 +1,12 @@
 const READER_MIN_WORDS = 150;
 
-function hasEnoughText(html: string | null | undefined): boolean {
-  if (!html) return false;
-  const words = html
+const wordCount = (html: string): number =>
+  html
     .replace(/<[^>]*>/g, ' ')
     .split(/\s+/)
-    .filter(Boolean);
-  return words.length >= READER_MIN_WORDS;
-}
+    .filter(Boolean).length;
 
 export type ReaderBody = { html: string } | 'browser' | 'loading';
-
-const hasText = (html: string) => html.replace(/<[^>]*>/g, ' ').trim() !== '';
 
 // The feed's own text stands in while the article loads only if it's long enough; if the article fails, any feed text beats a spinner.
 export function readerBody(
@@ -21,7 +16,8 @@ export function readerBody(
 ): ReaderBody {
   if (article) return article.source === 'browser' ? 'browser' : { html: article.html };
   const feed = feedHtml ?? '';
-  if (hasEnoughText(feed)) return { html: feed };
+  const words = wordCount(feed);
+  if (words >= READER_MIN_WORDS) return { html: feed };
   if (!failed) return 'loading';
-  return hasText(feed) ? { html: feed } : 'browser';
+  return words > 0 ? { html: feed } : 'browser';
 }

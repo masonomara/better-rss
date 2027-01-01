@@ -23,13 +23,9 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
       : place.kind === 'bookmarks'
         ? 'Bookmarks'
         : (collections.find((collection) => collection.id === place.id)?.name ?? '');
-  const rows = (saved.data ?? []).filter((row) =>
-    place.kind === 'liked'
-      ? true
-      : place.kind === 'bookmarks'
-        ? row.collection_id === null
-        : row.collection_id === place.id,
-  );
+  // Bookmarks holds the saves outside any collection.
+  const collectionId = place.kind === 'collection' ? place.id : null;
+  const rows = (saved.data ?? []).filter((row) => place.kind === 'liked' || row.collection_id === collectionId);
 
   useEffect(() => {
     navigation.setOptions({ title });

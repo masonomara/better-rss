@@ -1,25 +1,22 @@
 import { useNavigation } from '@react-navigation/native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { usePlayback } from '../data/playback.ts';
 import { track } from '../lib/analytics.ts';
 import type { ItemCard } from '../lib/api.ts';
 import { episodeLabel, isPlayed } from '../lib/playback.ts';
 import { lengthOf, playEpisode, toggle, usePlayerSelect } from '../lib/player.ts';
-import { usePrefs } from '../lib/prefs.ts';
-import { cardTitleStyle } from '../lib/prefs-model.ts';
-import { accent, onAccent, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
-import { dynamicTypeRamp } from '../theme/typography.ts';
+import { accent, dimWhenPressed, onAccent, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { CardControls } from './CardControls.tsx';
 import { CardMenu } from './CardMenu.tsx';
+import { CardTitle } from './CardTitle.tsx';
 import { Icon } from './Icon.tsx';
 import { MetaLine } from './MetaLine.tsx';
 
 export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
   const navigation = useNavigation();
   const theme = useTheme();
-  const titleStyle = cardTitleStyle(usePrefs());
   const saved = usePlayback().data?.[card.id]?.position_s;
   // Only the loaded episode's row sees live status; every other row gets null and skips the ticks.
   const live = usePlayerSelect((player) => (player.loaded && player.card?.id === card.id ? player.status : null));
@@ -46,25 +43,16 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
       onPress={onRow}
       label={['Episode', spokenLabel, card.title].filter(Boolean).join(', ')}
       extraActions={[{ name: 'play', label: playing ? 'Pause' : 'Play', run: onButton }]}
-      style={[styles.row, { borderColor: theme.border }]}
     >
       <MetaLine card={card} onFeedPage={onFeedPage} />
-      {card.title ? (
-        <Text
-          dynamicTypeRamp={dynamicTypeRamp('headline')}
-          style={[styles.title, titleStyle, { color: theme.textHigh }]}
-          numberOfLines={2}
-        >
-          {card.title}
-        </Text>
-      ) : null}
+      <CardTitle title={card.title} lines={2} />
       <View style={styles.controls}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={playing ? 'Pause' : 'Play'}
           accessibilityValue={spokenLabel ? { text: spokenLabel } : undefined}
           onPress={onButton}
-          style={({ pressed }) => [styles.play, pressed ? { opacity: pressedOpacity } : null]}
+          style={dimWhenPressed(styles.play)}
         >
           <Icon name={playing ? 'pause' : 'play'} filled color={onAccent} size={18} />
         </Pressable>
@@ -90,8 +78,6 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
 }
 
 const styles = StyleSheet.create({
-  row: { paddingHorizontal: space.l, paddingTop: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-  title: { marginTop: 12 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: space.m, marginTop: space.s },
   play: {
     width: tapTarget,

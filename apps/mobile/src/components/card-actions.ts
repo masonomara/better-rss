@@ -9,6 +9,11 @@ type Navigation = { navigate(screen: 'FeedPage', params: { feedId: string }): vo
 type CardActionId = 'share' | 'copy' | 'feed' | 'browser';
 export type CardAction = { id: CardActionId; label: string; symbol: string; run: () => void };
 
+export function shareLink(url: string): void {
+  track('share', {});
+  Share.share({ url });
+}
+
 export function cardActions(card: ItemCard, navigation: Navigation): CardAction[] {
   const url = card.url;
   const actions: CardAction[] = [];
@@ -17,10 +22,7 @@ export function cardActions(card: ItemCard, navigation: Navigation): CardAction[
       id: 'share',
       label: 'Share',
       symbol: 'square.and.arrow.up',
-      run: () => {
-        track('share', {});
-        Share.share({ url });
-      },
+      run: () => shareLink(url),
     });
     if (hasClipboard) actions.push({ id: 'copy', label: 'Copy link', symbol: 'link', run: () => device.copy(url) });
   }

@@ -221,6 +221,24 @@ async function keepAppleToken(credential: ProviderCredential): Promise<void> {
   if (error) console.warn('apple-token', error.message);
 }
 
+/** Gives a new account the name Apple or Google shared, unless its profile already has one. */
+async function seedPreferredName(fullName: string | undefined): Promise<void> {
+  const name = fullName?.trim().slice(0, 50);
+  if (!name) return;
+  try {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return;
+    const { error } = await supabase
+      .from('profiles')
+      .upsert({ user_id: data.user.id, preferred_name: name }, { onConflict: 'user_id', ignoreDuplicates: true });
+    if (error) return;
+    await queryClient.cancelQueries({ queryKey: profileKey });
+    await queryClient.invalidateQueries({ queryKey: profileKey });
+  } catch {
+    // Best-effort seed; user can edit name in Profile settings.
+  }
+}
+
 export async function continueWith(provider: 'apple' | 'google'): Promise<void> {
   const credential = provider === 'apple' ? await appleCredential() : await googleCredential();
   const age = await guestAgeDays();
@@ -233,26 +251,7 @@ export async function continueWith(provider: 'apple' | 'google'): Promise<void> 
   const linked = await supabase.auth.linkIdentity(idToken);
   if (!linked.error) {
     await supabase.auth.refreshSession();
-    const seededName = credential.fullName?.trim().slice(0, 50);
-    if (seededName) {
-      try {
-        const { data } = await supabase.auth.getUser();
-        if (data.user) {
-          const { error } = await supabase
-            .from('profiles')
-            .upsert(
-              { user_id: data.user.id, preferred_name: seededName },
-              { onConflict: 'user_id', ignoreDuplicates: true },
-            );
-          if (!error) {
-            await queryClient.cancelQueries({ queryKey: profileKey });
-            await queryClient.invalidateQueries({ queryKey: profileKey });
-          }
-        }
-      } catch {
-        // Best-effort seed; user can edit name in Profile settings.
-      }
-    }
+    await seedPreferredName(credential.fullName);
     await keepAppleToken(credential);
     track('signup', { method: credential.provider, guest_age_days: age });
     return;

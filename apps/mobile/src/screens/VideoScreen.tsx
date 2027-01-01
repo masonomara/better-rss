@@ -6,7 +6,6 @@ import {
   AppState,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -14,7 +13,7 @@ import {
 import { WebView } from 'react-native-webview';
 import { AppText } from '../components/AppText.tsx';
 import { CardControls } from '../components/CardControls.tsx';
-import { Icon } from '../components/Icon.tsx';
+import { ShareButton } from '../components/HeaderButton.tsx';
 import { MetaLine } from '../components/MetaLine.tsx';
 import { useItemCard } from '../data/saved-card.ts';
 import { track } from '../lib/analytics.ts';
@@ -29,7 +28,7 @@ import {
   youtubeVideoId,
 } from '../lib/youtube.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 const PAUSE = 'window.pauseVideo && window.pauseVideo(); true;';
@@ -79,25 +78,8 @@ export function VideoScreen({ route, navigation }: NativeStackScreenProps<RootSt
   }, [pause]);
 
   useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Share"
-          hitSlop={8}
-          disabled={!url}
-          onPress={() => {
-            if (!url) return;
-            track('share', {});
-            Share.share({ url });
-          }}
-          style={styles.headerButton}
-        >
-          <Icon name="share" filled={false} color={url ? theme.textHigh : theme.textLow} />
-        </Pressable>
-      ),
-    });
-  }, [navigation, theme, url]);
+    navigation.setOptions({ headerRight: () => <ShareButton url={url} /> });
+  }, [navigation, url]);
 
   if (query.isPending) {
     return (
@@ -162,7 +144,7 @@ export function VideoScreen({ route, navigation }: NativeStackScreenProps<RootSt
             <Pressable
               accessibilityRole="button"
               onPress={() => openInApp(url)}
-              style={({ pressed }) => [styles.openButton, pressed ? { opacity: pressedOpacity } : null]}
+              style={dimWhenPressed(styles.openButton)}
             >
               <AppText role="subheadline" emphasized tone="accent">
                 Open in YouTube
@@ -194,11 +176,4 @@ const styles = StyleSheet.create({
   fallback: { alignItems: 'center', justifyContent: 'center', gap: space.s, padding: space.l },
   openButton: { minHeight: tapTarget, justifyContent: 'center', paddingHorizontal: space.m },
   details: { paddingHorizontal: space.l, paddingTop: space.l, gap: space.m },
-  headerButton: {
-    width: tapTarget,
-    height: tapTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: -space.s,
-  },
 });

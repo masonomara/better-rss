@@ -2,12 +2,13 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { openTarget, useOpenItem } from '../data/open-item.ts';
 import type { ItemCard } from '../lib/api.ts';
 import { usePrefs } from '../lib/prefs.ts';
-import { cardSummaryStyle, cardTitleStyle } from '../lib/prefs-model.ts';
+import { cardSummaryStyle } from '../lib/prefs-model.ts';
 import { space } from '../theme/tokens.ts';
 import { dynamicTypeRamp } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { CardControls } from './CardControls.tsx';
 import { CardMenu } from './CardMenu.tsx';
+import { CardTitle } from './CardTitle.tsx';
 import { Icon } from './Icon.tsx';
 import { MetaLine } from './MetaLine.tsx';
 
@@ -16,18 +17,11 @@ const hints = { reader: 'Opens in reader', video: 'Plays video', browser: 'Opens
 export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
   const open = useOpenItem();
   const theme = useTheme();
-  const prefs = usePrefs();
-  const titleStyle = cardTitleStyle(prefs);
-  const summaryStyle = cardSummaryStyle(prefs);
+  const summaryStyle = cardSummaryStyle(usePrefs());
   const target = openTarget(card);
 
   return (
-    <CardMenu
-      card={card}
-      onPress={() => open(card)}
-      hint={target ? hints[target] : undefined}
-      style={[styles.row, { borderColor: theme.border }]}
-    >
+    <CardMenu card={card} onPress={() => open(card)} hint={target ? hints[target] : undefined}>
       <View style={styles.metaRow}>
         <MetaLine card={card} onFeedPage={onFeedPage} />
         <View style={styles.grow} />
@@ -35,15 +29,7 @@ export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
           <Icon name={target === 'reader' ? 'reader' : 'external'} filled={false} color={theme.textLow} size={14} />
         ) : null}
       </View>
-      {card.title ? (
-        <Text
-          dynamicTypeRamp={dynamicTypeRamp('headline')}
-          style={[styles.title, titleStyle, { color: theme.textHigh }]}
-          numberOfLines={3}
-        >
-          {card.title}
-        </Text>
-      ) : null}
+      <CardTitle title={card.title} lines={3} />
       {card.summary ? (
         <Text
           dynamicTypeRamp={dynamicTypeRamp('subheadline')}
@@ -62,10 +48,8 @@ export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
 }
 
 const styles = StyleSheet.create({
-  row: { paddingHorizontal: space.l, paddingTop: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   grow: { flex: 1 },
-  title: { marginTop: 12 },
   summary: { marginTop: 6, marginBottom: 12 },
   image: { aspectRatio: 2 / 1, borderRadius: 10 },
 });

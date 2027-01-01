@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { pressedOpacity, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { Icon } from './Icon.tsx';
@@ -14,11 +14,10 @@ export function SkipButton({ seconds, size, onPress }: { seconds: number; size: 
       accessibilityRole="button"
       accessibilityLabel={`${back ? 'Back' : 'Forward'} ${amount} seconds`}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        { width: Math.max(tapTarget, size + 16), height: Math.max(tapTarget, size + 16) },
-        pressed ? { opacity: pressedOpacity } : null,
-      ]}
+      style={dimWhenPressed(styles.button, {
+        width: Math.max(tapTarget, size + 16),
+        height: Math.max(tapTarget, size + 16),
+      })}
     >
       <Icon name={back ? 'back' : 'forward'} filled={false} color={theme.textHigh} size={size} />
       <View style={StyleSheet.absoluteFill} pointerEvents="none">

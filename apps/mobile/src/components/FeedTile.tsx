@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
 import type { FeedCard } from '../lib/api.ts';
-import { pressedOpacity, radii, space } from '../theme/tokens.ts';
+import { dimWhenPressed, radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
@@ -19,7 +19,7 @@ export function FeedTile({ feed, source }: { feed: FeedCard; source: FollowSourc
         accessibilityRole="button"
         accessibilityLabel={feed.title}
         onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
-        style={({ pressed }) => (pressed ? { opacity: pressedOpacity } : null)}
+        style={dimWhenPressed()}
       >
         <FeedImage feed={feed} size={56} />
         <AppText role="subheadline" emphasized tone="high" style={styles.title} numberOfLines={2}>

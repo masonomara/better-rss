@@ -20,7 +20,7 @@ import { track } from '../lib/analytics.ts';
 import { usePrefs } from '../lib/prefs.ts';
 import { supabase } from '../lib/supabase.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
-import { space } from '../theme/tokens.ts';
+import { space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 function Timeline({ tagId }: { tagId: string | null }) {
@@ -112,6 +112,6 @@ export function FeedScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  aa: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  aa: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center' },
   empty: { padding: space.xl, textAlign: 'center' },
 });

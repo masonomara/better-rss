@@ -8,12 +8,12 @@ import { type Playbacks, type PlaybackVars, playbackKey, savePlayback } from './
 import { type Positions, type PositionVars, positionsKey, savePosition } from './position.ts';
 import { setFeedTag, type TagContext, type TagVars, tagsKey } from './tags.ts';
 
-const retryDelay = (attempt: number) => Math.min(1000 * 2 ** attempt, 8000);
+// Three retries, each waiting twice as long as the last, up to 8 s.
+const retrying = { retry: 3, retryDelay: (attempt: number) => Math.min(1000 * 2 ** attempt, 8000) };
 
 export function registerMutations(queryClient: QueryClient): void {
   queryClient.setMutationDefaults(['position'], {
-    retry: 3,
-    retryDelay,
+    ...retrying,
     mutationFn: (vars: PositionVars) => savePosition(vars),
     onMutate: ({ key, position, at }: PositionVars) => {
       queryClient.setQueryData<Positions>(positionsKey, (known = {}) =>
@@ -23,8 +23,7 @@ export function registerMutations(queryClient: QueryClient): void {
   });
 
   queryClient.setMutationDefaults(['playback'], {
-    retry: 3,
-    retryDelay,
+    ...retrying,
     mutationFn: (vars: PlaybackVars) => savePlayback(vars),
     onMutate: ({ itemId, position, at }: PlaybackVars) => {
       queryClient.setQueryData<Playbacks>(playbackKey, (known = {}) => {
@@ -37,8 +36,7 @@ export function registerMutations(queryClient: QueryClient): void {
   });
 
   queryClient.setMutationDefaults(['save'], {
-    retry: 3,
-    retryDelay,
+    ...retrying,
     mutationFn: (vars: SaveVars) => setSaved(vars),
     onMutate: async (vars: SaveVars): Promise<SaveContext> => {
       const { list, card, on, at } = vars;
@@ -79,8 +77,7 @@ export function registerMutations(queryClient: QueryClient): void {
   });
 
   queryClient.setMutationDefaults(['tag'], {
-    retry: 3,
-    retryDelay,
+    ...retrying,
     mutationFn: (vars: TagVars) => setFeedTag(vars),
     onMutate: async ({ feedId, tag, on }: TagVars): Promise<TagContext> => {
       await queryClient.cancelQueries({ queryKey: tagsKey });
@@ -91,12 +88,7 @@ export function registerMutations(queryClient: QueryClient): void {
         return base
           .map((row) =>
             row.id === tag.id
-              ? {
-                  ...row,
-                  feed_ids: on
-                    ? [...row.feed_ids.filter((id) => id !== feedId), feedId]
-                    : row.feed_ids.filter((id) => id !== feedId),
-                }
+              ? { ...row, feed_ids: [...row.feed_ids.filter((id) => id !== feedId), ...(on ? [feedId] : [])] }
               : row,
           )
           .sort(byName);
@@ -110,8 +102,7 @@ export function registerMutations(queryClient: QueryClient): void {
   });
 
   queryClient.setMutationDefaults(['follow'], {
-    retry: 3,
-    retryDelay,
+    ...retrying,
     mutationFn: (vars: FollowVars) => setFollow(vars),
     onMutate: async ({ feed, on, at }: FollowVars): Promise<FollowContext> => {
       await queryClient.cancelQueries({ queryKey: followsKey });

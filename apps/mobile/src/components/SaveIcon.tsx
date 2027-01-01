@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Animated, Pressable, StyleSheet } from 'react-native';
 import { device } from '../lib/device.ts';
 import { reduceMotion } from '../lib/motion.ts';
-import { accent, pressedOpacity, tapTarget } from '../theme/tokens.ts';
+import { accent, dimWhenPressed, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { Icon, type IconName } from './Icon.tsx';
 
@@ -42,7 +42,7 @@ export function SaveIcon({
       accessibilityState={{ selected: on }}
       hitSlop={8}
       onPress={press}
-      style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
+      style={dimWhenPressed(styles.button)}
     >
       <Animated.View style={{ transform: [{ scale }] }}>
         <Icon name={name} filled={on} color={on ? accent : theme.textLow} />

@@ -1,13 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
 // biome-ignore lint/correctness/useReactNativePlatformComponents: iOS-only until the Android phase (docs/03-scope.md).
 import { ActionSheetIOS, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { AppText, Disclosure } from '../components/AppText.tsx';
+import { AppText } from '../components/AppText.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';
+import { Disclosure } from '../components/ListRow.tsx';
 import { TopBar } from '../components/TopBar.tsx';
 import { useCollectionActions } from '../data/collections.ts';
 import { useCollections } from '../data/library.ts';
 import type { CollectionColor } from '../lib/api.ts';
-import { collectionColors, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { collectionColors, dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useIsDark, useTheme } from '../theme/useTheme.ts';
 
 function Row({
@@ -31,7 +32,7 @@ function Row({
       accessibilityRole="button"
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+      style={dimWhenPressed(styles.row, { borderColor: theme.border })}
     >
       <View
         style={[styles.tile, { backgroundColor: palette ? (dark ? palette.dark : palette.light) : theme.surfaceOne }]}
@@ -93,7 +94,7 @@ export function LibraryScreen() {
               if (text.trim()) actions.create(text);
             })
           }
-          style={({ pressed }) => [styles.row, pressed ? { opacity: pressedOpacity } : null]}
+          style={dimWhenPressed(styles.row)}
         >
           <AppText role="body" tone="medium">
             New collection

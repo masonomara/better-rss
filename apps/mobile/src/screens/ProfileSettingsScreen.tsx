@@ -7,7 +7,7 @@ import { Avatar } from '../components/Avatar.tsx';
 import { useProfile, useSaveProfile } from '../data/profile.ts';
 import { device } from '../lib/device.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<RootStackParams, 'ProfileSettings'>) {
@@ -60,7 +60,7 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
           accessibilityRole="button"
           accessibilityLabel="Change photo"
           onPress={pickPhoto}
-          style={({ pressed }) => (pressed ? { opacity: pressedOpacity } : null)}
+          style={dimWhenPressed()}
         >
           <Avatar size={96} avatarData={avatarData} name={name} />
         </Pressable>
@@ -71,7 +71,7 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
               avatarDirty.current = true;
               setAvatarData(null);
             }}
-            style={({ pressed }) => [styles.remove, pressed ? { opacity: pressedOpacity } : null]}
+            style={dimWhenPressed(styles.remove)}
           >
             <AppText role="subheadline" tone="medium">
               Remove
