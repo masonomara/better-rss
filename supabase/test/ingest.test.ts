@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
+import { beforeEach, describe, it } from 'node:test';
 import { as, createDb, feedId, rejection, resetData, SERVICE, userId } from './harness.ts';
 
 type IngestResult = { feed_id: string; inserted: number; updated: number };
@@ -26,7 +25,7 @@ const item = (key: string, fields: Record<string, string | number | null> = {}) 
   ...fields,
 });
 
-let db: PGlite;
+const db = await createDb();
 
 const ingest = async (items: object[], aliases: string[] = [], overrides: object = {}) => {
   const result = await as(db, SERVICE, () =>
@@ -40,10 +39,6 @@ const ingest = async (items: object[], aliases: string[] = [], overrides: object
   if (!row) throw new Error('no result');
   return row.ingest_feed;
 };
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);

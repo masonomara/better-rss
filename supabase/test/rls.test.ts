@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, rejection, signedIn } from './harness.ts';
+import { as, createDb, feedId, rejection, signedIn, userId } from './harness.ts';
 
-const GUEST = '11111111-1111-1111-1111-111111111111';
-const ACCOUNT = '22222222-2222-2222-2222-222222222222';
-const FEED_A = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const FEED_B = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+const GUEST = userId(1);
+const ACCOUNT = userId(2);
+const FEED_A = feedId(1);
+const FEED_B = feedId(2);
 
-let db: PGlite;
+const db = await createDb();
 const count = async (table: string) => {
   const result = await db.query<{ n: number }>(`select count(*)::int as n from ${table}`);
   return result.rows[0]?.n;
 };
 
 before(async () => {
-  db = await createDb();
   await db.exec(`
     insert into auth.users (id, email, is_anonymous) values
       ('${GUEST}', null, true), ('${ACCOUNT}', 'b@test.dev', false);
@@ -384,7 +382,7 @@ describe('default-deny surface', () => {
       );
     }
 
-    const privateFeed = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+    const privateFeed = feedId(3);
     await db.exec(
       `insert into public.feeds (id, url, title, owner_id) values ('${privateFeed}', 'https://secret.test/feed?token=abc', 'Secret', '${ACCOUNT}')`,
     );

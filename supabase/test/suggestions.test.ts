@@ -1,22 +1,17 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, feedId, resetData, signedIn } from './harness.ts';
+import { beforeEach, describe, it } from 'node:test';
+import { as, createDb, feedId, resetData, signedIn, userId } from './harness.ts';
 
-const USER = '11111111-1111-1111-1111-111111111111';
+const USER = userId(1);
 const user = signedIn(USER);
 const topicId = (n: number) => `10000000-0000-0000-0000-00000000000${n}`;
 
-let db: PGlite;
+const db = await createDb();
 
 const suggestions = async () =>
   (await as(db, user, () => db.query<{ id: string }>('select id from public.inline_suggestions(3)'))).rows.map(
     (row) => row.id,
   );
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);
@@ -53,7 +48,7 @@ describe('inline_suggestions', () => {
   });
 
   it('ignores another user’s follows when computing suggestions', async () => {
-    const OTHER = '22222222-2222-2222-2222-222222222222';
+    const OTHER = userId(2);
     await db.exec(`
       insert into auth.users (id, is_anonymous) values ('${OTHER}', true);
       insert into public.follows (user_id, feed_id) values

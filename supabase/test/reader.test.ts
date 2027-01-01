@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, rejection, resetData, runCronJob, SERVICE } from './harness.ts';
+import { beforeEach, describe, it } from 'node:test';
+import { as, createDb, feedId, rejection, resetData, runCronJob, SERVICE, userId } from './harness.ts';
 
-const FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const USER = '11111111-1111-1111-1111-111111111111';
+const FEED = feedId(1);
+const USER = userId(1);
 
 type Source = {
   url: string;
@@ -15,7 +14,7 @@ type Source = {
   cached_words: number | null;
 };
 
-let db: PGlite;
+const db = await createDb();
 let itemId: number;
 
 const source = async (id: number, userId = USER) => {
@@ -30,10 +29,6 @@ const source = async (id: number, userId = USER) => {
 
 const record = (id: number, result: object) =>
   as(db, SERVICE, () => db.query('select public.record_extraction($1, $2)', [id, JSON.stringify(result)]));
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);

@@ -1,24 +1,19 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, rejection, resetData, signedIn } from './harness.ts';
+import { beforeEach, describe, it } from 'node:test';
+import { type Actor, as, createDb, rejection, resetData, signedIn, userId } from './harness.ts';
 
-const A = '11111111-1111-1111-1111-111111111111';
-const B = '22222222-2222-2222-2222-222222222222';
+const A = userId(1);
+const B = userId(2);
 const a = signedIn(A);
 const b = signedIn(B);
 
-let db: PGlite;
+const db = await createDb();
 
 const upsert = (actor: Actor, values: string) =>
   as(db, actor, () =>
     db.exec(`insert into public.preferences (text_size, theme, font) values (${values})
              on conflict (user_id) do update set text_size = excluded.text_size, theme = excluded.theme, font = excluded.font`),
   );
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);

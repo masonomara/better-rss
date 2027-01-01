@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, feedId, resetData, signedIn } from './harness.ts';
+import { beforeEach, describe, it } from 'node:test';
+import { type Actor, as, createDb, feedId, resetData, signedIn, userId } from './harness.ts';
 
-const GUEST = '11111111-1111-1111-1111-111111111111';
-const OTHER = '22222222-2222-2222-2222-222222222222';
+const GUEST = userId(1);
+const OTHER = userId(2);
 
 const guest = signedIn(GUEST);
 const other = signedIn(OTHER);
 
 type Row = { id: number; feed_id: string; sort_at: string; feed_title: string };
 
-let db: PGlite;
+const db = await createDb();
 
 const timeline = (actor: Actor, before?: Row, limit = 50) =>
   as(db, actor, () =>
@@ -31,10 +30,6 @@ const addItems = async (feed: number, count: number, startHour = 0) => {
     );
   }
 };
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);

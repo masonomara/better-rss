@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
+import { beforeEach, describe, it } from 'node:test';
 import { as, createDb, resetData, SERVICE, userId } from './harness.ts';
 
-let db: PGlite;
-
-before(async () => {
-  db = await createDb();
-});
+const db = await createDb();
 
 beforeEach(async () => {
   await resetData(db);

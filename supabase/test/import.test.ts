@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, rejection, resetData, SERVICE, signedIn } from './harness.ts';
+import { beforeEach, describe, it } from 'node:test';
+import { type Actor, as, createDb, feedId, rejection, resetData, SERVICE, signedIn, userId } from './harness.ts';
 
-const USER = '11111111-1111-1111-1111-111111111111';
-const FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+const USER = userId(1);
+const FEED = feedId(1);
 const user = signedIn(USER);
 
-let db: PGlite;
+const db = await createDb();
 
 const importFeeds = (feeds: object[]) =>
   as(db, user, () =>
@@ -34,10 +33,6 @@ const claim = async (limit = 10) =>
 
 const finish = (id: number, outcome: string, feed: string | null) =>
   as(db, SERVICE, () => db.query('select public.finish_import($1, $2, $3)', [id, outcome, feed]));
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);
@@ -110,7 +105,7 @@ describe('the importer queue', () => {
   });
 
   it('isolates import status and dismissal per user', async () => {
-    const OTHER = '22222222-2222-2222-2222-222222222222';
+    const OTHER = userId(2);
     const other: Actor = signedIn(OTHER);
     await db.exec(`
       insert into auth.users (id, is_anonymous) values ('${OTHER}', true);

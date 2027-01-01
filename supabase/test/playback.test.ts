@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { type Actor, as, createDb, rejection, resetData, signedIn } from './harness.ts';
+import { beforeEach, describe, it } from 'node:test';
+import { type Actor, as, createDb, feedId, rejection, resetData, signedIn, userId } from './harness.ts';
 
-const ALICE = '11111111-1111-1111-1111-111111111111';
-const BOB = '22222222-2222-2222-2222-222222222222';
-const PUBLIC_FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const BOB_FEED = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+const ALICE = userId(1);
+const BOB = userId(2);
+const PUBLIC_FEED = feedId(1);
+const BOB_FEED = feedId(2);
 
 const alice = signedIn(ALICE);
 const bob = signedIn(BOB, false);
 
-let db: PGlite;
+const db = await createDb();
 
 const setPlayback = (actor: Actor, itemId: number, position: number, at: string) =>
   as(db, actor, () => db.query('select public.set_playback($1, $2, $3)', [itemId, position, at]));
@@ -23,10 +22,6 @@ const positionOf = async (user: string, itemId = 1) =>
       [user, itemId],
     )
   ).rows[0]?.position_s;
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);

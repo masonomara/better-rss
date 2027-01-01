@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
+import { beforeEach, describe, it } from 'node:test';
 import { as, createDb, feedId, resetData, SERVICE, signedIn, userId } from './harness.ts';
 
 const reader = signedIn(userId(1));
@@ -12,11 +11,7 @@ type Tagging = {
   topics: { slug: string; name: string; weight: number }[];
 };
 
-let db: PGlite;
-
-before(async () => {
-  db = await createDb();
-});
+const db = await createDb();
 
 beforeEach(async () => {
   await resetData(db);

@@ -1,19 +1,29 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { as, countRows, createDb, rejection, resetData, runCronJob, SERVICE, signedIn } from './harness.ts';
+import { beforeEach, describe, it } from 'node:test';
+import {
+  as,
+  countRows,
+  createDb,
+  feedId,
+  rejection,
+  resetData,
+  runCronJob,
+  SERVICE,
+  signedIn,
+  userId,
+} from './harness.ts';
 
-const OWNER = '11111111-1111-1111-1111-111111111111';
-const OTHER = '22222222-2222-2222-2222-222222222222';
-const GUEST = '33333333-3333-3333-3333-333333333333';
+const OWNER = userId(1);
+const OTHER = userId(2);
+const GUEST = userId(3);
 const PRIV_URL = 'https://news.substack.com/feed/private/secret123';
-const PUB_FEED = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+const PUB_FEED = feedId(1);
 
 const owner = signedIn(OWNER, false);
 const other = signedIn(OTHER, false);
 const guest = signedIn(GUEST);
 
-let db: PGlite;
+const db = await createDb();
 
 const sampleFeed = (url: string, title = 'Secret Newsletter') => ({
   url,
@@ -63,10 +73,6 @@ async function ingestPrivate(
 const itemIdOf = async (feed: string, key: string) =>
   (await db.query<{ id: number }>('select id from public.items where feed_id = $1 and item_key = $2', [feed, key]))
     .rows[0]!.id;
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);

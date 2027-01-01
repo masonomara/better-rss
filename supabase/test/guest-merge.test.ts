@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
-import { as, countRows, createDb, rejection, resetData, signedIn } from './harness.ts';
+import { beforeEach, describe, it } from 'node:test';
+import { as, countRows, createDb, feedId, rejection, resetData, signedIn, userId } from './harness.ts';
 
-const GUEST = '11111111-1111-1111-1111-111111111111';
-const ACCOUNT = '22222222-2222-2222-2222-222222222222';
-const FEED_A = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const FEED_B = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+const GUEST = userId(1);
+const ACCOUNT = userId(2);
+const FEED_A = feedId(1);
+const FEED_B = feedId(2);
 
 const guest = signedIn(GUEST);
 const account = signedIn(ACCOUNT, false);
 
-let db: PGlite;
+const db = await createDb();
 
 const mintToken = async () => {
   const result = await as(db, guest, () =>
@@ -32,10 +31,6 @@ const followsOf = async (user: string) => {
   );
   return result.rows.map((r) => r.feed_id);
 };
-
-before(async () => {
-  db = await createDb();
-});
 
 beforeEach(async () => {
   await resetData(db);
@@ -88,7 +83,7 @@ describe('merge_guest', () => {
   });
 
   it('does not delete a non-anonymous user even with a forged token row', async () => {
-    const other = '33333333-3333-3333-3333-333333333333';
+    const other = userId(3);
     await db.exec(`insert into auth.users (id, email, is_anonymous) values ('${other}', 'c@test.dev', false)`);
     const token = '44444444-4444-4444-4444-444444444444';
     await db.exec(`insert into private.merge_tokens (token, guest_id) values ('${token}', '${other}')`);
@@ -97,7 +92,7 @@ describe('merge_guest', () => {
   });
 
   it('never touches or copies a third user’s rows across all merged tables', async () => {
-    const other = '33333333-3333-3333-3333-333333333333';
+    const other = userId(3);
     const otherTag = 'e1000000-0000-0000-0000-00000000000e';
     const otherCollection = 'f1000000-0000-0000-0000-00000000000f';
     await db.exec(`
@@ -323,8 +318,8 @@ describe('merge_guest playback positions', () => {
   });
 
   it('remaps positions on a deduplicated private feed by item_key', async () => {
-    const guestFeed = 'c0000000-0000-0000-0000-00000000000c';
-    const accountFeed = 'd0000000-0000-0000-0000-00000000000d';
+    const guestFeed = feedId(3);
+    const accountFeed = feedId(4);
     await db.exec(`
       insert into public.feeds (id, url, title, owner_id) values
         ('${guestFeed}', 'https://private.test/feed?token=1', 'P', '${GUEST}'),

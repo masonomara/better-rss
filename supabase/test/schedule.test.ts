@@ -1,17 +1,12 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
-import type { PGlite } from '@electric-sql/pglite';
+import { beforeEach, describe, it } from 'node:test';
 import { NEW_FEED, nextUpdate } from '../../server/src/schedule.ts';
-import { type Actor, as, createDb, feedId, resetData, SERVICE, signedIn } from './harness.ts';
+import { type Actor, as, createDb, feedId, resetData, SERVICE, signedIn, userId } from './harness.ts';
 
-const A = '11111111-1111-1111-1111-111111111111';
+const A = userId(1);
 const user = signedIn(A);
 
-let db: PGlite;
-
-before(async () => {
-  db = await createDb();
-});
+const db = await createDb();
 
 beforeEach(async () => {
   await resetData(db);
