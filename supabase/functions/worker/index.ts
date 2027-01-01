@@ -1,13 +1,13 @@
-import { cloudflareClassifier, tagBatch, taggerStore } from '@better-rss/feeds/classify.ts';
 import { durationStore, fillDurations } from '@better-rss/feeds/durations.ts';
 import { importStore, runImports } from '@better-rss/feeds/importer.ts';
 import { type RefreshReport, refreshBatch } from '@better-rss/feeds/refresh.ts';
 import { supabaseRpc } from '@better-rss/feeds/rpc.ts';
 import { feedStore } from '@better-rss/feeds/store.ts';
+import { assignTopics, cloudflareClassifier, topicStore } from '@better-rss/feeds/topics.ts';
 import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';
 
 const REFRESH_BATCH = 40;
-const TAG_BATCH = 10;
+const TOPIC_BATCH = 10;
 
 async function hasSecret(req: Request, header: string, secret: string | undefined): Promise<boolean> {
   const given = req.headers.get(header);
@@ -54,14 +54,14 @@ async function handleImporter(db: ServiceClient): Promise<Response> {
   );
 }
 
-async function handleTagger(db: ServiceClient): Promise<Response> {
+async function handleTopics(db: ServiceClient): Promise<Response> {
   const accountId = Deno.env.get('CLOUDFLARE_ACCOUNT_ID');
   const apiToken = Deno.env.get('CLOUDFLARE_API_TOKEN');
   if (!accountId || !apiToken) {
     return new Response('CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required', { status: 500 });
   }
   const classify = cloudflareClassifier(accountId, apiToken);
-  return Response.json(await tagBatch({ store: taggerStore(supabaseRpc(db)), classify, limit: TAG_BATCH }));
+  return Response.json(await assignTopics({ store: topicStore(supabaseRpc(db)), classify, limit: TOPIC_BATCH }));
 }
 
 export default {
@@ -83,8 +83,11 @@ export default {
           return await handleRefresh(db);
         case '/importer':
           return await handleImporter(db);
+        case '/topics':
+        // The cron job still calls /tagger; it moves to /topics with the migration that renames record_tagging and
+        // claim_untagged_feeds, and this alias goes then.
         case '/tagger':
-          return await handleTagger(db);
+          return await handleTopics(db);
         default:
           return new Response('not found', { status: 404 });
       }

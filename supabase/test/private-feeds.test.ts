@@ -195,7 +195,7 @@ describe('private feed isolation', () => {
     assert.deepStrictEqual(findPublic.rows, []);
   });
 
-  it('excludes private feeds from Explore, topics, suggestions, starter timeline, and tagger claims', async () => {
+  it('excludes private feeds from Explore, topics, suggestions, starter timeline, and topic assignment claims', async () => {
     const privId = await ingestPrivate(OWNER, PRIV_URL, [sampleItem('k1', 'Hidden Post')]);
     await db.exec(`
       update public.feeds set explore_override = true, starter = true, last_success_at = now() where id = '${privId}';

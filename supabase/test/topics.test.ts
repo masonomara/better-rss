@@ -4,7 +4,7 @@ import { as, createDb, feedId, resetData, SERVICE, signedIn, userId } from './ha
 
 const reader = signedIn(userId(1));
 
-type Tagging = {
+type Review = {
   safety: string;
   categories?: string[];
   model: string;
@@ -21,11 +21,11 @@ beforeEach(async () => {
   }
 });
 
-const record = (feed: number, result: Tagging) =>
+const record = (feed: number, result: Review) =>
   as(db, SERVICE, () => db.query('select public.record_tagging($1, $2)', [feedId(feed), JSON.stringify(result)]));
 
 const space = { slug: 'space', name: 'Space', weight: 0.9 };
-const tagging = (...topics: Tagging['topics']): Tagging => ({ safety: 'ok', model: 'test-model', topics });
+const reviewOf = (...topics: Review['topics']): Review => ({ safety: 'ok', model: 'test-model', topics });
 
 const pin = (n: number) => db.exec(`update public.feeds set explore_override = true where id = '${feedId(n)}'`);
 const topicId = async (slug: string) =>
@@ -45,7 +45,7 @@ const aiRows = async (feed: number) =>
 describe('record_tagging', () => {
   it('stores the review, proposes the topics and marks the feed tagged', async () => {
     await db.exec(`update public.feeds set tag_claimed_at = now()`);
-    await record(1, { ...tagging(space), categories: ['S1'] });
+    await record(1, { ...reviewOf(space), categories: ['S1'] });
     const review = await db.query<{ safety: string; categories: string[]; model: string }>(
       `select safety, categories, model from private.feed_reviews where feed_id = '${feedId(1)}'`,
     );
@@ -62,16 +62,16 @@ describe('record_tagging', () => {
   });
 
   it('reuses a topic two feeds share', async () => {
-    await record(1, tagging(space));
-    await record(2, tagging({ ...space, weight: 0.4 }));
+    await record(1, reviewOf(space));
+    await record(2, reviewOf({ ...space, weight: 0.4 }));
     assert.strictEqual((await db.query('select * from public.topics')).rows.length, 1);
   });
 
   it('replaces a feed’s AI rows on a re-run and leaves admin rows alone', async () => {
-    await record(1, tagging(space, { slug: 'film', name: 'Film', weight: 0.5 }));
+    await record(1, reviewOf(space, { slug: 'film', name: 'Film', weight: 0.5 }));
     await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight)
       select '${feedId(1)}', id, 'admin', 1 from public.topics where slug = 'film'`);
-    await record(1, tagging({ slug: 'climate', name: 'Climate', weight: 0.8 }));
+    await record(1, reviewOf({ slug: 'climate', name: 'Climate', weight: 0.8 }));
     assert.deepStrictEqual(await aiRows(1), [
       { slug: 'climate', source: 'ai', weight: 0.8 },
       { slug: 'film', source: 'admin', weight: 1 },
@@ -79,18 +79,18 @@ describe('record_tagging', () => {
   });
 
   it('updates the review on a re-run', async () => {
-    await record(1, tagging(space));
-    await record(1, { ...tagging(space), safety: 'spam', model: 'other' });
+    await record(1, reviewOf(space));
+    await record(1, { ...reviewOf(space), safety: 'spam', model: 'other' });
     const review = await db.query<{ safety: string; model: string }>('select safety, model from private.feed_reviews');
     assert.deepStrictEqual(review.rows, [{ safety: 'spam', model: 'other' }]);
   });
 
   it('rejects a safety label outside the allowed set', async () => {
-    await assert.rejects(record(1, { ...tagging(space), safety: 'refused' }), { code: '23514' });
+    await assert.rejects(record(1, { ...reviewOf(space), safety: 'refused' }), { code: '23514' });
   });
 
   it('rejects a weight outside 0 to 1', async () => {
-    await assert.rejects(record(1, tagging({ ...space, weight: 1.5 })), { code: '23514' });
+    await assert.rejects(record(1, reviewOf({ ...space, weight: 1.5 })), { code: '23514' });
   });
 });
 
@@ -130,7 +130,7 @@ describe('claim_untagged_feeds', () => {
   });
 
   it('skips tagged and merged feeds', async () => {
-    await record(1, tagging(space));
+    await record(1, reviewOf(space));
     await db.exec(`update public.feeds set merged_into = '${feedId(1)}' where id = '${feedId(2)}'`);
     assert.deepStrictEqual(
       (await claim()).rows.map((row) => row.id),
@@ -151,10 +151,10 @@ describe('claim_untagged_feeds', () => {
 });
 
 describe('topic visibility', () => {
-  const feedsWith = async (n: number, topic: Tagging['topics'][number]) => {
+  const feedsWith = async (n: number, topic: Review['topics'][number]) => {
     for (let i = 1; i <= n; i++) {
       await pin(i);
-      await record(i, tagging(topic));
+      await record(i, reviewOf(topic));
     }
   };
 
@@ -162,20 +162,20 @@ describe('topic visibility', () => {
     await feedsWith(2, space);
     assert.deepStrictEqual(await visible(), []);
     await pin(3);
-    await record(3, tagging(space));
+    await record(3, reviewOf(space));
     assert.deepStrictEqual(await visible(), ['space']);
   });
 
   it('does not count a feed the gate keeps out', async () => {
     await feedsWith(2, space);
-    await record(3, tagging(space));
+    await record(3, reviewOf(space));
     assert.deepStrictEqual(await visible(), []);
   });
 
   it('does not count a weak assignment', async () => {
     await feedsWith(2, space);
     await pin(3);
-    await record(3, tagging({ ...space, weight: 0.4 }));
+    await record(3, reviewOf({ ...space, weight: 0.4 }));
     assert.deepStrictEqual(await visible(), []);
   });
 
@@ -201,7 +201,7 @@ describe('topic visibility', () => {
   it('lets an admin row add a topic the AI missed', async () => {
     await feedsWith(2, space);
     await pin(3);
-    await record(3, tagging({ slug: 'film', name: 'Film', weight: 0.9 }));
+    await record(3, reviewOf({ slug: 'film', name: 'Film', weight: 0.9 }));
     await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight)
       select '${feedId(3)}', id, 'admin', 1 from public.topics where slug = 'space'`);
     assert.deepStrictEqual(await visible(), ['space']);
@@ -211,10 +211,10 @@ describe('topic visibility', () => {
 describe('explore_topics and topic_feeds', () => {
   beforeEach(async () => {
     for (let n = 1; n <= 3; n++) await pin(n);
-    await record(1, tagging(space));
-    await record(2, tagging({ ...space, weight: 0.6 }));
-    await record(3, tagging({ ...space, weight: 0.95 }, { slug: 'film', name: 'Film', weight: 0.2 }));
-    await record(4, tagging(space));
+    await record(1, reviewOf(space));
+    await record(2, reviewOf({ ...space, weight: 0.6 }));
+    await record(3, reviewOf({ ...space, weight: 0.95 }, { slug: 'film', name: 'Film', weight: 0.2 }));
+    await record(4, reviewOf(space));
   });
 
   it('lists visible topics for a reader', async () => {
@@ -237,7 +237,7 @@ describe('explore_topics and topic_feeds', () => {
     assert.deepStrictEqual(feeds.rows, []);
   });
 
-  it('lists active and proposed topic names for the tagger, not rejected ones', async () => {
+  it('lists active and proposed topic names for topic assignment, not rejected ones', async () => {
     await db.exec(`update public.topics set status = 'rejected' where slug = 'film'`);
     const names = await as(db, SERVICE, () => db.query<{ slug: string }>('select slug from public.topic_names()'));
     assert.deepStrictEqual(

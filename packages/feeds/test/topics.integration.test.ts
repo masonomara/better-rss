@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { type Classify, type ClassifyRequest, tagBatch, taggerStore } from '@better-rss/feeds/classify.ts';
+import { assignTopics, type Classify, type ClassifyRequest, topicStore } from '@better-rss/feeds/topics.ts';
 import type { PGlite } from '@electric-sql/pglite';
 import { createDb, feedId, resetData } from '../../../supabase/test/harness.ts';
 import { pgliteRpc } from '../../../supabase/test/pglite-rpc.ts';
@@ -20,7 +20,7 @@ beforeEach(async () => {
   }
 });
 
-const run = (classify: Classify, limit = 10) => tagBatch({ store: taggerStore(pgliteRpc(db)), classify, limit });
+const run = (classify: Classify, limit = 10) => assignTopics({ store: topicStore(pgliteRpc(db)), classify, limit });
 
 const reviews = async () =>
   (
@@ -29,7 +29,7 @@ const reviews = async () =>
     )
   ).rows;
 
-describe('tagBatch', () => {
+describe('assignTopics', () => {
   it('offers a topic proposed for one feed to the next', async () => {
     const seen: string[][] = [];
     const report = await run(async (request: ClassifyRequest) => {

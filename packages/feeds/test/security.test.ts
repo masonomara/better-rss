@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 
 const FETCH_ALLOWLIST = [
-  'packages/feeds/src/classify.ts',
+  'packages/feeds/src/topics.ts',
   'packages/feeds/src/safe-fetch.ts',
   'supabase/functions/api/apple.ts',
 ].sort();
