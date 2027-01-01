@@ -55,13 +55,11 @@ function toOutcome(value: Json): Outcome | null {
   return typeof feedId === 'string' && typeof inserted === 'number' ? { feed_id: feedId, inserted } : null;
 }
 
-const failure = (error: { message: string; code: string }) => new Error(`${error.message} (${error.code})`);
-
 // Supabase reports failures in the result instead of throwing; turn them into a thrown Error and return the data.
 function unwrap<R extends { data: unknown; error: { message: string; code: string } | null }>(
   result: R,
 ): Extract<R, { error: null }>['data'] {
-  if (result.error) throw failure(result.error);
+  if (result.error) throw new Error(`${result.error.message} (${result.error.code})`);
   return result.data;
 }
 

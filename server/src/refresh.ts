@@ -135,20 +135,25 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
     outcome = failureOf(error instanceof Error ? error : new Error(String(error)), performance.now() - started, now());
   }
 
-  const update = nextUpdate(feed, outcome, { now: now(), random: random(), followers: Number(feed.followers) });
-  const movedTo = await recordAndMove(store, feed.id, update);
+  return settle(feed, outcome, bytes, { store, now, random });
+}
+
+/** Schedules the feed's next fetch after a fetch that saved no items. */
+async function settle(
+  feed: DueFeed,
+  outcome: FetchOutcome,
+  bytes: number,
+  deps: Required<Omit<RefreshDeps, 'fetcher'>>,
+): Promise<RefreshReport> {
+  const update = nextUpdate(feed, outcome, { now: deps.now(), random: deps.random(), followers: Number(feed.followers) });
+  const movedTo = await recordAndMove(deps.store, feed.id, update);
   return { feedId: feed.id, outcome: outcome.kind, inserted: 0, movedTo, bytes };
 }
 
-async function deferFeed(feed: DueFeed, deps: Pick<RefreshDeps, 'store' | 'now' | 'random'>): Promise<RefreshReport> {
+/** Skips the fetch for a feed whose host just throttled us, pushing it back as if it had been throttled too. */
+function deferFeed(feed: DueFeed, deps: RefreshDeps): Promise<RefreshReport> {
   const { store, now = () => new Date(), random = Math.random } = deps;
-  const update = nextUpdate(
-    feed,
-    { kind: 'throttled', status: null, retryAfterS: null },
-    { now: now(), random: random(), followers: Number(feed.followers) },
-  );
-  await store.record(feed.id, update);
-  return { feedId: feed.id, outcome: 'throttled', inserted: 0, movedTo: null, bytes: 0 };
+  return settle(feed, { kind: 'throttled', status: null, retryAfterS: null }, 0, { store, now, random });
 }
 
 export type BatchOptions = RefreshDeps & { hostsAtOnce?: number; budgetMs?: number; clock?: () => number };

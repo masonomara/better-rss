@@ -13,3 +13,11 @@ export function numberOr(value: Json | undefined, fallback: number): number {
 export function stringsOf(value: Json | undefined): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
+
+export function parseJson(text: string): Json | null {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}

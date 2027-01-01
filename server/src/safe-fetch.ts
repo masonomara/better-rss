@@ -183,14 +183,12 @@ export function createSafeFetch(overrides: Partial<FetchDeps> = {}): Fetcher {
           if (permanent) canonical = url.toString();
           continue;
         }
-        if (response.status === 304) {
-          return { status: 304, url: url.toString(), canonicalUrl: canonical, visited, headers: response.headers, bytes: new Uint8Array() };
-        }
-        if (!response.ok) {
+        const notModified = response.status === 304;
+        if (!response.ok && !notModified) {
           await response.body?.cancel();
           throw new FetchError('http', `HTTP ${response.status}`, response.status, response.headers.get('retry-after'));
         }
-        const bytes = await readCapped(response);
+        const bytes = notModified ? new Uint8Array() : await readCapped(response);
         return { status: response.status, url: url.toString(), canonicalUrl: canonical, visited, headers: response.headers, bytes };
       }
       throw new FetchError('too_many_redirects');

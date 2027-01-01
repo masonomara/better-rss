@@ -1,6 +1,8 @@
 export const READER_MIN_WORDS = 150;
 export const FEED_FALLBACK_WORDS = 40;
 export const EXTRACT_MIN_SCORE = 0.5;
+/** An extraction this long gets full marks for length in its score. */
+export const FULL_ARTICLE_WORDS = 300;
 
 export const SITE_MODES = ['auto', 'feed', 'browser'] as const;
 export type SiteMode = (typeof SITE_MODES)[number];
@@ -25,7 +27,7 @@ export function pickReaderSource(mode: SiteMode, feedWords: number, extraction: 
   if (extraction?.ok) {
     const cleanShort =
       extraction.words >= FEED_FALLBACK_WORDS &&
-      extraction.score >= Math.min(1, extraction.words / 300) * SHORT_EXTRACT_MIN_QUALITY;
+      extraction.score >= Math.min(1, extraction.words / FULL_ARTICLE_WORDS) * SHORT_EXTRACT_MIN_QUALITY;
     if (extraction.words > feedWords && (extraction.score >= EXTRACT_MIN_SCORE || cleanShort)) {
       return 'extracted';
     }

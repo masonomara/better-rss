@@ -1,5 +1,5 @@
 import type { Json } from './database.types.ts';
-import { asObject } from './json.ts';
+import { asObject, parseJson } from './json.ts';
 import { FetchError, type Fetcher } from './safe-fetch.ts';
 
 const ISO_DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/;
@@ -37,13 +37,8 @@ const API = 'https://www.googleapis.com/youtube/v3/videos';
 const VIDEOS_PER_CALL = 50;
 
 function parseItems(bytes: Uint8Array): Json[] {
-  try {
-    const body: Json = JSON.parse(new TextDecoder().decode(bytes));
-    const items = asObject(body)?.items;
-    return Array.isArray(items) ? items : [];
-  } catch {
-    return [];
-  }
+  const items = asObject(parseJson(new TextDecoder().decode(bytes)))?.items;
+  return Array.isArray(items) ? items : [];
 }
 
 export async function fetchDurations(rows: readonly VideoRow[], key: string, fetcher: Fetcher): Promise<DurationRow[]> {

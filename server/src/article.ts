@@ -1,4 +1,10 @@
-import { pickReaderSource, shouldExtract, type ExtractionSummary, type SiteMode } from './reader-source.ts';
+import {
+  FULL_ARTICLE_WORDS,
+  pickReaderSource,
+  shouldExtract,
+  type ExtractionSummary,
+  type SiteMode,
+} from './reader-source.ts';
 import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
 import { ACCEPT_HTML, decodeBody, FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
@@ -16,8 +22,6 @@ export type Extraction = {
   score: number;
   ms: number;
 };
-
-const FULL_ARTICLE_WORDS = 300;
 
 function linkDensityOf(html: string): number {
   const text = plainText(html);

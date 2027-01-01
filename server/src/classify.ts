@@ -1,5 +1,5 @@
 import type { Json } from './database.types.ts';
-import { asObject, stringsOf } from './json.ts';
+import { asObject, parseJson, stringsOf } from './json.ts';
 import type { FeedKind } from './types.ts';
 
 export const MAX_TOPICS_PER_FEED = 3;
@@ -170,16 +170,6 @@ function extractModelOutput(result: Json): Json | null {
   return content ?? null;
 }
 
-function parseJsonString(value: Json): Json | null {
-  if (typeof value !== 'string') return value;
-  try {
-    const parsed: Json = JSON.parse(value);
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
 function errorSummary(body: Json): string {
   const errors = asObject(body)?.errors;
   const first = Array.isArray(errors) ? asObject(errors[0]) : null;
@@ -229,7 +219,8 @@ export function cloudflareClassifier(accountId: string, apiToken: string): Class
     ]);
 
     const guard = asGuardVerdict(extractModelOutput(guardResult));
-    const tagger = asTaggerOutput(parseJsonString(extractModelOutput(topicResult)));
+    const topicOutput = extractModelOutput(topicResult);
+    const tagger = asTaggerOutput(typeof topicOutput === 'string' ? parseJson(topicOutput) : topicOutput);
     if (!guard) throw new Error(`workers ai returned unreadable output for ${GUARD_MODEL}`);
     if (!tagger) throw new Error(`workers ai returned unreadable output for ${TOPIC_MODEL}`);
     return { guard, tagger, model: TOPIC_MODEL };

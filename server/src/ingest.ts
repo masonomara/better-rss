@@ -61,7 +61,6 @@ export function readHtmlHead(html: string, baseUrl: string): HtmlHead {
 }
 
 const YOUTUBE_PLAYLIST_ID = /^[\w-]+$/;
-const YOUTUBE_CHANNEL_ID = /^UC[\w-]{22}$/;
 
 const youtubeChannelFeed = (channelId: string) =>
   `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
@@ -104,7 +103,7 @@ function pageFeedCandidates(pageUrl: string, html: string): string[] {
   const id =
     html.match(/"externalId":"(UC[\w-]{22})"/)?.[1] ??
     html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/)?.[1];
-  return id && YOUTUBE_CHANNEL_ID.test(id) ? [youtubeChannelFeed(id)] : [];
+  return id ? [youtubeChannelFeed(id)] : [];
 }
 
 export type SiteInfo = { url: string; title: string | null; ogImage: string | null };
