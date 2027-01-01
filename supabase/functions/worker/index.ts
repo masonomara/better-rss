@@ -1,20 +1,18 @@
 import { cloudflareClassifier, supabaseTaggerStore, tagBatch } from '@better-rss/server/classify.ts';
+import type { Database } from '@better-rss/server/database.types.ts';
 import { fillDurations, supabaseDurationStore } from '@better-rss/server/durations.ts';
 import { runImports, supabaseImportStore } from '@better-rss/server/importer.ts';
-import { refreshBatch, type RefreshReport } from '@better-rss/server/refresh.ts';
+import { type RefreshReport, refreshBatch } from '@better-rss/server/refresh.ts';
 import { safeFetch } from '@better-rss/server/safe-fetch.ts';
 import { supabaseStore } from '@better-rss/server/store.ts';
-import type { Database } from '@better-rss/server/database.types.ts';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 type ServiceClient = SupabaseClient<Database>;
 
 function serviceClient(): ServiceClient {
-  return createClient<Database>(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-    { auth: { persistSession: false } },
-  );
+  return createClient<Database>(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
+    auth: { persistSession: false },
+  });
 }
 
 function routeOf(req: Request): string {

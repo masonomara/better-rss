@@ -1,8 +1,22 @@
 import type { ThemeName } from '../lib/prefs-model.ts';
 
-export type Theme = { background: string; surfaceOne: string; textHigh: string; textMedium: string; textLow: string; border: string };
+export type Theme = {
+  background: string;
+  surfaceOne: string;
+  textHigh: string;
+  textMedium: string;
+  textLow: string;
+  border: string;
+};
 
-const palette = (background: string, surfaceOne: string, textHigh: string, textMedium: string, textLow: string, border: string): Theme => ({
+const palette = (
+  background: string,
+  surfaceOne: string,
+  textHigh: string,
+  textMedium: string,
+  textLow: string,
+  border: string,
+): Theme => ({
   background,
   surfaceOne,
   textHigh,

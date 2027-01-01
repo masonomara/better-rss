@@ -1,8 +1,8 @@
-import type { PGlite } from '@electric-sql/pglite';
-import { NEW_FEED, nextUpdate } from '../src/schedule.ts';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, resetData, type Actor } from './harness.ts';
+import type { PGlite } from '@electric-sql/pglite';
+import { NEW_FEED, nextUpdate } from '../src/schedule.ts';
+import { type Actor, as, createDb, resetData } from './harness.ts';
 
 const A = '11111111-1111-1111-1111-111111111111';
 const feedId = (n: number) => `00000000-0000-0000-0000-00000000000${n}`;
@@ -31,7 +31,12 @@ beforeEach(async () => {
 });
 
 const claim = (limit = 10, lease = 300) =>
-  as(db, service, () => db.query<{ id: string; followers: string }>('select id, followers from public.claim_due_feeds($1, $2)', [limit, lease]));
+  as(db, service, () =>
+    db.query<{ id: string; followers: string }>('select id, followers from public.claim_due_feeds($1, $2)', [
+      limit,
+      lease,
+    ]),
+  );
 
 describe('claim_due_feeds', () => {
   it('returns only due, unmerged feeds that are followed or starter', async () => {
@@ -58,7 +63,10 @@ describe('claim_due_feeds', () => {
   it('honors the limit and takes the most overdue first', async () => {
     await db.exec(`update public.feeds set next_fetch_at = now() - interval '1 hour' where id = '${feedId(2)}'`);
     const rows = (await claim(1)).rows;
-    assert.deepStrictEqual(rows.map((row) => row.id), [feedId(2)]);
+    assert.deepStrictEqual(
+      rows.map((row) => row.id),
+      [feedId(2)],
+    );
   });
 
   it('starts claiming a feed as soon as someone follows it', async () => {
@@ -76,30 +84,55 @@ describe('record_fetch', () => {
     );
     await as(db, service, () => db.query('select public.record_fetch($1, $2)', [feedId(1), JSON.stringify(update)]));
     const row = await db.query<{
-      health: string; consecutive_errors: number; last_status: number; last_error: string; gone_since: string | null;
-      success_at: string | null; fetch_ms_avg: number;
-    }>(`select health, consecutive_errors, last_status, last_error, gone_since::text, last_success_at::text as success_at, fetch_ms_avg from public.feeds where id = '${feedId(1)}'`);
-    assert.partialDeepStrictEqual(row.rows[0], { health: 'ok', consecutive_errors: 1, last_status: 404, last_error: 'http', fetch_ms_avg: 120 });
+      health: string;
+      consecutive_errors: number;
+      last_status: number;
+      last_error: string;
+      gone_since: string | null;
+      success_at: string | null;
+      fetch_ms_avg: number;
+    }>(
+      `select health, consecutive_errors, last_status, last_error, gone_since::text, last_success_at::text as success_at, fetch_ms_avg from public.feeds where id = '${feedId(1)}'`,
+    );
+    assert.partialDeepStrictEqual(row.rows[0], {
+      health: 'ok',
+      consecutive_errors: 1,
+      last_status: 404,
+      last_error: 'http',
+      fetch_ms_avg: 120,
+    });
     assert.notStrictEqual(row.rows[0]?.gone_since, null);
     assert.strictEqual(row.rows[0]?.success_at, null);
   });
 
   it('sets last_success_at only on success', async () => {
-    const ok = nextUpdate(NEW_FEED, { kind: 'unchanged', status: 304, ms: 10, movedTo: null }, { now: new Date(), random: 0.5, followers: 3 });
+    const ok = nextUpdate(
+      NEW_FEED,
+      { kind: 'unchanged', status: 304, ms: 10, movedTo: null },
+      { now: new Date(), random: 0.5, followers: 3 },
+    );
     await as(db, service, () => db.query('select public.record_fetch($1, $2)', [feedId(1), JSON.stringify(ok)]));
-    const row = await db.query<{ success: boolean }>(`select last_success_at is not null as success from public.feeds where id = '${feedId(1)}'`);
+    const row = await db.query<{ success: boolean }>(
+      `select last_success_at is not null as success from public.feeds where id = '${feedId(1)}'`,
+    );
     assert.strictEqual(row.rows[0]?.success, true);
   });
 });
 
 describe('request_refresh', () => {
-  const setOld = (id: number) => db.exec(`update public.feeds set next_fetch_at = now() + interval '5 hours', last_fetched_at = now() - interval '1 hour' where id = '${feedId(id)}'`);
-  const refresh = (actor: Actor) => as(db, actor, () => db.query<{ n: number }>('select public.request_refresh() as n'));
+  const setOld = (id: number) =>
+    db.exec(
+      `update public.feeds set next_fetch_at = now() + interval '5 hours', last_fetched_at = now() - interval '1 hour' where id = '${feedId(id)}'`,
+    );
+  const refresh = (actor: Actor) =>
+    as(db, actor, () => db.query<{ n: number }>('select public.request_refresh() as n'));
 
   it('pulls the caller’s followed feeds forward', async () => {
     await setOld(2);
     assert.strictEqual((await refresh(user)).rows[0]?.n, 1);
-    const row = await db.query<{ due: boolean }>(`select next_fetch_at <= now() as due from public.feeds where id = '${feedId(2)}'`);
+    const row = await db.query<{ due: boolean }>(
+      `select next_fetch_at <= now() as due from public.feeds where id = '${feedId(2)}'`,
+    );
     assert.strictEqual(row.rows[0]?.due, true);
   });
 
@@ -113,7 +146,9 @@ describe('request_refresh', () => {
   });
 
   it('skips feeds fetched in the last ten minutes', async () => {
-    await db.exec(`update public.feeds set next_fetch_at = now() + interval '5 hours', last_fetched_at = now() - interval '2 minutes' where id = '${feedId(2)}'`);
+    await db.exec(
+      `update public.feeds set next_fetch_at = now() + interval '5 hours', last_fetched_at = now() - interval '2 minutes' where id = '${feedId(2)}'`,
+    );
     assert.strictEqual((await refresh(user)).rows[0]?.n, 0);
   });
 
@@ -132,7 +167,9 @@ describe('move_feed_url merge', () => {
       insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
       insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
     `);
-    await as(db, service, () => db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://three.test/feed']));
+    await as(db, service, () =>
+      db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://three.test/feed']),
+    );
     const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
     assert.deepStrictEqual(tags.rows, [{ feed_id: feedId(3) }]);
     const follows = await db.query<{ feed_id: string }>('select feed_id from public.follows order by feed_id');
@@ -144,7 +181,9 @@ describe('move_feed_url merge', () => {
       insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
       insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
     `);
-    await as(db, service, () => db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://new-home.test/feed']));
+    await as(db, service, () =>
+      db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://new-home.test/feed']),
+    );
     const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
     assert.deepStrictEqual(tags.rows, [{ feed_id: feedId(2) }]);
   });

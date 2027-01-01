@@ -25,5 +25,12 @@ export function CheckRow({ label, checked, onPress }: { label: string; checked?:
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: tapTarget + space.s,
+    paddingHorizontal: space.l,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
 });

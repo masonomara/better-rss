@@ -1,12 +1,12 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { asCollection, type Collection, type FollowedFeed, type SavedCard, type TagRow } from '../lib/api.ts';
 import { isAhead } from '../lib/position.ts';
-import type { QueryClient } from '@tanstack/react-query';
-import { followsKey, setFollow, type FollowContext, type FollowVars } from './follows.ts';
-import { byName, collectionsKey, savedKey, setSaved, type SaveContext, type SaveVars } from './library.ts';
+import { type FollowContext, type FollowVars, followsKey, setFollow } from './follows.ts';
+import { byName, collectionsKey, type SaveContext, type SaveVars, savedKey, setSaved } from './library.ts';
 import { removeOffline, saveOffline } from './offline.ts';
-import { playbackKey, savePlayback, type PlaybackVars, type Playbacks } from './playback.ts';
-import { positionsKey, savePosition, type Positions, type PositionVars } from './position.ts';
-import { setFeedTag, tagsKey, type TagContext, type TagVars } from './tags.ts';
+import { type Playbacks, type PlaybackVars, playbackKey, savePlayback } from './playback.ts';
+import { type Positions, type PositionVars, positionsKey, savePosition } from './position.ts';
+import { setFeedTag, type TagContext, type TagVars, tagsKey } from './tags.ts';
 
 const retryDelay = (attempt: number) => Math.min(1000 * 2 ** attempt, 8000);
 
@@ -29,7 +29,9 @@ export function registerMutations(queryClient: QueryClient): void {
     onMutate: ({ itemId, position, at }: PlaybackVars) => {
       queryClient.setQueryData<Playbacks>(playbackKey, (known = {}) => {
         const stored = known[itemId];
-        return stored && stored.updated_at >= at ? known : { ...known, [itemId]: { position_s: Math.round(position), updated_at: at } };
+        return stored && stored.updated_at >= at
+          ? known
+          : { ...known, [itemId]: { position_s: Math.round(position), updated_at: at } };
       });
     },
   });
@@ -50,7 +52,10 @@ export function registerMutations(queryClient: QueryClient): void {
       });
       if (collection?.isNew) {
         queryClient.setQueryData<Collection[]>(collectionsKey, (rows = []) =>
-          [...rows.filter((row) => row.id !== collection.id), asCollection({ id: collection.id, name: collection.name, icon: 'folder', color: 'grey' })].sort(byName),
+          [
+            ...rows.filter((row) => row.id !== collection.id),
+            asCollection({ id: collection.id, name: collection.name, icon: 'folder', color: 'grey' }),
+          ].sort(byName),
         );
       }
       return { previous, previousCollections };
@@ -85,7 +90,14 @@ export function registerMutations(queryClient: QueryClient): void {
         const base = exists || !on ? rows : [...rows, { id: tag.id, name: tag.name, feed_ids: [] }];
         return base
           .map((row) =>
-            row.id === tag.id ? { ...row, feed_ids: on ? [...row.feed_ids.filter((id) => id !== feedId), feedId] : row.feed_ids.filter((id) => id !== feedId) } : row,
+            row.id === tag.id
+              ? {
+                  ...row,
+                  feed_ids: on
+                    ? [...row.feed_ids.filter((id) => id !== feedId), feedId]
+                    : row.feed_ids.filter((id) => id !== feedId),
+                }
+              : row,
           )
           .sort(byName);
       });

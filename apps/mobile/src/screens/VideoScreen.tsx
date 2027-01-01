@@ -1,7 +1,16 @@
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  ActivityIndicator,
+  AppState,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { WebView } from 'react-native-webview';
 import { AppText } from '../components/AppText.tsx';
 import { CardControls } from '../components/CardControls.tsx';
@@ -11,7 +20,7 @@ import { useItemCard } from '../data/saved-card.ts';
 import { track } from '../lib/analytics.ts';
 import { pauseAudio } from '../lib/player.ts';
 import { openInApp } from '../lib/safari.ts';
-import { EMBED_ORIGIN, parseVideoMessage, PLAYER_ERRORS, videoHtml, youtubeVideoId } from '../lib/youtube.ts';
+import { EMBED_ORIGIN, PLAYER_ERRORS, parseVideoMessage, videoHtml, youtubeVideoId } from '../lib/youtube.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -113,7 +122,8 @@ export function VideoScreen({ route, navigation }: NativeStackScreenProps<RootSt
             scrollEnabled={false}
             style={styles.web}
             onShouldStartLoadWithRequest={(request) => {
-              if (!request.isTopFrame || request.url.startsWith(EMBED_ORIGIN) || request.url.startsWith(EMBED_PAGES)) return true;
+              if (!request.isTopFrame || request.url.startsWith(EMBED_ORIGIN) || request.url.startsWith(EMBED_PAGES))
+                return true;
               leave(request.url);
               return false;
             }}
@@ -179,5 +189,11 @@ const styles = StyleSheet.create({
   fallback: { alignItems: 'center', justifyContent: 'center', gap: space.s, padding: space.l },
   openButton: { minHeight: tapTarget, justifyContent: 'center', paddingHorizontal: space.m },
   details: { paddingHorizontal: space.l, paddingTop: space.l, gap: space.m },
-  headerButton: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center', marginRight: -space.s },
+  headerButton: {
+    width: tapTarget,
+    height: tapTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -space.s,
+  },
 });

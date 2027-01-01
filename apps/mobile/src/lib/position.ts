@@ -12,7 +12,10 @@ export function markerIndex(items: readonly Position[], seen: Position | null): 
 }
 
 export function newestOf(items: readonly Position[]): Position | null {
-  return items.reduce<Position | null>((best, item) => (best === null || comparePosition(item, best) > 0 ? item : best), null);
+  return items.reduce<Position | null>(
+    (best, item) => (best === null || comparePosition(item, best) > 0 ? item : best),
+    null,
+  );
 }
 
 export function isAhead(candidate: Position, known: Position | null | undefined): boolean {

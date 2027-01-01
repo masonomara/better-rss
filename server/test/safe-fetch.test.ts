@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ACCEPT_HTML, createSafeFetch, decodeBody, FetchError, MAX_BYTES, maxAgeSeconds, retryAfterSeconds } from '@better-rss/server/safe-fetch.ts';
+import {
+  ACCEPT_HTML,
+  createSafeFetch,
+  decodeBody,
+  FetchError,
+  MAX_BYTES,
+  maxAgeSeconds,
+  retryAfterSeconds,
+} from '@better-rss/server/safe-fetch.ts';
 
 type Route = (url: URL, init: RequestInit | undefined) => Response | Promise<Response>;
 
@@ -19,8 +27,14 @@ const harness = (routes: Record<string, Route>, resolve: (host: string) => strin
   return { fetcher, calls };
 };
 
-const redirect = (status: number, location: string): Route => () => new Response(null, { status, headers: { location } });
-const ok = (body = 'ok', headers: Record<string, string> = {}): Route => () => new Response(body, { status: 200, headers });
+const redirect =
+  (status: number, location: string): Route =>
+  () =>
+    new Response(null, { status, headers: { location } });
+const ok =
+  (body = 'ok', headers: Record<string, string> = {}): Route =>
+  () =>
+    new Response(body, { status: 200, headers });
 
 const reasonOf = async (promise: Promise<unknown>) => {
   try {
@@ -54,9 +68,9 @@ describe('safeFetch', () => {
 
   for (const url of ['https://a.test:8080/', 'ftp://a.test/', 'file:///etc/passwd']) {
     it(`blocks ${url}`, async () => {
-    const { fetcher } = harness({});
-    assert.strictEqual(await reasonOf(fetcher(url)), 'blocked');
-  });
+      const { fetcher } = harness({});
+      assert.strictEqual(await reasonOf(fetcher(url)), 'blocked');
+    });
   }
 
   it('blocks literal private IPs without resolving', async () => {
@@ -96,7 +110,14 @@ describe('safeFetch', () => {
     });
   }
 
-  for (const target of ['http://[::1]/', 'http://[::ffff:10.0.0.1]/', 'file:///etc/passwd', 'ftp://a.test/', 'https://a.test:8080/', '//127.0.0.1/']) {
+  for (const target of [
+    'http://[::1]/',
+    'http://[::ffff:10.0.0.1]/',
+    'file:///etc/passwd',
+    'ftp://a.test/',
+    'https://a.test:8080/',
+    '//127.0.0.1/',
+  ]) {
     it(`blocks a redirect to ${target}`, async () => {
       const { fetcher, calls } = harness({ 'https://a.test/': redirect(302, target) });
       assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
@@ -105,9 +126,8 @@ describe('safeFetch', () => {
   }
 
   it('blocks a redirect to a hostname that resolves to a private address', async () => {
-    const { fetcher, calls } = harness(
-      { 'https://a.test/': redirect(302, 'https://internal.test/') },
-      (host) => (host === 'internal.test' ? ['10.0.0.5'] : ['93.184.216.34']),
+    const { fetcher, calls } = harness({ 'https://a.test/': redirect(302, 'https://internal.test/') }, (host) =>
+      host === 'internal.test' ? ['10.0.0.5'] : ['93.184.216.34'],
     );
     assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
     assert.strictEqual(calls.length, 1);
@@ -199,7 +219,12 @@ describe('safeFetch', () => {
     const result = await fetcher('https://a.test/1');
     assert.strictEqual(result.canonicalUrl, 'https://a.test/3');
     assert.strictEqual(result.url, 'https://a.test/4');
-    assert.deepStrictEqual(result.visited, ['https://a.test/1', 'https://a.test/2', 'https://a.test/3', 'https://a.test/4']);
+    assert.deepStrictEqual(result.visited, [
+      'https://a.test/1',
+      'https://a.test/2',
+      'https://a.test/3',
+      'https://a.test/4',
+    ]);
   });
 
   it('keeps the original URL canonical when the first redirect is temporary', async () => {
@@ -284,7 +309,8 @@ describe('retryAfterSeconds', () => {
   const now = new Date('2026-11-23T12:00:00Z');
   it('reads seconds', () => assert.strictEqual(retryAfterSeconds('120', now), 120));
   it('reads an HTTP date', () => assert.strictEqual(retryAfterSeconds('Mon, 23 Nov 2026 12:05:00 GMT', now), 300));
-  it('clamps a date in the past to zero', () => assert.strictEqual(retryAfterSeconds('Mon, 23 Nov 2026 11:00:00 GMT', now), 0));
+  it('clamps a date in the past to zero', () =>
+    assert.strictEqual(retryAfterSeconds('Mon, 23 Nov 2026 11:00:00 GMT', now), 0));
   it('is null for garbage or nothing', () => {
     assert.strictEqual(retryAfterSeconds('soon', now), null);
     assert.strictEqual(retryAfterSeconds(null, now), null);

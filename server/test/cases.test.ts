@@ -8,8 +8,10 @@ import { ATOM_XHTML, DUPE_GUID_RSS, encode, HOSTILE_MESSY_RSS, JSON_FEED, PODCAS
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');
 const HTTP_URL = /^https?:\/\/\S+$/;
-const LEFTOVER_MARKUP = /<\/?(p|div|span|a|b|i|em|strong|br|img|ul|ol|li|h[1-6]|code|pre|table|script|style)\b|&(amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);/i;
-const ACTIVE_CONTENT = /<script|\son\w+\s*=|javascript:|<style|<iframe\s[^>]*src="(?!https:\/\/(www\.youtube(-nocookie)?\.com|player\.vimeo\.com)\/)/i;
+const LEFTOVER_MARKUP =
+  /<\/?(p|div|span|a|b|i|em|strong|br|img|ul|ol|li|h[1-6]|code|pre|table|script|style)\b|&(amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);/i;
+const ACTIVE_CONTENT =
+  /<script|\son\w+\s*=|javascript:|<style|<iframe\s[^>]*src="(?!https:\/\/(www\.youtube(-nocookie)?\.com|player\.vimeo\.com)\/)/i;
 
 function assertFeedInvariants(feed: FeedRow, items: ItemRow[], feedUrl: string) {
   assert.strictEqual(feed.url, feedUrl);
@@ -52,7 +54,10 @@ describe('pipeline seam cases', () => {
 
     const hostile = byTitle(items, 'Hostile');
     assert.ok(hostile.content_html?.includes('Hi'));
-    assert.doesNotMatch(hostile.content_html ?? '', /<script|onclick|onerror|javascript:|evil\.example|display:none|<style/i);
+    assert.doesNotMatch(
+      hostile.content_html ?? '',
+      /<script|onclick|onerror|javascript:|evil\.example|display:none|<style/i,
+    );
 
     const doubleEncoded = byTitle(items, 'Double encoded');
     assert.doesNotMatch(doubleEncoded.content_html ?? '', /<script/i);
@@ -79,16 +84,17 @@ describe('pipeline seam cases', () => {
   it('broken-identity RSS: falls back to link keys for duplicate GUIDs and collapses identical hash-keyed items', async () => {
     const { items } = await runPipeline(DUPE_GUID_RSS, 'https://dupes.example/rss');
     assert.strictEqual(items.length, 4);
-    assert.deepStrictEqual(
-      items.filter((i) => i.item_key.startsWith('l:https://dupes.example/')).length,
-      3,
-    );
+    assert.deepStrictEqual(items.filter((i) => i.item_key.startsWith('l:https://dupes.example/')).length, 3);
     assert.match(byTitle(items, 'Hash dupe').item_key, /^h:[0-9a-f]{64}$/);
   });
 
   it('atom-xhtml: maps XHTML titles, enclosures and strips hostile XHTML content', async () => {
     const { feed, items } = await runPipeline(ATOM_XHTML, 'https://atom.example/feed.atom', 'application/atom+xml');
-    assert.partialDeepStrictEqual(feed, { title: 'Atom XHTML', site_url: 'https://atom.example/', description: 'An atom feed' });
+    assert.partialDeepStrictEqual(feed, {
+      title: 'Atom XHTML',
+      site_url: 'https://atom.example/',
+      description: 'An atom feed',
+    });
     assert.partialDeepStrictEqual(items[0], {
       title: 'Hello Atom',
       url: 'https://atom.example/1',
@@ -124,6 +130,9 @@ describe('pipeline seam cases', () => {
       duration_s: 2700,
     });
     assert.strictEqual(byTitle(items, 'Short').duration_s, 90);
-    assert.partialDeepStrictEqual(byTitle(items, 'Zero'), { media_url: 'https://pod.example/ep4.mp3', duration_s: null });
+    assert.partialDeepStrictEqual(byTitle(items, 'Zero'), {
+      media_url: 'https://pod.example/ep4.mp3',
+      duration_s: null,
+    });
   });
 });

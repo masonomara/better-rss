@@ -7,7 +7,17 @@ let emit: ((status: AudioStatus) => void) | null = null;
 
 /** Sends a status event from native, as if the 1 s tick or a KVO change fired. */
 export const fromNative = (status: Partial<AudioStatus>): void =>
-  emit?.({ position: 0, duration: 0, playing: false, buffering: false, ended: false, rate: 1, error: null, token: 0, ...status });
+  emit?.({
+    position: 0,
+    duration: 0,
+    playing: false,
+    buffering: false,
+    ended: false,
+    rate: 1,
+    error: null,
+    token: 0,
+    ...status,
+  });
 
 const stores = new Map<string, Map<string, unknown>>();
 

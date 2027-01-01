@@ -1,6 +1,6 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
+import type { PGlite } from '@electric-sql/pglite';
 import { as, createDb, resetData } from './harness.ts';
 
 const USER = '11111111-1111-1111-1111-111111111111';
@@ -51,7 +51,9 @@ describe('allow_discover', () => {
       await db.query(`select public.note_requested_domain('Example.COM')`);
       await db.query(`select public.note_requested_domain('example.com')`);
     });
-    const rows = await db.query<{ domain: string; requests: number }>('select domain, requests from public.requested_domains');
+    const rows = await db.query<{ domain: string; requests: number }>(
+      'select domain, requests from public.requested_domains',
+    );
     assert.deepStrictEqual(rows.rows, [{ domain: 'example.com', requests: 2 }]);
   });
 });

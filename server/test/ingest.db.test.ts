@@ -1,11 +1,17 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
+import type { PGlite } from '@electric-sql/pglite';
 import { as, createDb, rejection, resetData } from './harness.ts';
 
 type IngestResult = { feed_id: string; inserted: number; updated: number };
 
-const feed = { url: 'https://example.com/feed', site_url: 'https://example.com', kind: 'article', title: 'Example', title_raw: 'Example' };
+const feed = {
+  url: 'https://example.com/feed',
+  site_url: 'https://example.com',
+  kind: 'article',
+  title: 'Example',
+  title_raw: 'Example',
+};
 const item = (key: string, fields: Record<string, string | number | null> = {}) => ({
   item_key: key,
   url: `https://example.com/${key}`,
@@ -54,10 +60,16 @@ describe('ingest_feed', () => {
   it('stores the feed categories on insert, replaces them by id, and treats a missing list as empty', async () => {
     const created = await ingest([item('a')], [], { categories: ['Space', 'Film'] });
     const read = async () =>
-      (await db.query<{ categories: string[] }>(`select categories from public.feeds where id = $1`, [created.feed_id])).rows[0]?.categories;
+      (await db.query<{ categories: string[] }>(`select categories from public.feeds where id = $1`, [created.feed_id]))
+        .rows[0]?.categories;
     assert.deepStrictEqual(await read(), ['Space', 'Film']);
     await as(db, { role: 'service_role' }, () =>
-      db.query('select public.ingest_feed($1, $2, $3, $4)', [JSON.stringify({ ...feed, categories: ['Music'] }), '[]', [], created.feed_id]),
+      db.query('select public.ingest_feed($1, $2, $3, $4)', [
+        JSON.stringify({ ...feed, categories: ['Music'] }),
+        '[]',
+        [],
+        created.feed_id,
+      ]),
     );
     assert.deepStrictEqual(await read(), ['Music']);
     await as(db, { role: 'service_role' }, () =>
@@ -68,7 +80,11 @@ describe('ingest_feed', () => {
 
   it('counts a changed title as an update and keeps sort_at and first_seen_at', async () => {
     await ingest([item('a')]);
-    const changed = item('a', { title: 'Edited', sort_at: '2030-01-01T00:00:00Z', first_seen_at: '2030-01-01T00:00:00Z' });
+    const changed = item('a', {
+      title: 'Edited',
+      sort_at: '2030-01-01T00:00:00Z',
+      first_seen_at: '2030-01-01T00:00:00Z',
+    });
     assert.partialDeepStrictEqual(await ingest([changed]), { inserted: 0, updated: 1 });
     const row = await db.query<{ title: string; sort_at: string; first_seen_at: string }>(
       `select title, sort_at::text, first_seen_at::text from public.items`,
@@ -81,7 +97,10 @@ describe('ingest_feed', () => {
   it('stores aliases and skips an alias equal to the feed url', async () => {
     await ingest([item('a')], ['https://alias.test/x', 'https://example.com/feed']);
     const rows = await db.query<{ url: string }>('select url from public.feed_aliases');
-    assert.deepStrictEqual(rows.rows.map((r) => r.url), ['https://alias.test/x']);
+    assert.deepStrictEqual(
+      rows.rows.map((r) => r.url),
+      ['https://alias.test/x'],
+    );
   });
 
   it('resolves a feed by its alias with find_feed', async () => {
@@ -103,7 +122,10 @@ describe('ingest_feed', () => {
       item('mid', { sort_at: '2026-11-20T08:00:00Z' }),
     ]);
     const rows = await db.query<{ item_key: string }>('select item_key from public.items order by id');
-    assert.deepStrictEqual(rows.rows.map((r) => r.item_key), ['old', 'mid', 'new']);
+    assert.deepStrictEqual(
+      rows.rows.map((r) => r.item_key),
+      ['old', 'mid', 'new'],
+    );
   });
 
   it('rejects a payload that repeats an item_key', async () => {
@@ -115,14 +137,21 @@ describe('ingest_feed', () => {
     const media = { media_url: 'https://cdn.example/a.mp3?t=1', media_type: 'audio/mpeg', duration_s: 1800 };
     assert.partialDeepStrictEqual(await ingest([item('a', media)]), { inserted: 1 });
     const read = async () =>
-      (await db.query<{ media_url: string; media_type: string; duration_s: number }>('select media_url, media_type, duration_s from public.items')).rows[0];
+      (
+        await db.query<{ media_url: string; media_type: string; duration_s: number }>(
+          'select media_url, media_type, duration_s from public.items',
+        )
+      ).rows[0];
     assert.deepStrictEqual(await read(), media);
 
     const moved = { ...media, media_url: 'https://cdn.example/b.mp3' };
     assert.partialDeepStrictEqual(await ingest([item('a', moved)]), { inserted: 0, updated: 1 });
     assert.strictEqual((await read())?.media_url, 'https://cdn.example/b.mp3');
 
-    assert.partialDeepStrictEqual(await ingest([item('a', { ...moved, duration_s: null })]), { inserted: 0, updated: 0 });
+    assert.partialDeepStrictEqual(await ingest([item('a', { ...moved, duration_s: null })]), {
+      inserted: 0,
+      updated: 0,
+    });
     assert.strictEqual((await read())?.duration_s, 1800);
   });
 
@@ -151,7 +180,10 @@ describe('ingest_feed by id', () => {
 
   it('updates the claimed feed even when the url in the payload differs', async () => {
     const { feed_id } = await ingest([item('a')]);
-    const saved = await byId(feed_id, [item('a'), item('b')], { url: 'https://moved.example.com/feed', title: 'Moved' });
+    const saved = await byId(feed_id, [item('a'), item('b')], {
+      url: 'https://moved.example.com/feed',
+      title: 'Moved',
+    });
     assert.partialDeepStrictEqual(saved, { feed_id, inserted: 1 });
     const rows = await db.query<{ url: string; title: string }>('select url, title from public.feeds');
     assert.deepStrictEqual(rows.rows, [{ url: 'https://example.com/feed', title: 'Moved' }]);
@@ -166,7 +198,10 @@ describe('ingest_feed by id', () => {
 
   it('stores reader_ready and updates it on a changed item', async () => {
     const { feed_id } = await ingest([item('a', { reader_ready: 'false' })]);
-    assert.partialDeepStrictEqual(await byId(feed_id, [{ ...item('a'), reader_ready: true }]), { inserted: 0, updated: 1 });
+    assert.partialDeepStrictEqual(await byId(feed_id, [{ ...item('a'), reader_ready: true }]), {
+      inserted: 0,
+      updated: 1,
+    });
     const rows = await db.query<{ reader_ready: boolean }>('select reader_ready from public.items');
     assert.strictEqual(rows.rows[0]?.reader_ready, true);
   });
@@ -187,7 +222,9 @@ describe('find_feed', () => {
   it('skips merged feeds and returns follower counts', async () => {
     const { feed_id } = await ingest([item('a')]);
     const found = await as(db, { role: 'service_role' }, () =>
-      db.query<{ id: string; followers: number }>(`select id, followers::int as followers from public.find_feed('https://example.com/feed')`),
+      db.query<{ id: string; followers: number }>(
+        `select id, followers::int as followers from public.find_feed('https://example.com/feed')`,
+      ),
     );
     assert.partialDeepStrictEqual(found.rows[0], { id: feed_id, followers: 0 });
     await db.exec(`update public.feeds set merged_into = id`);

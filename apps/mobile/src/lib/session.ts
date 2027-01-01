@@ -1,6 +1,6 @@
 import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { isAuthApiError, type AuthError, type User } from '@supabase/supabase-js';
+import { type AuthError, isAuthApiError, type User } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
@@ -146,8 +146,7 @@ type ProviderCredential = {
   fullName?: string;
 };
 
-const randomNonce = () =>
-  Array.from(randomBytes(16), (byte) => byte.toString(16).padStart(2, '0')).join('');
+const randomNonce = () => Array.from(randomBytes(16), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 async function appleCredential(): Promise<ProviderCredential> {
   const nonce = randomNonce();
@@ -171,7 +170,8 @@ async function googleCredential(): Promise<ProviderCredential> {
   GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID, iosClientId: GOOGLE_IOS_CLIENT_ID });
   await GoogleSignin.hasPlayServices();
   const response = await GoogleSignin.signIn();
-  if (response.type !== 'success' || !response.data.idToken) throw new Error('Google sign-in was cancelled or returned no token');
+  if (response.type !== 'success' || !response.data.idToken)
+    throw new Error('Google sign-in was cancelled or returned no token');
   const { accessToken } = await GoogleSignin.getTokens();
   return {
     provider: 'google',
@@ -215,7 +215,9 @@ async function withMerge(signIn: () => Promise<{ error: AuthError | null }>): Pr
 
 async function keepAppleToken(credential: ProviderCredential): Promise<void> {
   if (credential.provider !== 'apple' || !credential.authorizationCode) return;
-  const { error } = await supabase.functions.invoke('api/apple-token', { body: { code: credential.authorizationCode } });
+  const { error } = await supabase.functions.invoke('api/apple-token', {
+    body: { code: credential.authorizationCode },
+  });
   if (error) console.warn('apple-token', error.message);
 }
 
@@ -238,7 +240,10 @@ export async function continueWith(provider: 'apple' | 'google'): Promise<void> 
         if (data.user) {
           const { error } = await supabase
             .from('profiles')
-            .upsert({ user_id: data.user.id, preferred_name: seededName }, { onConflict: 'user_id', ignoreDuplicates: true });
+            .upsert(
+              { user_id: data.user.id, preferred_name: seededName },
+              { onConflict: 'user_id', ignoreDuplicates: true },
+            );
           if (!error) {
             await queryClient.cancelQueries({ queryKey: profileKey });
             await queryClient.invalidateQueries({ queryKey: profileKey });
@@ -314,5 +319,7 @@ const AUTH_MESSAGES: Record<string, string> = {
 };
 
 export function authMessage(error: unknown): string {
-  return (isAuthApiError(error) && error.code ? AUTH_MESSAGES[error.code] : undefined) ?? 'Something went wrong. Try again.';
+  return (
+    (isAuthApiError(error) && error.code ? AUTH_MESSAGES[error.code] : undefined) ?? 'Something went wrong. Try again.'
+  );
 }

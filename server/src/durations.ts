@@ -1,8 +1,8 @@
-import type { Database, Json } from './database.types.ts';
-import { unwrap } from './store.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { asObject, parseJson } from './util.ts';
+import type { Database, Json } from './database.types.ts';
 import { FetchError, type Fetcher } from './safe-fetch.ts';
+import { unwrap } from './store.ts';
+import { asObject, parseJson } from './util.ts';
 
 const ISO_DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/;
 
@@ -55,7 +55,9 @@ export async function fetchDurations(rows: readonly VideoRow[], key: string, fet
   const found = new Map<number, number>();
   if (byVideo.size > 0) {
     const ids = [...byVideo.keys()].slice(0, VIDEOS_PER_CALL).join(',');
-    const response = await fetcher(`${API}?part=contentDetails&maxResults=${VIDEOS_PER_CALL}&id=${ids}&key=${encodeURIComponent(key)}`);
+    const response = await fetcher(
+      `${API}?part=contentDetails&maxResults=${VIDEOS_PER_CALL}&id=${ids}&key=${encodeURIComponent(key)}`,
+    );
     for (const entry of parseItems(response.bytes)) {
       const item = asObject(entry);
       const details = asObject(item?.contentDetails);
@@ -77,7 +79,8 @@ export async function fillDurations(store: DurationStore, key: string, fetcher: 
     await store.record(durations);
     return { filled: durations.filter((row) => row.duration_s > 0).length, error: null };
   } catch (error) {
-    if (error instanceof FetchError) return { filled: 0, error: error.status ? `youtube HTTP ${error.status}` : `youtube ${error.reason}` };
+    if (error instanceof FetchError)
+      return { filled: 0, error: error.status ? `youtube HTTP ${error.status}` : `youtube ${error.reason}` };
     return { filled: 0, error: 'youtube request failed' };
   }
 }

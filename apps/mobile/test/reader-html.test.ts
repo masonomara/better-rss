@@ -1,16 +1,31 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { readerHtml, type ReaderDoc, type ReaderStyle } from '../src/lib/reader-html.ts';
+import { type ReaderDoc, type ReaderStyle, readerHtml } from '../src/lib/reader-html.ts';
 
 const style: ReaderStyle = {
-  background: '#fff', text: '#111', secondary: '#666', link: '#d9480f',
-  titleFont: 'Georgia, serif', bodyFont: 'system-ui',
-  size: 17, lineHeight: 1.75, letterSpacingEm: 0, wordSpacingEm: 0, marginPx: 20, bold: false, justify: false,
+  background: '#fff',
+  text: '#111',
+  secondary: '#666',
+  link: '#d9480f',
+  titleFont: 'Georgia, serif',
+  bodyFont: 'system-ui',
+  size: 17,
+  lineHeight: 1.75,
+  letterSpacingEm: 0,
+  wordSpacingEm: 0,
+  marginPx: 20,
+  bold: false,
+  justify: false,
 };
 
 const baseDoc: ReaderDoc = {
-  title: 'Hello', publication: 'Pub', author: 'Ann', date: '1/2/2026',
-  url: 'https://pub.test/a?x=1&y=2', html: '<p>Body</p>', image: null,
+  title: 'Hello',
+  publication: 'Pub',
+  author: 'Ann',
+  date: '1/2/2026',
+  url: 'https://pub.test/a?x=1&y=2',
+  html: '<p>Body</p>',
+  image: null,
 };
 
 describe('readerHtml security invariants', () => {

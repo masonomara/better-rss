@@ -1,10 +1,10 @@
-import type { ItemCard } from '../lib/api.ts';
-import { MenuView, type MenuAction } from '@react-native-menu/menu';
+import { type MenuAction, MenuView } from '@react-native-menu/menu';
 import { useNavigation } from '@react-navigation/native';
-import { useMemo, type ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 import { useBookmarkPlace, useIsSaved, useLikeToggle } from '../data/library.ts';
 import { rememberCard } from '../data/saved-card.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { cardActions } from './card-actions.ts';
 
@@ -75,7 +75,12 @@ export function CardMenu({
   };
 
   return (
-    <MenuView style={fullWidth} shouldOpenOnLongPress actions={menu} onPressAction={({ nativeEvent }) => run(nativeEvent.event)}>
+    <MenuView
+      style={fullWidth}
+      shouldOpenOnLongPress
+      actions={menu}
+      onPressAction={({ nativeEvent }) => run(nativeEvent.event)}
+    >
       <Pressable
         onPress={onPress}
         accessibilityLabel={label}

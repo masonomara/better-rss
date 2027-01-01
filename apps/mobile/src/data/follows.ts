@@ -1,6 +1,6 @@
-import { asFollowedFeeds, type FeedCard, type FollowedFeed } from '../lib/api.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { track, type FollowSource } from '../lib/analytics.ts';
+import { type FollowSource, track } from '../lib/analytics.ts';
+import { asFollowedFeeds, type FeedCard, type FollowedFeed } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
 
 export type FollowVars = { feed: FeedCard; on: boolean; at: string };
@@ -16,7 +16,9 @@ async function fetchFollows(): Promise<FollowedFeed[]> {
 
 export async function setFollow({ feed, on, at }: FollowVars): Promise<void> {
   const { error } = on
-    ? await supabase.from('follows').upsert({ feed_id: feed.id, created_at: at }, { onConflict: 'user_id,feed_id', ignoreDuplicates: true })
+    ? await supabase
+        .from('follows')
+        .upsert({ feed_id: feed.id, created_at: at }, { onConflict: 'user_id,feed_id', ignoreDuplicates: true })
     : await supabase.from('follows').delete().eq('feed_id', feed.id);
   if (error) throw error;
 }

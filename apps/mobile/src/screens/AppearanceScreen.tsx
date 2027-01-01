@@ -1,3 +1,7 @@
+import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { AppText } from '../components/AppText.tsx';
+import { type AaSetting, track } from '../lib/analytics.ts';
+import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import {
   APPEARANCES,
   clampStep,
@@ -6,20 +10,23 @@ import {
   MAX_SIZE,
   MAX_STEP,
   MIN_SIZE,
+  type Prefs,
   resetTheme,
   THEME_DEFAULTS,
-  themePatch,
   THEMES,
-  type Prefs,
+  themePatch,
 } from '../lib/prefs-model.ts';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { AppText } from '../components/AppText.tsx';
-import { track, type AaSetting } from '../lib/analytics.ts';
-import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { accent, pressedOpacity, radii, space, tapTarget, themes } from '../theme/tokens.ts';
 import { useIsDark, useTheme } from '../theme/useTheme.ts';
 
-const THEME_LABELS = { original: 'Original', quiet: 'Quiet', paper: 'Paper', bold: 'Bold', calm: 'Calm', focus: 'Focus' } as const;
+const THEME_LABELS = {
+  original: 'Original',
+  quiet: 'Quiet',
+  paper: 'Paper',
+  bold: 'Bold',
+  calm: 'Calm',
+  focus: 'Focus',
+} as const;
 const APPEARANCE_LABELS = { light: 'Light', dark: 'Dark', system: 'Auto' } as const;
 const STOPS = Array.from({ length: MAX_STEP + 1 }, (_, step) => step);
 
@@ -101,7 +108,13 @@ function StepSlider({ label, value, onChange }: { label: string; value: number; 
         <View style={[styles.rail, styles.filled, { width: `${(value / MAX_STEP) * 100}%` }]} />
         {STOPS.map((stop) => (
           <Pressable key={stop} hitSlop={12} onPress={() => step(stop)} style={styles.stop}>
-            <View style={[styles.dot, { backgroundColor: stop <= value ? accent : theme.border }, stop === value ? styles.thumb : null]} />
+            <View
+              style={[
+                styles.dot,
+                { backgroundColor: stop <= value ? accent : theme.border },
+                stop === value ? styles.thumb : null,
+              ]}
+            />
           </Pressable>
         ))}
       </View>
@@ -125,9 +138,18 @@ export function AppearanceScreen() {
           accessibilityLabel="Smaller text"
           disabled={prefs.text_size <= MIN_SIZE}
           onPress={() => change('size', { text_size: prefs.text_size - 1 })}
-          style={({ pressed }) => [styles.size, { backgroundColor: theme.surfaceOne }, pressed ? { opacity: pressedOpacity } : null]}
+          style={({ pressed }) => [
+            styles.size,
+            { backgroundColor: theme.surfaceOne },
+            pressed ? { opacity: pressedOpacity } : null,
+          ]}
         >
-          <AppText role="callout" emphasized allowFontScaling={false} tone={prefs.text_size <= MIN_SIZE ? 'low' : 'high'}>
+          <AppText
+            role="callout"
+            emphasized
+            allowFontScaling={false}
+            tone={prefs.text_size <= MIN_SIZE ? 'low' : 'high'}
+          >
             A
           </AppText>
         </Pressable>
@@ -136,9 +158,18 @@ export function AppearanceScreen() {
           accessibilityLabel="Larger text"
           disabled={prefs.text_size >= MAX_SIZE}
           onPress={() => change('size', { text_size: prefs.text_size + 1 })}
-          style={({ pressed }) => [styles.size, { backgroundColor: theme.surfaceOne }, pressed ? { opacity: pressedOpacity } : null]}
+          style={({ pressed }) => [
+            styles.size,
+            { backgroundColor: theme.surfaceOne },
+            pressed ? { opacity: pressedOpacity } : null,
+          ]}
         >
-          <AppText role="title1" emphasized allowFontScaling={false} tone={prefs.text_size >= MAX_SIZE ? 'low' : 'high'}>
+          <AppText
+            role="title1"
+            emphasized
+            allowFontScaling={false}
+            tone={prefs.text_size >= MAX_SIZE ? 'low' : 'high'}
+          >
             A
           </AppText>
         </Pressable>
@@ -164,7 +195,10 @@ export function AppearanceScreen() {
               accessibilityLabel={`${THEME_LABELS[name]} theme`}
               accessibilityState={{ selected: active }}
               onPress={() => change('theme', themePatch(name))}
-              style={[styles.tile, { backgroundColor: palette.background, borderColor: active ? accent : palette.border }]}
+              style={[
+                styles.tile,
+                { backgroundColor: palette.background, borderColor: active ? accent : palette.border },
+              ]}
             >
               <AppText
                 role="title1"
@@ -195,7 +229,11 @@ export function AppearanceScreen() {
               accessibilityLabel={FONTS[name].label}
               accessibilityState={{ selected: active }}
               onPress={() => change('font', { font: name })}
-              style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+              style={({ pressed }) => [
+                styles.row,
+                { borderColor: theme.border },
+                pressed ? { opacity: pressedOpacity } : null,
+              ]}
             >
               <AppText role="title3" tone="high" style={{ fontFamily: FONTS[name].native }}>
                 {FONTS[name].label}
@@ -219,11 +257,27 @@ export function AppearanceScreen() {
         />
         {prefs.customize ? (
           <>
-            <StepSlider label="Line Spacing" value={prefs.line_spacing} onChange={(line_spacing) => change('line', { line_spacing })} />
-            <StepSlider label="Character Spacing" value={prefs.letter_spacing} onChange={(letter_spacing) => change('letters', { letter_spacing })} />
-            <StepSlider label="Word Spacing" value={prefs.word_spacing} onChange={(word_spacing) => change('words', { word_spacing })} />
+            <StepSlider
+              label="Line Spacing"
+              value={prefs.line_spacing}
+              onChange={(line_spacing) => change('line', { line_spacing })}
+            />
+            <StepSlider
+              label="Character Spacing"
+              value={prefs.letter_spacing}
+              onChange={(letter_spacing) => change('letters', { letter_spacing })}
+            />
+            <StepSlider
+              label="Word Spacing"
+              value={prefs.word_spacing}
+              onChange={(word_spacing) => change('words', { word_spacing })}
+            />
             <StepSlider label="Margins" value={prefs.margins} onChange={(margins) => change('margins', { margins })} />
-            <SwitchRow label="Justify Text" value={prefs.justify} onChange={(justify) => change('justify', { justify })} />
+            <SwitchRow
+              label="Justify Text"
+              value={prefs.justify}
+              onChange={(justify) => change('justify', { justify })}
+            />
           </>
         ) : null}
       </View>
@@ -246,11 +300,24 @@ const styles = StyleSheet.create({
   content: { padding: space.l, paddingTop: space.xl, gap: space.l },
   title: { textAlign: 'center' },
   sizes: { flexDirection: 'row', gap: space.m },
-  size: { flex: 1, minHeight: tapTarget + space.s, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center' },
+  size: {
+    flex: 1,
+    minHeight: tapTarget + space.s,
+    borderRadius: radii.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   segments: { flexDirection: 'row', borderRadius: 12, padding: 3 },
   segment: { flex: 1, minHeight: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.s },
-  tile: { width: '31.5%', borderRadius: radii.card, borderWidth: 2, paddingVertical: space.m, alignItems: 'center', gap: 2 },
+  tile: {
+    width: '31.5%',
+    borderRadius: radii.card,
+    borderWidth: 2,
+    paddingVertical: space.m,
+    alignItems: 'center',
+    gap: 2,
+  },
   heading: { marginBottom: -space.s },
   group: { borderRadius: radii.card, overflow: 'hidden' },
   row: {

@@ -42,7 +42,11 @@ export function PlayerScreen({ navigation }: NativeStackScreenProps<RootStackPar
       <AppText role="title3" emphasized numberOfLines={3} style={styles.center}>
         {card.title}
       </AppText>
-      <Pressable accessibilityRole="link" onPress={openFeed} style={({ pressed }) => [styles.feed, pressed ? { opacity: pressedOpacity } : null]}>
+      <Pressable
+        accessibilityRole="link"
+        onPress={openFeed}
+        style={({ pressed }) => [styles.feed, pressed ? { opacity: pressedOpacity } : null]}
+      >
         <AppText role="subheadline" tone="accent" numberOfLines={1} style={styles.center}>
           {card.feed_title}
         </AppText>
@@ -68,7 +72,11 @@ export function PlayerScreen({ navigation }: NativeStackScreenProps<RootStackPar
         accessibilityLabel="Playback speed"
         accessibilityValue={{ text: `${rate}×` }}
         onPress={cycleRate}
-        style={({ pressed }) => [styles.speed, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+        style={({ pressed }) => [
+          styles.speed,
+          { borderColor: theme.border },
+          pressed ? { opacity: pressedOpacity } : null,
+        ]}
       >
         <AppText role="subheadline" emphasized tabular>
           {`${rate}×`}
@@ -84,7 +92,14 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   feed: { minHeight: tapTarget, justifyContent: 'center', marginTop: -space.s },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xl },
-  play: { width: PLAY_SIZE, height: PLAY_SIZE, borderRadius: PLAY_SIZE / 2, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' },
+  play: {
+    width: PLAY_SIZE,
+    height: PLAY_SIZE,
+    borderRadius: PLAY_SIZE / 2,
+    backgroundColor: accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   speed: {
     alignSelf: 'center',
     minWidth: tapTarget + space.l,

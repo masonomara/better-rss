@@ -8,7 +8,17 @@ import { Icon, type IconName } from './Icon.tsx';
 
 const POP_MS = 75;
 
-export function SaveIcon({ name, on, label, onPress }: { name: IconName; on: boolean; label: string; onPress: () => void }) {
+export function SaveIcon({
+  name,
+  on,
+  label,
+  onPress,
+}: {
+  name: IconName;
+  on: boolean;
+  label: string;
+  onPress: () => void;
+}) {
   const theme = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
 

@@ -61,7 +61,9 @@ export type Actor = { role: 'anon' } | { role: 'authenticated'; claims: Claims }
 export async function createDb(): Promise<PGlite> {
   const db = new PGlite({ extensions: { pg_trgm } });
   await db.exec(PRELUDE);
-  const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql')).sort();
+  const files = readdirSync(MIGRATIONS)
+    .filter((name) => name.endsWith('.sql'))
+    .sort();
   for (const file of files) {
     const sql = readFileSync(new URL(file, MIGRATIONS), 'utf8').replace(
       /create extension (if not exists )?"?(pg_cron|pg_net)"?[^;]*;/gi,

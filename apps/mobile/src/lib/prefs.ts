@@ -1,14 +1,29 @@
-import { APPEARANCES, asPrefs, clampSize, clampStep, DEFAULT_PREFS, FONT_NAMES, oneOf, THEMES, type Prefs } from './prefs-model.ts';
 import { useSyncExternalStore } from 'react';
 import { createMMKV } from 'react-native-mmkv';
 import { track } from './analytics.ts';
+import {
+  APPEARANCES,
+  asPrefs,
+  clampSize,
+  clampStep,
+  DEFAULT_PREFS,
+  FONT_NAMES,
+  oneOf,
+  type Prefs,
+  THEMES,
+} from './prefs-model.ts';
 import { supabase } from './supabase.ts';
 
 const storage = createMMKV({ id: 'prefs' });
 const listeners = new Set<() => void>();
 const PUSH_DELAY_MS = 1000;
 // Phase 3 stored line and letter spacing as strings under their own names, so the numeric steps use new keys.
-const STEP_KEYS = { line_spacing: 'line_step', letter_spacing: 'letter_step', word_spacing: 'word_step', margins: 'margin_step' } as const;
+const STEP_KEYS = {
+  line_spacing: 'line_step',
+  letter_spacing: 'letter_step',
+  word_spacing: 'word_step',
+  margins: 'margin_step',
+} as const;
 
 function read(): Prefs {
   return {
@@ -18,9 +33,18 @@ function read(): Prefs {
     font: oneOf(FONT_NAMES, storage.getString('font'), DEFAULT_PREFS.font),
     bold: storage.getBoolean('bold') ?? DEFAULT_PREFS.bold,
     customize: storage.getBoolean('customize') ?? DEFAULT_PREFS.customize,
-    line_spacing: clampStep(storage.getNumber(STEP_KEYS.line_spacing) ?? DEFAULT_PREFS.line_spacing, DEFAULT_PREFS.line_spacing),
-    letter_spacing: clampStep(storage.getNumber(STEP_KEYS.letter_spacing) ?? DEFAULT_PREFS.letter_spacing, DEFAULT_PREFS.letter_spacing),
-    word_spacing: clampStep(storage.getNumber(STEP_KEYS.word_spacing) ?? DEFAULT_PREFS.word_spacing, DEFAULT_PREFS.word_spacing),
+    line_spacing: clampStep(
+      storage.getNumber(STEP_KEYS.line_spacing) ?? DEFAULT_PREFS.line_spacing,
+      DEFAULT_PREFS.line_spacing,
+    ),
+    letter_spacing: clampStep(
+      storage.getNumber(STEP_KEYS.letter_spacing) ?? DEFAULT_PREFS.letter_spacing,
+      DEFAULT_PREFS.letter_spacing,
+    ),
+    word_spacing: clampStep(
+      storage.getNumber(STEP_KEYS.word_spacing) ?? DEFAULT_PREFS.word_spacing,
+      DEFAULT_PREFS.word_spacing,
+    ),
     margins: clampStep(storage.getNumber(STEP_KEYS.margins) ?? DEFAULT_PREFS.margins, DEFAULT_PREFS.margins),
     justify: storage.getBoolean('justify') ?? DEFAULT_PREFS.justify,
     tag_chips: storage.getBoolean('tag_chips') ?? DEFAULT_PREFS.tag_chips,
@@ -79,7 +103,9 @@ export function setPrefs(patch: Partial<Prefs>): void {
 export async function pullPrefs(): Promise<void> {
   const { data, error } = await supabase
     .from('preferences')
-    .select('text_size, theme, appearance, font, bold, customize, line_spacing, letter_spacing, word_spacing, margins, justify, tag_chips, show_shorts')
+    .select(
+      'text_size, theme, appearance, font, bold, customize, line_spacing, letter_spacing, word_spacing, margins, justify, tag_chips, show_shorts',
+    )
     .maybeSingle();
   if (error) return;
   if (data) write(asPrefs(data));

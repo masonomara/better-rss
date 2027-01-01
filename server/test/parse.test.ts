@@ -111,7 +111,11 @@ describe('parseFeedBody', () => {
         <channel rdf:about="https://r.com"><title>R</title><link>https://r.com</link><description>d</description></channel>
         <item rdf:about="https://r.com/1"><title>I</title><link>https://r.com/1</link><description>x</description>
           <dc:date>2024-01-15T12:00:00Z</dc:date><dc:creator>Di</dc:creator></item></rdf:RDF>`);
-    assert.partialDeepStrictEqual(feed.items[0], { link: 'https://r.com/1', published: '2024-01-15T12:00:00Z', author: 'Di' });
+    assert.partialDeepStrictEqual(feed.items[0], {
+      link: 'https://r.com/1',
+      published: '2024-01-15T12:00:00Z',
+      author: 'Di',
+    });
   });
 
   it('reads itunes:duration in HH:MM:SS, MM:SS and seconds forms', () => {
@@ -123,19 +127,31 @@ describe('parseFeedBody', () => {
           <item><title>C</title><itunes:duration>90</itunes:duration></item>
           <item><title>D</title></item>
         </channel></rss>`);
-    assert.deepStrictEqual(feed.items.map((i) => i.durationS), [3723, 2700, 90, undefined]);
+    assert.deepStrictEqual(
+      feed.items.map((i) => i.durationS),
+      [3723, 2700, 90, undefined],
+    );
   });
 
   it('reads JSON Feed attachment duration_in_seconds', () => {
-    const feed = parseFeedBody(JSON.stringify({
-      version: 'https://jsonfeed.org/version/1.1',
-      title: 'T',
-      items: [
-        { id: '1', content_text: 'x', attachments: [{ url: 'https://j.com/a.mp3', mime_type: 'audio/mpeg', duration_in_seconds: 1800 }] },
-        { id: '2', content_text: 'y' },
-      ],
-    }));
-    assert.deepStrictEqual(feed.items.map((i) => i.durationS), [1800, undefined]);
+    const feed = parseFeedBody(
+      JSON.stringify({
+        version: 'https://jsonfeed.org/version/1.1',
+        title: 'T',
+        items: [
+          {
+            id: '1',
+            content_text: 'x',
+            attachments: [{ url: 'https://j.com/a.mp3', mime_type: 'audio/mpeg', duration_in_seconds: 1800 }],
+          },
+          { id: '2', content_text: 'y' },
+        ],
+      }),
+    );
+    assert.deepStrictEqual(
+      feed.items.map((i) => i.durationS),
+      [1800, undefined],
+    );
   });
 
   it('throws NotAFeedError for HTML and garbage', () => {
@@ -174,11 +190,16 @@ describe('parseFeedBody', () => {
   });
 
   it('reads JSON Feed item tags', () => {
-    const feed = parseFeedBody(JSON.stringify({
-      version: 'https://jsonfeed.org/version/1.1',
-      title: 'T',
-      items: [{ id: '1', content_text: 'x', tags: ['a', 'b'] }, { id: '2', content_text: 'y' }],
-    }));
+    const feed = parseFeedBody(
+      JSON.stringify({
+        version: 'https://jsonfeed.org/version/1.1',
+        title: 'T',
+        items: [
+          { id: '1', content_text: 'x', tags: ['a', 'b'] },
+          { id: '2', content_text: 'y' },
+        ],
+      }),
+    );
     assert.deepStrictEqual(feed.items[0]?.categories, ['a', 'b']);
     assert.deepStrictEqual(feed.items[1]?.categories, []);
   });

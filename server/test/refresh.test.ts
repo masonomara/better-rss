@@ -1,4 +1,3 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
@@ -6,6 +5,7 @@ import { refreshFeed } from '@better-rss/server/refresh.ts';
 import { FetchError } from '@better-rss/server/safe-fetch.ts';
 import { GONE_AFTER_MS } from '@better-rss/server/schedule.ts';
 import type { DueFeed } from '@better-rss/server/store.ts';
+import type { PGlite } from '@electric-sql/pglite';
 import { as, createDb, resetData } from './harness.ts';
 import { pgliteStore } from './pglite-store.ts';
 import { DUPE_GUID_RSS, fixtureFetcher, SAMPLE_RSS } from './support.ts';
@@ -42,16 +42,28 @@ async function seed(body = SAMPLE_RSS): Promise<DueFeed> {
 
 const row = async () => {
   const result = await db.query<{
-    id: string; url: string; health: string; consecutive_errors: number; next_fetch_at: string;
-    gone_since: string | null; last_error: string | null; last_status: number | null; etag: string | null;
-    merged_into: string | null; starter: boolean;
-  }>('select id, url, health, consecutive_errors, next_fetch_at::text, gone_since::text, last_error, last_status, etag, merged_into, starter from public.feeds order by created_at');
+    id: string;
+    url: string;
+    health: string;
+    consecutive_errors: number;
+    next_fetch_at: string;
+    gone_since: string | null;
+    last_error: string | null;
+    last_status: number | null;
+    etag: string | null;
+    merged_into: string | null;
+    starter: boolean;
+  }>(
+    'select id, url, health, consecutive_errors, next_fetch_at::text, gone_since::text, last_error, last_status, etag, merged_into, starter from public.feeds order by created_at',
+  );
   return result.rows;
 };
 
 const addFollower = async (feedId: string, userId = '11111111-1111-1111-1111-111111111111') => {
   await db.exec(`insert into auth.users (id, is_anonymous) values ('${userId}', true) on conflict do nothing`);
-  await db.exec(`insert into public.follows (user_id, feed_id) values ('${userId}', '${feedId}') on conflict do nothing`);
+  await db.exec(
+    `insert into public.follows (user_id, feed_id) values ('${userId}', '${feedId}') on conflict do nothing`,
+  );
 };
 
 describe('refreshFeed: content', () => {
@@ -117,7 +129,10 @@ describe('refreshFeed: content', () => {
       },
     };
     const fetcher = fixtureFetcher({ [FEED]: { body: DUPE_GUID_RSS, type: rss } });
-    await assert.rejects(refreshFeed({ ...feed, content_hash: 'stale' }, { store: failing, fetcher, now: clock(t0), random: () => 0.5 }), /record failed/);
+    await assert.rejects(
+      refreshFeed({ ...feed, content_hash: 'stale' }, { store: failing, fetcher, now: clock(t0), random: () => 0.5 }),
+      /record failed/,
+    );
     assert.strictEqual(records.length, 1);
     assert.partialDeepStrictEqual((await row())[0], { consecutive_errors: 0, last_error: null });
   });
@@ -155,13 +170,20 @@ describe('refreshFeed: health and politeness', () => {
     const report = await refreshFeed(feed, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
     assert.strictEqual(report.outcome, 'throttled');
     assert.strictEqual((await row())[0]?.consecutive_errors, 0);
-    const next = await db.query<{ at: number }>('select extract(epoch from next_fetch_at)::float8 as at from public.feeds');
+    const next = await db.query<{ at: number }>(
+      'select extract(epoch from next_fetch_at)::float8 as at from public.feeds',
+    );
     assert.strictEqual((next.rows[0]?.at ?? 0) * 1000, t0.getTime() + 7200_000);
   });
 
   it('propagates a store failure instead of recording it as the publisher failing', async () => {
     const feed = await seed();
-    const broken = { ...store(), record: async () => { throw new Error('db down'); } };
+    const broken = {
+      ...store(),
+      record: async () => {
+        throw new Error('db down');
+      },
+    };
     const fetcher = fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss } });
     await assert.rejects(refreshFeed(feed, { store: broken, fetcher, now: clock(t0), random: () => 0.5 }), /db down/);
   });
@@ -169,15 +191,20 @@ describe('refreshFeed: health and politeness', () => {
 
 describe('refreshFeed: moves', () => {
   const NEW = 'https://new.test/feed';
-  const moved = (body = SAMPLE_RSS) =>
-    fixtureFetcher({ [FEED]: { body, type: rss, canonical: NEW } });
+  const moved = (body = SAMPLE_RSS) => fixtureFetcher({ [FEED]: { body, type: rss, canonical: NEW } });
 
   it('renames the feed after three sightings of the same permanent redirect', async () => {
     let feed = await seed();
     for (let i = 0; i < 3; i++) {
       await refreshFeed(feed, { store: store(), fetcher: moved(), now: clock(t0), random: () => 0.5 });
-      const refreshed = await db.query<{ redirect_hits: number; redirect_url: string | null }>('select redirect_hits, redirect_url from public.feeds');
-      feed = { ...feed, redirect_hits: refreshed.rows[0]?.redirect_hits ?? 0, redirect_url: refreshed.rows[0]?.redirect_url ?? null };
+      const refreshed = await db.query<{ redirect_hits: number; redirect_url: string | null }>(
+        'select redirect_hits, redirect_url from public.feeds',
+      );
+      feed = {
+        ...feed,
+        redirect_hits: refreshed.rows[0]?.redirect_hits ?? 0,
+        redirect_url: refreshed.rows[0]?.redirect_url ?? null,
+      };
     }
     const rows = await row();
     assert.strictEqual(rows.length, 1);
@@ -196,7 +223,9 @@ describe('refreshFeed: moves', () => {
     });
     if (target.result !== 'discovered') throw new Error(target.result);
     await addFollower(feed.id);
-    await db.exec(`insert into public.bookmarks (user_id, item_id) select '11111111-1111-1111-1111-111111111111', id from public.items where feed_id = '${feed.id}' limit 1`);
+    await db.exec(
+      `insert into public.bookmarks (user_id, item_id) select '11111111-1111-1111-1111-111111111111', id from public.items where feed_id = '${feed.id}' limit 1`,
+    );
 
     const hits = { ...feed, redirect_url: NEW, redirect_hits: 2 };
     await refreshFeed(hits, { store: store(), fetcher: moved(), now: clock(t0), random: () => 0.5 });
@@ -210,8 +239,10 @@ describe('refreshFeed: moves', () => {
     const follows = await db.query<{ feed_id: string }>('select feed_id from public.follows');
     assert.deepStrictEqual(follows.rows, [{ feed_id: target.feedId }]);
     assert.strictEqual((await store().find(FEED))?.id, target.feedId);
-    const saved = await as(db, { role: 'authenticated', claims: { sub: '11111111-1111-1111-1111-111111111111', is_anonymous: true } }, () =>
-      db.query('select * from public.get_saved(\'bookmarks\')'),
+    const saved = await as(
+      db,
+      { role: 'authenticated', claims: { sub: '11111111-1111-1111-1111-111111111111', is_anonymous: true } },
+      () => db.query("select * from public.get_saved('bookmarks')"),
     );
     assert.strictEqual(saved.rows.length, 1);
   });
@@ -220,7 +251,10 @@ describe('refreshFeed: moves', () => {
     const feed = await seed();
     const secret = 'https://new.test/feed?token=supersecret';
     const fetcher = fixtureFetcher({ [FEED]: { body: SAMPLE_RSS, type: rss, canonical: secret } });
-    await refreshFeed({ ...feed, redirect_hits: 2, redirect_url: null }, { store: store(), fetcher, now: clock(t0), random: () => 0.5 });
+    await refreshFeed(
+      { ...feed, redirect_hits: 2, redirect_url: null },
+      { store: store(), fetcher, now: clock(t0), random: () => 0.5 },
+    );
     const rows = await db.query<{ url: string; redirect_url: string | null; redirect_hits: number }>(
       'select url, redirect_url, redirect_hits from public.feeds where id = $1',
       [feed.id],
@@ -243,7 +277,12 @@ describe('refreshFeed: moves', () => {
     if (!feed) throw new Error('missing private feed');
     await refreshFeed(
       { ...feed, redirect_url: nextPrivateUrl, redirect_hits: 2 },
-      { store: store(), fetcher: fixtureFetcher({ [privateUrl]: { body: SAMPLE_RSS, type: rss, canonical: nextPrivateUrl } }), now: clock(t0), random: () => 0.5 },
+      {
+        store: store(),
+        fetcher: fixtureFetcher({ [privateUrl]: { body: SAMPLE_RSS, type: rss, canonical: nextPrivateUrl } }),
+        now: clock(t0),
+        random: () => 0.5,
+      },
     );
     const rows = await db.query<{ url: string }>('select url from public.feeds where id = $1', [feed.id]);
     assert.deepStrictEqual(rows.rows, [{ url: nextPrivateUrl }]);

@@ -26,7 +26,14 @@ export function FeedTagsScreen({ route }: NativeStackScreenProps<RootStackParams
     <ScrollView style={[styles.sheet, { backgroundColor: theme.background }]} contentContainerStyle={styles.content}>
       {tags.map((tag) => {
         const checked = tag.feed_ids.includes(feedId);
-        return <CheckRow key={tag.id} label={tag.name} checked={checked} onPress={() => toggle({ id: tag.id, name: tag.name, isNew: false }, !checked)} />;
+        return (
+          <CheckRow
+            key={tag.id}
+            label={tag.name}
+            checked={checked}
+            onPress={() => toggle({ id: tag.id, name: tag.name, isNew: false }, !checked)}
+          />
+        );
       })}
       <CheckRow label="New tag…" onPress={createTag} />
     </ScrollView>

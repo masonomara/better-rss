@@ -18,9 +18,17 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
   const collections = useCollections().data ?? [];
   const pull = usePullRefresh(() => saved.refetch());
   const title =
-    place.kind === 'liked' ? 'Liked' : place.kind === 'bookmarks' ? 'Bookmarks' : (collections.find((collection) => collection.id === place.id)?.name ?? '');
+    place.kind === 'liked'
+      ? 'Liked'
+      : place.kind === 'bookmarks'
+        ? 'Bookmarks'
+        : (collections.find((collection) => collection.id === place.id)?.name ?? '');
   const rows = (saved.data ?? []).filter((row) =>
-    place.kind === 'liked' ? true : place.kind === 'bookmarks' ? row.collection_id === null : row.collection_id === place.id,
+    place.kind === 'liked'
+      ? true
+      : place.kind === 'bookmarks'
+        ? row.collection_id === null
+        : row.collection_id === place.id,
   );
 
   useEffect(() => {
@@ -28,7 +36,9 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
   }, [navigation, title]);
 
   const empty =
-    place.kind === 'liked' ? 'Tap ♥ on an article to keep it here.' : 'Tap the bookmark on an article to save it for later.';
+    place.kind === 'liked'
+      ? 'Tap ♥ on an article to keep it here.'
+      : 'Tap the bookmark on an article to save it for later.';
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>

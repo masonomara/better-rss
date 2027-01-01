@@ -1,6 +1,6 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
+import type { PGlite } from '@electric-sql/pglite';
 import { as, createDb, rejection } from './harness.ts';
 
 const GUEST = '11111111-1111-1111-1111-111111111111';
@@ -39,16 +39,19 @@ describe('catalog access', () => {
 
   for (const role of ['anon', 'authenticated'] as const) {
     it(`stops ${role} writing the catalog`, async () => {
-    const actor = role === 'anon' ? ({ role } as const) : ({ role, claims: { sub: GUEST, is_anonymous: true } } as const);
-    await as(db, actor, async () => {
-      const insertFeed = await rejection(db.exec(`insert into public.feeds (url, title) values ('https://x.test', 'x')`));
-      assert.strictEqual(insertFeed.code, '42501');
-      const updateFeed = await rejection(db.exec(`update public.feeds set title = 'hacked'`));
-      assert.strictEqual(updateFeed.code, '42501');
-      const deleteItems = await rejection(db.exec(`delete from public.items`));
-      assert.strictEqual(deleteItems.code, '42501');
+      const actor =
+        role === 'anon' ? ({ role } as const) : ({ role, claims: { sub: GUEST, is_anonymous: true } } as const);
+      await as(db, actor, async () => {
+        const insertFeed = await rejection(
+          db.exec(`insert into public.feeds (url, title) values ('https://x.test', 'x')`),
+        );
+        assert.strictEqual(insertFeed.code, '42501');
+        const updateFeed = await rejection(db.exec(`update public.feeds set title = 'hacked'`));
+        assert.strictEqual(updateFeed.code, '42501');
+        const deleteItems = await rejection(db.exec(`delete from public.items`));
+        assert.strictEqual(deleteItems.code, '42501');
+      });
     });
-  });
   }
 
   it('hides feed_aliases from anon and authenticated', async () => {
@@ -113,13 +116,13 @@ describe('function surface', () => {
 
   for (const sql of calls) {
     it(`is service-role only: ${sql}`, async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
+      await as(db, { role: 'anon' }, async () => {
+        assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
+      });
+      await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
+        assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
+      });
     });
-    await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
-      assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
-    });
-  });
   }
 
   it('keeps guest RPCs away from anon', async () => {
@@ -129,7 +132,11 @@ describe('function surface', () => {
     });
   });
 
-  for (const sql of [`select * from public.get_saved('bookmarks')`, 'select * from public.get_follows()', 'select public.request_refresh()']) {
+  for (const sql of [
+    `select * from public.get_saved('bookmarks')`,
+    'select * from public.get_follows()',
+    'select public.request_refresh()',
+  ]) {
     it(`keeps ${sql} away from anon`, async () => {
       await as(db, { role: 'anon' }, async () => {
         assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
@@ -161,7 +168,10 @@ describe('function surface', () => {
     });
     await as(db, { role: 'authenticated', claims: { sub: GUEST, is_anonymous: true } }, async () => {
       await db.exec(`update public.bookmarks set collection_id = null, created_at = now()`);
-      assert.strictEqual((await rejection(db.exec(`update public.bookmarks set user_id = '${ACCOUNT}'`))).code, '42501');
+      assert.strictEqual(
+        (await rejection(db.exec(`update public.bookmarks set user_id = '${ACCOUNT}'`))).code,
+        '42501',
+      );
     });
   });
 
@@ -190,37 +200,40 @@ describe('phase 2 surface', () => {
 
   for (const sql of userRpcs) {
     it(`keeps ${sql} away from anon and open to a guest`, async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
+      await as(db, { role: 'anon' }, async () => {
+        assert.strictEqual((await rejection(db.exec(sql))).code, '42501');
+      });
+      await as(db, guest, async () => {
+        await db.exec(sql);
+      });
     });
-    await as(db, guest, async () => {
-      await db.exec(sql);
-    });
-  });
   }
 
   for (const table of ['public.profiles', 'public.tags', 'public.collections', 'public.feed_tags']) {
     it(`closes ${table} to anon`, async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
+      await as(db, { role: 'anon' }, async () => {
+        assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
+      });
     });
-  });
   }
 
   for (const table of ['public.topics', 'public.feed_topics']) {
     it(`closes ${table} to anon and authenticated`, async () => {
-    await as(db, { role: 'anon' }, async () => {
-      assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
+      await as(db, { role: 'anon' }, async () => {
+        assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
+      });
+      await as(db, guest, async () => {
+        assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
+      });
     });
-    await as(db, guest, async () => {
-      assert.strictEqual((await rejection(db.exec(`select * from ${table}`))).code, '42501');
-    });
-  });
   }
 
   it('never lets a guest write a profile or read the private views', async () => {
     await as(db, guest, async () => {
-      assert.strictEqual((await rejection(db.exec(`insert into public.profiles (preferred_name) values ('Someone')`))).code, '42501');
+      assert.strictEqual(
+        (await rejection(db.exec(`insert into public.profiles (preferred_name) values ('Someone')`))).code,
+        '42501',
+      );
       assert.strictEqual((await rejection(db.exec('select * from private.explore_feeds'))).code, '42501');
       assert.strictEqual((await rejection(db.exec('select * from private.feed_reviews'))).code, '42501');
     });
@@ -298,34 +311,46 @@ describe('default-deny surface', () => {
     const tables = result.rows.filter((r) => r.relkind === 'r' || r.relkind === 'p');
     const views = result.rows.filter((r) => r.relkind === 'v' || r.relkind === 'm');
 
-    assert.deepStrictEqual(tables.filter((r) => r.anon_read).map((r) => r.name), ['feeds', 'items']);
-    assert.deepStrictEqual(tables.filter((r) => r.anon_write).map((r) => r.name), []);
-    assert.deepStrictEqual(tables.filter((r) => r.auth_read).map((r) => r.name), [
-      'bookmarks',
-      'collections',
-      'feed_tags',
-      'feeds',
-      'follows',
-      'items',
-      'likes',
-      'playback_state',
-      'preferences',
-      'profiles',
-      'reading_state',
-      'tags',
-    ]);
-    assert.deepStrictEqual(tables.filter((r) => r.auth_write).map((r) => r.name), [
-      'bookmarks',
-      'collections',
-      'feed_tags',
-      'follows',
-      'likes',
-      'playback_state',
-      'preferences',
-      'profiles',
-      'reading_state',
-      'tags',
-    ]);
+    assert.deepStrictEqual(
+      tables.filter((r) => r.anon_read).map((r) => r.name),
+      ['feeds', 'items'],
+    );
+    assert.deepStrictEqual(
+      tables.filter((r) => r.anon_write).map((r) => r.name),
+      [],
+    );
+    assert.deepStrictEqual(
+      tables.filter((r) => r.auth_read).map((r) => r.name),
+      [
+        'bookmarks',
+        'collections',
+        'feed_tags',
+        'feeds',
+        'follows',
+        'items',
+        'likes',
+        'playback_state',
+        'preferences',
+        'profiles',
+        'reading_state',
+        'tags',
+      ],
+    );
+    assert.deepStrictEqual(
+      tables.filter((r) => r.auth_write).map((r) => r.name),
+      [
+        'bookmarks',
+        'collections',
+        'feed_tags',
+        'follows',
+        'likes',
+        'playback_state',
+        'preferences',
+        'profiles',
+        'reading_state',
+        'tags',
+      ],
+    );
 
     const catalogTables = new Set(['feeds', 'items']);
     const missingRls = tables
@@ -334,8 +359,14 @@ describe('default-deny surface', () => {
       .map((r) => r.name);
     assert.deepStrictEqual(missingRls, []);
 
-    assert.deepStrictEqual(views.filter((r) => r.anon_read || r.auth_read).map((r) => r.name), ['feeds_public', 'item_cards']);
-    assert.deepStrictEqual(views.filter((r) => !r.security_invoker).map((r) => r.name), []);
+    assert.deepStrictEqual(
+      views.filter((r) => r.anon_read || r.auth_read).map((r) => r.name),
+      ['feeds_public', 'item_cards'],
+    );
+    assert.deepStrictEqual(
+      views.filter((r) => !r.security_invoker).map((r) => r.name),
+      [],
+    );
   });
 
   it('restricts public functions callable by anon or authenticated to the explicit allowlist', async () => {
@@ -351,34 +382,40 @@ describe('default-deny surface', () => {
       order by p.proname
     `);
 
-    assert.deepStrictEqual(result.rows.filter((r) => r.anon).map((r) => r.name), ['get_reader', 'get_timeline']);
-    assert.deepStrictEqual(result.rows.filter((r) => r.auth).map((r) => r.name), [
-      'create_merge_token',
-      'dismiss_import_report',
-      'ensure_collection',
-      'ensure_tag',
-      'explore_popular',
-      'explore_random',
-      'explore_topics',
-      'get_feed',
-      'get_feed_items',
-      'get_follows',
-      'get_import_status',
-      'get_reader',
-      'get_saved',
-      'get_tags',
-      'get_timeline',
-      'import_opml',
-      'inline_suggestions',
-      'is_youtube_short',
-      'merge_guest',
-      'request_refresh',
-      'search_feeds',
-      'search_topics',
-      'set_playback',
-      'set_reading_position',
-      'topic_feeds',
-    ]);
+    assert.deepStrictEqual(
+      result.rows.filter((r) => r.anon).map((r) => r.name),
+      ['get_reader', 'get_timeline'],
+    );
+    assert.deepStrictEqual(
+      result.rows.filter((r) => r.auth).map((r) => r.name),
+      [
+        'create_merge_token',
+        'dismiss_import_report',
+        'ensure_collection',
+        'ensure_tag',
+        'explore_popular',
+        'explore_random',
+        'explore_topics',
+        'get_feed',
+        'get_feed_items',
+        'get_follows',
+        'get_import_status',
+        'get_reader',
+        'get_saved',
+        'get_tags',
+        'get_timeline',
+        'import_opml',
+        'inline_suggestions',
+        'is_youtube_short',
+        'merge_guest',
+        'request_refresh',
+        'search_feeds',
+        'search_topics',
+        'set_playback',
+        'set_reading_position',
+        'topic_feeds',
+      ],
+    );
   });
 
   it('grants exact updatable columns and enforces owner filters in pg_policies', async () => {
@@ -405,7 +442,11 @@ describe('default-deny surface', () => {
          order by a.attname`,
         [table],
       );
-      assert.deepStrictEqual(result.rows.map((row) => row.column_name), expected, `${table} update columns`);
+      assert.deepStrictEqual(
+        result.rows.map((row) => row.column_name),
+        expected,
+        `${table} update columns`,
+      );
     }
 
     const userTables = [
@@ -427,7 +468,10 @@ describe('default-deny surface', () => {
        order by tablename`,
       [userTables],
     );
-    assert.deepStrictEqual(policies.rows.map((row) => row.tablename), userTables);
+    assert.deepStrictEqual(
+      policies.rows.map((row) => row.tablename),
+      userTables,
+    );
     for (const policy of policies.rows) {
       assert.match(policy.qual ?? '', /auth\.uid\(\)/, `${policy.tablename} qual must check auth.uid()`);
       assert.match(policy.qual ?? '', /user_id/, `${policy.tablename} qual must check user_id`);
@@ -469,11 +513,17 @@ describe('default-deny surface', () => {
          order by a.attname`,
         [role],
       );
-      assert.deepStrictEqual(cols.rows.map((row) => row.column_name), expectedColumns, `${role} feeds columns`);
+      assert.deepStrictEqual(
+        cols.rows.map((row) => row.column_name),
+        expectedColumns,
+        `${role} feeds columns`,
+      );
     }
 
     const privateFeed = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
-    await db.exec(`insert into public.feeds (id, url, title, owner_id) values ('${privateFeed}', 'https://secret.test/feed?token=abc', 'Secret', '${ACCOUNT}')`);
+    await db.exec(
+      `insert into public.feeds (id, url, title, owner_id) values ('${privateFeed}', 'https://secret.test/feed?token=abc', 'Secret', '${ACCOUNT}')`,
+    );
     try {
       await as(db, { role: 'anon' }, async () => {
         const res = await db.query(`select id from public.feeds where id = '${privateFeed}'`);

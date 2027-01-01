@@ -1,7 +1,7 @@
-import { absoluteUrl } from './url.ts';
 import { decodeHTML } from 'entities';
 // @ts-types="npm:@types/sanitize-html@2.16.0"
 import sanitizeHtml from 'sanitize-html';
+import { absoluteUrl } from './url.ts';
 
 export const READER_MIN_WORDS = 150;
 

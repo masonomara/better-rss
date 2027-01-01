@@ -10,7 +10,12 @@ export function TagChips({ selected, onSelect }: { selected: string | null; onSe
   if (tags.length === 0) return null;
   const chips = [{ id: null, name: 'All' }, ...tags.map((tag) => ({ id: tag.id, name: tag.name }))];
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} style={styles.scroll}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.row}
+      style={styles.scroll}
+    >
       {chips.map((chip) => {
         const active = chip.id === selected;
         return (

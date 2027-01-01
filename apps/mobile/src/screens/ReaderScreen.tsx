@@ -1,6 +1,3 @@
-import { readerDate, readerHtml, type ReaderStyle } from '../lib/reader-html.ts';
-import { readingStyle } from '../lib/prefs-model.ts';
-import { readerBody } from '../lib/reader-source.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
@@ -11,6 +8,9 @@ import { useArticle } from '../data/article.ts';
 import { useReader } from '../data/reader.ts';
 import { track } from '../lib/analytics.ts';
 import { usePrefs } from '../lib/prefs.ts';
+import { readingStyle } from '../lib/prefs-model.ts';
+import { type ReaderStyle, readerDate, readerHtml } from '../lib/reader-html.ts';
+import { readerBody } from '../lib/reader-source.ts';
 import { openInApp } from '../lib/safari.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { accent, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
@@ -54,10 +54,8 @@ export function ReaderScreen({ route, navigation }: NativeStackScreenProps<RootS
         title: item.title,
         publication: item.feed_title,
         author: item.author,
-        date: readerDate(
-          item.published_at ? new Date(item.published_at) : null,
-          new Date(item.first_seen_at),
-          (date) => date.toLocaleDateString(),
+        date: readerDate(item.published_at ? new Date(item.published_at) : null, new Date(item.first_seen_at), (date) =>
+          date.toLocaleDateString(),
         ),
         url: item.url,
         html: bodyHtml,
@@ -178,5 +176,11 @@ const styles = StyleSheet.create({
   fallback: { gap: space.m, padding: space.l },
   openButton: { minHeight: tapTarget, justifyContent: 'center', paddingHorizontal: space.m },
   actions: { flexDirection: 'row' },
-  button: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center', marginRight: -space.s },
+  button: {
+    width: tapTarget,
+    height: tapTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -space.s,
+  },
 });

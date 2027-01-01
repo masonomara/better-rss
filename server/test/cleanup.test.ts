@@ -1,7 +1,7 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, resetData, type Actor } from './harness.ts';
+import type { PGlite } from '@electric-sql/pglite';
+import { type Actor, as, createDb, resetData } from './harness.ts';
 
 const userId = (n: number) => `00000000-0000-0000-0001-${String(n).padStart(12, '0')}`;
 const FEED = '00000000-0000-0000-0002-000000000001';
@@ -14,10 +14,16 @@ before(async () => {
 });
 
 const addUser = (n: number, anonymous: boolean, age: string) =>
-  db.exec(`insert into auth.users (id, is_anonymous, created_at) values ('${userId(n)}', ${anonymous}, now() - interval '${age}')`);
+  db.exec(
+    `insert into auth.users (id, is_anonymous, created_at) values ('${userId(n)}', ${anonymous}, now() - interval '${age}')`,
+  );
 
-const prune = () => as(db, service, () => db.query<{ prune_guests: number }>('select public.prune_guests()')).then((result) => result.rows[0]?.prune_guests);
-const remaining = async () => (await db.query<{ id: string }>('select id from auth.users order by id')).rows.map((row) => row.id);
+const prune = () =>
+  as(db, service, () => db.query<{ prune_guests: number }>('select public.prune_guests()')).then(
+    (result) => result.rows[0]?.prune_guests,
+  );
+const remaining = async () =>
+  (await db.query<{ id: string }>('select id from auth.users order by id')).rows.map((row) => row.id);
 
 beforeEach(async () => {
   await resetData(db);
@@ -50,19 +56,25 @@ describe('prune_guests', () => {
 
   it('keeps a guest who used the app in the last year', async () => {
     await addUser(1, true, '400 days');
-    await db.exec(`insert into auth.sessions (user_id, updated_at) values ('${userId(1)}', now() - interval '30 days')`);
+    await db.exec(
+      `insert into auth.sessions (user_id, updated_at) values ('${userId(1)}', now() - interval '30 days')`,
+    );
     assert.strictEqual(await prune(), 0);
   });
 
   it('keeps a guest whose only activity is a refresh', async () => {
     await addUser(1, true, '400 days');
-    await db.exec(`insert into auth.sessions (user_id, refreshed_at) values ('${userId(1)}', now() - interval '2 days')`);
+    await db.exec(
+      `insert into auth.sessions (user_id, refreshed_at) values ('${userId(1)}', now() - interval '2 days')`,
+    );
     assert.strictEqual(await prune(), 0);
   });
 
   it('deletes a guest whose sessions are all older than a year', async () => {
     await addUser(1, true, '800 days');
-    await db.exec(`insert into auth.sessions (user_id, updated_at) values ('${userId(1)}', now() - interval '500 days')`);
+    await db.exec(
+      `insert into auth.sessions (user_id, updated_at) values ('${userId(1)}', now() - interval '500 days')`,
+    );
     assert.strictEqual(await prune(), 1);
   });
 
@@ -89,7 +101,9 @@ describe('prune_guests', () => {
 
 describe('delete_apple_refresh_token', () => {
   it('removes only that user’s secret', async () => {
-    await db.exec(`insert into vault.secrets (name, secret) values ('apple_refresh:${userId(1)}', 'a'), ('apple_refresh:${userId(2)}', 'b')`);
+    await db.exec(
+      `insert into vault.secrets (name, secret) values ('apple_refresh:${userId(1)}', 'a'), ('apple_refresh:${userId(2)}', 'b')`,
+    );
     await as(db, service, () => db.query('select public.delete_apple_refresh_token($1)', [userId(1)]));
     const left = await db.query<{ name: string }>('select name from vault.secrets');
     assert.deepStrictEqual(left.rows, [{ name: `apple_refresh:${userId(2)}` }]);

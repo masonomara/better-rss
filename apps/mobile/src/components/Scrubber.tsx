@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
 import { formatDuration, spokenDuration } from '../lib/duration.ts';
 import { fractionToSeconds, remaining, stepTo } from '../lib/playback.ts';
 import { accent, space, tapTarget } from '../theme/tokens.ts';
@@ -9,13 +9,22 @@ import { AppText } from './AppText.tsx';
 const STEP_S = 15;
 
 /** A seek bar built on the responder system: drag shows a local position, release seeks. */
-export function Scrubber({ position, duration, onSeek }: { position: number; duration: number; onSeek: (seconds: number) => void }) {
+export function Scrubber({
+  position,
+  duration,
+  onSeek,
+}: {
+  position: number;
+  duration: number;
+  onSeek: (seconds: number) => void;
+}) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
   const [drag, setDrag] = useState<number | null>(null);
   const shown = Math.min(drag ?? position, duration || Infinity);
   const fraction = duration > 0 ? shown / duration : 0;
-  const at = (event: GestureResponderEvent) => fractionToSeconds(width > 0 ? event.nativeEvent.locationX / width : 0, duration);
+  const at = (event: GestureResponderEvent) =>
+    fractionToSeconds(width > 0 ? event.nativeEvent.locationX / width : 0, duration);
   const step = (delta: number) => onSeek(stepTo(position, delta, duration));
 
   return (
@@ -43,7 +52,10 @@ export function Scrubber({ position, duration, onSeek }: { position: number; dur
         <View pointerEvents="none" style={[styles.track, { backgroundColor: theme.border }]}>
           <View style={[styles.fill, { width: `${fraction * 100}%` }]} />
         </View>
-        <View pointerEvents="none" style={[styles.thumb, { left: fraction * width - 6, transform: [{ scale: drag === null ? 1 : 1.5 }] }]} />
+        <View
+          pointerEvents="none"
+          style={[styles.thumb, { left: fraction * width - 6, transform: [{ scale: drag === null ? 1 : 1.5 }] }]}
+        />
       </View>
       <View style={styles.labels} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <AppText role="caption1" tabular tone="low">

@@ -1,11 +1,11 @@
-import { isAhead, markerIndex, newestOf, type Position } from '../lib/position.ts';
 import { useFocusEffect } from '@react-navigation/native';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { AppState } from 'react-native';
 import type { FlashListRef, ViewToken } from '@shopify/flash-list';
-import { track, type NewCount } from '../lib/analytics.ts';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import { type NewCount, track } from '../lib/analytics.ts';
 import { RESTORE_POSITION } from '../lib/config.ts';
+import { isAhead, markerIndex, newestOf, type Position } from '../lib/position.ts';
 import { supabase } from '../lib/supabase.ts';
 import { markerRowIndex, type Row } from './rows.ts';
 
@@ -21,7 +21,9 @@ function usePositions() {
   return useQuery({
     queryKey: positionsKey,
     queryFn: async (): Promise<Positions> => {
-      const { data, error } = await supabase.from('reading_state').select('timeline, top_sort_at, top_item_id, updated_at');
+      const { data, error } = await supabase
+        .from('reading_state')
+        .select('timeline, top_sort_at, top_item_id, updated_at');
       if (error) throw error;
       return Object.fromEntries(
         data.map((row) => [row.timeline, { sort_at: row.top_sort_at, id: row.top_item_id, read_at: row.updated_at }]),
@@ -66,7 +68,8 @@ export function useLeftOff(key: TimelineKey, items: readonly Position[]) {
     const seen = newest.current;
     if (!seen) return;
     const known = queryClient.getQueryData<Positions>(positionsKey)?.[key];
-    if (isAhead(seen, known)) mutation.mutate({ key, position: { sort_at: seen.sort_at, id: seen.id }, at: new Date().toISOString() });
+    if (isAhead(seen, known))
+      mutation.mutate({ key, position: { sort_at: seen.sort_at, id: seen.id }, at: new Date().toISOString() });
   }, [queryClient, key, mutation]);
 
   const latestFlush = useRef(flush);

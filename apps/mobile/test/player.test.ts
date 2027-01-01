@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import type { ItemCard } from '../src/lib/api.ts';
 import { fromNative, nativeCalls } from './fake-player-deps.ts';
 
-const { getPlayer, lengthOf, pauseAudio, playEpisode, resetPlayer, watchPlayback } = await import('../src/lib/player.ts');
+const { getPlayer, lengthOf, pauseAudio, playEpisode, resetPlayer, watchPlayback } = await import(
+  '../src/lib/player.ts'
+);
 
 const episode = (id: number): ItemCard => ({
   id,
@@ -35,7 +37,13 @@ beforeEach(() => {
 afterEach(() => watch.stop());
 
 /** The token native echoes for the most recent load. */
-const currentToken = () => Number(nativeCalls.findLast((call) => call.startsWith('load'))?.split(' ').at(-1));
+const currentToken = () =>
+  Number(
+    nativeCalls
+      .findLast((call) => call.startsWith('load'))
+      ?.split(' ')
+      .at(-1),
+  );
 
 describe('saving playback positions', () => {
   it('saves every 15 s of play', () => {

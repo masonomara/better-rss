@@ -1,6 +1,3 @@
-import type { FollowedFeed } from '../lib/api.ts';
-import { needsAttention } from '../lib/health-line.ts';
-import { displaySection } from '../lib/section.ts';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useRef } from 'react';
 // biome-ignore lint/correctness/useReactNativePlatformComponents: iOS-only until the Android phase (docs/03-scope.md).
@@ -8,9 +5,18 @@ import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, View } from 
 import { AppText } from '../components/AppText.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
 import { PrivateBadge } from '../components/PrivateBadge.tsx';
-import { useFollowToggle, useFollows } from '../data/follows.ts';
-import { dismissImportReport, exportOpml, pickAndImport, useImportStatus, useRefreshAfterImport } from '../data/opml.ts';
+import { useFollows, useFollowToggle } from '../data/follows.ts';
+import {
+  dismissImportReport,
+  exportOpml,
+  pickAndImport,
+  useImportStatus,
+  useRefreshAfterImport,
+} from '../data/opml.ts';
 import { useTags } from '../data/tags.ts';
+import type { FollowedFeed } from '../lib/api.ts';
+import { needsAttention } from '../lib/health-line.ts';
+import { displaySection } from '../lib/section.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { pressedOpacity, space, tapTarget, warning } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -114,7 +120,10 @@ export function FollowsScreen() {
         result.queued > 0 ? `Adding ${result.queued} more in the background.` : undefined,
       );
     } catch (error) {
-      Alert.alert('Could not import', error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.');
+      Alert.alert(
+        'Could not import',
+        error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.',
+      );
     }
   };
   const runExport = async () => {
@@ -151,7 +160,13 @@ export function FollowsScreen() {
         renderItem={({ item }) => <FeedRow feed={item} />}
         renderSectionHeader={({ section }) =>
           section.title ? (
-            <AppText role="footnote" emphasized tone="medium" accessibilityRole="header" style={[styles.header, { backgroundColor: theme.background }]}>
+            <AppText
+              role="footnote"
+              emphasized
+              tone="medium"
+              accessibilityRole="header"
+              style={[styles.header, { backgroundColor: theme.background }]}
+            >
               {section.title}
             </AppText>
           ) : null
@@ -164,7 +179,11 @@ export function FollowsScreen() {
               </AppText>
             ) : null}
             <View style={styles.actions}>
-              <Pressable accessibilityRole="button" onPress={importFile} style={({ pressed }) => [styles.action, pressed ? { opacity: pressedOpacity } : null]}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={importFile}
+                style={({ pressed }) => [styles.action, pressed ? { opacity: pressedOpacity } : null]}
+              >
                 <AppText role="subheadline" emphasized tone="high">
                   Import OPML
                 </AppText>
@@ -199,7 +218,13 @@ export function FollowsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingHorizontal: space.l, paddingTop: space.l, paddingBottom: space.xs },
-  row: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.l, minHeight: tapTarget + space.l, borderBottomWidth: StyleSheet.hairlineWidth },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: space.l,
+    minHeight: tapTarget + space.l,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: tapTarget },
   text: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s },

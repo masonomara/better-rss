@@ -1,9 +1,9 @@
+import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { join, relative } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -181,7 +181,10 @@ describe('security invariants', () => {
               }),
             );
             assert.strictEqual(bad.status, 401, `api ${route} bad jwt`);
-            assert.ok(calls.every((target) => target.startsWith('https://auth.test/auth/v1/')), `api ${route} leaked call`);
+            assert.ok(
+              calls.every((target) => target.startsWith('https://auth.test/auth/v1/')),
+              `api ${route} leaked call`,
+            );
           },
         );
       }
@@ -245,7 +248,10 @@ describe('security invariants', () => {
               }),
             );
             assert.strictEqual(response.status, 401, `api ${route} accepted a project API key`);
-            assert.ok(calls.every((target) => target.startsWith('https://auth.test/auth/v1/')), `api ${route} leaked call`);
+            assert.ok(
+              calls.every((target) => target.startsWith('https://auth.test/auth/v1/')),
+              `api ${route} leaked call`,
+            );
           },
         );
       }

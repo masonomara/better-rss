@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { runImports, type ImportOutcome, type ImportStore, type QueuedImport } from '@better-rss/server/importer.ts';
+import { type ImportOutcome, type ImportStore, type QueuedImport, runImports } from '@better-rss/server/importer.ts';
 import type { FeedStore } from '@better-rss/server/store.ts';
 import { fixtureFetcher } from './support.ts';
 
@@ -42,11 +42,14 @@ describe('runImports', () => {
     });
     const run = await runImports(store, { store: feeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') });
     assert.deepStrictEqual(run, { claimed: 3, followed: 1, no_feed: 1, errors: 1 });
-    assert.deepStrictEqual(finished.sort((a, b) => a.id - b.id), [
-      { id: 1, status: 'followed', feedId: 'new-feed' },
-      { id: 2, status: 'no_feed', feedId: null },
-      { id: 3, status: 'error', feedId: null },
-    ]);
+    assert.deepStrictEqual(
+      finished.sort((a, b) => a.id - b.id),
+      [
+        { id: 1, status: 'followed', feedId: 'new-feed' },
+        { id: 2, status: 'no_feed', feedId: null },
+        { id: 3, status: 'error', feedId: null },
+      ],
+    );
   });
 
   it('forwards userId so private URLs imported via OPML are saved private', async () => {

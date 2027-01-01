@@ -1,10 +1,10 @@
-import type { FeedCard } from '../lib/api.ts';
-import { displaySection } from '../lib/section.ts';
 import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import type { UseInfiniteQueryResult } from '@tanstack/react-query';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
+import type { FeedCard } from '../lib/api.ts';
+import { displaySection } from '../lib/section.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -64,7 +64,12 @@ export function FeedRowList({ feeds, source }: { feeds: UseInfiniteQueryResult<F
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingRight: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingRight: space.l,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: space.l },
   text: { flex: 1, marginLeft: space.m, marginRight: space.s },
   description: { marginTop: space.xs },

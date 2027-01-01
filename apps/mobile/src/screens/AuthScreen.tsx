@@ -1,8 +1,16 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  AuthHeader,
+  Banner,
+  Divider,
+  Field,
+  PrimaryButton,
+  ProviderButtons,
+  useBanner,
+} from '../components/AuthParts.tsx';
 import { authMessage, startEmail } from '../lib/session.ts';
-import { AuthHeader, Banner, Divider, Field, PrimaryButton, ProviderButtons, useBanner } from '../components/AuthParts.tsx';
 import type { AuthParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -31,11 +39,11 @@ export function AuthScreen({ navigation }: NativeStackScreenProps<AuthParams, 'C
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <Banner message={banner.message} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <AuthHeader title="Keep your feeds" line="Sign up or log in. Your follows, likes and bookmarks come with you." />
-        <ProviderButtons
-          onDone={() => navigation.getParent()?.goBack()}
-          onError={banner.show}
+        <AuthHeader
+          title="Keep your feeds"
+          line="Sign up or log in. Your follows, likes and bookmarks come with you."
         />
+        <ProviderButtons onDone={() => navigation.getParent()?.goBack()} onError={banner.show} />
         <Divider />
         <Field
           value={email}

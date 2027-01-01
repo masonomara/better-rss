@@ -1,5 +1,5 @@
-import type { ItemCard } from '../lib/api.ts';
 import { useQuery } from '@tanstack/react-query';
+import type { ItemCard } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
 
 const remembered = new Map<number, ItemCard>();
@@ -16,7 +16,8 @@ export function useItemCard(itemId: number) {
       if (known) return known;
       const { data, error } = await supabase.from('item_cards').select('*').eq('id', itemId).maybeSingle();
       if (error) throw error;
-      if (!data || data.id === null || data.feed_id === null || data.sort_at === null || data.feed_kind === null) return null;
+      if (!data || data.id === null || data.feed_id === null || data.sort_at === null || data.feed_kind === null)
+        return null;
       return {
         id: data.id,
         feed_id: data.feed_id,

@@ -22,7 +22,16 @@ export function PlayerBar({ bottomInset = false }: { bottomInset?: boolean }) {
   if (!card) return null;
 
   return (
-    <View style={[styles.bar, { backgroundColor: theme.background, borderColor: theme.border, paddingBottom: bottomInset ? insets.bottom : 0 }]}>
+    <View
+      style={[
+        styles.bar,
+        {
+          backgroundColor: theme.background,
+          borderColor: theme.border,
+          paddingBottom: bottomInset ? insets.bottom : 0,
+        },
+      ]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={card.title}
@@ -51,7 +60,13 @@ export function PlayerBar({ bottomInset = false }: { bottomInset?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingLeft: space.l, paddingRight: space.s },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingLeft: space.l,
+    paddingRight: space.s,
+  },
   open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: tapTarget + space.s },
   title: { flex: 1 },
   button: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center' },

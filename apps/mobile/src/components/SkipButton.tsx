@@ -23,7 +23,14 @@ export function SkipButton({ seconds, size, onPress }: { seconds: number; size: 
       <Icon name={back ? 'back' : 'forward'} filled={false} color={theme.textHigh} size={size} />
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <View style={styles.center}>
-          <AppText role="caption2" emphasized tabular chrome allowFontScaling={false} style={{ fontSize: Math.round(size * 0.36) }}>
+          <AppText
+            role="caption2"
+            emphasized
+            tabular
+            chrome
+            allowFontScaling={false}
+            style={{ fontSize: Math.round(size * 0.36) }}
+          >
             {amount}
           </AppText>
         </View>

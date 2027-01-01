@@ -1,8 +1,8 @@
 import { Alert, Linking } from 'react-native';
-import { importFromFile } from '../data/opml.ts';
-import { queryClient } from './query.tsx';
 import { followsKey } from '../data/follows.ts';
+import { importFromFile } from '../data/opml.ts';
 import { tagsKey } from '../data/tags.ts';
+import { queryClient } from './query.tsx';
 
 const FEED_SCHEME = /^feeds?:/i;
 const OPML_FILE = /^file:\/\/.+\.(opml|xml)$/i;
@@ -18,9 +18,15 @@ async function importOpmlFile(url: string): Promise<void> {
       queryClient.invalidateQueries({ queryKey: tagsKey }),
       queryClient.invalidateQueries({ queryKey: ['timeline'] }),
     ]);
-    Alert.alert(`Following ${result.followed}`, result.queued > 0 ? `Adding ${result.queued} more in the background.` : undefined);
+    Alert.alert(
+      `Following ${result.followed}`,
+      result.queued > 0 ? `Adding ${result.queued} more in the background.` : undefined,
+    );
   } catch (error) {
-    Alert.alert('Could not import', error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.');
+    Alert.alert(
+      'Could not import',
+      error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.',
+    );
   }
 }
 

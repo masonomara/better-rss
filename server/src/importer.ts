@@ -1,8 +1,8 @@
-import { ingestUrl, type IngestDeps } from './ingest.ts';
-import { mapPool } from './util.ts';
-import type { Database } from './database.types.ts';
-import { unwrap } from './store.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from './database.types.ts';
+import { type IngestDeps, ingestUrl } from './ingest.ts';
+import { unwrap } from './store.ts';
+import { mapPool } from './util.ts';
 
 export type QueuedImport = { id: number; user_id: string; url: string; tag: string | null };
 export type ImportOutcome = 'followed' | 'no_feed' | 'error';
@@ -14,10 +14,14 @@ export type ImportStore = {
 
 export type ImportRun = { claimed: number; followed: number; no_feed: number; errors: number };
 
-async function importOne(row: QueuedImport, deps: IngestDeps): Promise<{ status: ImportOutcome; feedId: string | null }> {
+async function importOne(
+  row: QueuedImport,
+  deps: IngestDeps,
+): Promise<{ status: ImportOutcome; feedId: string | null }> {
   try {
     const outcome = await ingestUrl(row.url, { ...deps, userId: row.user_id });
-    if (outcome.result === 'found' || outcome.result === 'discovered') return { status: 'followed', feedId: outcome.feedId };
+    if (outcome.result === 'found' || outcome.result === 'discovered')
+      return { status: 'followed', feedId: outcome.feedId };
     if (outcome.result === 'no_feed') return { status: 'no_feed', feedId: null };
   } catch {
     // Counted as an error below, same as an ingest that reports one.
@@ -25,7 +29,12 @@ async function importOne(row: QueuedImport, deps: IngestDeps): Promise<{ status:
   return { status: 'error', feedId: null };
 }
 
-export async function runImports(store: ImportStore, deps: IngestDeps, limit = 10, concurrency = 2): Promise<ImportRun> {
+export async function runImports(
+  store: ImportStore,
+  deps: IngestDeps,
+  limit = 10,
+  concurrency = 2,
+): Promise<ImportRun> {
   const queued = await store.claim(limit);
   const run: ImportRun = { claimed: queued.length, followed: 0, no_feed: 0, errors: 0 };
   await mapPool(queued, concurrency, async (row) => {

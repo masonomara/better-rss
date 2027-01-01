@@ -14,7 +14,15 @@ export type AudioStatus = {
 };
 
 export interface Spec extends TurboModule {
-  load(url: string, title: string, artist: string, artworkUrl: string | null, startAt: number, rate: number, token: number): void;
+  load(
+    url: string,
+    title: string,
+    artist: string,
+    artworkUrl: string | null,
+    startAt: number,
+    rate: number,
+    token: number,
+  ): void;
   play(): void;
   pause(): void;
   seekTo(seconds: number): void;

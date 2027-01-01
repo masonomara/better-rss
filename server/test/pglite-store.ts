@@ -1,6 +1,6 @@
-import type { PGlite } from '@electric-sql/pglite';
 import type { TaggerStore, UntaggedFeed } from '@better-rss/server/classify.ts';
 import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
+import type { PGlite } from '@electric-sql/pglite';
 import { as } from './harness.ts';
 
 type Outcome = { feed_id: string; inserted: number };
@@ -47,15 +47,21 @@ export function pgliteTaggerStore(db: PGlite): TaggerStore {
   const service = <T>(run: () => Promise<T>) => as(db, { role: 'service_role' }, run);
   return {
     async claim(limit) {
-      const result = await service(() => db.query<UntaggedFeed>('select * from public.claim_untagged_feeds($1)', [limit]));
+      const result = await service(() =>
+        db.query<UntaggedFeed>('select * from public.claim_untagged_feeds($1)', [limit]),
+      );
       return result.rows;
     },
     async topics() {
-      const result = await service(() => db.query<{ slug: string; name: string }>('select slug, name from public.topic_names()'));
+      const result = await service(() =>
+        db.query<{ slug: string; name: string }>('select slug, name from public.topic_names()'),
+      );
       return result.rows;
     },
     async record(feedId, result, model) {
-      await service(() => db.query('select public.record_tagging($1, $2)', [feedId, JSON.stringify({ ...result, model })]));
+      await service(() =>
+        db.query('select public.record_tagging($1, $2)', [feedId, JSON.stringify({ ...result, model })]),
+      );
     },
   };
 }

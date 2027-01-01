@@ -1,8 +1,8 @@
-import type { ItemCard } from '../lib/api.ts';
-import { cardSummaryStyle, cardTitleStyle } from '../lib/prefs-model.ts';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { openTarget, useOpenItem } from '../data/open-item.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { usePrefs } from '../lib/prefs.ts';
+import { cardSummaryStyle, cardTitleStyle } from '../lib/prefs-model.ts';
 import { space } from '../theme/tokens.ts';
 import { dynamicTypeRamp } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -22,23 +22,40 @@ export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boo
   const target = openTarget(card);
 
   return (
-    <CardMenu card={card} onPress={() => open(card)} hint={target ? hints[target] : undefined} style={[styles.row, { borderColor: theme.border }]}>
+    <CardMenu
+      card={card}
+      onPress={() => open(card)}
+      hint={target ? hints[target] : undefined}
+      style={[styles.row, { borderColor: theme.border }]}
+    >
       <View style={styles.metaRow}>
         <MetaLine card={card} onFeedPage={onFeedPage} />
         <View style={styles.grow} />
-        {target ? <Icon name={target === 'reader' ? 'reader' : 'external'} filled={false} color={theme.textLow} size={14} /> : null}
+        {target ? (
+          <Icon name={target === 'reader' ? 'reader' : 'external'} filled={false} color={theme.textLow} size={14} />
+        ) : null}
       </View>
       {card.title ? (
-        <Text dynamicTypeRamp={dynamicTypeRamp('headline')} style={[styles.title, titleStyle, { color: theme.textHigh }]} numberOfLines={3}>
+        <Text
+          dynamicTypeRamp={dynamicTypeRamp('headline')}
+          style={[styles.title, titleStyle, { color: theme.textHigh }]}
+          numberOfLines={3}
+        >
           {card.title}
         </Text>
       ) : null}
       {card.summary ? (
-        <Text dynamicTypeRamp={dynamicTypeRamp('subheadline')} style={[styles.summary, summaryStyle, { color: theme.textMedium }]} numberOfLines={2}>
+        <Text
+          dynamicTypeRamp={dynamicTypeRamp('subheadline')}
+          style={[styles.summary, summaryStyle, { color: theme.textMedium }]}
+          numberOfLines={2}
+        >
           {card.summary}
         </Text>
       ) : null}
-      {card.image_url ? <Image source={{ uri: card.image_url }} style={[styles.image, { backgroundColor: theme.surfaceOne }]} /> : null}
+      {card.image_url ? (
+        <Image source={{ uri: card.image_url }} style={[styles.image, { backgroundColor: theme.surfaceOne }]} />
+      ) : null}
       <CardControls card={card} />
     </CardMenu>
   );

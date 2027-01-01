@@ -1,7 +1,7 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, rejection, resetData, type Actor } from './harness.ts';
+import type { PGlite } from '@electric-sql/pglite';
+import { type Actor, as, createDb, rejection, resetData } from './harness.ts';
 
 const ALICE = '11111111-1111-1111-1111-111111111111';
 const BOB = '22222222-2222-2222-2222-222222222222';
@@ -17,8 +17,12 @@ const setPlayback = (actor: Actor, itemId: number, position: number, at: string)
   as(db, actor, () => db.query('select public.set_playback($1, $2, $3)', [itemId, position, at]));
 
 const positionOf = async (user: string, itemId = 1) =>
-  (await db.query<{ position_s: number }>('select position_s from public.playback_state where user_id = $1 and item_id = $2', [user, itemId]))
-    .rows[0]?.position_s;
+  (
+    await db.query<{ position_s: number }>(
+      'select position_s from public.playback_state where user_id = $1 and item_id = $2',
+      [user, itemId],
+    )
+  ).rows[0]?.position_s;
 
 before(async () => {
   db = await createDb();
@@ -69,13 +73,22 @@ describe('set_playback', () => {
   it('isolates users and closes out anon', async () => {
     await setPlayback(alice, 1, 100, '2026-11-20T10:00:00Z');
     await setPlayback(bob, 1, 200, '2026-11-20T10:00:00Z');
-    const seen = await as(db, alice, () => db.query<{ user_id: string; position_s: number }>('select user_id, position_s from public.playback_state'));
+    const seen = await as(db, alice, () =>
+      db.query<{ user_id: string; position_s: number }>('select user_id, position_s from public.playback_state'),
+    );
     assert.deepStrictEqual(seen.rows, [{ user_id: ALICE, position_s: 100 }]);
-    const forged = await rejection(as(db, alice, () => db.query(`insert into public.playback_state (user_id, item_id, position_s) values ('${BOB}', 1, 5)`)));
+    const forged = await rejection(
+      as(db, alice, () =>
+        db.query(`insert into public.playback_state (user_id, item_id, position_s) values ('${BOB}', 1, 5)`),
+      ),
+    );
     assert.strictEqual(forged.code, '42501');
     assert.strictEqual(await positionOf(BOB), 200);
 
-    assert.strictEqual((await rejection(as(db, { role: 'anon' }, () => db.query('select * from public.playback_state')))).code, '42501');
+    assert.strictEqual(
+      (await rejection(as(db, { role: 'anon' }, () => db.query('select * from public.playback_state')))).code,
+      '42501',
+    );
     assert.strictEqual((await rejection(setPlayback({ role: 'anon' }, 1, 5, '2026-11-20T10:00:00Z'))).code, '42501');
   });
 

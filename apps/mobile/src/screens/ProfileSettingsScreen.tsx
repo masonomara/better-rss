@@ -1,11 +1,11 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { device } from '../lib/device.ts';
 import { AppText } from '../components/AppText.tsx';
-import { Avatar } from '../components/Avatar.tsx';
 import { Field, PrimaryButton } from '../components/AuthParts.tsx';
+import { Avatar } from '../components/Avatar.tsx';
 import { useProfile, useSaveProfile } from '../data/profile.ts';
+import { device } from '../lib/device.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';

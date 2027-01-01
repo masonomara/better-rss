@@ -1,15 +1,15 @@
 import { Platform, StyleSheet, type TextStyle } from 'react-native';
 import {
-  MAX_CHROME_FONT_SCALE,
-  TEXT_ROLES,
-  TYPOGRAPHY_SPEC,
   clampLegibleSize,
-  resolveRoleMetrics,
   type Leading,
+  MAX_CHROME_FONT_SCALE,
+  resolveRoleMetrics,
+  TEXT_ROLES,
   type TextRole,
+  TYPOGRAPHY_SPEC,
 } from './typography-spec.ts';
 
-export { MAX_CHROME_FONT_SCALE, clampLegibleSize, type Leading, type TextRole };
+export { clampLegibleSize, type Leading, MAX_CHROME_FONT_SCALE, type TextRole };
 
 export type TypeStyleOptions = {
   emphasized?: boolean;
@@ -32,7 +32,10 @@ export function typeStyle(role: TextRole, options: TypeStyleOptions = {}): TextS
 
 const buildMap = (emphasized: boolean) =>
   StyleSheet.create(
-    Object.fromEntries(TEXT_ROLES.map((role) => [role, typeStyle(role, { emphasized })])) as Record<TextRole, TextStyle>,
+    Object.fromEntries(TEXT_ROLES.map((role) => [role, typeStyle(role, { emphasized })])) as Record<
+      TextRole,
+      TextStyle
+    >,
   );
 
 /** Standard Apple HIG text role styles for use in StyleSheets (e.g. TextInput). */

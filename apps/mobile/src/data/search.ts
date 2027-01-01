@@ -1,5 +1,5 @@
-import { asFeedCards, asTopics } from '../lib/api.ts';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { asFeedCards, asTopics } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
 
 const MIN_QUERY = 2;

@@ -22,7 +22,9 @@ export function youtubeVideoId(url: string | null): string | null {
   let id: string | null = null;
   if (parsed.hostname === 'youtu.be') id = parsed.pathname.slice(1);
   else if (YOUTUBE_HOSTS.has(parsed.hostname)) {
-    id = parsed.pathname.startsWith('/shorts/') ? (parsed.pathname.split('/')[2] ?? null) : parsed.searchParams.get('v');
+    id = parsed.pathname.startsWith('/shorts/')
+      ? (parsed.pathname.split('/')[2] ?? null)
+      : parsed.searchParams.get('v');
   }
   return id && VIDEO_ID.test(id) ? id : null;
 }
@@ -53,7 +55,8 @@ export function videoHtml(videoId: string): string {
 }
 
 /** `unavailable`: the player script itself didn't load, e.g. offline. */
-export type VideoEvent = { type: 'ready' | 'playing' | 'paused' | 'ended' | 'unavailable' } | { type: 'error'; code: number };
+export type VideoEvent =
+  { type: 'ready' | 'playing' | 'paused' | 'ended' | 'unavailable' } | { type: 'error'; code: number };
 
 const STATES: Record<number, 'playing' | 'paused' | 'ended'> = { 1: 'playing', 2: 'paused', 0: 'ended' };
 

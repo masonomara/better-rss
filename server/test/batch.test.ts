@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { refreshBatch } from '@better-rss/server/refresh.ts';
-import { FetchError, type FetchResult, type Fetcher } from '@better-rss/server/safe-fetch.ts';
+import { FetchError, type Fetcher, type FetchResult } from '@better-rss/server/safe-fetch.ts';
 import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
 import { encode, SAMPLE_RSS } from './support.ts';
 
@@ -68,8 +68,11 @@ describe('refreshBatch', () => {
   it('fetches one feed at a time per host but hosts in parallel', async () => {
     const { fetcher, store, peak } = harness();
     const feeds = [
-      feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('a3', 'https://a.test/3'),
-      feed('b1', 'https://b.test/1'), feed('b2', 'https://b.test/2'),
+      feed('a1', 'https://a.test/1'),
+      feed('a2', 'https://a.test/2'),
+      feed('a3', 'https://a.test/3'),
+      feed('b1', 'https://b.test/1'),
+      feed('b2', 'https://b.test/2'),
     ];
     const { reports } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5 });
     assert.strictEqual(reports.length, 5);
@@ -82,9 +85,21 @@ describe('refreshBatch', () => {
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('b1', 'https://b.test/1')];
     const { reports } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5 });
     assert.deepStrictEqual(fetched.sort(), ['https://a.test/1', 'https://b.test/1']);
-    assert.deepStrictEqual(reports.filter((report) => report.outcome === 'throttled').map((report) => report.feedId).sort(), ['a1', 'a2']);
+    assert.deepStrictEqual(
+      reports
+        .filter((report) => report.outcome === 'throttled')
+        .map((report) => report.feedId)
+        .sort(),
+      ['a1', 'a2'],
+    );
     assert.strictEqual(reports.find((report) => report.feedId === 'b1')?.outcome, 'fetched');
-    assert.deepStrictEqual(recorded.filter((entry) => entry.error === 'throttled').map((entry) => entry.id).sort(), ['a1', 'a2']);
+    assert.deepStrictEqual(
+      recorded
+        .filter((entry) => entry.error === 'throttled')
+        .map((entry) => entry.id)
+        .sort(),
+      ['a1', 'a2'],
+    );
   });
 
   it('counts an exception and keeps going with the rest of the batch', async () => {

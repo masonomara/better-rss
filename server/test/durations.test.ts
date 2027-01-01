@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fetchDurations, fillDurations, type DurationRow, type DurationStore } from '@better-rss/server/durations.ts';
+import { type DurationRow, type DurationStore, fetchDurations, fillDurations } from '@better-rss/server/durations.ts';
 import { FetchError, type Fetcher } from '@better-rss/server/safe-fetch.ts';
 
 const KEY = 'secret-key';
@@ -13,7 +13,14 @@ const rows = [
 function apiFetcher(body: string, calls: string[] = []): Fetcher {
   return async (url) => {
     calls.push(url);
-    return { status: 200, url, canonicalUrl: url, visited: [url], headers: new Headers(), bytes: new TextEncoder().encode(body) };
+    return {
+      status: 200,
+      url,
+      canonicalUrl: url,
+      visited: [url],
+      headers: new Headers(),
+      bytes: new TextEncoder().encode(body),
+    };
   };
 }
 
@@ -31,7 +38,10 @@ describe('fetchDurations', () => {
   });
 
   it('treats bad JSON as nothing found', async () => {
-    assert.deepStrictEqual((await fetchDurations(rows, KEY, apiFetcher('not json'))).map((row) => row.duration_s), [0, 0, 0]);
+    assert.deepStrictEqual(
+      (await fetchDurations(rows, KEY, apiFetcher('not json'))).map((row) => row.duration_s),
+      [0, 0, 0],
+    );
   });
 
   it('makes no call when nothing is a YouTube video', async () => {

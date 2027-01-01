@@ -1,8 +1,8 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from './database.types.ts';
+import type { FeedUpdate } from './schedule.ts';
 import type { FeedRow, ItemRow } from './types.ts';
 import { asObject } from './util.ts';
-import type { FeedUpdate } from './schedule.ts';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type DueFeed = {
   id: string;

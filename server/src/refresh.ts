@@ -1,15 +1,15 @@
-import { normalizeFeed, type NormalizeContext } from './normalize.ts';
+import { type NormalizeContext, normalizeFeed } from './normalize.ts';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
 import {
   decodeBody,
   FetchError,
+  type Fetcher,
+  type FetchResult,
   maxAgeSeconds,
   retryAfterSeconds,
   safeFetch,
-  type Fetcher,
-  type FetchResult,
 } from './safe-fetch.ts';
-import { nextUpdate, type FetchOutcome, type FeedUpdate, type ScheduleState } from './schedule.ts';
+import { type FeedUpdate, type FetchOutcome, nextUpdate, type ScheduleState } from './schedule.ts';
 import type { DueFeed, FeedStore } from './store.ts';
 import type { RawFeed } from './types.ts';
 import { isPrivateFeedUrl } from './url.ts';
@@ -144,7 +144,11 @@ async function settle(
   bytes: number,
   deps: Required<Omit<RefreshDeps, 'fetcher'>>,
 ): Promise<RefreshReport> {
-  const update = nextUpdate(feed, outcome, { now: deps.now(), random: deps.random(), followers: Number(feed.followers) });
+  const update = nextUpdate(feed, outcome, {
+    now: deps.now(),
+    random: deps.random(),
+    followers: Number(feed.followers),
+  });
   const movedTo = await recordAndMove(deps.store, feed.id, update);
   return { feedId: feed.id, outcome: outcome.kind, inserted: 0, movedTo, bytes };
 }

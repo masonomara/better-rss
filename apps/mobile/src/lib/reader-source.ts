@@ -2,7 +2,10 @@ const READER_MIN_WORDS = 150;
 
 function hasEnoughText(html: string | null | undefined): boolean {
   if (!html) return false;
-  const words = html.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean);
+  const words = html
+    .replace(/<[^>]*>/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
   return words.length >= READER_MIN_WORDS;
 }
 

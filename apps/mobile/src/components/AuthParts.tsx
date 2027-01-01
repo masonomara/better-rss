@@ -1,6 +1,6 @@
-import { appleAuth, AppleButton } from '@invertase/react-native-apple-authentication';
+import { AppleButton, appleAuth } from '@invertase/react-native-apple-authentication';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import { authMessage, continueWith } from '../lib/session.ts';
 import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
 import { typography } from '../theme/typography.ts';
@@ -44,7 +44,11 @@ export function PrimaryButton({ label, busy, onPress }: { label: string; busy?: 
 
 export function LinkButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.link, pressed ? { opacity: pressedOpacity } : null]}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.link, pressed ? { opacity: pressedOpacity } : null]}
+    >
       <AppText role="subheadline" tone="medium">
         {label}
       </AppText>
@@ -133,7 +137,11 @@ export function ProviderButtons({ onDone, onError }: { onDone: () => void; onErr
       <Pressable
         accessibilityRole="button"
         onPress={() => run('google')}
-        style={({ pressed }) => [styles.google, { backgroundColor: theme.surfaceOne }, pressed ? { opacity: pressedOpacity } : null]}
+        style={({ pressed }) => [
+          styles.google,
+          { backgroundColor: theme.surfaceOne },
+          pressed ? { opacity: pressedOpacity } : null,
+        ]}
       >
         <AppText role="headline" tone="high">
           Continue with Google
@@ -146,9 +154,25 @@ export function ProviderButtons({ onDone, onError }: { onDone: () => void; onErr
 const styles = StyleSheet.create({
   field: { marginBottom: space.m },
   input: { ...typography.body, minHeight: tapTarget, borderRadius: radii.card, paddingHorizontal: space.l },
-  primary: { minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center', marginTop: space.s },
+  primary: {
+    minHeight: tapTarget,
+    borderRadius: radii.card,
+    backgroundColor: accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: space.s,
+  },
   link: { minHeight: tapTarget, alignItems: 'center', justifyContent: 'center' },
-  banner: { position: 'absolute', top: space.s, left: space.l, right: space.l, padding: space.m, borderRadius: radii.card, backgroundColor: danger, zIndex: 1 },
+  banner: {
+    position: 'absolute',
+    top: space.s,
+    left: space.l,
+    right: space.l,
+    padding: space.m,
+    borderRadius: radii.card,
+    backgroundColor: danger,
+    zIndex: 1,
+  },
   bannerLabel: { textAlign: 'center' },
   heading: { marginBottom: space.xl },
   headingLine: { marginTop: space.s },

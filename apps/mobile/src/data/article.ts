@@ -1,6 +1,6 @@
-import type { ArticleResponse } from '../lib/api.ts';
 import { useQuery } from '@tanstack/react-query';
-import { fetchArticle, readOffline, type OfflineArticle } from './offline.ts';
+import type { ArticleResponse } from '../lib/api.ts';
+import { fetchArticle, type OfflineArticle, readOffline } from './offline.ts';
 
 export type Article = (ArticleResponse & { offline: false }) | (OfflineArticle & { offline: true; score: null });
 
@@ -11,5 +11,10 @@ async function loadArticle(itemId: number): Promise<Article> {
 }
 
 export function useArticle(itemId: number) {
-  return useQuery({ queryKey: ['reader', 'article', itemId], queryFn: () => loadArticle(itemId), staleTime: Infinity, retry: 1 });
+  return useQuery({
+    queryKey: ['reader', 'article', itemId],
+    queryFn: () => loadArticle(itemId),
+    staleTime: Infinity,
+    retry: 1,
+  });
 }

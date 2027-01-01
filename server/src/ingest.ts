@@ -1,7 +1,7 @@
 import { Parser } from 'htmlparser2';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
 import { persistFeed, refreshFeed } from './refresh.ts';
-import { decodeBody, FetchError, safeFetch, type Fetcher, type FetchResult } from './safe-fetch.ts';
+import { decodeBody, FetchError, type Fetcher, type FetchResult, safeFetch } from './safe-fetch.ts';
 import { NEW_FEED } from './schedule.ts';
 import type { FeedStore } from './store.ts';
 import type { InputKind, RawFeed } from './types.ts';
@@ -62,8 +62,7 @@ export function readHtmlHead(html: string, baseUrl: string): HtmlHead {
 
 const YOUTUBE_PLAYLIST_ID = /^[\w-]+$/;
 
-const youtubeChannelFeed = (channelId: string) =>
-  `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+const youtubeChannelFeed = (channelId: string) => `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
 
 export function directFeedUrl(input: string): string | null {
   if (isPrivateFeedUrl(input)) return null;
@@ -108,15 +107,14 @@ function pageFeedCandidates(pageUrl: string, html: string): string[] {
 
 type SiteInfo = { url: string; title: string | null; ogImage: string | null };
 
-export type Discovered =
-  | { kind: 'feed'; res: FetchResult; raw: RawFeed; site?: SiteInfo }
-  | { kind: 'no_feed' };
+export type Discovered = { kind: 'feed'; res: FetchResult; raw: RawFeed; site?: SiteInfo } | { kind: 'no_feed' };
 
 export const MAX_CANDIDATES = 8;
 
 const isHtml = (res: FetchResult) => /html/i.test(res.headers.get('content-type') ?? '');
 const bodyOf = (res: FetchResult) => decodeBody(res.bytes, res.headers.get('content-type'));
-const looksLikeFeed = (text: string) => /^\s*(<\?xml|<rss[\s>]|<feed[\s>]|<rdf:RDF|\{)/i.test(text.replace(/^\uFEFF/, ''));
+const looksLikeFeed = (text: string) =>
+  /^\s*(<\?xml|<rss[\s>]|<feed[\s>]|<rdf:RDF|\{)/i.test(text.replace(/^\uFEFF/, ''));
 
 function tryParse(text: string): RawFeed | null {
   try {

@@ -14,12 +14,16 @@ export const resumeAt = (saved: number | undefined, duration: number | null): nu
 
 export const remaining = (position: number, duration: number): number => Math.max(0, duration - position);
 
-export function shouldSave(lastSaved: number | null, status: { position: number; playing: boolean; ended: boolean }): boolean {
+export function shouldSave(
+  lastSaved: number | null,
+  status: { position: number; playing: boolean; ended: boolean },
+): boolean {
   if (status.ended || !status.playing) return lastSaved === null || Math.abs(status.position - lastSaved) >= 1;
   return lastSaved === null || Math.abs(status.position - lastSaved) >= SAVE_EVERY_S;
 }
 
-export const nextRate = (rate: number): number => RATES[(RATES.indexOf(rate as (typeof RATES)[number]) + 1) % RATES.length] ?? 1;
+export const nextRate = (rate: number): number =>
+  RATES[(RATES.indexOf(rate as (typeof RATES)[number]) + 1) % RATES.length] ?? 1;
 
 export const fractionToSeconds = (fraction: number, duration: number): number =>
   Number.isFinite(fraction) && duration > 0 ? Math.min(duration, Math.max(0, fraction * duration)) : 0;
@@ -29,8 +33,11 @@ function minutesLabel(seconds: number, spoken = false): string {
   const total = Math.max(1, Math.round(seconds / 60));
   const h = Math.floor(total / 60);
   const m = total % 60;
-  const unit = (n: number, short: string, word: string) => (spoken ? `${n} ${word}${n === 1 ? '' : 's'}` : `${n} ${short}`);
-  return [h > 0 ? unit(h, 'hr', 'hour') : '', m > 0 || h === 0 ? unit(m, 'min', 'minute') : ''].filter(Boolean).join(' ');
+  const unit = (n: number, short: string, word: string) =>
+    spoken ? `${n} ${word}${n === 1 ? '' : 's'}` : `${n} ${short}`;
+  return [h > 0 ? unit(h, 'hr', 'hour') : '', m > 0 || h === 0 ? unit(m, 'min', 'minute') : '']
+    .filter(Boolean)
+    .join(' ');
 }
 
 /** The row label: length, time left once started, or Played. `spoken` spells out the units for VoiceOver. */

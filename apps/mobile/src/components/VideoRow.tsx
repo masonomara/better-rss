@@ -1,9 +1,9 @@
-import type { ItemCard } from '../lib/api.ts';
-import { formatDuration, spokenDuration } from '../lib/duration.ts';
-import { cardTitleStyle } from '../lib/prefs-model.ts';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { openTarget, useOpenItem } from '../data/open-item.ts';
+import type { ItemCard } from '../lib/api.ts';
+import { formatDuration, spokenDuration } from '../lib/duration.ts';
 import { usePrefs } from '../lib/prefs.ts';
+import { cardTitleStyle } from '../lib/prefs-model.ts';
 import { badgeBackground, radii, space } from '../theme/tokens.ts';
 import { dynamicTypeRamp } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -20,10 +20,23 @@ export function VideoRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
   const label = `Video${duration ? `, ${spokenDuration(duration)}` : ''}, ${card.title}`;
 
   return (
-    <CardMenu card={card} onPress={() => open(card)} hint={openTarget(card) === 'video' ? 'Plays video' : 'Opens in browser'} label={label} style={[styles.row, { borderColor: theme.border }]}>
+    <CardMenu
+      card={card}
+      onPress={() => open(card)}
+      hint={openTarget(card) === 'video' ? 'Plays video' : 'Opens in browser'}
+      label={label}
+      style={[styles.row, { borderColor: theme.border }]}
+    >
       <MetaLine card={card} onFeedPage={onFeedPage} />
       <View style={[styles.frame, { backgroundColor: theme.surfaceOne }]}>
-        {card.image_url ? <Image source={{ uri: card.image_url }} style={styles.thumb} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+        {card.image_url ? (
+          <Image
+            source={{ uri: card.image_url }}
+            style={styles.thumb}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
+          />
+        ) : null}
         {duration ? (
           <View style={styles.badge}>
             <AppText role="caption1" emphasized tabular chrome tone="onAccent">
@@ -33,7 +46,11 @@ export function VideoRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
         ) : null}
       </View>
       {card.title ? (
-        <Text dynamicTypeRamp={dynamicTypeRamp('headline')} style={[styles.title, titleStyle, { color: theme.textHigh }]} numberOfLines={2}>
+        <Text
+          dynamicTypeRamp={dynamicTypeRamp('headline')}
+          style={[styles.title, titleStyle, { color: theme.textHigh }]}
+          numberOfLines={2}
+        >
           {card.title}
         </Text>
       ) : null}
@@ -46,6 +63,14 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: space.l, paddingTop: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   frame: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.card, overflow: 'hidden', marginTop: space.m },
   thumb: { width: '100%', height: '100%' },
-  badge: { position: 'absolute', right: space.s, bottom: space.s, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: badgeBackground },
+  badge: {
+    position: 'absolute',
+    right: space.s,
+    bottom: space.s,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: badgeBackground,
+  },
   title: { marginTop: 12, marginBottom: 6 },
 });

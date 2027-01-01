@@ -40,7 +40,11 @@ export function BuildingFeed() {
   }, [reduce, opacity]);
 
   return (
-    <View accessible accessibilityLabel="Building your feed" style={[styles.screen, { backgroundColor: theme.background }]}>
+    <View
+      accessible
+      accessibilityLabel="Building your feed"
+      style={[styles.screen, { backgroundColor: theme.background }]}
+    >
       <SkeletonCard opacity={opacity} />
       <SkeletonCard opacity={opacity} />
       <AppText role="subheadline" tone="medium" style={styles.label}>

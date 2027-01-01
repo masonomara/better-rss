@@ -1,7 +1,7 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, rejection, resetData, type Actor } from './harness.ts';
+import type { PGlite } from '@electric-sql/pglite';
+import { type Actor, as, createDb, rejection, resetData } from './harness.ts';
 
 const A = '11111111-1111-1111-1111-111111111111';
 const B = '22222222-2222-2222-2222-222222222222';
@@ -31,78 +31,93 @@ beforeEach(async () => {
 });
 
 const save = (actor: Actor, table: 'bookmarks' | 'likes', item: number | undefined, at = 'now()') =>
-  as(db, actor, () => db.query(`insert into public.${table} (item_id, created_at) values ($1, ${at}) on conflict do nothing`, [item]));
+  as(db, actor, () =>
+    db.query(`insert into public.${table} (item_id, created_at) values ($1, ${at}) on conflict do nothing`, [item]),
+  );
 
 const saved = (actor: Actor, list: 'bookmarks' | 'likes') =>
   as(db, actor, () => db.query<{ title: string }>('select title from public.get_saved($1)', [list]));
 
 for (const table of ['bookmarks', 'likes'] as const) {
   describe(`${table}`, () => {
-  it('isolates users', async () => {
-    await save(a, table, itemIds[0]);
-    assert.strictEqual((await saved(a, table)).rows.length, 1);
-    assert.strictEqual((await saved(b, table)).rows.length, 0);
-    const peek = await as(db, b, () => db.query(`select * from public.${table}`));
-    assert.strictEqual(peek.rows.length, 0);
-  });
+    it('isolates users', async () => {
+      await save(a, table, itemIds[0]);
+      assert.strictEqual((await saved(a, table)).rows.length, 1);
+      assert.strictEqual((await saved(b, table)).rows.length, 0);
+      const peek = await as(db, b, () => db.query(`select * from public.${table}`));
+      assert.strictEqual(peek.rows.length, 0);
+    });
 
-  it('ignores a duplicate save', async () => {
-    await save(a, table, itemIds[0]);
-    await save(a, table, itemIds[0]);
-    assert.strictEqual((await saved(a, table)).rows.length, 1);
-  });
+    it('ignores a duplicate save', async () => {
+      await save(a, table, itemIds[0]);
+      await save(a, table, itemIds[0]);
+      assert.strictEqual((await saved(a, table)).rows.length, 1);
+    });
 
-  it('rejects a created_at far in the future', async () => {
-    const failure = await rejection(save(a, table, itemIds[0], `now() + interval '1 hour'`));
-    assert.strictEqual(failure.code, '23514');
-  });
+    it('rejects a created_at far in the future', async () => {
+      const failure = await rejection(save(a, table, itemIds[0], `now() + interval '1 hour'`));
+      assert.strictEqual(failure.code, '23514');
+    });
 
-  it('accepts a created_at in the past (an offline save replayed later)', async () => {
-    await save(a, table, itemIds[0], `now() - interval '5 hours'`);
-    assert.strictEqual((await saved(a, table)).rows.length, 1);
-  });
+    it('accepts a created_at in the past (an offline save replayed later)', async () => {
+      await save(a, table, itemIds[0], `now() - interval '5 hours'`);
+      assert.strictEqual((await saved(a, table)).rows.length, 1);
+    });
 
-  it('lists newest saved first', async () => {
-    await save(a, table, itemIds[0], `now() - interval '3 hours'`);
-    await save(a, table, itemIds[2], `now() - interval '1 hour'`);
-    await save(a, table, itemIds[1], `now() - interval '2 hours'`);
-    assert.deepStrictEqual((await saved(a, table)).rows.map((row) => row.title), ['Three', 'Two', 'One']);
-  });
+    it('lists newest saved first', async () => {
+      await save(a, table, itemIds[0], `now() - interval '3 hours'`);
+      await save(a, table, itemIds[2], `now() - interval '1 hour'`);
+      await save(a, table, itemIds[1], `now() - interval '2 hours'`);
+      assert.deepStrictEqual(
+        (await saved(a, table)).rows.map((row) => row.title),
+        ['Three', 'Two', 'One'],
+      );
+    });
 
-  it('refuses to delete a saved item', async () => {
-    await save(a, table, itemIds[0]);
-    const failure = await rejection(db.exec(`delete from public.items where id = ${itemIds[0]}`));
-    assert.strictEqual(failure.code, '23503');
-  });
+    it('refuses to delete a saved item', async () => {
+      await save(a, table, itemIds[0]);
+      const failure = await rejection(db.exec(`delete from public.items where id = ${itemIds[0]}`));
+      assert.strictEqual(failure.code, '23503');
+    });
 
-  it('cascades when the user is deleted', async () => {
-    await save(a, table, itemIds[0]);
-    await db.exec(`delete from auth.users where id = '${A}'`);
-    const rows = await db.query(`select * from public.${table}`);
-    assert.strictEqual(rows.rows.length, 0);
-  });
+    it('cascades when the user is deleted', async () => {
+      await save(a, table, itemIds[0]);
+      await db.exec(`delete from auth.users where id = '${A}'`);
+      const rows = await db.query(`select * from public.${table}`);
+      assert.strictEqual(rows.rows.length, 0);
+    });
 
-  it('lets a user remove their own save but not another user’s', async () => {
-    await save(a, table, itemIds[0]);
-    await as(db, b, () => db.exec(`delete from public.${table}`));
-    assert.strictEqual((await saved(a, table)).rows.length, 1);
-    await as(db, a, () => db.exec(`delete from public.${table}`));
-    assert.strictEqual((await saved(a, table)).rows.length, 0);
-  });
+    it('lets a user remove their own save but not another user’s', async () => {
+      await save(a, table, itemIds[0]);
+      await as(db, b, () => db.exec(`delete from public.${table}`));
+      assert.strictEqual((await saved(a, table)).rows.length, 1);
+      await as(db, a, () => db.exec(`delete from public.${table}`));
+      assert.strictEqual((await saved(a, table)).rows.length, 0);
+    });
 
-  it('is closed to anon', async () => {
-    const failure = await rejection(as(db, { role: 'anon' }, () => db.exec(`insert into public.${table} (user_id, item_id) values ('${A}', ${itemIds[0]})`)));
-    assert.strictEqual(failure.code, '42501');
+    it('is closed to anon', async () => {
+      const failure = await rejection(
+        as(db, { role: 'anon' }, () =>
+          db.exec(`insert into public.${table} (user_id, item_id) values ('${A}', ${itemIds[0]})`),
+        ),
+      );
+      assert.strictEqual(failure.code, '42501');
+    });
   });
-});
 }
 
 describe('get_saved', () => {
   it('keeps the two lists separate', async () => {
     await save(a, 'bookmarks', itemIds[0]);
     await save(a, 'likes', itemIds[1]);
-    assert.deepStrictEqual((await saved(a, 'bookmarks')).rows.map((row) => row.title), ['One']);
-    assert.deepStrictEqual((await saved(a, 'likes')).rows.map((row) => row.title), ['Two']);
+    assert.deepStrictEqual(
+      (await saved(a, 'bookmarks')).rows.map((row) => row.title),
+      ['One'],
+    );
+    assert.deepStrictEqual(
+      (await saved(a, 'likes')).rows.map((row) => row.title),
+      ['Two'],
+    );
   });
 });
 
@@ -134,13 +149,17 @@ describe('profiles', () => {
   it('lets an account upsert, update, clear, and delete its own profile', async () => {
     await upsertProfile(A_ACCOUNT, 'Mason', validAvatar);
     const first = await as(db, A_ACCOUNT, () =>
-      db.query<{ preferred_name: string | null; avatar_data: string | null }>('select preferred_name, avatar_data from public.profiles'),
+      db.query<{ preferred_name: string | null; avatar_data: string | null }>(
+        'select preferred_name, avatar_data from public.profiles',
+      ),
     );
     assert.deepStrictEqual(first.rows, [{ preferred_name: 'Mason', avatar_data: validAvatar }]);
 
     await upsertProfile(A_ACCOUNT, 'Mason O', null);
     const second = await as(db, A_ACCOUNT, () =>
-      db.query<{ preferred_name: string | null; avatar_data: string | null }>('select preferred_name, avatar_data from public.profiles'),
+      db.query<{ preferred_name: string | null; avatar_data: string | null }>(
+        'select preferred_name, avatar_data from public.profiles',
+      ),
     );
     assert.deepStrictEqual(second.rows, [{ preferred_name: 'Mason O', avatar_data: null }]);
 
@@ -172,7 +191,9 @@ describe('profiles', () => {
     const peek = await as(db, B_ACCOUNT, () => db.query('select * from public.profiles'));
     assert.strictEqual(peek.rows.length, 0);
     const spoof = await rejection(
-      as(db, B_ACCOUNT, () => db.query(`insert into public.profiles (user_id, preferred_name) values ($1, 'Hack')`, [A])),
+      as(db, B_ACCOUNT, () =>
+        db.query(`insert into public.profiles (user_id, preferred_name) values ($1, 'Hack')`, [A]),
+      ),
     );
     assert.strictEqual(spoof.code, '42501');
   });
@@ -194,7 +215,9 @@ describe('feed tags', () => {
   });
 
   const ensureTag = (actor: Actor, id: string, name: string) =>
-    as(db, actor, () => db.query<{ ensure_tag: string }>('select public.ensure_tag($1, $2)', [id, name])).then((result) => result.rows[0]?.ensure_tag);
+    as(db, actor, () => db.query<{ ensure_tag: string }>('select public.ensure_tag($1, $2)', [id, name])).then(
+      (result) => result.rows[0]?.ensure_tag,
+    );
 
   const tagFeed = (actor: Actor, tag: string) =>
     as(db, actor, () => db.query('insert into public.feed_tags (feed_id, tag_id) values ($1, $2)', [FEED, tag]));
@@ -219,7 +242,9 @@ describe('feed tags', () => {
     await ensureTag(a, TAG_A, 'News');
     await ensureTag(a, TAG_B, 'Art');
     await tagFeed(a, TAG_A);
-    const tags = await as(db, a, () => db.query<{ name: string; feed_ids: string[] }>('select name, feed_ids from public.get_tags()'));
+    const tags = await as(db, a, () =>
+      db.query<{ name: string; feed_ids: string[] }>('select name, feed_ids from public.get_tags()'),
+    );
     assert.deepStrictEqual(tags.rows, [
       { name: 'Art', feed_ids: [] },
       { name: 'News', feed_ids: [FEED] },
@@ -267,9 +292,9 @@ const COLLECTION_B = 'cb000000-0000-0000-0000-00000000000b';
 
 describe('collections and bookmark places', () => {
   const ensureCollection = (actor: Actor, id: string, name: string) =>
-    as(db, actor, () => db.query<{ ensure_collection: string }>('select public.ensure_collection($1, $2)', [id, name])).then(
-      (result) => result.rows[0]?.ensure_collection,
-    );
+    as(db, actor, () =>
+      db.query<{ ensure_collection: string }>('select public.ensure_collection($1, $2)', [id, name]),
+    ).then((result) => result.rows[0]?.ensure_collection);
 
   const place = (actor: Actor, item: number | undefined, collection: string | null) =>
     as(db, actor, () =>
@@ -281,9 +306,11 @@ describe('collections and bookmark places', () => {
     );
 
   const placed = (actor: Actor) =>
-    as(db, actor, () => db.query<{ title: string; collection_id: string | null }>(`select title, collection_id from public.get_saved('bookmarks') order by title`)).then(
-      (result) => result.rows,
-    );
+    as(db, actor, () =>
+      db.query<{ title: string; collection_id: string | null }>(
+        `select title, collection_id from public.get_saved('bookmarks') order by title`,
+      ),
+    ).then((result) => result.rows);
 
   it('creates a collection once however many times the same name arrives', async () => {
     assert.strictEqual(await ensureCollection(a, COLLECTION_A, 'Recipes'), COLLECTION_A);
@@ -331,14 +358,21 @@ describe('collections and bookmark places', () => {
 
   it('lists likes with no place', async () => {
     await save(a, 'likes', itemIds[0]);
-    const likes = await as(db, a, () => db.query<{ collection_id: string | null }>(`select collection_id from public.get_saved('likes')`));
+    const likes = await as(db, a, () =>
+      db.query<{ collection_id: string | null }>(`select collection_id from public.get_saved('likes')`),
+    );
     assert.deepStrictEqual(likes.rows, [{ collection_id: null }]);
   });
 
   it('still answers the Phase 1 call shape', async () => {
     await save(a, 'bookmarks', itemIds[0]);
-    const rows = await as(db, a, () => db.query<{ title: string; saved_at: string }>(`select title, saved_at from public.get_saved('bookmarks')`));
-    assert.deepStrictEqual(rows.rows.map((row) => row.title), ['One']);
+    const rows = await as(db, a, () =>
+      db.query<{ title: string; saved_at: string }>(`select title, saved_at from public.get_saved('bookmarks')`),
+    );
+    assert.deepStrictEqual(
+      rows.rows.map((row) => row.title),
+      ['One'],
+    );
   });
 });
 

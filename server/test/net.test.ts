@@ -28,11 +28,18 @@ describe('isPublicAddress', () => {
     '',
   ]) {
     it(`blocks ${ip}`, () => {
-    assert.strictEqual(isPublicAddress(ip), false);
-  });
+      assert.strictEqual(isPublicAddress(ip), false);
+    });
   }
 
-  for (const ip of ['93.184.216.34', '8.8.8.8', '172.32.0.1', '172.15.255.255', '2606:4700::1111', '2a00:1450:4001:81b::200e']) {
+  for (const ip of [
+    '93.184.216.34',
+    '8.8.8.8',
+    '172.32.0.1',
+    '172.15.255.255',
+    '2606:4700::1111',
+    '2a00:1450:4001:81b::200e',
+  ]) {
     it(`allows ${ip}`, () => {
       assert.strictEqual(isPublicAddress(ip), true);
     });
@@ -61,7 +68,14 @@ describe('isPublicAddress range edges', () => {
     it(`blocks IPv4 edge ${ip}`, () => assert.strictEqual(isPublicAddress(ip), false));
   }
 
-  for (const ip of ['100.63.255.255', '100.128.0.0', '169.253.255.255', '198.17.255.255', '198.20.0.0', '223.255.255.255']) {
+  for (const ip of [
+    '100.63.255.255',
+    '100.128.0.0',
+    '169.253.255.255',
+    '198.17.255.255',
+    '198.20.0.0',
+    '223.255.255.255',
+  ]) {
     it(`allows IPv4 just outside a blocked range ${ip}`, () => assert.strictEqual(isPublicAddress(ip), true));
   }
 });
@@ -102,7 +116,18 @@ describe('isPublicAddress IPv6 spellings', () => {
 });
 
 describe('isPublicAddress malformed input fails closed', () => {
-  for (const ip of ['1.2.3', '1.2.3.4.5', '12345::1', ':::', '::g', '1:2:3:4:5:6:7:8:9', '::ffff:999.1.1.1', '1::2::3', '1::2::', '::1::']) {
+  for (const ip of [
+    '1.2.3',
+    '1.2.3.4.5',
+    '12345::1',
+    ':::',
+    '::g',
+    '1:2:3:4:5:6:7:8:9',
+    '::ffff:999.1.1.1',
+    '1::2::3',
+    '1::2::',
+    '::1::',
+  ]) {
     it(`rejects ${ip}`, () => assert.strictEqual(isPublicAddress(ip), false));
   }
 });

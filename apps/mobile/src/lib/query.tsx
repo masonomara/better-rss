@@ -1,7 +1,7 @@
 import NetInfo from '@react-native-community/netinfo';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
-import { QueryClient, focusManager, onlineManager } from '@tanstack/react-query';
-import { PersistQueryClientProvider, type PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
+import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
+import { type PersistQueryClientOptions, PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';

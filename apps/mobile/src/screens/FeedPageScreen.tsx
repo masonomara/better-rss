@@ -1,11 +1,17 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { AppText } from '../components/AppText.tsx';
+import { CardRow } from '../components/CardRow.tsx';
 import { FeedHeader, FeedHeaderSkeleton } from '../components/FeedHeader.tsx';
 import { FollowButton } from '../components/FollowButton.tsx';
-import { CardRow } from '../components/CardRow.tsx';
 import { LeftOffRow } from '../components/LeftOffRow.tsx';
 import { useFeed, useFeedItems } from '../data/feed-page.ts';
 import { useLeftOff, useRestorePosition } from '../data/position.ts';

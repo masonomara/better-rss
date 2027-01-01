@@ -1,4 +1,4 @@
-import { FetchError, type FetchResult, type Fetcher, type Validators } from '@better-rss/server/safe-fetch.ts';
+import { FetchError, type Fetcher, type FetchResult, type Validators } from '@better-rss/server/safe-fetch.ts';
 
 export type Route = {
   body?: string | Uint8Array;

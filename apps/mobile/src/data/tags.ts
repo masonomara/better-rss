@@ -1,5 +1,5 @@
-import { asTagRows, type TagRow } from '../lib/api.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { asTagRows, type TagRow } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
 
 export type TagRef = { id: string; name: string; isNew: boolean };
@@ -37,6 +37,9 @@ export function useTags() {
 }
 
 export function useFeedTagToggle(feedId: string) {
-  const mutation = useMutation<void, Error, TagVars, TagContext>({ mutationKey: ['tag'], scope: { id: `tag:${feedId}` } });
+  const mutation = useMutation<void, Error, TagVars, TagContext>({
+    mutationKey: ['tag'],
+    scope: { id: `tag:${feedId}` },
+  });
   return (tag: TagRef, on: boolean) => mutation.mutate({ feedId, tag, on });
 }

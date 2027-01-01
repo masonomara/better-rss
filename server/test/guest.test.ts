@@ -1,7 +1,7 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, rejection, resetData, type Actor } from './harness.ts';
+import type { PGlite } from '@electric-sql/pglite';
+import { type Actor, as, createDb, rejection, resetData } from './harness.ts';
 
 const GUEST = '11111111-1111-1111-1111-111111111111';
 const ACCOUNT = '22222222-2222-2222-2222-222222222222';
@@ -14,7 +14,9 @@ const account: Actor = { role: 'authenticated', claims: { sub: ACCOUNT, is_anony
 let db: PGlite;
 
 const mintToken = async () => {
-  const result = await as(db, guest, () => db.query<{ create_merge_token: string }>('select public.create_merge_token()'));
+  const result = await as(db, guest, () =>
+    db.query<{ create_merge_token: string }>('select public.create_merge_token()'),
+  );
   const token = result.rows[0]?.create_merge_token;
   if (!token) throw new Error('no token');
   return token;
@@ -24,7 +26,10 @@ const merge = (token: string) =>
   as(db, account, () => db.query<{ merge_guest: { moved: number } }>('select public.merge_guest($1)', [token]));
 
 const followsOf = async (user: string) => {
-  const result = await db.query<{ feed_id: string }>('select feed_id from public.follows where user_id = $1 order by feed_id', [user]);
+  const result = await db.query<{ feed_id: string }>(
+    'select feed_id from public.follows where user_id = $1 order by feed_id',
+    [user],
+  );
   return result.rows.map((r) => r.feed_id);
 };
 
@@ -76,7 +81,9 @@ describe('merge_guest', () => {
   });
 
   it('is a no-op when merging into yourself', async () => {
-    const result = await as(db, guest, () => db.query<{ create_merge_token: string }>('select public.create_merge_token()'));
+    const result = await as(db, guest, () =>
+      db.query<{ create_merge_token: string }>('select public.create_merge_token()'),
+    );
     await db.exec(`update private.merge_tokens set guest_id = '${ACCOUNT}'`);
     const token = result.rows[0]?.create_merge_token ?? '';
     const merged = await merge(token);
@@ -117,24 +124,76 @@ describe('merge_guest', () => {
     await merge(await mintToken());
 
     assert.strictEqual((await db.query(`select 1 from public.follows where user_id = '${other}'`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from public.tags where user_id = '${other}' and id = '${otherTag}'`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from public.tags where user_id = '${ACCOUNT}' and name = 'OtherTag'`)).rows.length, 0);
+    assert.strictEqual(
+      (await db.query(`select 1 from public.tags where user_id = '${other}' and id = '${otherTag}'`)).rows.length,
+      1,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.tags where user_id = '${ACCOUNT}' and name = 'OtherTag'`)).rows.length,
+      0,
+    );
     assert.strictEqual((await db.query(`select 1 from public.feed_tags where user_id = '${other}'`)).rows.length, 1);
     assert.strictEqual((await db.query(`select 1 from public.feed_tags where user_id = '${ACCOUNT}'`)).rows.length, 0);
-    assert.strictEqual((await db.query(`select 1 from public.collections where user_id = '${other}' and id = '${otherCollection}'`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from public.collections where user_id = '${ACCOUNT}' and name = 'OtherCol'`)).rows.length, 0);
-    assert.strictEqual((await db.query(`select 1 from public.bookmarks where user_id = '${other}' and item_id = 10`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from public.bookmarks where user_id = '${ACCOUNT}' and item_id = 10`)).rows.length, 0);
-    assert.strictEqual((await db.query(`select 1 from public.likes where user_id = '${other}' and item_id = 10`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from public.likes where user_id = '${ACCOUNT}' and item_id = 10`)).rows.length, 0);
-    assert.strictEqual((await db.query(`select 1 from public.reading_state where user_id = '${other}' and top_item_id = 10`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from public.reading_state where user_id = '${ACCOUNT}' and top_item_id = 10`)).rows.length, 0);
-    assert.deepStrictEqual((await db.query<{ theme: string }>(`select theme from public.preferences where user_id = '${other}'`)).rows, [{ theme: 'calm' }]);
-    assert.strictEqual((await db.query(`select 1 from public.preferences where user_id = '${ACCOUNT}'`)).rows.length, 0);
-    assert.strictEqual((await db.query(`select 1 from private.import_queue where user_id = '${other}'`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from private.import_queue where user_id = '${ACCOUNT}'`)).rows.length, 0);
-    assert.strictEqual((await db.query(`select 1 from public.playback_state where user_id = '${other}'`)).rows.length, 1);
-    assert.strictEqual((await db.query(`select 1 from public.playback_state where user_id = '${ACCOUNT}'`)).rows.length, 0);
+    assert.strictEqual(
+      (await db.query(`select 1 from public.collections where user_id = '${other}' and id = '${otherCollection}'`)).rows
+        .length,
+      1,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.collections where user_id = '${ACCOUNT}' and name = 'OtherCol'`)).rows
+        .length,
+      0,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.bookmarks where user_id = '${other}' and item_id = 10`)).rows.length,
+      1,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.bookmarks where user_id = '${ACCOUNT}' and item_id = 10`)).rows.length,
+      0,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.likes where user_id = '${other}' and item_id = 10`)).rows.length,
+      1,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.likes where user_id = '${ACCOUNT}' and item_id = 10`)).rows.length,
+      0,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.reading_state where user_id = '${other}' and top_item_id = 10`)).rows
+        .length,
+      1,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.reading_state where user_id = '${ACCOUNT}' and top_item_id = 10`)).rows
+        .length,
+      0,
+    );
+    assert.deepStrictEqual(
+      (await db.query<{ theme: string }>(`select theme from public.preferences where user_id = '${other}'`)).rows,
+      [{ theme: 'calm' }],
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.preferences where user_id = '${ACCOUNT}'`)).rows.length,
+      0,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from private.import_queue where user_id = '${other}'`)).rows.length,
+      1,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from private.import_queue where user_id = '${ACCOUNT}'`)).rows.length,
+      0,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.playback_state where user_id = '${other}'`)).rows.length,
+      1,
+    );
+    assert.strictEqual(
+      (await db.query(`select 1 from public.playback_state where user_id = '${ACCOUNT}'`)).rows.length,
+      0,
+    );
   });
 });
 
@@ -163,7 +222,10 @@ describe('merge_guest saves', () => {
   });
 
   const itemsOf = async (table: 'bookmarks' | 'likes', user: string) => {
-    const result = await db.query<{ item_id: number }>(`select item_id from public.${table} where user_id = $1 order by item_id`, [user]);
+    const result = await db.query<{ item_id: number }>(
+      `select item_id from public.${table} where user_id = $1 order by item_id`,
+      [user],
+    );
     return result.rows.map((row) => row.item_id);
   };
 
@@ -206,7 +268,11 @@ describe('merge_guest tags, collections and places', () => {
   });
 
   const names = async (table: 'tags' | 'collections', user: string) =>
-    (await db.query<{ name: string }>(`select name from public.${table} where user_id = $1 order by lower(name)`, [user])).rows.map((row) => row.name);
+    (
+      await db.query<{ name: string }>(`select name from public.${table} where user_id = $1 order by lower(name)`, [
+        user,
+      ])
+    ).rows.map((row) => row.name);
 
   const placeOf = async (item: number, user: string) => {
     const result = await db.query<{ name: string | null }>(
@@ -232,7 +298,10 @@ describe('merge_guest tags, collections and places', () => {
       { feed_id: FEED_B, name: 'Art' },
       { feed_id: FEED_A, name: 'news' },
     ]);
-    const ids = await db.query<{ id: string }>(`select id from public.tags where user_id = $1 and lower(name) = 'news'`, [ACCOUNT]);
+    const ids = await db.query<{ id: string }>(
+      `select id from public.tags where user_id = $1 and lower(name) = 'news'`,
+      [ACCOUNT],
+    );
     assert.deepStrictEqual(ids.rows, [{ id: A_NEWS }]);
   });
 
@@ -252,13 +321,17 @@ describe('merge_guest tags, collections and places', () => {
   });
 
   it('keeps the account’s profile', async () => {
-    await db.exec(`insert into public.profiles (user_id, preferred_name, avatar_data) values ('${ACCOUNT}', 'Mason', 'data:image/jpeg;base64,/9j/4AAQSkZJRg==')`);
+    await db.exec(
+      `insert into public.profiles (user_id, preferred_name, avatar_data) values ('${ACCOUNT}', 'Mason', 'data:image/jpeg;base64,/9j/4AAQSkZJRg==')`,
+    );
     await merge(await mintToken());
     const profile = await db.query<{ preferred_name: string; avatar_data: string }>(
       `select preferred_name, avatar_data from public.profiles where user_id = $1`,
       [ACCOUNT],
     );
-    assert.deepStrictEqual(profile.rows, [{ preferred_name: 'Mason', avatar_data: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' }]);
+    assert.deepStrictEqual(profile.rows, [
+      { preferred_name: 'Mason', avatar_data: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' },
+    ]);
   });
 
   it('moves a collection’s icon and colour', async () => {
@@ -327,10 +400,10 @@ describe('merge_guest playback positions', () => {
 describe('merge_guest reading position, preferences and imports', () => {
   const position = async (user: string, timeline: string) =>
     (
-      await db.query<{ top_item_id: number }>('select top_item_id from public.reading_state where user_id = $1 and timeline = $2', [
-        user,
-        timeline,
-      ])
+      await db.query<{ top_item_id: number }>(
+        'select top_item_id from public.reading_state where user_id = $1 and timeline = $2',
+        [user, timeline],
+      )
     ).rows[0]?.top_item_id;
 
   it('keeps the further-forward position per timeline', async () => {
@@ -347,9 +420,14 @@ describe('merge_guest reading position, preferences and imports', () => {
   });
 
   it('keeps the account’s preferences, or takes the guest’s when it has none', async () => {
-    await db.exec(`insert into public.preferences (user_id, theme, bold, customize, margins, justify) values ('${GUEST}', 'paper', true, true, 4, true)`);
+    await db.exec(
+      `insert into public.preferences (user_id, theme, bold, customize, margins, justify) values ('${GUEST}', 'paper', true, true, 4, true)`,
+    );
     await merge(await mintToken());
-    const first = await db.query('select theme, bold, customize, margins, justify from public.preferences where user_id = $1', [ACCOUNT]);
+    const first = await db.query(
+      'select theme, bold, customize, margins, justify from public.preferences where user_id = $1',
+      [ACCOUNT],
+    );
     assert.deepStrictEqual(first.rows, [{ theme: 'paper', bold: true, customize: true, margins: 4, justify: true }]);
   });
 
@@ -358,7 +436,10 @@ describe('merge_guest reading position, preferences and imports', () => {
       insert into public.preferences (user_id, theme, show_shorts) values ('${GUEST}', 'paper', true), ('${ACCOUNT}', 'quiet', false);
     `);
     await merge(await mintToken());
-    const rows = await db.query<{ theme: string }>('select theme, show_shorts from public.preferences where user_id = $1', [ACCOUNT]);
+    const rows = await db.query<{ theme: string }>(
+      'select theme, show_shorts from public.preferences where user_id = $1',
+      [ACCOUNT],
+    );
     assert.deepStrictEqual(rows.rows, [{ theme: 'quiet', show_shorts: false }]);
   });
 

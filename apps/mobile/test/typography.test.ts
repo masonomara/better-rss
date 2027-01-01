@@ -2,20 +2,20 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   BASE_SIZE,
+  cardSummaryStyle,
+  cardTitleStyle,
   DEFAULT_PREFS,
   FONTS,
   MAX_SIZE,
   MIN_SIZE,
-  cardSummaryStyle,
-  cardTitleStyle,
 } from '../src/lib/prefs-model.ts';
-import { readerHtml, type ReaderDoc, type ReaderStyle } from '../src/lib/reader-html.ts';
+import { type ReaderDoc, type ReaderStyle, readerHtml } from '../src/lib/reader-html.ts';
 import {
+  clampLegibleSize,
   MIN_LEGIBLE_SIZE,
+  readerTypeScale,
   TEXT_ROLES,
   TYPOGRAPHY_SPEC,
-  clampLegibleSize,
-  readerTypeScale,
 } from '../src/theme/typography-spec.ts';
 
 const ALLOWED_WEIGHTS = new Set(['400', '500', '600', '700']);
@@ -29,7 +29,10 @@ describe('Apple HIG iOS typography specification', () => {
       assert.ok(spec.lineHeight >= spec.tightLineHeight, `${role} lineHeight < tightLineHeight`);
       assert.ok(spec.looseLineHeight > spec.lineHeight, `${role} looseLineHeight <= lineHeight`);
       assert.ok(ALLOWED_WEIGHTS.has(spec.fontWeight), `${role} uses disallowed weight ${spec.fontWeight}`);
-      assert.ok(ALLOWED_WEIGHTS.has(spec.emphasizedWeight), `${role} uses disallowed emphasizedWeight ${spec.emphasizedWeight}`);
+      assert.ok(
+        ALLOWED_WEIGHTS.has(spec.emphasizedWeight),
+        `${role} uses disallowed emphasizedWeight ${spec.emphasizedWeight}`,
+      );
     }
     assert.strictEqual(clampLegibleSize(8), MIN_LEGIBLE_SIZE);
     assert.strictEqual(clampLegibleSize(16.4), 16);

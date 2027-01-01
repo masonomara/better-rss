@@ -1,13 +1,13 @@
 import { Text, type TextProps } from 'react-native';
 import { accent, danger, onAccent } from '../theme/tokens.ts';
 import {
-  MAX_CHROME_FONT_SCALE,
   dynamicTypeRamp,
+  type Leading,
+  MAX_CHROME_FONT_SCALE,
+  type TextRole,
   typeStyle,
   typography,
   typographyEmphasized,
-  type Leading,
-  type TextRole,
 } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
 

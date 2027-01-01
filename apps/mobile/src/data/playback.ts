@@ -20,13 +20,19 @@ export function usePlayback() {
         .order('updated_at', { ascending: false })
         .limit(500);
       if (error) throw error;
-      return Object.fromEntries(data.map((row) => [row.item_id, { position_s: row.position_s, updated_at: row.updated_at }]));
+      return Object.fromEntries(
+        data.map((row) => [row.item_id, { position_s: row.position_s, updated_at: row.updated_at }]),
+      );
     },
   });
 }
 
 export async function savePlayback({ itemId, position, at }: PlaybackVars): Promise<void> {
-  const { error } = await supabase.rpc('set_playback', { p_item_id: itemId, p_position_s: Math.round(position), p_at: at });
+  const { error } = await supabase.rpc('set_playback', {
+    p_item_id: itemId,
+    p_position_s: Math.round(position),
+    p_at: at,
+  });
   if (error) throw error;
 }
 
@@ -37,7 +43,9 @@ export function usePlaybackSync(): void {
   mutate.current = mutation.mutate;
 
   useEffect(() => {
-    const watch = watchPlayback((itemId, position) => mutate.current({ itemId, position, at: new Date().toISOString() }));
+    const watch = watchPlayback((itemId, position) =>
+      mutate.current({ itemId, position, at: new Date().toISOString() }),
+    );
     const appState = AppState.addEventListener('change', (next) => {
       if (next !== 'active') watch.flush();
     });

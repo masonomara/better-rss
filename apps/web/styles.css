@@ -6,7 +6,9 @@ body {
   margin: 0 auto;
   max-width: 34rem;
   padding: 4rem 1.5rem;
-  font: 1.0625rem/1.6 system-ui, sans-serif;
+  font:
+    1.0625rem / 1.6 system-ui,
+    sans-serif;
 }
 
 h1 {

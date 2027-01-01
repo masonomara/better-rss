@@ -1,10 +1,10 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
-import { ACCEPT_HTML, decodeBody, FetchError, safeFetch, type Fetcher } from './safe-fetch.ts';
-import { plainText, READER_MIN_WORDS, sanitizeContent, wordCount } from './sanitize.ts';
 import type { Database } from './database.types.ts';
+import { ACCEPT_HTML, decodeBody, FetchError, type Fetcher, safeFetch } from './safe-fetch.ts';
+import { plainText, READER_MIN_WORDS, sanitizeContent, wordCount } from './sanitize.ts';
 import { unwrap } from './store.ts';
-import type { SupabaseClient } from '@supabase/supabase-js';
 
 const SITE_MODES = ['auto', 'feed', 'browser'] as const;
 type SiteMode = (typeof SITE_MODES)[number];
@@ -144,7 +144,8 @@ async function run(url: string, fetcher: Fetcher): Promise<ExtractionRecord> {
       reason: null,
     };
   } catch (error) {
-    const reason = error instanceof FetchError ? (error.status ? `http_${error.status}` : error.reason) : 'extract_failed';
+    const reason =
+      error instanceof FetchError ? (error.status ? `http_${error.status}` : error.reason) : 'extract_failed';
     return failedExtraction(reason, Math.round(performance.now() - started));
   }
 }
@@ -157,7 +158,12 @@ function answer(mode: SiteMode, feedHtml: string, feedWords: number, extraction:
   return { source: 'browser', reason: extraction ? 'unreachable' : 'no_content' };
 }
 
-export async function readArticle(itemId: number, userId: string, ip: string | null, deps: ArticleDeps): Promise<ArticleResponse> {
+export async function readArticle(
+  itemId: number,
+  userId: string,
+  ip: string | null,
+  deps: ArticleDeps,
+): Promise<ArticleResponse> {
   const { store, fetcher = safeFetch, now = Date.now } = deps;
   const item = await store.source(itemId, userId);
   if (!item?.url || item.kind !== 'article') return { source: 'browser', reason: 'no_content' };

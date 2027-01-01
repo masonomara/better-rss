@@ -1,8 +1,12 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { NavigationContainer, createNavigationContainerRef, type NavigatorScreenParams } from '@react-navigation/native';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {
+  createNavigationContainerRef,
+  NavigationContainer,
+  type NavigatorScreenParams,
+} from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { Linking, StatusBar, StyleSheet, View } from 'react-native';
 import { PlayerBar } from './components/PlayerBar.tsx';
 import { TabBar } from './components/TabBar.tsx';
@@ -10,28 +14,28 @@ import { useSaved } from './data/library.ts';
 import { syncOffline } from './data/offline.ts';
 import { usePlaybackSync } from './data/playback.ts';
 import { listenForFeedLinks, openFeedLink } from './lib/feed-links.ts';
-import { useUser, type EmailStart } from './lib/session.ts';
-import { useNavigationTheme } from './theme/useTheme.ts';
-import { ExploreScreen } from './screens/ExploreScreen.tsx';
-import { FeedScreen } from './screens/FeedScreen.tsx';
-import { FeedListScreen } from './screens/FeedListScreen.tsx';
-import { FeedPageScreen } from './screens/FeedPageScreen.tsx';
+import { type EmailStart, useUser } from './lib/session.ts';
 import { AppearanceScreen } from './screens/AppearanceScreen.tsx';
 import { AuthScreen } from './screens/AuthScreen.tsx';
-import { CollectionEditScreen } from './screens/CollectionEditScreen.tsx';
 import { CodeScreen } from './screens/CodeScreen.tsx';
+import { CollectionEditScreen } from './screens/CollectionEditScreen.tsx';
+import { ExploreScreen } from './screens/ExploreScreen.tsx';
+import { FeedListScreen } from './screens/FeedListScreen.tsx';
+import { FeedPageScreen } from './screens/FeedPageScreen.tsx';
+import { FeedScreen } from './screens/FeedScreen.tsx';
 import { FeedTagsScreen } from './screens/FeedTagsScreen.tsx';
 import { FollowsScreen } from './screens/FollowsScreen.tsx';
 import { LibraryScreen } from './screens/LibraryScreen.tsx';
-import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { PlayerScreen } from './screens/PlayerScreen.tsx';
+import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ProfileSettingsScreen } from './screens/ProfileSettingsScreen.tsx';
 import { ReaderScreen } from './screens/ReaderScreen.tsx';
-import { SaveToScreen } from './screens/SaveToScreen.tsx';
 import { SavedScreen } from './screens/SavedScreen.tsx';
+import { SaveToScreen } from './screens/SaveToScreen.tsx';
 import { TopicScreen } from './screens/TopicScreen.tsx';
 import { TopicsScreen } from './screens/TopicsScreen.tsx';
 import { VideoScreen } from './screens/VideoScreen.tsx';
+import { useNavigationTheme } from './theme/useTheme.ts';
 
 export type TabParams = { Feed: undefined; Explore: { url?: string } | undefined; Library: undefined };
 
@@ -70,7 +74,14 @@ declare global {
 
 const navigationRef = createNavigationContainerRef<RootStackParams>();
 
-const OVERLAY_ROUTES = new Set<keyof RootStackParams>(['SaveTo', 'FeedTags', 'CollectionEdit', 'Appearance', 'Auth', 'Player']);
+const OVERLAY_ROUTES = new Set<keyof RootStackParams>([
+  'SaveTo',
+  'FeedTags',
+  'CollectionEdit',
+  'Appearance',
+  'Auth',
+  'Player',
+]);
 
 /**
  * Pushed screens carry their own mini player, so it slides in and out with the screen like a toolbar.
@@ -78,7 +89,8 @@ const OVERLAY_ROUTES = new Set<keyof RootStackParams>(['SaveTo', 'FeedTags', 'Co
  * Video shows none, so nobody can start a podcast from under a playing video.
  */
 function withPlayerBar({ route, children }: { route: { name: string }; children: ReactNode }) {
-  if (route.name === 'Tabs' || route.name === 'Video' || OVERLAY_ROUTES.has(route.name as keyof RootStackParams)) return <>{children}</>;
+  if (route.name === 'Tabs' || route.name === 'Video' || OVERLAY_ROUTES.has(route.name as keyof RootStackParams))
+    return <>{children}</>;
   return (
     <View style={styles.column}>
       {children}
@@ -155,9 +167,17 @@ export function RootNavigator() {
       >
         <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }} screenLayout={withPlayerBar}>
           <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
+          <Stack.Screen
+            name="Reader"
+            component={ReaderScreen}
+            options={{ title: '', fullScreenGestureEnabled: true }}
+          />
           <Stack.Screen name="Video" component={VideoScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
-          <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
+          <Stack.Screen
+            name="FeedPage"
+            component={FeedPageScreen}
+            options={{ title: '', fullScreenGestureEnabled: true }}
+          />
           <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
           <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />
           <Stack.Screen name="FeedList" component={FeedListScreen} options={{ title: '' }} />
@@ -169,13 +189,17 @@ export function RootNavigator() {
             component={CollectionEditScreen}
             options={{ ...sheet, headerShown: true, title: 'Edit collection', sheetAllowedDetents: [0.75] }}
           />
-          <Stack.Screen name="Appearance" component={AppearanceScreen} options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
+          <Stack.Screen
+            name="Appearance"
+            component={AppearanceScreen}
+            options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }}
+          />
           <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
           <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Edit profile' }} />
           <Stack.Screen name="Follows" component={FollowsScreen} options={{ title: 'Feeds' }} />
           <Stack.Screen name="Auth" component={AuthScreens} options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="Player" component={PlayerScreen} options={{ ...sheet, sheetAllowedDetents: [1] }} />
-      </Stack.Navigator>
+        </Stack.Navigator>
       </NavigationContainer>
     </>
   );

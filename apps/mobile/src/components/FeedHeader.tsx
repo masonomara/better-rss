@@ -1,9 +1,9 @@
-import type { FeedPage } from '../lib/api.ts';
-import { healthLine } from '../lib/health-line.ts';
-import { displaySection } from '../lib/section.ts';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
+import type { FeedPage } from '../lib/api.ts';
+import { healthLine } from '../lib/health-line.ts';
 import { openInApp } from '../lib/safari.ts';
+import { displaySection } from '../lib/section.ts';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
@@ -89,7 +89,13 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.m, flexWrap: 'wrap' },
   title: { flexShrink: 1 },
   section: { marginTop: space.xs },
-  health: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget, marginTop: space.s },
+  health: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: tapTarget,
+    marginTop: space.s,
+  },
   healthText: { flex: 1 },
   unfollow: { minHeight: tapTarget, justifyContent: 'center', paddingLeft: space.m },
   description: { marginTop: space.m },

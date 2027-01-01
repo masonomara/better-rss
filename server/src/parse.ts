@@ -57,7 +57,10 @@ export function parseFeedBody(body: string): RawFeed {
         siteUrl: feed.link,
         description: feed.description,
         ttl: feed.ttl,
-        categories: [...present((feed.categories ?? []).map((category) => category.name)), ...itunesCategories(feed.itunes?.categories)],
+        categories: [
+          ...present((feed.categories ?? []).map((category) => category.name)),
+          ...itunesCategories(feed.itunes?.categories),
+        ],
         image: feed.image?.url ?? feed.itunes?.image,
         items: (feed.items ?? []).map(
           (item): RawItem => ({

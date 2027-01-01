@@ -1,7 +1,7 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, resetData, type Actor } from './harness.ts';
+import type { PGlite } from '@electric-sql/pglite';
+import { type Actor, as, createDb, resetData } from './harness.ts';
 
 const USER = '00000000-0000-0000-0001-000000000001';
 const reader: Actor = { role: 'authenticated', claims: { sub: USER, is_anonymous: true } };
@@ -26,13 +26,23 @@ const seed = async ({ title, url, siteUrl, section, description, pinned = true }
   const n = next++;
   await db.query(
     `insert into public.feeds (id, url, site_url, title, section, description, explore_override) values ($1, $2, $3, $4, $5, $6, $7)`,
-    [feedId(n), url ?? `https://f${n}.test/feed`, siteUrl ?? null, title, section ?? null, description ?? null, pinned ? true : null],
+    [
+      feedId(n),
+      url ?? `https://f${n}.test/feed`,
+      siteUrl ?? null,
+      title,
+      section ?? null,
+      description ?? null,
+      pinned ? true : null,
+    ],
   );
   return feedId(n);
 };
 
 const search = (query: string, limit = 20) =>
-  as(db, reader, () => db.query<{ id: string; title: string }>('select id, title from public.search_feeds($1, $2)', [query, limit])).then((result) => result.rows.map((row) => row.title));
+  as(db, reader, () =>
+    db.query<{ id: string; title: string }>('select id, title from public.search_feeds($1, $2)', [query, limit]),
+  ).then((result) => result.rows.map((row) => row.title));
 
 describe('search_feeds', () => {
   it('matches the title, section and description', async () => {
@@ -76,7 +86,9 @@ describe('search_feeds', () => {
     await seed({ title: 'Space Alpha' });
     await seed({ title: 'Space Beta' });
     await db.exec(`insert into auth.users (id, is_anonymous) values ('00000000-0000-0000-0001-000000000002', false)`);
-    await db.exec(`insert into public.follows (user_id, feed_id) values ('00000000-0000-0000-0001-000000000002', '${feedId(2)}')`);
+    await db.exec(
+      `insert into public.follows (user_id, feed_id) values ('00000000-0000-0000-0001-000000000002', '${feedId(2)}')`,
+    );
     assert.deepStrictEqual(await search('space'), ['Space Beta', 'Space Alpha']);
   });
 
@@ -132,13 +144,21 @@ describe('search_feeds', () => {
 
 describe('search_topics', () => {
   const addTopic = async (slug: string, name: string) => {
-    await db.query(`insert into public.topics (slug, name, status, created_by) values ($1, $2, 'active', 'admin')`, [slug, name]);
+    await db.query(`insert into public.topics (slug, name, status, created_by) values ($1, $2, 'active', 'admin')`, [
+      slug,
+      name,
+    ]);
     const id = await seed({ title: `${name} feed` });
-    await db.query(`insert into public.feed_topics (feed_id, topic_id, source, weight) select $1, id, 'admin', 1 from public.topics where slug = $2`, [id, slug]);
+    await db.query(
+      `insert into public.feed_topics (feed_id, topic_id, source, weight) select $1, id, 'admin', 1 from public.topics where slug = $2`,
+      [id, slug],
+    );
   };
 
   const topics = (query: string) =>
-    as(db, reader, () => db.query<{ name: string }>('select name from public.search_topics($1)', [query])).then((result) => result.rows.map((row) => row.name));
+    as(db, reader, () => db.query<{ name: string }>('select name from public.search_topics($1)', [query])).then(
+      (result) => result.rows.map((row) => row.name),
+    );
 
   it('matches a name by substring or near match', async () => {
     await addTopic('web-development', 'Web Development');

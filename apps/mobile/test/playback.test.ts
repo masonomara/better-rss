@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { episodeLabel, fractionToSeconds, isPlayed, nextRate, RATES, remaining, resumeAt, shouldSave, stepTo } from '../src/lib/playback.ts';
+import {
+  episodeLabel,
+  fractionToSeconds,
+  isPlayed,
+  nextRate,
+  RATES,
+  remaining,
+  resumeAt,
+  shouldSave,
+  stepTo,
+} from '../src/lib/playback.ts';
 
 describe('isPlayed', () => {
   it('is true within the last 30 s and false without a duration', () => {

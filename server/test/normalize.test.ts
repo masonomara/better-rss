@@ -29,8 +29,14 @@ describe('normalizeFeed', () => {
     );
     const out = await normalizeFeed(feed(items), { feedUrl, fetchedAt });
     assert.strictEqual(out.items.length, MAX_ITEMS_PER_INGEST);
-    assert.strictEqual(out.items.some((i) => i.title === 't0'), false);
-    assert.strictEqual(out.items.some((i) => i.title === `t${MAX_ITEMS_PER_INGEST + 24}`), true);
+    assert.strictEqual(
+      out.items.some((i) => i.title === 't0'),
+      false,
+    );
+    assert.strictEqual(
+      out.items.some((i) => i.title === `t${MAX_ITEMS_PER_INGEST + 24}`),
+      true,
+    );
   });
 
   it('collapses identical duplicates inside one document', async () => {
@@ -44,7 +50,10 @@ describe('normalizeFeed', () => {
     assert.strictEqual((await normalizeFeed(feed([audio]), { feedUrl, fetchedAt })).feed.kind, 'podcast');
     assert.strictEqual((await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl, fetchedAt })).feed.kind, 'article');
     const yt = 'https://www.youtube.com/feeds/videos.xml?channel_id=UC1';
-    assert.strictEqual((await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl: yt, fetchedAt })).feed.kind, 'video');
+    assert.strictEqual(
+      (await normalizeFeed(feed([item({ guid: '1' })]), { feedUrl: yt, fetchedAt })).feed.kind,
+      'video',
+    );
     const video = item({ guid: '1', enclosures: [{ url: 'https://e.com/v.mp4', type: 'video/mp4' }] });
     assert.strictEqual((await normalizeFeed(feed([video]), { feedUrl, fetchedAt })).feed.kind, 'podcast');
   });
@@ -57,7 +66,11 @@ describe('normalizeFeed', () => {
       ]),
       { feedUrl, fetchedAt },
     );
-    assert.partialDeepStrictEqual(out.items[0], { media_url: 'https://e.com/a.mp3?t=1', media_type: 'audio/mpeg', duration_s: 62 });
+    assert.partialDeepStrictEqual(out.items[0], {
+      media_url: 'https://e.com/a.mp3?t=1',
+      media_type: 'audio/mpeg',
+      duration_s: 62,
+    });
     assert.partialDeepStrictEqual(out.items[1], { media_url: null, media_type: null, duration_s: null });
   });
 
@@ -125,7 +138,10 @@ describe('normalizeFeed', () => {
             html: '<p onclick="x()">hi</p><img src="a.png"><script>x</script>',
           }),
         ],
-        { title: 'newyorktimes.com | New York Times | RSS Feeds | Most Popular', siteUrl: 'https://www.newyorktimes.com' },
+        {
+          title: 'newyorktimes.com | New York Times | RSS Feeds | Most Popular',
+          siteUrl: 'https://www.newyorktimes.com',
+        },
       ),
       { feedUrl: 'https://www.newyorktimes.com/rss', fetchedAt },
     );
@@ -141,14 +157,24 @@ describe('normalizeFeed', () => {
 
 describe('topCategories', () => {
   const withItems = (itemCategories: string[][], categories?: string[]): RawFeed =>
-    feed(itemCategories.map((list, i) => item({ guid: `g${i}`, categories: list })), { categories });
+    feed(
+      itemCategories.map((list, i) => item({ guid: `g${i}`, categories: list })),
+      { categories },
+    );
 
   it('ranks by how often a label appears across items', () => {
-    assert.deepStrictEqual(topCategories(withItems([['Space', 'Film'], ['Space'], ['Space', 'Film'], ['Music']])), ['Space', 'Film', 'Music']);
+    assert.deepStrictEqual(topCategories(withItems([['Space', 'Film'], ['Space'], ['Space', 'Film'], ['Music']])), [
+      'Space',
+      'Film',
+      'Music',
+    ]);
   });
 
   it('weights a feed-level label above any single item label', () => {
-    assert.deepStrictEqual(topCategories(withItems([['Space'], ['Space'], ['Space'], ['Space']], ['Science'])), ['Science', 'Space']);
+    assert.deepStrictEqual(topCategories(withItems([['Space'], ['Space'], ['Space'], ['Space']], ['Science'])), [
+      'Science',
+      'Space',
+    ]);
   });
 
   it('folds case and keeps the first spelling', () => {
@@ -259,7 +285,10 @@ describe('pickMedia', () => {
     assert.strictEqual(pickMedia([], base), null);
   });
   it('upgrades http enclosures to https', () => {
-    assert.strictEqual(pickMedia([{ url: 'http://e.com/a.mp3', type: 'audio/mpeg' }], base)?.url, 'https://e.com/a.mp3');
+    assert.strictEqual(
+      pickMedia([{ url: 'http://e.com/a.mp3', type: 'audio/mpeg' }], base)?.url,
+      'https://e.com/a.mp3',
+    );
     assert.strictEqual(pickMedia([{ url: 'ep.mp3' }], 'http://e.com/show/')?.url, 'https://e.com/show/ep.mp3');
   });
   it('keeps tracking query strings intact', () => {
@@ -283,10 +312,7 @@ describe('assignItemKeys', () => {
     assert.deepStrictEqual(await assignItemKeys([item({ guid: 'a' }), item({ guid: 'b' })], base), ['g:a', 'g:b']);
   });
   it('falls back to the link when every GUID is the same', async () => {
-    const keys = await assignItemKeys(
-      [item({ guid: '1', link: '/a' }), item({ guid: '1', link: '/b' })],
-      base,
-    );
+    const keys = await assignItemKeys([item({ guid: '1', link: '/a' }), item({ guid: '1', link: '/b' })], base);
     assert.deepStrictEqual(keys, ['l:https://example.com/a', 'l:https://example.com/b']);
   });
   it('falls back to a hash when GUID and link both repeat', async () => {
@@ -294,7 +320,10 @@ describe('assignItemKeys', () => {
       [item({ guid: '1', link: '/a', title: 'x' }), item({ guid: '1', link: '/a', title: 'y' })],
       base,
     );
-    assert.strictEqual(keys.every((key) => key.startsWith('h:')), true);
+    assert.strictEqual(
+      keys.every((key) => key.startsWith('h:')),
+      true,
+    );
     assert.strictEqual(new Set(keys).size, 2);
   });
   it('normalizes relative and tracked links before counting', async () => {
@@ -317,7 +346,12 @@ describe('assignItemKeys', () => {
 
 describe('cleanFeedTitle', () => {
   for (const [raw, site, publication, section] of [
-    ['newyorktimes.com | New York Times | RSS Feeds | Most Popular', 'https://www.newyorktimes.com', 'New York Times', 'Most Popular'],
+    [
+      'newyorktimes.com | New York Times | RSS Feeds | Most Popular',
+      'https://www.newyorktimes.com',
+      'New York Times',
+      'Most Popular',
+    ],
     ['The Verge - All Posts', 'https://www.theverge.com', 'The Verge', 'All Posts'],
     ['Daring Fireball', 'https://daringfireball.net', 'Daring Fireball', null],
     ['RSS', 'https://example.com', 'example.com', null],
@@ -327,7 +361,12 @@ describe('cleanFeedTitle', () => {
     ['example.com | Feed', 'https://example.com', 'example.com', null],
     ['Blog – Jane Doe', 'https://janedoe.com', 'Jane Doe', 'Blog'],
     ['WSJ.com: World News', 'https://www.wsj.com/news/world', 'WSJ.com', 'World News'],
-    ['Phys.org - latest science and technology news stories', 'https://phys.org/', 'Phys.org', 'latest science and technology news stories'],
+    [
+      'Phys.org - latest science and technology news stories',
+      'https://phys.org/',
+      'Phys.org',
+      'latest science and technology news stories',
+    ],
     ['WSJ.com: World News', 'http://online.wsj.com/page/2_0006.html', 'WSJ.com', 'World News'],
     ['web.dev: Blog', 'https://web.dev/blog', 'web.dev', 'Blog'],
     ['Latest Science News -- ScienceDaily', 'https://www.sciencedaily.com', 'ScienceDaily', 'Latest Science News'],

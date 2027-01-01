@@ -70,7 +70,8 @@ describe('logging in without a guest session', () => {
 });
 
 describe('a merge left over from last launch', () => {
-  const leftover = (ageMs: number) => stores.get('session')?.set('pending_merge', JSON.stringify({ token: 'old', at: Date.now() - ageMs }));
+  const leftover = (ageMs: number) =>
+    stores.get('session')?.set('pending_merge', JSON.stringify({ token: 'old', at: Date.now() - ageMs }));
   const launch = async () => {
     startSession()();
     await settle();
@@ -137,7 +138,8 @@ describe('session changes', () => {
     state.listener?.('SIGNED_OUT', null);
     await settle();
     stop();
-    for (const call of ['queryClient.clear', 'clearOffline', 'resetPlayer', 'resetAnalytics', 'signInAnonymously']) assert.ok(calls.includes(call), call);
+    for (const call of ['queryClient.clear', 'clearOffline', 'resetPlayer', 'resetAnalytics', 'signInAnonymously'])
+      assert.ok(calls.includes(call), call);
   });
 
   it('resets the player before clearing the caches, so nothing it queues survives', async () => {

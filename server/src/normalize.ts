@@ -1,6 +1,6 @@
+import { needsExtraction, plainText, sanitizeContent, truncate } from './sanitize.ts';
 import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from './types.ts';
 import { absoluteUrl, hostLabel, normalizeUrl } from './url.ts';
-import { needsExtraction, plainText, sanitizeContent, truncate } from './sanitize.ts';
 import { sha256Hex } from './util.ts';
 
 export const BACKFILL_WINDOW_MS = 48 * 60 * 60 * 1000;
@@ -115,7 +115,10 @@ export type NormalizeContext = {
 const MEDIA_PATH = /\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|mp4|m4v|mov)$/i;
 const MAX_DURATION_S = 24 * 60 * 60;
 
-export function pickMedia(enclosures: RawItem['enclosures'], base: string): { url: string; type: string | null } | null {
+export function pickMedia(
+  enclosures: RawItem['enclosures'],
+  base: string,
+): { url: string; type: string | null } | null {
   const typed = (prefix: string) => enclosures.find((e) => e.type?.toLowerCase().startsWith(prefix));
   const untyped = () =>
     enclosures.find((e) => {
@@ -135,7 +138,9 @@ export function pickMedia(enclosures: RawItem['enclosures'], base: string): { ur
 }
 
 export const cleanDuration = (seconds: number | undefined): number | null =>
-  seconds !== undefined && Number.isFinite(seconds) && seconds >= 1 && seconds <= MAX_DURATION_S ? Math.round(seconds) : null;
+  seconds !== undefined && Number.isFinite(seconds) && seconds >= 1 && seconds <= MAX_DURATION_S
+    ? Math.round(seconds)
+    : null;
 
 function detectKind(feedUrl: string, items: RawItem[]): FeedKind {
   if (/youtube\.com\/feeds\/videos\.xml/.test(feedUrl)) return 'video';

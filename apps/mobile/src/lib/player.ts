@@ -1,13 +1,19 @@
-import NativeAudio, { type AudioStatus } from '../../specs/NativeAudio.ts';
 import { useSyncExternalStore } from 'react';
 import { createMMKV, deleteMMKV } from 'react-native-mmkv';
+import NativeAudio, { type AudioStatus } from '../../specs/NativeAudio.ts';
 import type { ItemCard } from './api.ts';
 import { nextRate, resumeAt, shouldSave } from './playback.ts';
 
 // One source of truth for the current episode. Native owns the audio; this owns which card is loaded.
 // `loaded` is false after a relaunch: the last episode shows paused, and native loads it on first play.
 // `durations` remembers each episode's real length from native, since feeds often get it wrong.
-export type PlayerState = { card: ItemCard | null; status: AudioStatus; rate: number; loaded: boolean; durations: ReadonlyMap<number, number> };
+export type PlayerState = {
+  card: ItemCard | null;
+  status: AudioStatus;
+  rate: number;
+  loaded: boolean;
+  durations: ReadonlyMap<number, number>;
+};
 
 /** False where the native player isn't built yet (Android); episodes then show as plain cards. */
 export const audioAvailable = NativeAudio !== null;
@@ -15,7 +21,16 @@ export const audioAvailable = NativeAudio !== null;
 const STORE = 'player';
 let storage = createMMKV({ id: STORE });
 const listeners = new Set<() => void>();
-const IDLE: AudioStatus = { position: 0, duration: 0, playing: false, buffering: false, ended: false, rate: 1, error: null, token: 0 };
+const IDLE: AudioStatus = {
+  position: 0,
+  duration: 0,
+  playing: false,
+  buffering: false,
+  ended: false,
+  rate: 1,
+  error: null,
+  token: 0,
+};
 const MAX_DURATIONS = 300;
 // Counts loads. Native tags each status with the token of its load; events from an older load are dropped.
 let loadToken = 0;
@@ -75,14 +90,16 @@ function subscribePlayer(listener: () => void): () => void {
 export const usePlayer = (): PlayerState => useSyncExternalStore(subscribePlayer, getPlayer);
 
 /** Subscribes to one slice; return a primitive or a stable object so idle rows skip the 1 s ticks. */
-export const usePlayerSelect = <T>(select: (player: PlayerState) => T): T => useSyncExternalStore(subscribePlayer, () => select(state));
+export const usePlayerSelect = <T>(select: (player: PlayerState) => T): T =>
+  useSyncExternalStore(subscribePlayer, () => select(state));
 
 NativeAudio?.onStatus((status) => {
   // A tick from the previous episode can arrive after JS has switched cards; it must not be credited to the new one.
   if (!state.loaded || status.token !== loadToken) return;
   // The native duration wins once known; until then show the feed's.
   const card = state.card;
-  if (card && status.duration > 0 && Math.round(status.duration) !== state.durations.get(card.id)) remember(card.id, Math.round(status.duration));
+  if (card && status.duration > 0 && Math.round(status.duration) !== state.durations.get(card.id))
+    remember(card.id, Math.round(status.duration));
   const duration = status.duration > 0 ? status.duration : card ? (lengthOf(card) ?? 0) : 0;
   storage.set('position', status.position);
   if (status.rate !== state.rate) storage.set('rate', status.rate);
@@ -92,7 +109,15 @@ NativeAudio?.onStatus((status) => {
 function load(card: ItemCard, startAt: number): void {
   if (!card.media_url) return;
   loadToken += 1;
-  NativeAudio?.load(card.media_url, card.title, card.feed_title, card.image_url ?? card.feed_image_url, startAt, state.rate, loadToken);
+  NativeAudio?.load(
+    card.media_url,
+    card.title,
+    card.feed_title,
+    card.image_url ?? card.feed_image_url,
+    startAt,
+    state.rate,
+    loadToken,
+  );
   storage.set('card', JSON.stringify(card));
   storage.set('position', startAt);
   set({ card, loaded: true, status: { ...IDLE, position: startAt, duration: lengthOf(card) ?? 0, rate: state.rate } });
@@ -158,7 +183,10 @@ export function cycleRate(): void {
 }
 
 /** Calls `save` when the current episode's position should be stored: on pause, seek, end, and every 15 s of play. */
-export function watchPlayback(save: (itemId: number, position: number) => void): { flush: () => void; stop: () => void } {
+export function watchPlayback(save: (itemId: number, position: number) => void): {
+  flush: () => void;
+  stop: () => void;
+} {
   let { card, status, loaded } = state;
   let lastSaved: number | null = status.position;
 
@@ -167,7 +195,8 @@ export function watchPlayback(save: (itemId: number, position: number) => void):
     save(itemId, position);
   };
   const flush = () => {
-    if (card && loaded && (lastSaved === null || Math.abs(status.position - lastSaved) >= 1)) store(card.id, status.position);
+    if (card && loaded && (lastSaved === null || Math.abs(status.position - lastSaved) >= 1))
+      store(card.id, status.position);
   };
 
   const stop = subscribePlayer(() => {

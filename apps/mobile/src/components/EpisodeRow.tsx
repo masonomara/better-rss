@@ -1,12 +1,12 @@
-import type { ItemCard } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePlayback } from '../data/playback.ts';
 import { track } from '../lib/analytics.ts';
+import type { ItemCard } from '../lib/api.ts';
 import { episodeLabel, isPlayed } from '../lib/playback.ts';
 import { lengthOf, playEpisode, toggle, usePlayerSelect } from '../lib/player.ts';
-import { cardTitleStyle } from '../lib/prefs-model.ts';
 import { usePrefs } from '../lib/prefs.ts';
+import { cardTitleStyle } from '../lib/prefs-model.ts';
 import { accent, onAccent, pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { dynamicTypeRamp } from '../theme/typography.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -50,7 +50,11 @@ export function EpisodeRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: 
     >
       <MetaLine card={card} onFeedPage={onFeedPage} />
       {card.title ? (
-        <Text dynamicTypeRamp={dynamicTypeRamp('headline')} style={[styles.title, titleStyle, { color: theme.textHigh }]} numberOfLines={2}>
+        <Text
+          dynamicTypeRamp={dynamicTypeRamp('headline')}
+          style={[styles.title, titleStyle, { color: theme.textHigh }]}
+          numberOfLines={2}
+        >
           {card.title}
         </Text>
       ) : null}
@@ -89,7 +93,14 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: space.l, paddingTop: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   title: { marginTop: 12 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: space.m, marginTop: space.s },
-  play: { width: tapTarget, height: tapTarget, borderRadius: tapTarget / 2, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' },
+  play: {
+    width: tapTarget,
+    height: tapTarget,
+    borderRadius: tapTarget / 2,
+    backgroundColor: accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   label: { flex: 1 },
   track: { height: 2, borderRadius: 1, marginBottom: space.s, overflow: 'hidden' },
   fill: { height: 2, backgroundColor: accent },

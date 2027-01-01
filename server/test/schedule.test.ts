@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  GONE_AFTER_MS,
-  NEW_FEED,
   entryInterval,
-  healthOf,
-  nextUpdate,
   type FetchOutcome,
+  GONE_AFTER_MS,
+  healthOf,
+  NEW_FEED,
+  nextUpdate,
   type ScheduleState,
 } from '@better-rss/server/schedule.ts';
 
@@ -24,10 +24,16 @@ const fetched = (overrides: Partial<Extract<FetchOutcome, { kind: 'fetched' }>> 
   movedTo: null,
   ...overrides,
 });
-const failed = (status: number | null = 500, ms = 100): FetchOutcome => ({ kind: 'failed', status, reason: 'http', ms });
+const failed = (status: number | null = 500, ms = 100): FetchOutcome => ({
+  kind: 'failed',
+  status,
+  reason: 'http',
+  ms,
+});
 
 describe('entryInterval', () => {
-  const published = (count: number) => Array.from({ length: count }, (_, i) => hoursAgo(1 + (i * 160) / Math.max(count, 1)));
+  const published = (count: number) =>
+    Array.from({ length: count }, (_, i) => hoursAgo(1 + (i * 160) / Math.max(count, 1)));
 
   it('is a day for a silent feed', () => assert.strictEqual(entryInterval([], now, 10), 86_400));
   it('is a day for one item a week', () => assert.strictEqual(entryInterval(published(1), now, 10), 86_400));
@@ -45,7 +51,8 @@ describe('entryInterval', () => {
 
 describe('healthOf', () => {
   it('is ok by default', () => assert.strictEqual(healthOf(state(), now), 'ok'));
-  it('is slow over ten seconds on average', () => assert.strictEqual(healthOf(state({ fetch_ms_avg: 10_001 }), now), 'slow'));
+  it('is slow over ten seconds on average', () =>
+    assert.strictEqual(healthOf(state({ fetch_ms_avg: 10_001 }), now), 'slow'));
   it('is failing at three errors', () => {
     assert.strictEqual(healthOf(state({ consecutive_errors: 2 }), now), 'ok');
     assert.strictEqual(healthOf(state({ consecutive_errors: 3 }), now), 'failing');
@@ -53,7 +60,10 @@ describe('healthOf', () => {
   it('is gone after seven days of 404', () => {
     const since = new Date(now.getTime() - GONE_AFTER_MS).toISOString();
     assert.strictEqual(healthOf(state({ gone_since: since }), now), 'gone');
-    assert.strictEqual(healthOf(state({ gone_since: new Date(now.getTime() - GONE_AFTER_MS + 1).toISOString() }), now), 'ok');
+    assert.strictEqual(
+      healthOf(state({ gone_since: new Date(now.getTime() - GONE_AFTER_MS + 1).toISOString() }), now),
+      'ok',
+    );
   });
   it('ranks gone over failing over slow', () => {
     const all = state({ gone_since: hoursAgo(24 * 8), consecutive_errors: 9, fetch_ms_avg: 20_000 });
@@ -65,7 +75,11 @@ describe('healthOf', () => {
 
 describe('nextUpdate', () => {
   it('keeps the interval when content is unchanged', () => {
-    const update = nextUpdate(state({ fetch_interval_s: 7200 }), { kind: 'unchanged', status: 304, ms: 50, movedTo: null }, context());
+    const update = nextUpdate(
+      state({ fetch_interval_s: 7200 }),
+      { kind: 'unchanged', status: 304, ms: 50, movedTo: null },
+      context(),
+    );
     assert.strictEqual(update.fetch_interval_s, 7200);
     assert.strictEqual(update.success, true);
     assert.strictEqual(update.last_status, 304);
@@ -74,9 +88,18 @@ describe('nextUpdate', () => {
   it('lets ttl and max-age raise the interval', () => {
     const busy = Array.from({ length: 1000 }, () => hoursAgo(1));
     assert.strictEqual(nextUpdate(state(), fetched({ published: busy }), context()).fetch_interval_s, 605);
-    assert.strictEqual(nextUpdate(state(), fetched({ published: busy, ttlMinutes: 60 }), context()).fetch_interval_s, 3600);
-    assert.strictEqual(nextUpdate(state(), fetched({ published: busy, maxAgeS: 7200 }), context()).fetch_interval_s, 7200);
-    assert.strictEqual(nextUpdate(state(), fetched({ published: busy, ttlMinutes: 99_999 }), context()).fetch_interval_s, 86_400);
+    assert.strictEqual(
+      nextUpdate(state(), fetched({ published: busy, ttlMinutes: 60 }), context()).fetch_interval_s,
+      3600,
+    );
+    assert.strictEqual(
+      nextUpdate(state(), fetched({ published: busy, maxAgeS: 7200 }), context()).fetch_interval_s,
+      7200,
+    );
+    assert.strictEqual(
+      nextUpdate(state(), fetched({ published: busy, ttlMinutes: 99_999 }), context()).fetch_interval_s,
+      86_400,
+    );
   });
 
   it('doubles the backoff on failures and caps at a day', () => {
@@ -106,7 +129,10 @@ describe('nextUpdate', () => {
     const first = nextUpdate(state(), failed(404), context());
     assert.strictEqual(first.gone_since, now.toISOString());
     const later = new Date(now.getTime() + 86_400_000);
-    const second = nextUpdate({ ...state(), gone_since: first.gone_since, consecutive_errors: 1 }, failed(410), { ...context(), now: later });
+    const second = nextUpdate({ ...state(), gone_since: first.gone_since, consecutive_errors: 1 }, failed(410), {
+      ...context(),
+      now: later,
+    });
     assert.strictEqual(second.gone_since, now.toISOString());
     const other = nextUpdate({ ...state(), gone_since: first.gone_since }, failed(500), context());
     assert.strictEqual(other.gone_since, null);
@@ -152,9 +178,22 @@ describe('nextUpdate', () => {
   it('writes only schedule fields, never the feed identity', () => {
     const due = { ...state(), id: 'x', url: 'https://a.test', etag: 'e', followers: 5 };
     const update = nextUpdate(due, fetched(), context());
-    assert.deepStrictEqual(Object.keys(update).sort(), [
-        'consecutive_errors', 'fetch_interval_s', 'fetch_ms_avg', 'gone_since', 'health', 'last_error',
-        'last_status', 'move_to', 'next_fetch_at', 'redirect_hits', 'redirect_url', 'success',
-      ].sort());
+    assert.deepStrictEqual(
+      Object.keys(update).sort(),
+      [
+        'consecutive_errors',
+        'fetch_interval_s',
+        'fetch_ms_avg',
+        'gone_since',
+        'health',
+        'last_error',
+        'last_status',
+        'move_to',
+        'next_fetch_at',
+        'redirect_hits',
+        'redirect_url',
+        'success',
+      ].sort(),
+    );
   });
 });

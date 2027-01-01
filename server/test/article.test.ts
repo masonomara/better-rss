@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
-import { FAILED_TTL_MS, readArticle, type ArticleSource, type ArticleStore, type ExtractionRecord } from '@better-rss/server/article.ts';
+import {
+  type ArticleSource,
+  type ArticleStore,
+  type ExtractionRecord,
+  FAILED_TTL_MS,
+  readArticle,
+} from '@better-rss/server/article.ts';
 import { ACCEPT_HTML, FetchError } from '@better-rss/server/safe-fetch.ts';
 import { fixtureFetcher } from './support.ts';
 
@@ -16,7 +22,9 @@ function fakeStore(source: Partial<ArticleSource> | null, allowed = true) {
   const store: ArticleStore = {
     source: async (itemId, userId) => {
       sourceCalls.push({ itemId, userId });
-      return source === null ? null : { url: URL_A, kind: 'article', contentHtml: '<p>short</p>', mode: 'auto', cached: null, ...source };
+      return source === null
+        ? null
+        : { url: URL_A, kind: 'article', contentHtml: '<p>short</p>', mode: 'auto', cached: null, ...source };
     },
     allow: async () => allowed,
     record: async (_id, result) => {
@@ -67,7 +75,10 @@ describe('readArticle', () => {
   });
 
   it('fetches only through the injected fetcher, with no global fetch', async () => {
-    const withMedia = page.replace('</article>', '<p><img src="https://cdn.test/a.png"> <a href="https://other.test/x">link</a></p></article>');
+    const withMedia = page.replace(
+      '</article>',
+      '<p><img src="https://cdn.test/a.png"> <a href="https://other.test/x">link</a></p></article>',
+    );
     const global = mock.method(globalThis, 'fetch', async () => new Response('', { status: 404 }));
     try {
       const { store } = fakeStore({});
@@ -82,7 +93,9 @@ describe('readArticle', () => {
   });
 
   it('serves a cached extraction without fetching', async () => {
-    const { store, records } = fakeStore({ cached: { ok: true, html: '<p>cached</p>', words: 800, score: 0.9, at: new Date(NOW).toISOString() } });
+    const { store, records } = fakeStore({
+      cached: { ok: true, html: '<p>cached</p>', words: 800, score: 0.9, at: new Date(NOW).toISOString() },
+    });
     const fetcher = fixtureFetcher({});
     const result = await readArticle(1, 'user', null, { store, fetcher, now: () => NOW });
     assert.deepStrictEqual(result, { source: 'extracted', html: '<p>cached</p>', score: 0.9 });
@@ -94,7 +107,10 @@ describe('readArticle', () => {
     const at = new Date(NOW - 1000).toISOString();
     const cached = { ok: false, html: null, words: 0, score: 0, at };
     const recent = fakeStore({ cached });
-    assert.deepStrictEqual(await read(recent.store, { [URL_A]: { body: page } }), { source: 'browser', reason: 'unreachable' });
+    assert.deepStrictEqual(await read(recent.store, { [URL_A]: { body: page } }), {
+      source: 'browser',
+      reason: 'unreachable',
+    });
     assert.deepStrictEqual(recent.records, []);
     const stale = fakeStore({ cached: { ...cached, at: new Date(NOW - FAILED_TTL_MS).toISOString() } });
     assert.strictEqual((await read(stale.store, { [URL_A]: { body: page } })).source, 'extracted');
@@ -160,13 +176,25 @@ describe('readArticle', () => {
   it('accepts a clean short extracted article and rejects a high-link-density one', async () => {
     const clean = fakeStore({
       contentHtml: '<p>Comments</p>',
-      cached: { ok: true, html: `<p>${words(90)}</p>`, words: 90, score: (90 / 300) * 0.9, at: new Date(NOW).toISOString() },
+      cached: {
+        ok: true,
+        html: `<p>${words(90)}</p>`,
+        words: 90,
+        score: (90 / 300) * 0.9,
+        at: new Date(NOW).toISOString(),
+      },
     });
     assert.strictEqual((await read(clean.store)).source, 'extracted');
 
     const noisy = fakeStore({
       contentHtml: '<p>Comments</p>',
-      cached: { ok: true, html: `<p>${words(90)}</p>`, words: 90, score: (90 / 300) * 0.4, at: new Date(NOW).toISOString() },
+      cached: {
+        ok: true,
+        html: `<p>${words(90)}</p>`,
+        words: 90,
+        score: (90 / 300) * 0.4,
+        at: new Date(NOW).toISOString(),
+      },
     });
     assert.deepStrictEqual(await read(noisy.store), { source: 'browser', reason: 'unreachable' });
   });
@@ -174,7 +202,11 @@ describe('readArticle', () => {
   it('honors feed mode for any non-empty feed text', async () => {
     const shortFeed = `<p>${words(20)}</p>`;
     const { store, records } = fakeStore({ mode: 'feed', contentHtml: shortFeed });
-    assert.deepStrictEqual(await read(store, { [URL_A]: { body: page } }), { source: 'feed', html: shortFeed, score: null });
+    assert.deepStrictEqual(await read(store, { [URL_A]: { body: page } }), {
+      source: 'feed',
+      html: shortFeed,
+      score: null,
+    });
     assert.deepStrictEqual(records, []);
   });
 

@@ -1,6 +1,6 @@
-import { asCollection, asSavedCards, type Collection, type ItemCard, type SavedCard } from '../lib/api.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { track } from '../lib/analytics.ts';
+import { asCollection, asSavedCards, type Collection, type ItemCard, type SavedCard } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
 
 export type SavedList = 'bookmarks' | 'likes';
@@ -22,7 +22,12 @@ async function fetchSaved(list: SavedList): Promise<SavedCard[]> {
 export async function setSaved(vars: SaveVars): Promise<void> {
   if (vars.list === 'likes') {
     const { error } = vars.on
-      ? await supabase.from('likes').upsert({ item_id: vars.card.id, created_at: vars.at }, { onConflict: 'user_id,item_id', ignoreDuplicates: true })
+      ? await supabase
+          .from('likes')
+          .upsert(
+            { item_id: vars.card.id, created_at: vars.at },
+            { onConflict: 'user_id,item_id', ignoreDuplicates: true },
+          )
       : await supabase.from('likes').delete().eq('item_id', vars.card.id);
     if (error) throw error;
     return;
@@ -40,11 +45,15 @@ export async function setSaved(vars: SaveVars): Promise<void> {
   }
   const { error } = await supabase
     .from('bookmarks')
-    .upsert({ item_id: vars.card.id, created_at: vars.at, collection_id: collectionId }, { onConflict: 'user_id,item_id' });
+    .upsert(
+      { item_id: vars.card.id, created_at: vars.at, collection_id: collectionId },
+      { onConflict: 'user_id,item_id' },
+    );
   if (error) throw error;
 }
 
-export const byName = (a: { name: string }, b: { name: string }): number => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+export const byName = (a: { name: string }, b: { name: string }): number =>
+  a.name.toLowerCase().localeCompare(b.name.toLowerCase());
 
 async function fetchCollections(): Promise<Collection[]> {
   const { data, error } = await supabase.from('collections').select('id, name, icon, color');
@@ -77,7 +86,10 @@ export function useBookmarkPlace(itemId: number): string | null | undefined {
 }
 
 export function useLikeToggle(card: ItemCard) {
-  const mutation = useMutation<void, Error, SaveVars, SaveContext>({ mutationKey: ['save'], scope: { id: `likes:${card.id}` } });
+  const mutation = useMutation<void, Error, SaveVars, SaveContext>({
+    mutationKey: ['save'],
+    scope: { id: `likes:${card.id}` },
+  });
   return (on: boolean) => {
     track('save', { list: 'likes', on });
     mutation.mutate({ list: 'likes', card, on, at: new Date().toISOString() });
@@ -85,7 +97,10 @@ export function useLikeToggle(card: ItemCard) {
 }
 
 export function useBookmarkAction(card: ItemCard) {
-  const mutation = useMutation<void, Error, SaveVars, SaveContext>({ mutationKey: ['save'], scope: { id: `bookmarks:${card.id}` } });
+  const mutation = useMutation<void, Error, SaveVars, SaveContext>({
+    mutationKey: ['save'],
+    scope: { id: `bookmarks:${card.id}` },
+  });
   return {
     save(collection: CollectionRef | null) {
       track('save', { list: 'bookmarks', on: true });

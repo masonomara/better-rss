@@ -1,5 +1,5 @@
-import type { ArticleResponse } from '../lib/api.ts';
 import { createMMKV } from 'react-native-mmkv';
+import type { ArticleResponse } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
 
 const storage = createMMKV({ id: 'offline' });
@@ -7,7 +7,11 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const FILL_PER_LAUNCH = 5;
 let epoch = 0;
 
-export type OfflineArticle = { source: 'feed' | 'extracted'; html: string; image: { src: string; original: string } | null };
+export type OfflineArticle = {
+  source: 'feed' | 'extracted';
+  html: string;
+  image: { src: string; original: string } | null;
+};
 
 const PARTS = ['source', 'html', 'image', 'image_url', 'online'] as const;
 const key = (id: number, part: (typeof PARTS)[number]) => `${id}:${part}`;
@@ -34,7 +38,9 @@ async function dataUrl(url: string): Promise<string | null> {
 }
 
 export async function fetchArticle(itemId: number): Promise<ArticleResponse> {
-  const { data, error } = await supabase.functions.invoke<ArticleResponse>('api/article', { body: { item_id: itemId } });
+  const { data, error } = await supabase.functions.invoke<ArticleResponse>('api/article', {
+    body: { item_id: itemId },
+  });
   if (error || !data) throw error ?? new Error('article failed');
   return data;
 }

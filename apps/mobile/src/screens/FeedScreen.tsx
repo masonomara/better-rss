@@ -4,15 +4,15 @@ import { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText.tsx';
 import { BuildingFeed } from '../components/BuildingFeed.tsx';
-import { Icon } from '../components/Icon.tsx';
 import { CardRow } from '../components/CardRow.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { LeftOffRow } from '../components/LeftOffRow.tsx';
 import { SuggestionRow } from '../components/SuggestionRow.tsx';
 import { TagChips } from '../components/TagChips.tsx';
 import { TopBar } from '../components/TopBar.tsx';
 import { useInlineSuggestions } from '../data/explore.ts';
 import { useFollows } from '../data/follows.ts';
-import { useLeftOff, useRestorePosition, type TimelineKey } from '../data/position.ts';
+import { type TimelineKey, useLeftOff, useRestorePosition } from '../data/position.ts';
 import { buildRows, type Row } from '../data/rows.ts';
 import { useTags } from '../data/tags.ts';
 import { useTimeline } from '../data/timeline.ts';
@@ -48,7 +48,9 @@ function Timeline({ tagId }: { tagId: string | null }) {
     <FlashList
       ref={listRef}
       data={rows}
-      keyExtractor={(row) => (row.type === 'item' ? String(row.card.id) : row.type === 'marker' ? 'marker' : `suggestion:${row.feed.id}`)}
+      keyExtractor={(row) =>
+        row.type === 'item' ? String(row.card.id) : row.type === 'marker' ? 'marker' : `suggestion:${row.feed.id}`
+      }
       getItemType={(row) => (row.type === 'item' ? row.card.feed_kind : row.type)}
       renderItem={({ item: row }) => {
         if (row.type === 'marker') return <LeftOffRow readAt={row.readAt} />;

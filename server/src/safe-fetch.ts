@@ -45,7 +45,8 @@ function v6Groups(ip: string): number[] | null {
 }
 
 export function isPublicAddress(ip: string): boolean {
-  if (isV4(ip)) return ip.split('.').every((octet) => Number(octet) <= 255) && !V4_BLOCKED.some((range) => inRange(ip, range));
+  if (isV4(ip))
+    return ip.split('.').every((octet) => Number(octet) <= 255) && !V4_BLOCKED.some((range) => inRange(ip, range));
 
   const groups = v6Groups(ip);
   if (!groups) return false;
@@ -193,7 +194,14 @@ export function createSafeFetch(overrides: Partial<FetchDeps> = {}): Fetcher {
           throw new FetchError('http', `HTTP ${response.status}`, response.status, response.headers.get('retry-after'));
         }
         const bytes = notModified ? new Uint8Array() : await readCapped(response);
-        return { status: response.status, url: url.toString(), canonicalUrl: canonical, visited, headers: response.headers, bytes };
+        return {
+          status: response.status,
+          url: url.toString(),
+          canonicalUrl: canonical,
+          visited,
+          headers: response.headers,
+          bytes,
+        };
       }
       throw new FetchError('too_many_redirects');
     } catch (error) {

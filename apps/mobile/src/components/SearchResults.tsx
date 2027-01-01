@@ -1,10 +1,10 @@
-import type { AddFeedResponse, FeedCard, Topic } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { track } from '../lib/analytics.ts';
+import type { AddFeedResponse, FeedCard, Topic } from '../lib/api.ts';
 import { space } from '../theme/tokens.ts';
 import { AppText } from './AppText.tsx';
 import { DisclosureRow } from './DisclosureRow.tsx';
@@ -73,13 +73,11 @@ export function SearchResults({
   topics: UseQueryResult<Topic[]>;
 }) {
   const navigation = useNavigation();
-  const lead: Entry[] = discoverActive
-    ? discoverEntries(discover, true)
-    : addUrl
-      ? [{ kind: 'add', url: addUrl }]
-      : [];
+  const lead: Entry[] = discoverActive ? discoverEntries(discover, true) : addUrl ? [{ kind: 'add', url: addUrl }] : [];
   const previewId = lead[0]?.kind === 'preview' ? lead[0].feed.id : null;
-  const feedEntries: Entry[] = (feeds.data ?? []).filter((feed) => feed.id !== previewId).map((feed) => ({ kind: 'feed', feed }));
+  const feedEntries: Entry[] = (feeds.data ?? [])
+    .filter((feed) => feed.id !== previewId)
+    .map((feed) => ({ kind: 'feed', feed }));
   const topicEntries: Entry[] = (topics.data ?? []).map((topic) => ({ kind: 'topic', topic }));
   const results = [...feedEntries, ...topicEntries];
   const searched = feeds.isSuccess && topics.isSuccess && !feeds.isFetching && !topics.isFetching;
@@ -104,7 +102,9 @@ export function SearchResults({
       renderItem={({ item }) => {
         switch (item.kind) {
           case 'add':
-            return <DisclosureRow label="Add link" role="headline" tone="accent" onPress={() => onAddUrl?.(item.url)} />;
+            return (
+              <DisclosureRow label="Add link" role="headline" tone="accent" onPress={() => onAddUrl?.(item.url)} />
+            );
           case 'skeleton':
             return <FeedPreviewSkeleton />;
           case 'preview':

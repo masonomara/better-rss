@@ -1,10 +1,10 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
-import { fixtureFetcher, SAMPLE_RSS, SEAM_FEEDS } from './support.ts';
+import type { PGlite } from '@electric-sql/pglite';
 import { createDb } from './harness.ts';
 import { pgliteStore } from './pglite-store.ts';
+import { fixtureFetcher, SAMPLE_RSS, SEAM_FEEDS } from './support.ts';
 
 const rss = 'application/rss+xml';
 const now = () => new Date('2026-11-20T12:00:00Z');
@@ -19,7 +19,9 @@ describe('ingestUrl against the real schema', () => {
   it('discovers once, then finds with nothing new', async () => {
     const store = pgliteStore(db);
     const routes = {
-      'https://blog.test/': { body: '<link rel="alternate" type="application/rss+xml" href="https://blog.test/feed/">' },
+      'https://blog.test/': {
+        body: '<link rel="alternate" type="application/rss+xml" href="https://blog.test/feed/">',
+      },
       'https://blog.test/feed/': { body: SAMPLE_RSS, type: rss, etag: '"v1"' },
     };
 
@@ -40,7 +42,12 @@ describe('ingestUrl against the real schema', () => {
               f.last_status as status, f.next_fetch_at::text as next from public.feeds f`,
     );
     assert.strictEqual(rows.rows.length, 1);
-    assert.partialDeepStrictEqual(rows.rows[0], { title: 'New York Times', section: 'Most Popular', items: 2, status: 304 });
+    assert.partialDeepStrictEqual(rows.rows[0], {
+      title: 'New York Times',
+      section: 'Most Popular',
+      items: 2,
+      status: 304,
+    });
   });
 
   it('stores every seam feed without violating a constraint', async () => {
@@ -50,7 +57,9 @@ describe('ingestUrl against the real schema', () => {
       const result = await ingestUrl(url, { store, fetcher: fixtureFetcher({ [url]: { body, type } }), now });
       assert.partialDeepStrictEqual(result, { result: 'discovered' }, name);
     }
-    const future = await db.query<{ n: number }>(`select count(*)::int as n from public.items where sort_at > '2026-11-20T12:00:00Z'`);
+    const future = await db.query<{ n: number }>(
+      `select count(*)::int as n from public.items where sort_at > '2026-11-20T12:00:00Z'`,
+    );
     assert.strictEqual(future.rows[0]?.n, 0);
   });
 });

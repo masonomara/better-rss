@@ -13,7 +13,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   return (
     <View>
       <PlayerBar />
-      <View style={[styles.bar, { backgroundColor: theme.background, borderColor: theme.border, paddingBottom: insets.bottom }]}>
+      <View
+        style={[
+          styles.bar,
+          { backgroundColor: theme.background, borderColor: theme.border, paddingBottom: insets.bottom },
+        ]}
+      >
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           return (

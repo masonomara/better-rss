@@ -1,5 +1,5 @@
-import { parseOpml } from 'feedsmith';
 import { escapeUTF8 } from 'entities';
+import { parseOpml } from 'feedsmith';
 
 export const MAX_OPML_FEEDS = 1000;
 
@@ -14,7 +14,8 @@ function walk(outlines: Outline[] | undefined, group: string | null, out: OpmlFe
   for (const outline of outlines ?? []) {
     if (out.length >= MAX_OPML_FEEDS) return;
     if (outline.xmlUrl) {
-      if (isWebUrl(outline.xmlUrl)) out.push({ url: outline.xmlUrl.trim(), title: outline.title ?? outline.text ?? null, group });
+      if (isWebUrl(outline.xmlUrl))
+        out.push({ url: outline.xmlUrl.trim(), title: outline.title ?? outline.text ?? null, group });
     } else {
       walk(outline.outlines, outline.title ?? outline.text ?? group, out);
     }
@@ -45,7 +46,10 @@ export function writeOpml(feeds: readonly OpmlOut[], now: Date): string {
   const body = [
     ...[...groups]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([tag, list]) => `<outline text="${attr(tag)}" title="${attr(tag)}">\n${list.map((feed) => `  ${outline(feed)}`).join('\n')}\n</outline>`),
+      .map(
+        ([tag, list]) =>
+          `<outline text="${attr(tag)}" title="${attr(tag)}">\n${list.map((feed) => `  ${outline(feed)}`).join('\n')}\n</outline>`,
+      ),
     ...loose.map(outline),
   ].join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>

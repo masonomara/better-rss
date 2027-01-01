@@ -1,6 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from './database.types.ts';
 import { unwrap } from './store.ts';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { FeedKind } from './types.ts';
 import { asObject, parseJson, stringsOf } from './util.ts';
 
@@ -85,12 +85,37 @@ export function readGuard(text: string): GuardVerdict | null {
   const word = verdict.trim().toLowerCase();
   if (word === 'safe') return { safe: true, categories: [] };
   if (word !== 'unsafe') return null;
-  return { safe: false, categories: codes.split(',').map((code) => code.trim()).filter((code) => GUARD_CATEGORY.test(code)) };
+  return {
+    safe: false,
+    categories: codes
+      .split(',')
+      .map((code) => code.trim())
+      .filter((code) => GUARD_CATEGORY.test(code)),
+  };
 }
 
 const FORMAT_SLUGS = new Set([
-  'news', 'blog', 'blogs', 'newsletter', 'newsletters', 'podcast', 'podcasts', 'video', 'videos', 'articles',
-  'posts', 'content', 'updates', 'ideas', 'other', 'general', 'miscellaneous', 'various', 'rss', 'feed', 'feeds',
+  'news',
+  'blog',
+  'blogs',
+  'newsletter',
+  'newsletters',
+  'podcast',
+  'podcasts',
+  'video',
+  'videos',
+  'articles',
+  'posts',
+  'content',
+  'updates',
+  'ideas',
+  'other',
+  'general',
+  'miscellaneous',
+  'various',
+  'rss',
+  'feed',
+  'feeds',
 ]);
 
 const TOPIC_NAME = /^[\p{L}\p{N}][\p{L}\p{N} &'+.-]{0,38}$/u;
@@ -118,7 +143,11 @@ export function acceptTagging(response: ClassifyResponse, existing: { slug: stri
     const slug = topicSlug(name);
     if (FORMAT_SLUGS.has(slug)) continue;
     const found = match(slug);
-    const accepted = { slug: found?.slug ?? slug, name: found?.name ?? name, weight: Math.min(1, Math.max(0, raw.weight)) };
+    const accepted = {
+      slug: found?.slug ?? slug,
+      name: found?.name ?? name,
+      weight: Math.min(1, Math.max(0, raw.weight)),
+    };
     if (!accepted.slug || topics.some((topic) => topic.slug === accepted.slug)) continue;
     topics.push(accepted);
     if (topics.length === MAX_TOPICS_PER_FEED) break;
@@ -176,7 +205,10 @@ function errorSummary(body: Json): string {
   const errors = asObject(body)?.errors;
   const first = Array.isArray(errors) ? asObject(errors[0]) : null;
   if (!first) return '';
-  const detail = [typeof first.code === 'number' ? String(first.code) : '', typeof first.message === 'string' ? first.message : '']
+  const detail = [
+    typeof first.code === 'number' ? String(first.code) : '',
+    typeof first.message === 'string' ? first.message : '',
+  ]
     .filter(Boolean)
     .join(': ');
   return detail ? ` (${detail})` : '';

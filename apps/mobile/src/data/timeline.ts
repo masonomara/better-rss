@@ -1,5 +1,5 @@
+import { type InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
 import { asItemCards, type ItemCard } from '../lib/api.ts';
-import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 import { usePrefs } from '../lib/prefs.ts';
 import { supabase } from '../lib/supabase.ts';
 

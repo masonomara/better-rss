@@ -1,5 +1,4 @@
 import { useNavigation } from '@react-navigation/native';
-import { needsAttention } from '../lib/health-line.ts';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { AppText, Disclosure } from '../components/AppText.tsx';
 import { Avatar } from '../components/Avatar.tsx';
@@ -8,8 +7,9 @@ import { FeedImage } from '../components/FeedImage.tsx';
 import { PrivateBadge } from '../components/PrivateBadge.tsx';
 import { useFollows } from '../data/follows.ts';
 import { useProfile } from '../data/profile.ts';
-import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { WEB_URL } from '../lib/config.ts';
+import { needsAttention } from '../lib/health-line.ts';
+import { setPrefs, usePrefs } from '../lib/prefs.ts';
 import { openInApp } from '../lib/safari.ts';
 import { deleteAccount, logOut, useUser } from '../lib/session.ts';
 import { accent, pressedOpacity, radii, space, tapTarget, warning } from '../theme/tokens.ts';
@@ -32,7 +32,11 @@ export function ProfileScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => navigation.navigate('ProfileSettings')}
-          style={({ pressed }) => [styles.accountRow, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+          style={({ pressed }) => [
+            styles.accountRow,
+            { borderColor: theme.border },
+            pressed ? { opacity: pressedOpacity } : null,
+          ]}
         >
           <Avatar size={56} />
           <View style={styles.accountText}>
@@ -78,14 +82,22 @@ export function ProfileScreen() {
           Feeds
         </AppText>
         {follows.length === 0 ? (
-          <DisclosureRow label="No feeds yet. Find some in Explore" onPress={() => navigation.navigate('Tabs', { screen: 'Explore' })} />
+          <DisclosureRow
+            label="No feeds yet. Find some in Explore"
+            onPress={() => navigation.navigate('Tabs', { screen: 'Explore' })}
+          />
         ) : (
           follows.slice(0, PREVIEW).map((feed) => (
             <Pressable
               key={feed.id}
               accessibilityRole="button"
               onPress={() => navigation.navigate('FeedPage', { feedId: feed.id })}
-              style={({ pressed }) => [styles.row, styles.feedRow, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+              style={({ pressed }) => [
+                styles.row,
+                styles.feedRow,
+                { borderColor: theme.border },
+                pressed ? { opacity: pressedOpacity } : null,
+              ]}
             >
               <FeedImage feed={feed} size={32} />
               {needsAttention(feed.health) ? <View accessibilityLabel="Not updating" style={styles.dot} /> : null}
@@ -96,7 +108,9 @@ export function ProfileScreen() {
             </Pressable>
           ))
         )}
-        {follows.length > 0 ? <DisclosureRow label={`View all (${follows.length})`} onPress={() => navigation.navigate('Follows')} /> : null}
+        {follows.length > 0 ? (
+          <DisclosureRow label={`View all (${follows.length})`} onPress={() => navigation.navigate('Follows')} />
+        ) : null}
       </View>
       <View style={styles.group}>
         <View style={[styles.row, { borderColor: theme.border }]}>
@@ -133,12 +147,20 @@ export function ProfileScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() =>
-              Alert.alert('Delete your account?', "Your feeds, bookmarks and likes are deleted. This can't be undone.", [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Delete', style: 'destructive', onPress: () => deleteAccount() },
-              ])
+              Alert.alert(
+                'Delete your account?',
+                "Your feeds, bookmarks and likes are deleted. This can't be undone.",
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Delete', style: 'destructive', onPress: () => deleteAccount() },
+                ],
+              )
             }
-            style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
+            style={({ pressed }) => [
+              styles.row,
+              { borderColor: theme.border },
+              pressed ? { opacity: pressedOpacity } : null,
+            ]}
           >
             <AppText role="body" tone="danger">
               Delete account
@@ -152,15 +174,36 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingBottom: space.xxl },
-  accountRow: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
+  accountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+    paddingHorizontal: space.l,
+    paddingVertical: space.l,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   accountText: { flex: 1, gap: 2 },
   guest: { margin: space.l, padding: space.l, borderRadius: radii.card },
   buttons: { flexDirection: 'row', gap: space.m, marginTop: space.l },
-  primary: { flex: 1, minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' },
+  primary: {
+    flex: 1,
+    minHeight: tapTarget,
+    borderRadius: radii.card,
+    backgroundColor: accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: warning },
   group: { marginTop: space.l },
   heading: { paddingHorizontal: space.l, paddingBottom: space.s },
   feedRow: { gap: space.m, justifyContent: 'flex-start' },
   grow: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: tapTarget + space.s,
+    paddingHorizontal: space.l,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
 });

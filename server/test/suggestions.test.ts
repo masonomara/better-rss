@@ -1,7 +1,7 @@
-import type { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { as, createDb, resetData, type Actor } from './harness.ts';
+import type { PGlite } from '@electric-sql/pglite';
+import { type Actor, as, createDb, resetData } from './harness.ts';
 
 const USER = '11111111-1111-1111-1111-111111111111';
 const user: Actor = { role: 'authenticated', claims: { sub: USER, is_anonymous: true } };
@@ -11,7 +11,9 @@ const topicId = (n: number) => `10000000-0000-0000-0000-00000000000${n}`;
 let db: PGlite;
 
 const suggestions = async () =>
-  (await as(db, user, () => db.query<{ id: string }>('select id from public.inline_suggestions(3)'))).rows.map((row) => row.id);
+  (await as(db, user, () => db.query<{ id: string }>('select id from public.inline_suggestions(3)'))).rows.map(
+    (row) => row.id,
+  );
 
 before(async () => {
   db = await createDb();
@@ -21,7 +23,9 @@ beforeEach(async () => {
   await resetData(db);
   await db.exec(`insert into auth.users (id, is_anonymous) values ('${USER}', true)`);
   for (let n = 1; n <= 8; n++) {
-    await db.exec(`insert into public.feeds (id, url, title, explore_override) values ('${feedId(n)}', 'https://f${n}.test/feed', 'F${n}', true)`);
+    await db.exec(
+      `insert into public.feeds (id, url, title, explore_override) values ('${feedId(n)}', 'https://f${n}.test/feed', 'F${n}', true)`,
+    );
   }
   await db.exec(`
     insert into public.topics (id, slug, name, status, created_by) values
@@ -43,7 +47,9 @@ describe('inline_suggestions', () => {
   it('skips followed feeds and stops at three follows', async () => {
     await db.exec(`insert into public.follows (user_id, feed_id) values ('${USER}', '${feedId(1)}')`);
     assert.ok(!(await suggestions()).includes(feedId(1)));
-    await db.exec(`insert into public.follows (user_id, feed_id) values ('${USER}', '${feedId(6)}'), ('${USER}', '${feedId(7)}')`);
+    await db.exec(
+      `insert into public.follows (user_id, feed_id) values ('${USER}', '${feedId(6)}'), ('${USER}', '${feedId(7)}')`,
+    );
     assert.deepStrictEqual(await suggestions(), []);
   });
 

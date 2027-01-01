@@ -1,7 +1,7 @@
-import type { FeedCard } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
+import type { FeedCard } from '../lib/api.ts';
 import { pressedOpacity, radii, space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';

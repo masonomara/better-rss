@@ -1,5 +1,5 @@
 // Modelled on Apple Books' Themes & Settings. Apple publishes no slider values, so the steps are close approximations.
-import { clampLegibleSize, TYPOGRAPHY_SPEC, type HigFontWeight } from '../theme/typography-spec.ts';
+import { clampLegibleSize, type HigFontWeight, TYPOGRAPHY_SPEC } from '../theme/typography-spec.ts';
 
 export const THEMES = ['original', 'quiet', 'paper', 'bold', 'calm', 'focus'] as const;
 export const APPEARANCES = ['light', 'dark', 'system'] as const;
@@ -19,7 +19,12 @@ export const FONTS: Record<FontName, Font> = {
   charter: { label: 'Charter', css: 'Charter, Georgia, serif', native: 'Charter', serif: true },
   georgia: { label: 'Georgia', css: 'Georgia, serif', native: 'Georgia', serif: true },
   iowan: { label: 'Iowan', css: '"Iowan Old Style", Georgia, serif', native: 'Iowan Old Style', serif: true },
-  palatino: { label: 'Palatino', css: 'Palatino, "Palatino Linotype", Georgia, serif', native: 'Palatino', serif: true },
+  palatino: {
+    label: 'Palatino',
+    css: 'Palatino, "Palatino Linotype", Georgia, serif',
+    native: 'Palatino',
+    serif: true,
+  },
   sf: { label: 'San Francisco', css: '-apple-system, system-ui, sans-serif', native: undefined, serif: false },
   seravek: { label: 'Seravek', css: 'Seravek, -apple-system, sans-serif', native: 'Seravek', serif: false },
   times: { label: 'Times New Roman', css: '"Times New Roman", Times, serif', native: 'Times New Roman', serif: true },
@@ -83,7 +88,10 @@ export const clampStep = (step: number, fallback: number): number =>
 export const isDark = (prefs: Pick<Prefs, 'appearance'>, systemDark: boolean): boolean =>
   prefs.appearance === 'dark' || (prefs.appearance === 'system' && systemDark);
 
-export const themePatch = (theme: ThemeName): Pick<Prefs, 'theme' | 'font' | 'bold'> => ({ theme, ...THEME_DEFAULTS[theme] });
+export const themePatch = (theme: ThemeName): Pick<Prefs, 'theme' | 'font' | 'bold'> => ({
+  theme,
+  ...THEME_DEFAULTS[theme],
+});
 
 export const resetTheme = (theme: ThemeName) => ({ ...THEME_DEFAULTS[theme], customize: false, ...LAYOUT_DEFAULTS });
 
