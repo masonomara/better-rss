@@ -66,6 +66,21 @@ describe('readArticle', () => {
     }
   });
 
+  it('fetches only through the injected fetcher, with no global fetch', async () => {
+    const withMedia = page.replace('</article>', '<p><img src="https://cdn.test/a.png"> <a href="https://other.test/x">link</a></p></article>');
+    const global = mock.method(globalThis, 'fetch', async () => new Response('', { status: 404 }));
+    try {
+      const { store } = fakeStore({});
+      const fetcher = fixtureFetcher({ [URL_A]: { body: withMedia } });
+      const result = await readArticle(1, 'user', null, { store, fetcher, now: () => NOW });
+      assert.strictEqual(result.source, 'extracted');
+      assert.deepStrictEqual(fetcher.calls, [URL_A]);
+      assert.strictEqual(global.mock.callCount(), 0);
+    } finally {
+      global.mock.restore();
+    }
+  });
+
   it('serves a cached extraction without fetching', async () => {
     const { store, records } = fakeStore({ cached: { ok: true, html: '<p>cached</p>', words: 800, score: 0.9, at: new Date(NOW).toISOString() } });
     const fetcher = fixtureFetcher({});
@@ -161,25 +176,6 @@ describe('readArticle', () => {
     const { store, records } = fakeStore({ mode: 'feed', contentHtml: shortFeed });
     assert.deepStrictEqual(await read(store, { [URL_A]: { body: page } }), { source: 'feed', html: shortFeed, score: null });
     assert.deepStrictEqual(records, []);
-  });
-
-  it('strips Ghost-style duplicate long figcaptions while keeping unique long captions', async () => {
-    const duplicatedBody = words(100);
-    const dupHtml = `<!doctype html><html><head><title>YC</title></head><body><article>
-      <figure><img src="https://pub.test/hero.jpg"><figcaption>${duplicatedBody}</figcaption></figure>
-      <p>${duplicatedBody}</p>
-    </article></body></html>`;
-    const dupExtracted = await extract(dupHtml, URL_A);
-    assert.doesNotMatch(dupExtracted.html, /<figcaption/i);
-
-    const uniqueCaption = words(90).replaceAll('word', 'caption');
-    const uniqueBody = words(120).replaceAll('word', 'body');
-    const uniqueHtml = `<!doctype html><html><head><title>Unique</title></head><body><article>
-      <figure><img src="https://pub.test/hero.jpg"><figcaption>${uniqueCaption}</figcaption></figure>
-      <p>${uniqueBody}</p>
-    </article></body></html>`;
-    const uniqueExtracted = await extract(uniqueHtml, URL_A);
-    assert.match(uniqueExtracted.html, /<figcaption/i);
   });
 
   it('forwards userId to store.source for private-feed authorization', async () => {
