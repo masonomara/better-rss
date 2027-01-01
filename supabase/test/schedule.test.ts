@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { NEW_FEED, nextUpdate } from '@better-rss/server/schedule.ts';
 import type { PGlite } from '@electric-sql/pglite';
+import { NEW_FEED, nextUpdate } from '../../server/src/schedule.ts';
 import { type Actor, as, createDb, feedId, resetData, SERVICE, signedIn } from './harness.ts';
 
 const A = '11111111-1111-1111-1111-111111111111';

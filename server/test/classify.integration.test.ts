@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import { type Classify, type ClassifyRequest, tagBatch } from '@better-rss/server/classify.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { createDb, feedId, resetData } from './harness.ts';
+import { createDb, feedId, resetData } from '../../supabase/test/harness.ts';
 import { pgliteTaggerStore } from './pglite-store.ts';
 import { classifyResponse } from './support.ts';
 

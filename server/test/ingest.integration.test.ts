@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { createDb } from './harness.ts';
+import { createDb } from '../../supabase/test/harness.ts';
 import { pgliteStore } from './pglite-store.ts';
 import { fixtureFetcher, SAMPLE_RSS, SEAM_FEEDS } from './support.ts';
 

@@ -1,7 +1,7 @@
 import type { TaggerStore, UntaggedFeed } from '@better-rss/server/classify.ts';
 import { type DueFeed, type FeedStore, toDueFeed } from '@better-rss/server/store.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, SERVICE } from './harness.ts';
+import { as, SERVICE } from '../../supabase/test/harness.ts';
 
 type Outcome = { feed_id: string; inserted: number };
 

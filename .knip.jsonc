@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["supabase/functions/*/index.ts"],
+      "entry": ["supabase/functions/*/index.ts", "supabase/test/**/*.test.ts"],
       "project": ["supabase/**/*.ts"],
       // Edge functions resolve npm packages through supabase/functions/deno.json.
       "ignoreDependencies": ["jose"],

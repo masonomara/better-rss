@@ -1,0 +1,5 @@
+{
+  // The PGlite tests run under Node, unlike the Deno code in ../functions.
+  "extends": "../../server/tsconfig.json",
+  "include": ["."]
+}
