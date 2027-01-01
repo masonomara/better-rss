@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, resetData, SERVICE } from './harness.ts';
+import { as, createDb, resetData, SERVICE, userId } from './harness.ts';
 
 const USER = '11111111-1111-1111-1111-111111111111';
-const user = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 
 let db: PGlite;
 
@@ -27,13 +26,13 @@ describe('allow_discover', () => {
   it('allows 30 an hour per user and refuses the 31st', async () => {
     for (let i = 0; i < 30; i++) assert.strictEqual(await allow(USER, null), true);
     assert.strictEqual(await allow(USER, null), false);
-    assert.strictEqual(await allow(user(2), null), true);
+    assert.strictEqual(await allow(userId(2), null), true);
   });
 
   it('allows 120 an hour per IP across users and refuses the 121st', async () => {
-    for (let i = 0; i < 120; i++) assert.strictEqual(await allow(user(i + 1), '203.0.113.7'), true);
-    assert.strictEqual(await allow(user(999), '203.0.113.7'), false);
-    assert.strictEqual(await allow(user(999), '203.0.113.8'), true);
+    for (let i = 0; i < 120; i++) assert.strictEqual(await allow(userId(i + 1), '203.0.113.7'), true);
+    assert.strictEqual(await allow(userId(999), '203.0.113.7'), false);
+    assert.strictEqual(await allow(userId(999), '203.0.113.8'), true);
   });
 
   it('forgets requests older than an hour, and prunes rows older than a day', async () => {
