@@ -1,6 +1,5 @@
 import type { FeedKind, FeedRow, ItemRow, RawFeed, RawItem } from './types.ts';
 import { absoluteUrl, hostLabel, normalizeUrl } from './url.ts';
-import { sha256Hex } from './hash.ts';
 import { needsExtraction, plainText, sanitizeContent, truncate } from './sanitize.ts';
 
 export const BACKFILL_WINDOW_MS = 48 * 60 * 60 * 1000;
@@ -226,4 +225,10 @@ export async function normalizeFeed(
     },
     items,
   };
+}
+
+export async function sha256Hex(data: string | Uint8Array): Promise<string> {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }

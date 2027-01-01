@@ -1,7 +1,5 @@
-import { sha256Hex } from './hash.ts';
-import { normalizeFeed, type NormalizeContext } from './normalize.ts';
+import { normalizeFeed, sha256Hex, type NormalizeContext } from './normalize.ts';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
-import { mapPool } from './pool.ts';
 import {
   decodeBody,
   FetchError,
@@ -192,4 +190,17 @@ export async function refreshBatch(feeds: DueFeed[], options: BatchOptions): Pro
   });
 
   return { reports, errors };
+}
+
+export async function mapPool<T, R>(items: T[], limit: number, run: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await run(items[index] as T);
+    }
+  });
+  await Promise.all(workers);
+  return results;
 }

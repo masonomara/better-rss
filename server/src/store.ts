@@ -1,13 +1,18 @@
 import type { Database, Json } from './database.types.ts';
-import type { FeedRow, ItemRow } from './types.ts';
+import { asObject, type FeedRow, type ItemRow } from './types.ts';
 import type { FeedUpdate } from './schedule.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { asObject } from './json.ts';
-import { siteMode } from './reader-source.ts';
 import type { ArticleStore } from './article.ts';
 import type { DurationStore } from './durations.ts';
 import type { ImportStore } from './importer.ts';
 import type { TaggerStore } from './classify.ts';
+
+export const SITE_MODES = ['auto', 'feed', 'browser'] as const;
+export type SiteMode = (typeof SITE_MODES)[number];
+
+export function siteMode(value: string | null | undefined): SiteMode {
+  return SITE_MODES.find((mode) => mode === value) ?? 'auto';
+}
 
 export type DueFeed = {
   id: string;

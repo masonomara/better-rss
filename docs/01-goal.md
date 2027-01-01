@@ -213,7 +213,7 @@ All from code:
 
 ## Algorithm (bonus)
 
-- **Reader source** (`core/reader-source.ts`, code): if the site mode is `browser` → browser. Else if feed words ≥ 150 → feed. Else if the mode is `auto`, the extraction succeeded with score ≥ 0.5, and it has more words than the feed → extracted. Else feed if feed words ≥ 40, otherwise browser. The extraction score is `min(1, words/300) × (1 − link density)`.
+- **Reader source** (`server/src/article.ts`, code): if the site mode is `browser` → browser. Else if feed words ≥ 150 → feed. Else if the mode is `auto`, the extraction succeeded with score ≥ 0.5, and it has more words than the feed → extracted. Else feed if feed words ≥ 40, otherwise browser. The extraction score is `min(1, words/300) × (1 − link density)`.
 - **Fetch interval** (`core/schedule.ts`, code): `clamp(604800 / posts_last_7_days, floor, 86400)`, where floor is 300 s, or 900 s when the feed has under 3 followers. No recent posts → 86400 s.
 - **Inline suggestions** (code): while the user follows fewer than 3 feeds, take the most-followed eligible feed per visible topic (weight ≥ 0.5) that the user doesn't follow, and keep the top 3 by followers.
 

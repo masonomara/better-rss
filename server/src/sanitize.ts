@@ -1,8 +1,9 @@
-import { READER_MIN_WORDS } from './reader-source.ts';
 import { absoluteUrl } from './url.ts';
 import { decodeHTML } from 'entities';
 // @ts-types="npm:@types/sanitize-html@2.16.0"
 import sanitizeHtml from 'sanitize-html';
+
+export const READER_MIN_WORDS = 150;
 
 const isPixel = (attribs: Record<string, string>) => attribs.width === '1' || attribs.height === '1';
 

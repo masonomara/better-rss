@@ -1,5 +1,5 @@
 import { ingestUrl, type IngestDeps } from './ingest.ts';
-import { mapPool } from './pool.ts';
+import { mapPool } from './refresh.ts';
 
 export type QueuedImport = { id: number; user_id: string; url: string; tag: string | null };
 export type ImportOutcome = 'followed' | 'no_feed' | 'error';
