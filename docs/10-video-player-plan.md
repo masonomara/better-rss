@@ -329,9 +329,9 @@ New and updated tests:
 
 ### Success State (from `01-goal.md`, plus Phase 4)
 
-- [ ] On a fresh install, the Feed tab shows starter items with no sign-up, and a new anonymous user appears in `auth.users`.
-- [ ] Pasting `https://www.theverge.com` in Explore shows a preview card. Tapping Follow adds a row to `follows`, and the feed's items appear in the Feed tab after a pull to refresh.
-- [ ] Signing in as a guest with follows to an existing account merges the follows into that account, and `private.merge_tokens` holds no token for the guest.
+- [x] On a fresh install, the Feed tab shows starter items with no sign-up, and a new anonymous user appears in `auth.users`.
+- [x] Pasting `https://www.theverge.com` in Explore shows a preview card. Tapping Follow adds a row to `follows`, and the feed's items appear in the Feed tab after a pull to refresh.
+- [x] Signing in as a guest with follows to an existing account merges the follows into that account, and `private.merge_tokens` holds no token for the guest.
 - [x] Following `https://www.youtube.com/@mkbhd` (the channel used above, which posts Shorts) shows its regular videos in the Feed tab and on its feed page, and none of its Shorts. `select count(*) from items where url like 'https://www.youtube.com/shorts/%' and feed_id = '<id>'` is above 0.
 - [x] Turning on Profile → **Show YouTube Shorts** shows the Shorts at once, and writes `show_shorts = true` to `preferences`. A second device signed into the same account shows them after relaunch. Turning it off hides them again.
 - [x] Tapping a YouTube card opens the Video screen, and the video starts playing inside the app with sound. The browser never opens.
