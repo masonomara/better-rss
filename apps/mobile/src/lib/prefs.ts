@@ -24,6 +24,7 @@ function read(): Prefs {
     margins: clampStep(storage.getNumber(STEP_KEYS.margins) ?? DEFAULT_PREFS.margins, DEFAULT_PREFS.margins),
     justify: storage.getBoolean('justify') ?? DEFAULT_PREFS.justify,
     tag_chips: storage.getBoolean('tag_chips') ?? DEFAULT_PREFS.tag_chips,
+    show_shorts: storage.getBoolean('show_shorts') ?? DEFAULT_PREFS.show_shorts,
   };
 }
 
@@ -43,6 +44,7 @@ function write(next: Prefs): void {
   storage.set(STEP_KEYS.margins, next.margins);
   storage.set('justify', next.justify);
   storage.set('tag_chips', next.tag_chips);
+  storage.set('show_shorts', next.show_shorts);
   current = next;
   listeners.forEach((notify) => notify());
 }
@@ -77,7 +79,7 @@ export function setPrefs(patch: Partial<Prefs>): void {
 export async function pullPrefs(): Promise<void> {
   const { data, error } = await supabase
     .from('preferences')
-    .select('text_size, theme, appearance, font, bold, customize, line_spacing, letter_spacing, word_spacing, margins, justify, tag_chips')
+    .select('text_size, theme, appearance, font, bold, customize, line_spacing, letter_spacing, word_spacing, margins, justify, tag_chips, show_shorts')
     .maybeSingle();
   if (error) return;
   if (data) write(asPrefs(data));

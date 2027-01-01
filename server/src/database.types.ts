@@ -541,6 +541,7 @@ export type Database = {
           "letter_spacing": number;
           "line_spacing": number;
           "margins": number;
+          "show_shorts": boolean;
           "tag_chips": boolean;
           "text_size": number;
           "theme": string;
@@ -558,6 +559,7 @@ export type Database = {
           "letter_spacing"?: number;
           "line_spacing"?: number;
           "margins"?: number;
+          "show_shorts"?: boolean;
           "tag_chips"?: boolean;
           "text_size"?: number;
           "theme"?: string;
@@ -574,6 +576,7 @@ export type Database = {
           "letter_spacing"?: number;
           "line_spacing"?: number;
           "margins"?: number;
+          "show_shorts"?: boolean;
           "tag_chips"?: boolean;
           "text_size"?: number;
           "theme"?: string;
@@ -945,6 +948,7 @@ export type Database = {
           "p_before_sort_at"?: string;
           "p_feed_id": string;
           "p_limit"?: number;
+          "p_shorts"?: boolean;
         };
         Returns: {
           "duration_s": number;
@@ -1035,6 +1039,7 @@ export type Database = {
           "p_before_id"?: number;
           "p_before_sort_at"?: string;
           "p_limit"?: number;
+          "p_shorts"?: boolean;
           "p_tag_id"?: string;
         };
         Returns: {
@@ -1075,6 +1080,10 @@ export type Database = {
           "section": string;
           "title": string;
         }[];
+      };
+      "is_youtube_short": {
+        Args: { "p_duration_s": number; "p_url": string };
+        Returns: boolean;
       };
       "log_worker_run": { Args: { "p_run": Json }; Returns: undefined };
       "merge_guest": { Args: { "p_token": string }; Returns: Json };

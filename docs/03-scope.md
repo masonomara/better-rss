@@ -65,7 +65,7 @@ Delivers: Users can open a podcast's episode list and listen in the background w
 ## Phase 4: In-App Video Player & Shorts Filter
 Delivers: Users can watch YouTube items inside the app in the foreground with Shorts hidden by default, instead of leaving to the browser.
 
-- [ ] **YouTube Shorts filter**: Exclude YouTube Shorts from timelines by default using worker-fetched video durations, with a user preference to show them.
+- [x] **YouTube Shorts filter**: Exclude YouTube Shorts from timelines by default using worker-fetched video durations, with a user preference to show them.
   - Depends on: none (independent)
   - Size: S
   - First release: yes

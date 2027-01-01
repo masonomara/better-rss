@@ -355,11 +355,18 @@ describe('merge_guest reading position, preferences and imports', () => {
 
   it('does not overwrite an account’s own preferences', async () => {
     await db.exec(`
-      insert into public.preferences (user_id, theme) values ('${GUEST}', 'paper'), ('${ACCOUNT}', 'quiet');
+      insert into public.preferences (user_id, theme, show_shorts) values ('${GUEST}', 'paper', true), ('${ACCOUNT}', 'quiet', false);
     `);
     await merge(await mintToken());
-    const rows = await db.query<{ theme: string }>('select theme from public.preferences where user_id = $1', [ACCOUNT]);
-    assert.deepStrictEqual(rows.rows, [{ theme: 'quiet' }]);
+    const rows = await db.query<{ theme: string }>('select theme, show_shorts from public.preferences where user_id = $1', [ACCOUNT]);
+    assert.deepStrictEqual(rows.rows, [{ theme: 'quiet', show_shorts: false }]);
+  });
+
+  it('carries the guest’s show_shorts to an account with no preferences', async () => {
+    await db.exec(`insert into public.preferences (user_id, show_shorts) values ('${GUEST}', true)`);
+    await merge(await mintToken());
+    const rows = await db.query('select show_shorts from public.preferences where user_id = $1', [ACCOUNT]);
+    assert.deepStrictEqual(rows.rows, [{ show_shorts: true }]);
   });
 
   it('moves queued imports to the account', async () => {

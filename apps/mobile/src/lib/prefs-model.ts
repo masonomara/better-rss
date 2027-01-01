@@ -56,6 +56,7 @@ export type Prefs = {
   margins: number;
   justify: boolean;
   tag_chips: boolean;
+  show_shorts: boolean;
 };
 
 export const DEFAULT_PREFS: Prefs = {
@@ -66,6 +67,7 @@ export const DEFAULT_PREFS: Prefs = {
   customize: false,
   ...LAYOUT_DEFAULTS,
   tag_chips: true,
+  show_shorts: false,
 };
 
 export function oneOf<T extends string>(values: readonly T[], value: string | null | undefined, fallback: T): T {
@@ -99,7 +101,7 @@ export type ReadingStyle = {
 };
 
 // Books ignores the layout sliders until "Accessibility & Layout Options" (customize) is on.
-export function readingStyle(prefs: Omit<Prefs, 'theme' | 'appearance' | 'tag_chips'>): ReadingStyle {
+export function readingStyle(prefs: Omit<Prefs, 'theme' | 'appearance' | 'tag_chips' | 'show_shorts'>): ReadingStyle {
   const layout = prefs.customize ? prefs : LAYOUT_DEFAULTS;
   return {
     font: FONTS[prefs.font],
@@ -126,6 +128,7 @@ export type PrefsRow = {
   margins: number;
   justify: boolean;
   tag_chips: boolean;
+  show_shorts: boolean;
 };
 
 export function asPrefs(row: PrefsRow): Prefs {
@@ -142,13 +145,14 @@ export function asPrefs(row: PrefsRow): Prefs {
     margins: clampStep(row.margins, LAYOUT_DEFAULTS.margins),
     justify: row.justify,
     tag_chips: row.tag_chips,
+    show_shorts: row.show_shorts,
   };
 }
 
 export const CARD_TITLE_SIZE = TYPOGRAPHY_SPEC.headline.fontSize;
 export const CARD_SUMMARY_SIZE = TYPOGRAPHY_SPEC.subheadline.fontSize;
 
-type ReadingPrefs = Omit<Prefs, 'theme' | 'appearance' | 'tag_chips'>;
+type ReadingPrefs = Omit<Prefs, 'theme' | 'appearance' | 'tag_chips' | 'show_shorts'>;
 
 export type CardTextStyle = {
   fontFamily?: string;

@@ -73,6 +73,15 @@ describe('preferences', () => {
     assert.deepStrictEqual(still.rows, [{ theme: 'paper' }]);
   });
 
+  it('keeps show_shorts off by default, lets its owner turn it on, and hides it from others', async () => {
+    await as(db, a, () => db.exec('insert into public.preferences default values'));
+    assert.deepStrictEqual((await as(db, a, () => db.query('select show_shorts from public.preferences'))).rows, [{ show_shorts: false }]);
+    await as(db, a, () => db.exec('update public.preferences set show_shorts = true'));
+    assert.deepStrictEqual((await as(db, a, () => db.query('select show_shorts from public.preferences'))).rows, [{ show_shorts: true }]);
+    assert.strictEqual((await as(db, b, () => db.query('select show_shorts from public.preferences'))).rows.length, 0);
+    assert.strictEqual((await as(db, b, () => db.query('update public.preferences set show_shorts = false returning 1'))).rows.length, 0);
+  });
+
   it('is closed to anon', async () => {
     assert.strictEqual((await rejection(as(db, { role: 'anon' }, () => db.query('select * from public.preferences')))).code, '42501');
   });

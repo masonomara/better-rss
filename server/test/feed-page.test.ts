@@ -110,3 +110,32 @@ describe('get_feed_items', () => {
     assert.strictEqual((await page(1, undefined, 500)).length, 100);
   });
 });
+
+describe('get_feed_items Shorts filter', () => {
+  beforeEach(async () => {
+    await db.exec(`
+      insert into public.items (feed_id, item_key, url, duration_s, first_seen_at, sort_at) values
+        ('${feedId(1)}', 'short', 'https://m.youtube.com/shorts/aaaaaaaaaaa', null, now(), '2026-11-20T05:00:00Z'),
+        ('${feedId(1)}', 'w45', 'https://youtube.com/watch?v=bbbbbbbbbbb', 45, now(), '2026-11-20T04:00:00Z'),
+        ('${feedId(1)}', 'w240', 'https://www.youtube.com/watch?v=ccccccccccc', 240, now(), '2026-11-20T03:00:00Z'),
+        ('${feedId(1)}', 'article', 'https://one.test/a', 30, now(), '2026-11-20T02:00:00Z');
+    `);
+  });
+
+  const keys = (sql: string) =>
+    as(db, reader, () => db.query<{ item_key: string }>(`select i.item_key from ${sql} t join public.items i on i.id = t.id order by t.sort_at desc`, [feedId(1)])).then((r) =>
+      r.rows.map((row) => row.item_key),
+    );
+
+  it('hides Shorts by default', async () => {
+    assert.deepStrictEqual(await keys('public.get_feed_items($1)'), ['w240', 'article']);
+  });
+
+  it('keeps a page full when Shorts sit above it', async () => {
+    assert.deepStrictEqual(await keys('public.get_feed_items($1, p_limit => 1)'), ['w240']);
+  });
+
+  it('returns Shorts with p_shorts => true', async () => {
+    assert.deepStrictEqual(await keys('public.get_feed_items($1, p_shorts => true)'), ['short', 'w45', 'w240', 'article']);
+  });
+});

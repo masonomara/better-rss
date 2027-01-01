@@ -223,3 +223,60 @@ describe('get_timeline by tag', () => {
     assert.deepStrictEqual(rows.rows, [{ duration_s: 253, media_url: 'https://cdn.test/a.mp3' }]);
   });
 });
+
+describe('get_timeline Shorts filter', () => {
+  const TAG = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
+  // Newest first: a 240 s /watch, then the two Shorts (by link, and a 45 s /watch), /watch with null and 0, and a 30 s non-YouTube item.
+  const ITEMS: [key: string, url: string, duration: number | null][] = [
+    ['w240', 'https://www.youtube.com/watch?v=ccccccccccc', 240],
+    ['short', 'https://www.youtube.com/shorts/aaaaaaaaaaa', null],
+    ['w45', 'https://www.youtube.com/watch?v=bbbbbbbbbbb', 45],
+    ['wnull', 'https://www.youtube.com/watch?v=ddddddddddd', null],
+    ['w0', 'https://www.youtube.com/watch?v=eeeeeeeeeee', 0],
+    ['pod30', 'https://pod.test/ep.mp3', 30],
+  ];
+
+  const keys = (actor: Actor, sql: string, params: unknown[] = []) =>
+    as(db, actor, () => db.query<{ item_key: string }>(`select i.item_key from ${sql} t join public.items i on i.id = t.id order by t.sort_at desc, t.id desc`, params)).then((r) =>
+      r.rows.map((row) => row.item_key),
+    );
+
+  beforeEach(async () => {
+    await follow(GUEST, 3);
+    for (const [n, [key, url, duration]] of ITEMS.entries()) {
+      const at = `2026-11-20T${String(20 - n).padStart(2, '0')}:00:00Z`;
+      await db.query(
+        `insert into public.items (feed_id, item_key, url, duration_s, first_seen_at, sort_at) values ($1, $2, $3, $4, $5, $5)`,
+        [feedId(3), key, url, duration, at],
+      );
+    }
+  });
+
+  it('hides Shorts by link and by a 1–60 s /watch duration by default', async () => {
+    assert.deepStrictEqual(await keys(guest, 'public.get_timeline()'), ['w240', 'wnull', 'w0', 'pod30']);
+  });
+
+  it('returns everything with p_shorts => true', async () => {
+    assert.deepStrictEqual(await keys(guest, 'public.get_timeline(p_shorts => true)'), ITEMS.map(([key]) => key));
+  });
+
+  it('filters before the limit, so a page stays full', async () => {
+    assert.deepStrictEqual(await keys(guest, 'public.get_timeline(p_limit => 2)'), ['w240', 'wnull']);
+    const first = (await as(db, guest, () => db.query<Row>('select id, sort_at::text from public.get_timeline(p_limit => 1)'))).rows[0];
+    assert.deepStrictEqual(await keys(guest, 'public.get_timeline($1, $2, 2)', [first?.sort_at, first?.id]), ['wnull', 'w0']);
+  });
+
+  it('filters a tag timeline too', async () => {
+    await db.exec(`
+      insert into public.tags (id, user_id, name) values ('${TAG}', '${GUEST}', 'Video');
+      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${GUEST}', '${feedId(3)}', '${TAG}');
+    `);
+    assert.deepStrictEqual(await keys(guest, 'public.get_timeline(p_tag_id => $1)', [TAG]), ['w240', 'wnull', 'w0', 'pod30']);
+    assert.strictEqual((await keys(guest, 'public.get_timeline(p_tag_id => $1, p_shorts => true)', [TAG])).length, 6);
+  });
+
+  it('hides Shorts from anon on the starter timeline', async () => {
+    await db.exec(`update public.items set feed_id = '${feedId(1)}'; delete from public.follows;`);
+    assert.deepStrictEqual(await keys({ role: 'anon' }, 'public.get_timeline()'), ['w240', 'wnull', 'w0', 'pod30']);
+  });
+});

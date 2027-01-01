@@ -110,6 +110,17 @@ export function ProfileScreen() {
             trackColor={{ true: accent }}
           />
         </View>
+        <View style={[styles.row, { borderColor: theme.border }]}>
+          <AppText role="body" tone="high">
+            Show YouTube Shorts
+          </AppText>
+          <Switch
+            accessibilityLabel="Show YouTube Shorts in the timeline"
+            value={prefs.show_shorts}
+            onValueChange={(value) => setPrefs({ show_shorts: value })}
+            trackColor={{ true: accent }}
+          />
+        </View>
       </View>
       <View style={styles.group}>
         <DisclosureRow label="What is RSS?" onPress={() => openInApp(`${WEB_URL}/rss`)} />

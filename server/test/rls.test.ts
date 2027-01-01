@@ -370,6 +370,7 @@ describe('default-deny surface', () => {
       'get_timeline',
       'import_opml',
       'inline_suggestions',
+      'is_youtube_short',
       'merge_guest',
       'request_refresh',
       'search_feeds',
