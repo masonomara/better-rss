@@ -2,7 +2,7 @@ import type { ItemCard } from '../lib/api.ts';
 import { formatDuration, spokenDuration } from '../lib/duration.ts';
 import { cardTitleStyle } from '../lib/prefs-model.ts';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { useOpenItem } from '../data/open-item.ts';
+import { openTarget, useOpenItem } from '../data/open-item.ts';
 import { usePrefs } from '../lib/prefs.ts';
 import { badgeBackground, radii, space } from '../theme/tokens.ts';
 import { dynamicTypeRamp } from '../theme/typography.ts';
@@ -20,7 +20,7 @@ export function VideoRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: bo
   const label = `Video${duration ? `, ${spokenDuration(duration)}` : ''}, ${card.title}`;
 
   return (
-    <CardMenu card={card} onPress={() => open(card)} hint="Opens in browser" label={label} style={[styles.row, { borderColor: theme.border }]}>
+    <CardMenu card={card} onPress={() => open(card)} hint={openTarget(card) === 'video' ? 'Plays video' : 'Opens in browser'} label={label} style={[styles.row, { borderColor: theme.border }]}>
       <MetaLine card={card} onFeedPage={onFeedPage} />
       <View style={[styles.frame, { backgroundColor: theme.surfaceOne }]}>
         {card.image_url ? <Image source={{ uri: card.image_url }} style={styles.thumb} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}

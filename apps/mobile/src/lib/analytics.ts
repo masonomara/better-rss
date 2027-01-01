@@ -47,6 +47,9 @@ type Events = {
   account_delete: Record<string, never>;
   episode_play: { source: 'row' | 'bar' | 'player'; resumed: boolean };
   player_open: Record<string, never>;
+  // No URL or video ID, like the podcast events.
+  video_play: Record<string, never>;
+  video_error: { code: number | null };
 };
 
 export function track<E extends keyof Events>(event: E, properties: Events[E]): void {

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import type { ItemCard } from '../src/lib/api.ts';
 import { fromNative, nativeCalls } from './fake-player-deps.ts';
 
-const { getPlayer, lengthOf, playEpisode, resetPlayer, watchPlayback } = await import('../src/lib/player.ts');
+const { getPlayer, lengthOf, pauseAudio, playEpisode, resetPlayer, watchPlayback } = await import('../src/lib/player.ts');
 
 const episode = (id: number): ItemCard => ({
   id,
@@ -71,5 +71,24 @@ describe('status events', () => {
     assert.strictEqual(getPlayer().status.position, 0);
     assert.strictEqual(lengthOf(episode(2)), 3600);
     assert.deepStrictEqual(saves, []);
+  });
+});
+
+describe('pauseAudio', () => {
+  it('pauses a playing episode', () => {
+    playEpisode(episode(1), undefined);
+    fromNative({ position: 5, duration: 3600, playing: true, token: currentToken() });
+    nativeCalls.length = 0;
+    pauseAudio();
+    assert.deepStrictEqual(nativeCalls, ['pause']);
+  });
+
+  it('does nothing when idle or already paused', () => {
+    pauseAudio();
+    playEpisode(episode(1), undefined);
+    fromNative({ position: 5, duration: 3600, playing: false, token: currentToken() });
+    nativeCalls.length = 0;
+    pauseAudio();
+    assert.deepStrictEqual(nativeCalls, []);
   });
 });

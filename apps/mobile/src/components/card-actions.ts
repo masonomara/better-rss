@@ -30,7 +30,8 @@ export function cardActions(card: ItemCard, navigation: Navigation): CardAction[
     symbol: 'dot.radiowaves.up.forward',
     run: () => navigation.navigate('FeedPage', { feedId: card.feed_id }),
   });
-  if (url && (card.reader_ready || card.feed_kind === 'article')) {
+  // Videos play in the app, so this is their way out to YouTube too.
+  if (url && (card.reader_ready || card.feed_kind === 'article' || card.feed_kind === 'video')) {
     actions.push({ id: 'browser', label: 'Open in browser', symbol: 'safari', run: () => openInApp(url) });
   }
   return actions;

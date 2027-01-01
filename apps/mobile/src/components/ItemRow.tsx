@@ -11,7 +11,7 @@ import { CardMenu } from './CardMenu.tsx';
 import { Icon } from './Icon.tsx';
 import { MetaLine } from './MetaLine.tsx';
 
-const hints = { reader: 'Opens in reader', browser: 'Opens in browser' } as const;
+const hints = { reader: 'Opens in reader', video: 'Plays video', browser: 'Opens in browser' } as const;
 
 export function ItemRow({ card, onFeedPage }: { card: ItemCard; onFeedPage?: boolean }) {
   const open = useOpenItem();

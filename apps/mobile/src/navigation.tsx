@@ -31,6 +31,7 @@ import { SaveToScreen } from './screens/SaveToScreen.tsx';
 import { SavedScreen } from './screens/SavedScreen.tsx';
 import { TopicScreen } from './screens/TopicScreen.tsx';
 import { TopicsScreen } from './screens/TopicsScreen.tsx';
+import { VideoScreen } from './screens/VideoScreen.tsx';
 
 export type TabParams = { Feed: undefined; Explore: { url?: string } | undefined; Library: undefined };
 
@@ -44,6 +45,7 @@ export type SavedPlace = { kind: 'liked' } | { kind: 'bookmarks' } | { kind: 'co
 export type RootStackParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;
   Reader: { itemId: number };
+  Video: { itemId: number };
   FeedPage: { feedId: string };
   Topic: { topicId: string };
   Topics: undefined;
@@ -73,9 +75,10 @@ const OVERLAY_ROUTES = new Set<keyof RootStackParams>(['SaveTo', 'FeedTags', 'Co
 /**
  * Pushed screens carry their own mini player, so it slides in and out with the screen like a toolbar.
  * Tabs get theirs from TabBar; sheets and modals show none and leave the one underneath in place.
+ * Video shows none, so nobody can start a podcast from under a playing video.
  */
 function withPlayerBar({ route, children }: { route: { name: string }; children: ReactNode }) {
-  if (route.name === 'Tabs' || OVERLAY_ROUTES.has(route.name as keyof RootStackParams)) return <>{children}</>;
+  if (route.name === 'Tabs' || route.name === 'Video' || OVERLAY_ROUTES.has(route.name as keyof RootStackParams)) return <>{children}</>;
   return (
     <View style={styles.column}>
       {children}
@@ -153,6 +156,7 @@ export function RootNavigator() {
         <Stack.Navigator screenOptions={{ headerBackButtonDisplayMode: 'minimal' }} screenLayout={withPlayerBar}>
           <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
           <Stack.Screen name="Reader" component={ReaderScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
+          <Stack.Screen name="Video" component={VideoScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
           <Stack.Screen name="FeedPage" component={FeedPageScreen} options={{ title: '', fullScreenGestureEnabled: true }} />
           <Stack.Screen name="Topic" component={TopicScreen} options={{ title: '' }} />
           <Stack.Screen name="Topics" component={TopicsScreen} options={{ title: 'Categories' }} />

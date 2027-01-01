@@ -334,11 +334,11 @@ New and updated tests:
 - [ ] Signing in as a guest with follows to an existing account merges the follows into that account, and `private.merge_tokens` holds no token for the guest.
 - [x] Following `https://www.youtube.com/@mkbhd` (the channel used above, which posts Shorts) shows its regular videos in the Feed tab and on its feed page, and none of its Shorts. `select count(*) from items where url like 'https://www.youtube.com/shorts/%' and feed_id = '<id>'` is above 0.
 - [x] Turning on Profile → **Show YouTube Shorts** shows the Shorts at once, and writes `show_shorts = true` to `preferences`. A second device signed into the same account shows them after relaunch. Turning it off hides them again.
-- [ ] Tapping a YouTube card opens the Video screen, and the video starts playing inside the app with sound. The browser never opens.
-- [ ] While a video plays, pressing Home, locking the phone, opening the app switcher, or opening Save To pauses it. Returning shows it paused. Going back stops it. Picture-in-picture isn't offered.
-- [ ] With a podcast playing, opening a video and starting it pauses the podcast. The Video screen shows no mini player.
-- [ ] A video that can't be embedded (error 101/150), and any video while offline, shows "This video can't play here." with **Open in YouTube**, which opens the video in the in-app browser.
-- [ ] Tapping the YouTube logo or title inside the player opens the in-app browser, and the player screen stays where it was.
+- [x] Tapping a YouTube card opens the Video screen, and the video starts playing inside the app with sound. The browser never opens.
+- [x] While a video plays, pressing Home, locking the phone, opening the app switcher, or opening Save To pauses it. Returning shows it paused. Going back stops it. Picture-in-picture isn't offered.
+- [x] With a podcast playing, opening a video and starting it pauses the podcast. The Video screen shows no mini player.
+- [x] A video that can't be embedded (error 101/150), and any video while offline, shows "This video can't play here." with **Open in YouTube**, which opens the video in the in-app browser.
+- [x] Tapping the YouTube logo or title inside the player opens the in-app browser, and the player screen stays where it was.
 
 Real-iPhone checks (the simulator can't test the silent switch, the lock-screen card, or rotation). Run them with the Phase 5 UX audit, like Phase 3's:
 
@@ -363,6 +363,19 @@ Real-iPhone checks (the simulator can't test the silent switch, the lock-screen 
 
 ---
 
+## Changes Made While Building
+
+Found during the Phase 4 simulator checks (2027-01-01) and folded into the code:
+
+- **Lock-screen play resumed the video.** WebKit publishes its own Now Playing entry. A remote play command sent while locked (the simulator MediaRemote tool) resumed about 6 s of video in the background. The screen now pauses any `playing` message that arrives while the app isn't active or the screen isn't focused. In the `mediaremoted` log, the same command is paused again 258 ms later. The real-iPhone lock-screen check below still stands.
+- **New-window links.** `setSupportMultipleWindows` only applies on Android. On iOS, the YouTube logo opens a new window, so the screen handles `onOpenWindow`. Both link paths pause the video before opening the in-app browser, because that browser covers the screen without blurring it.
+- **Offline.** The page's `iframe_api` script has an `onerror` that posts `{type:'unavailable'}`. Offline, the WebView's own `onError` never fires, because our page is local HTML. `parseVideoMessage` maps it to an `unavailable` event, which shows the failure state and sends `video_error { code: null }`.
+- **Long-press Open in browser** was only offered for articles (`card-actions.ts`). Video cards now get it too, as their way out to YouTube.
+- **WebView ref type.** `WebView`'s class type defaults its generic to `undefined`, which makes the props `never` once a `ref` is passed. The screen uses `WebView<object>`.
+- **Topic** lists feeds, not item cards, so it has no video taps. Feed, feed page, and Saved were checked.
+
+---
+
 ## Phases & Task Cards
 
 ### Phase A: YouTube Shorts Filter
@@ -372,10 +385,10 @@ Real-iPhone checks (the simulator can't test the silent switch, the lock-screen 
 - [x] Task A.4 — Pass `p_shorts` from the timeline and feed page, and add the Profile switch
 
 ### Phase B: Foreground In-App Video Player
-- [ ] Task B.1 — Add pure YouTube helpers and `pauseAudio()`
-- [ ] Task B.2 — Add the `Video` screen with the embed and its pause rules
-- [ ] Task B.3 — Add the screen's details, Share, failure state, and analytics
-- [ ] Task B.4 — Open YouTube cards in the `Video` screen
+- [x] Task B.1 — Add pure YouTube helpers and `pauseAudio()`
+- [x] Task B.2 — Add the `Video` screen with the embed and its pause rules
+- [x] Task B.3 — Add the screen's details, Share, failure state, and analytics
+- [x] Task B.4 — Open YouTube cards in the `Video` screen
 
 ---
 

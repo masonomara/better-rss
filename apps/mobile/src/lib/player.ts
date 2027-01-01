@@ -123,6 +123,11 @@ export function toggle(saved?: number): boolean | null {
   return null;
 }
 
+/** Pauses the episode if it's playing, and does nothing otherwise. A video uses this so only one thing plays. */
+export function pauseAudio(): void {
+  if (state.status.playing) NativeAudio?.pause();
+}
+
 /** Stops audio and forgets the episode, so the next person on this phone doesn't see it. */
 export function resetPlayer(): void {
   NativeAudio?.stop();

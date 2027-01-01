@@ -69,7 +69,7 @@ Delivers: Users can watch YouTube items inside the app in the foreground with Sh
   - Depends on: none (independent)
   - Size: S
   - First release: yes
-- [ ] **Foreground in-app video player**: Open YouTube items on tap in a foreground in-app player that pauses on blur and app background to comply with YouTube policies.
+- [x] **Foreground in-app video player**: Open YouTube items on tap in a foreground in-app player that pauses on blur and app background to comply with YouTube policies.
   - Depends on: none
   - Size: M
   - First release: yes
