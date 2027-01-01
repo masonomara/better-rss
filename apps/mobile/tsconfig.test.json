@@ -1,0 +1,7 @@
+{
+  // Tests run in Node 24, so they get Node's types and newer built-ins; the app itself doesn't.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": { "types": ["node"], "lib": ["es2024"], "noEmit": true },
+  "include": ["src/**/*.test.ts", "test"],
+  "exclude": ["**/node_modules", "**/Pods"]
+}

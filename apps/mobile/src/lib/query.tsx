@@ -45,6 +45,11 @@ const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   },
 };
 
+/** For a list's onEndReached: fetches the next page unless there isn't one or it's already loading. */
+export function loadMore(query: { hasNextPage: boolean; isFetchingNextPage: boolean; fetchNextPage: () => unknown }) {
+  if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+}
+
 export function QueryProvider({ children }: { children: ReactNode }) {
   return (
     <PersistQueryClientProvider

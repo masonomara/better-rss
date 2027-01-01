@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { CollectionColor, CollectionIcon } from '../lib/api.ts';
-import { newId } from '../lib/ids.ts';
+import { newId } from '../lib/random.ts';
 import { supabase } from '../lib/supabase.ts';
 import { collectionsKey, savedKey } from './library.ts';
 

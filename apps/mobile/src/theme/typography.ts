@@ -1,29 +1,22 @@
 import { Platform, StyleSheet, type TextStyle } from 'react-native';
-import {
-  clampLegibleSize,
-  MAX_CHROME_FONT_SCALE,
-  resolveRoleMetrics,
-  TEXT_ROLES,
-  type TextRole,
-} from './typography-spec.ts';
-
-export { clampLegibleSize, MAX_CHROME_FONT_SCALE, type TextRole };
-
-export type TypeStyleOptions = {
-  emphasized?: boolean;
-  tabular?: boolean;
-};
+import { TEXT_ROLES, type TextRole, TYPOGRAPHY_SPEC } from './typography-spec.ts';
 
 // On iOS, SF Pro handles optical tracking natively via CoreText; explicit letterSpacing passes
 // NSKernAttributeName which compounds on top of SF Pro's built-in tracking.
 const APPLY_EXPLICIT_TRACKING = Platform.OS !== 'ios';
 
-export function typeStyle(role: TextRole, options: TypeStyleOptions = {}): TextStyle {
-  const metrics = resolveRoleMetrics(role, {
-    emphasized: options.emphasized,
-    includeTracking: APPLY_EXPLICIT_TRACKING,
-  });
-  return options.tabular ? { ...metrics, fontVariant: ['tabular-nums'] } : metrics;
+/** A HIG text role as a React Native style. */
+export function typeStyle(role: TextRole, { emphasized = false, tabular = false } = {}): TextStyle {
+  const spec = TYPOGRAPHY_SPEC[role];
+  const tracking: TextStyle = APPLY_EXPLICIT_TRACKING && spec.tracking !== 0 ? { letterSpacing: spec.tracking } : {};
+  const figures: TextStyle = tabular ? { fontVariant: ['tabular-nums'] } : {};
+  return {
+    fontSize: spec.fontSize,
+    lineHeight: spec.lineHeight,
+    fontWeight: emphasized ? spec.emphasizedWeight : spec.fontWeight,
+    ...tracking,
+    ...figures,
+  };
 }
 
 const buildMap = (emphasized: boolean) =>

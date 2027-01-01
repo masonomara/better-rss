@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { cardSummaryStyle, cardTitleStyle, DEFAULT_PREFS, FONTS, MIN_SIZE } from '../src/lib/prefs-model.ts';
-import { MIN_LEGIBLE_SIZE } from '../src/theme/typography-spec.ts';
+import { MIN_LEGIBLE_SIZE } from '../theme/typography-spec.ts';
+import { cardSummaryStyle, cardTitleStyle, DEFAULT_PREFS, FONTS, MIN_SIZE } from './prefs-model.ts';
 
 describe('timeline card reading typography', () => {
   it('preserves title-over-summary hierarchy when Bold Text is on and stays >= 11pt at MIN_SIZE', () => {

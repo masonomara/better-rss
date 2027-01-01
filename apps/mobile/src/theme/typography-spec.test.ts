@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_SIZE, MIN_SIZE } from '../src/lib/prefs-model.ts';
-import {
-  clampLegibleSize,
-  MIN_LEGIBLE_SIZE,
-  readerTypeScale,
-  TEXT_ROLES,
-  TYPOGRAPHY_SPEC,
-} from '../src/theme/typography-spec.ts';
+import { MAX_SIZE, MIN_SIZE } from '../lib/prefs-model.ts';
+import { clampLegibleSize, MIN_LEGIBLE_SIZE, readerTypeScale, TEXT_ROLES, TYPOGRAPHY_SPEC } from './typography-spec.ts';
 
 const ALLOWED_WEIGHTS = new Set(['400', '500', '600', '700']);
 

@@ -56,3 +56,30 @@ export const PUBLIC_URLS = [
   '',
   'not a url :::',
 ];
+
+// Run against both normalizeUrl copies: [input, expected].
+export const NORMALIZED_URLS: readonly (readonly [string, string | null])[] = [
+  ['example.com', 'https://example.com/'],
+  ['  example.com/blog/  ', 'https://example.com/blog'],
+  ['HTTPS://Example.COM/Path/', 'https://example.com/Path'],
+  ['http://example.com', 'http://example.com/'],
+  ['https://example.com:443/a', 'https://example.com/a'],
+  ['feed://example.com/rss', 'https://example.com/rss'],
+  ['feeds://example.com/rss', 'https://example.com/rss'],
+  ['feed:https://example.com/rss', 'https://example.com/rss'],
+  ['//example.com/a', 'https://example.com/a'],
+  ['https://example.com/a#section', 'https://example.com/a'],
+  ['https://example.com/a?', 'https://example.com/a'],
+  ['https://example.com/a?b=2&a=1', 'https://example.com/a?b=2&a=1'],
+  ['https://example.com/a?q=a%20b', 'https://example.com/a?q=a%20b'],
+  ['https://example.com/a?utm_source=x&utm_medium=y', 'https://example.com/a'],
+  ['https://example.com/a?id=1&utm_source=x&fbclid=z', 'https://example.com/a?id=1'],
+  ['https://user:pw@example.com/a', 'https://example.com/a'],
+  ['http://localhost:3000/feed', 'http://localhost:3000/feed'],
+  ['http://[::1]/feed', 'http://[::1]/feed'],
+  ['http://intranet/feed', null],
+  ['javascript:alert(1)', null],
+  ['ftp://example.com/x', null],
+  ['   ', null],
+  ['', null],
+];

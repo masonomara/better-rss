@@ -8,17 +8,17 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { AppText } from '../components/AppText.tsx';
 import { CardRow } from '../components/CardRow.tsx';
+import { EmptyState } from '../components/EmptyState.tsx';
 import { FeedHeader, FeedHeaderSkeleton } from '../components/FeedHeader.tsx';
 import { FollowButton } from '../components/FollowButton.tsx';
 import { LeftOffRow } from '../components/LeftOffRow.tsx';
 import { useFeed, useFeedItems } from '../data/feed-page.ts';
 import { useLeftOff, useRestorePosition } from '../data/reading-position.ts';
 import { buildRows, type Row } from '../data/rows.ts';
+import { loadMore } from '../lib/query.tsx';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function FeedPageScreen({ route, navigation }: NativeStackScreenProps<RootStackParams, 'FeedPage'>) {
@@ -68,16 +68,12 @@ export function FeedPageScreen({ route, navigation }: NativeStackScreenProps<Roo
           return <CardRow card={row.card} onFeedPage />;
         }}
         onViewableItemsChanged={leftOff.onViewableItemsChanged}
-        onEndReached={() => {
-          if (items.hasNextPage && !items.isFetchingNextPage) items.fetchNextPage();
-        }}
+        onEndReached={() => loadMore(items)}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
         ListEmptyComponent={
           items.isPending ? null : (
-            <AppText role="subheadline" tone="medium" style={styles.empty}>
-              {feed.data?.kind === 'podcast' ? 'No episodes yet.' : 'No articles yet.'}
-            </AppText>
+            <EmptyState text={feed.data?.kind === 'podcast' ? 'No episodes yet.' : 'No articles yet.'} />
           )
         }
       />
@@ -87,5 +83,4 @@ export function FeedPageScreen({ route, navigation }: NativeStackScreenProps<Roo
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  empty: { padding: space.xl, textAlign: 'center' },
 });

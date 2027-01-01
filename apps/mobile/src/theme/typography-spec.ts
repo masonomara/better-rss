@@ -125,32 +125,7 @@ export const TYPOGRAPHY_SPEC: Record<TextRole, TextRoleSpec> = {
   },
 };
 
-export type RoleStyleOptions = {
-  emphasized?: boolean;
-  includeTracking?: boolean;
-};
-
-export type ResolvedRoleMetrics = {
-  fontSize: number;
-  lineHeight: number;
-  fontWeight: HigFontWeight;
-  letterSpacing?: number;
-};
-
-export function resolveRoleMetrics(role: TextRole, options: RoleStyleOptions = {}): ResolvedRoleMetrics {
-  const spec = TYPOGRAPHY_SPEC[role];
-  const metrics: ResolvedRoleMetrics = {
-    fontSize: spec.fontSize,
-    lineHeight: spec.lineHeight,
-    fontWeight: options.emphasized ? spec.emphasizedWeight : spec.fontWeight,
-  };
-  if (options.includeTracking && spec.tracking !== 0) {
-    metrics.letterSpacing = spec.tracking;
-  }
-  return metrics;
-}
-
-type ScaledRole = Omit<ResolvedRoleMetrics, 'letterSpacing'>;
+type ScaledRole = { fontSize: number; lineHeight: number; fontWeight: HigFontWeight };
 
 /**
  * Scales an Apple HIG text role proportionally to the user's chosen reader body size

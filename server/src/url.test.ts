@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PRIVATE_URLS, PUBLIC_URLS } from '../test/url-cases.ts';
+import { NORMALIZED_URLS, PRIVATE_URLS, PUBLIC_URLS } from '../test/url-cases.ts';
 import { absoluteUrl, isPrivateFeedUrl, normalizeUrl } from './url.ts';
 
 describe('url security invariants', () => {
@@ -13,6 +13,12 @@ describe('url security invariants', () => {
   it('rejects non-http(s) schemes in absoluteUrl', () => {
     assert.strictEqual(absoluteUrl('javascript:alert(1)', 'https://example.com'), null);
   });
+});
+
+describe('normalizeUrl', () => {
+  for (const [input, expected] of NORMALIZED_URLS) {
+    it(`${JSON.stringify(input)} -> ${expected}`, () => assert.strictEqual(normalizeUrl(input), expected));
+  }
 });
 
 describe('isPrivateFeedUrl', () => {

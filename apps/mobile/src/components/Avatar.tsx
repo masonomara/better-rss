@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useProfile } from '../data/profile.ts';
 import { useUser } from '../lib/session.ts';
-import { clampLegibleSize } from '../theme/typography.ts';
+import { clampLegibleSize } from '../theme/typography-spec.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { Icon } from './Icon.tsx';
 

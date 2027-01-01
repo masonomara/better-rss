@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import type { ItemCard } from '../src/lib/api.ts';
-import { fromNative, nativeCalls } from './fake-player-deps.ts';
+import { fromNative, nativeCalls } from '../../test/fake-player-deps.ts';
+import type { ItemCard } from './api.ts';
 
-const { getPlayer, lengthOf, pauseAudio, playEpisode, resetPlayer, watchPlayback } = await import(
-  '../src/lib/player.ts'
-);
+const { getPlayer, lengthOf, pauseAudio, playEpisode, resetPlayer, watchPlayback } = await import('./player.ts');
 
 const episode = (id: number): ItemCard => ({
   id,

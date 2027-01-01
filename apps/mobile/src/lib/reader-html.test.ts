@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type ReaderDoc, type ReaderStyle, readerHtml } from '../src/lib/reader-html.ts';
+import { type ReaderDoc, type ReaderStyle, readerHtml } from './reader-html.ts';
 
 const style: ReaderStyle = {
   background: '#fff',

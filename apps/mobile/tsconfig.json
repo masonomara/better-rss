@@ -1,11 +1,5 @@
 {
-  "extends": "@react-native/typescript-config",
-  "compilerOptions": {
-    "types": [],
-    "allowImportingTsExtensions": true,
-    "noUncheckedIndexedAccess": true,
-    "verbatimModuleSyntax": true
-  },
-  "include": ["src", "index.js"],
-  "exclude": ["**/node_modules", "**/Pods"]
+  // Editors use this to find each file's project: app code in tsconfig.app.json, tests in tsconfig.test.json.
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }]
 }

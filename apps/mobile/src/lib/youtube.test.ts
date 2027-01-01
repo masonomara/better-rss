@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { allowedInPlayer, EMBED_ORIGIN, parseVideoMessage, videoHtml, youtubeVideoId } from '../src/lib/youtube.ts';
+import { allowedInPlayer, EMBED_ORIGIN, parseVideoMessage, videoHtml, youtubeVideoId } from './youtube.ts';
 
 const ID = 'dQw4w9WgXcQ';
 

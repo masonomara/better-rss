@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText.tsx';
 import { CardRow } from '../components/CardRow.tsx';
+import { EmptyState } from '../components/EmptyState.tsx';
 import { useCollections, useSaved } from '../data/library.ts';
 import { isOnlineOnly } from '../data/offline.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
@@ -54,13 +55,7 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
         getItemType={(item) => item.feed_kind}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
-        ListEmptyComponent={
-          saved.isPending ? null : (
-            <AppText role="subheadline" tone="medium" style={styles.empty}>
-              {empty}
-            </AppText>
-          )
-        }
+        ListEmptyComponent={saved.isPending ? null : <EmptyState text={empty} />}
       />
     </View>
   );
@@ -69,5 +64,4 @@ export function SavedScreen({ route, navigation }: NativeStackScreenProps<RootSt
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   online: { paddingHorizontal: space.l, paddingBottom: space.s, borderBottomWidth: StyleSheet.hairlineWidth },
-  empty: { padding: space.xl, textAlign: 'center' },
 });

@@ -2,9 +2,9 @@ import { useNavigation, useScrollToTop } from '@react-navigation/native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { AppText } from '../components/AppText.tsx';
 import { BuildingFeed } from '../components/BuildingFeed.tsx';
 import { CardRow } from '../components/CardRow.tsx';
+import { EmptyState } from '../components/EmptyState.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { LeftOffRow } from '../components/LeftOffRow.tsx';
 import { SuggestionRow } from '../components/SuggestionRow.tsx';
@@ -18,9 +18,10 @@ import { useTags } from '../data/tags.ts';
 import { useTimeline } from '../data/timeline.ts';
 import { track } from '../lib/analytics.ts';
 import { usePrefs } from '../lib/prefs.ts';
+import { loadMore } from '../lib/query.tsx';
 import { supabase } from '../lib/supabase.ts';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
-import { space, tapTarget } from '../theme/tokens.ts';
+import { tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 function Timeline({ tagId }: { tagId: string | null }) {
@@ -58,15 +59,15 @@ function Timeline({ tagId }: { tagId: string | null }) {
         return <CardRow card={row.card} />;
       }}
       onViewableItemsChanged={leftOff.onViewableItemsChanged}
-      onEndReached={() => {
-        if (timeline.hasNextPage && !timeline.isFetchingNextPage) timeline.fetchNextPage();
-      }}
+      onEndReached={() => loadMore(timeline)}
       refreshing={pull.refreshing}
       onRefresh={pull.onRefresh}
       ListEmptyComponent={
-        <AppText role="subheadline" tone="medium" style={styles.empty}>
-          {tagId ? 'Nothing in this tag yet.' : 'Nothing new yet. Pull to refresh, or follow another site in Explore.'}
-        </AppText>
+        <EmptyState
+          text={
+            tagId ? 'Nothing in this tag yet.' : 'Nothing new yet. Pull to refresh, or follow another site in Explore.'
+          }
+        />
       }
     />
   );
@@ -113,5 +114,4 @@ export function FeedScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   aa: { width: tapTarget, height: tapTarget, alignItems: 'center', justifyContent: 'center' },
-  empty: { padding: space.xl, textAlign: 'center' },
 });

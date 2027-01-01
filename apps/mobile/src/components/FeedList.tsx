@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { FollowSource } from '../lib/analytics.ts';
 import type { FeedCard } from '../lib/api.ts';
 import { displaySection } from '../lib/feed-labels.ts';
+import { loadMore } from '../lib/query.tsx';
 import { usePullRefresh } from '../lib/use-pull-refresh.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -51,9 +52,7 @@ export function FeedList({ feeds, source }: { feeds: UseInfiniteQueryResult<Feed
         data={feeds.data ?? []}
         keyExtractor={(feed) => feed.id}
         renderItem={({ item }) => <FeedListRow feed={item} source={source} />}
-        onEndReached={() => {
-          if (feeds.hasNextPage && !feeds.isFetchingNextPage) feeds.fetchNextPage();
-        }}
+        onEndReached={() => loadMore(feeds)}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
         ListFooterComponent={<HelpRow />}

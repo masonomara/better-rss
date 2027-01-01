@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 // biome-ignore lint/correctness/useReactNativePlatformComponents: iOS-only until the Android phase (docs/03-scope.md).
 import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText.tsx';
+import { EmptyState } from '../components/EmptyState.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';
 import { PrivateBadge } from '../components/PrivateBadge.tsx';
 import { useFollows, useFollowToggle } from '../data/follows.ts';
@@ -185,11 +186,7 @@ export function FollowsScreen() {
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
         ListEmptyComponent={
-          follows.isPending ? undefined : (
-            <AppText role="subheadline" tone="medium" style={styles.empty}>
-              You don't follow anything yet. Find feeds in Explore.
-            </AppText>
-          )
+          follows.isPending ? undefined : <EmptyState text="You don't follow anything yet. Find feeds in Explore." />
         }
       />
     </View>
@@ -216,5 +213,4 @@ const styles = StyleSheet.create({
   progress: { paddingHorizontal: space.l, paddingTop: space.m },
   actions: { flexDirection: 'row', gap: space.l, paddingHorizontal: space.l, paddingTop: space.s },
   action: { minHeight: tapTarget, justifyContent: 'center' },
-  empty: { padding: space.xl, textAlign: 'center' },
 });

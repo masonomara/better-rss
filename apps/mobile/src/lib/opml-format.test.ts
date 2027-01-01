@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MAX_OPML_FEEDS, readOpml, writeOpml } from '../src/lib/opml-format.ts';
+import { MAX_OPML_FEEDS, readOpml, writeOpml } from './opml-format.ts';
 
 describe('opml security invariants', () => {
   it('drops non-web URLs in readOpml', () => {

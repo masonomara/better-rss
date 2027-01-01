@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { type AccessibilityState, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { accent, dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
-import type { TextRole } from '../theme/typography.ts';
+import type { TextRole } from '../theme/typography-spec.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText, type TextTone } from './AppText.tsx';
 

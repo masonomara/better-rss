@@ -1,12 +1,7 @@
 import { Text, type TextProps } from 'react-native';
 import { accent, danger, onAccent } from '../theme/tokens.ts';
-import {
-  MAX_CHROME_FONT_SCALE,
-  type TextRole,
-  typeStyle,
-  typography,
-  typographyEmphasized,
-} from '../theme/typography.ts';
+import { typeStyle, typography, typographyEmphasized } from '../theme/typography.ts';
+import { MAX_CHROME_FONT_SCALE, type TextRole } from '../theme/typography-spec.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export type TextTone = 'high' | 'medium' | 'low' | 'accent' | 'onAccent' | 'danger';

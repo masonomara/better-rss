@@ -2,7 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
 import { CheckRow } from '../components/ListRow.tsx';
 import { useFeedTagToggle, useTags } from '../data/tags.ts';
-import { newId } from '../lib/ids.ts';
+import { newId } from '../lib/random.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';

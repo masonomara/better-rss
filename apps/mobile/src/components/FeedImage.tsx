@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { FeedCard } from '../lib/api.ts';
 import { placeholderColor, placeholderInk } from '../theme/tokens.ts';
-import { clampLegibleSize } from '../theme/typography.ts';
+import { clampLegibleSize } from '../theme/typography-spec.ts';
 
 export function FeedImage({ feed, size }: { feed: Pick<FeedCard, 'title' | 'image_url'>; size: number }) {
   const box = { width: size, height: size, borderRadius: size * 0.5 };

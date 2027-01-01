@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { AuthApiError } from '@supabase/supabase-js';
-import { calls, reset, state, stores, user } from './fake-session-deps.ts';
+import { calls, reset, state, stores, user } from '../../test/fake-session-deps.ts';
 
-const { continueWith, finishEmail, startSession } = await import('../src/lib/session.ts');
+const { continueWith, finishEmail, startSession } = await import('./session.ts');
 
 const login = () => finishEmail({ email: 'a@test.dev', mode: 'login' }, '123456');
 const pending = () => stores.get('session')?.get('pending_merge');
