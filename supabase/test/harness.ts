@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { after } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 
@@ -70,8 +71,13 @@ export const signedIn = (sub: string, anonymous = true): Actor => ({
 export const userId = (n: number) => `00000000-0000-0000-0001-${String(n).padStart(12, '0')}`;
 export const feedId = (n: number) => `00000000-0000-0000-0002-${String(n).padStart(12, '0')}`;
 
+// An open PGlite keeps Node alive for ~10 s after the last test, so close every database once the file is done.
+const open: PGlite[] = [];
+after(() => Promise.all(open.filter((db) => !db.closed).map((db) => db.close())));
+
 export async function createDb(): Promise<PGlite> {
   const db = new PGlite({ extensions: { pg_trgm } });
+  open.push(db);
   await db.exec(PRELUDE);
   const files = readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith('.sql'))
