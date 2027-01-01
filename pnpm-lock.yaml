@@ -120,6 +120,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.25.0
         version: 7.29.15
+      '@better-rss/server':
+        specifier: workspace:*
+        version: link:../../server
       '@react-native-community/cli':
         specifier: 20.2.0
         version: 20.2.0(typescript@5.9.3)

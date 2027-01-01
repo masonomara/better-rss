@@ -1,3 +1,4 @@
+import type { Json } from '@better-rss/server/database.types.ts';
 import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { type AuthError, isAuthApiError, type User } from '@supabase/supabase-js';
@@ -8,7 +9,6 @@ import { clearOffline } from '../data/offline.ts';
 import { profileKey } from '../data/profile.ts';
 import { identify, resetAnalytics, track } from './analytics.ts';
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from './config.ts';
-import type { Json } from './database.types.ts';
 import { resetPlayer } from './player.ts';
 import { pullPrefs } from './prefs.ts';
 import { queryClient } from './query.tsx';

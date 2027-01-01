@@ -1,4 +1,4 @@
-import type { Database, Json } from './database.types.ts';
+import type { Database, Json } from '@better-rss/server/database.types.ts';
 
 export type FeedHealth = Database['public']['Enums']['feed_health'];
 type FeedKind = 'article' | 'video' | 'podcast' | 'social';

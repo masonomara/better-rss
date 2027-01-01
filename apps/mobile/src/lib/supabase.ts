@@ -1,9 +1,9 @@
 import './random.ts'; // installs crypto.getRandomValues; auth-js falls back to Math.random for PKCE without it
 import 'react-native-url-polyfill/auto';
+import type { Database } from '@better-rss/server/database.types.ts';
 import { createClient } from '@supabase/supabase-js';
 import { createMMKV } from 'react-native-mmkv';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.ts';
-import type { Database } from './database.types.ts';
 
 const storage = createMMKV({ id: 'auth' });
 
