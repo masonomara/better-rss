@@ -13,7 +13,7 @@ const rss = 'application/rss+xml';
 
 type Saved = { feed: SavedFeed; items: ItemRow[]; aliases: string[]; feedId: string | undefined };
 
-export const knownFeed = (overrides: Partial<DueFeed> = {}): DueFeed => ({
+const knownFeed = (overrides: Partial<DueFeed> = {}): DueFeed => ({
   id: 'k1',
   url: 'https://blog.test/feed',
   etag: null,
