@@ -16,7 +16,7 @@ const posthog = new PostHog(POSTHOG_KEY, {
   enableSessionReplay: false,
 });
 
-export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'category' | 'feed_page' | 'inline';
+export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'topic' | 'feed_page' | 'inline';
 export type AaSetting =
   | 'size'
   | 'theme'

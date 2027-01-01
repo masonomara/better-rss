@@ -11,5 +11,5 @@ export function TopicScreen({ route, navigation }: NativeStackScreenProps<RootSt
   useEffect(() => {
     navigation.setOptions({ title: name });
   }, [navigation, name]);
-  return <FeedList feeds={feeds} source="category" />;
+  return <FeedList feeds={feeds} source="topic" />;
 }
