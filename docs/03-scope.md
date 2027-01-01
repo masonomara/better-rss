@@ -53,11 +53,11 @@ Delivers: Users can open a podcast's episode list and listen in the background w
   - Depends on: Podcast media catalog & durations
   - Size: S
   - First release: yes
-- [ ] **Background iOS audio playback**: Stream podcast audio in the background with play/pause, scrubbing, seek, playback speed, lock-screen Now Playing metadata, remote commands, and interruption/route-change handling.
+- [x] **Background iOS audio playback**: Stream podcast audio in the background with play/pause, scrubbing, seek, playback speed, lock-screen Now Playing metadata, remote commands, and interruption/route-change handling. The checks that need a real iPhone moved to the Phase 5 UX audit.
   - Depends on: Podcast media catalog & durations, Synced podcast playback state
   - Size: L
   - First release: yes
-- [ ] **Podcast view & player controls**: Show a podcast's episodes with durations and play buttons inside the feed screen, alongside persistent in-app playback controls.
+- [x] **Podcast view & player controls**: Show a podcast's episodes with durations and play buttons inside the feed screen, alongside persistent in-app playback controls. The checks that need a real iPhone moved to the Phase 5 UX audit.
   - Depends on: Background iOS audio playback
   - Size: M
   - First release: yes
@@ -77,7 +77,7 @@ Delivers: Users can watch YouTube items inside the app in the foreground with Sh
 ## Phase 5: UX Audit, Design System Overhaul & 1.0 Release Readiness
 Delivers: A cohesive, Figma-backed design system implemented screen by screen while preserving Apple Books-style reading controls, verified and archived for App Store submission.
 
-- [ ] **Design system & screen-by-screen UX audit**: Audit the existing design system, tokens, and every 1.0 screen (including podcast and video views) against the [01-goal.md](01-goal.md) polish bar, producing structured findings to guide the Figma redesign.
+- [ ] **Design system & screen-by-screen UX audit**: Audit the existing design system, tokens, and every 1.0 screen (including podcast and video views) against the [01-goal.md](01-goal.md) polish bar, producing structured findings to guide the Figma redesign. Run the podcast player's on-device checks from [08-podcast-player-plan.md](08-podcast-player-plan.md) (Success State) on a real iPhone: the lock-screen Now Playing card and its controls, Control Center, pausing when AirPods are removed, pausing for an incoming call and resuming after it, and the speed shown on the lock screen. Then tick the three open player boxes there.
   - Depends on: Simplify profiles to private preferred name & photo, Private feeds, Podcast view & player controls, Foreground in-app video player
   - Size: M
   - First release: yes

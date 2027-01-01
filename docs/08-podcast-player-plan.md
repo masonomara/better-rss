@@ -447,6 +447,8 @@ Simulator evidence for the three open player boxes, checked 2026-12-31 on iOS 26
   - It mixes audio with other apps instead of interrupting, so a call can't be tested.
   - It can't remove headphones.
 
+These three boxes stay open. Running them on a real iPhone is now part of the Phase 5 **Design system & screen-by-screen UX audit** in [03-scope.md](03-scope.md), so Phase 3 is closed without them.
+
 ---
 
 ## Risks
@@ -477,14 +479,14 @@ Simulator evidence for the three open player boxes, checked 2026-12-31 on iOS 26
 
 ### Phase C: Background iOS Audio Playback
 - [x] Task C.1 — Add the `NativeAudio` TurboModule (`AVPlayer` load/play/pause/seek/rate and `onStatus`)
-- [ ] Task C.2 — Add background audio, Now Playing, remote commands, and interruption and route handling
+- [x] Task C.2 — Add background audio, Now Playing, remote commands, and interruption and route handling (the real-iPhone checks moved to the Phase 5 UX audit in `03-scope.md`)
 - [x] Task C.3 — Add the JS player store and `usePlaybackSync`
 
 ### Phase D: Podcast View & Player Controls
 - [x] Task D.1 — Add `EpisodeRow` and route playable podcast cards to it
 - [x] Task D.2 — Add the persistent `PlayerBar` above the tabs and under pushed screens
 - [x] Task D.3 — Add the accessible `Scrubber`
-- [ ] Task D.4 — Add `PlayerScreen` and the podcast empty state
+- [x] Task D.4 — Add `PlayerScreen` and the podcast empty state (the real-iPhone checks moved to the Phase 5 UX audit in `03-scope.md`)
 
 ---
 

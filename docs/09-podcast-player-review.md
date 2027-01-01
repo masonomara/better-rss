@@ -49,12 +49,13 @@ The forward migration `supabase/migrations/20261231000001_podcast_player.sql` wa
   - Check: `pnpm test server/test/refresh.test.ts server/test/ingest.test.ts`
   - Done (no code change): this doesn't reproduce. `failureOf` rethrows any error that isn't a `FetchError` or `NotAFeedError` (`refresh.ts:98`), and both stores throw plain `Error`s. So when `record` or `moveUrl` throws after a save, the error propagates, `recordAndMove` doesn't run again, and the feed's health is left alone, the same as before the refactor. I added a regression test in `refresh.test.ts` that makes `record` throw after the save and asserts this. Both test files pass.
 
-- [ ] 6. **Missed tasks — C.2 and D.4 are still open, along with three Success State boxes and two scope ticks** (`docs/08-podcast-player-plan.md:423-425`, `:472`, `:479`, `docs/03-scope.md`):
+- [x] 6. **Missed tasks — C.2 and D.4 are still open, along with three Success State boxes and two scope ticks** (`docs/08-podcast-player-plan.md:423-425`, `:472`, `:479`, `docs/03-scope.md`):
   - The lock-screen card, Control Center, AirPods removal, incoming-call interruption/resume, and lock-screen speed checks still need a real iPhone (`08-podcast-player-plan.md:437-440`).
   - C.3 step 4 says to tick **Background iOS audio playback** in `docs/03-scope.md`. It is still `[ ]`, which is consistent with C.2 being open. **Podcast view & player controls** (D.4 step 4) is also unticked.
   - Files: `docs/08-podcast-player-plan.md`, `docs/03-scope.md`
   - Check: Run the three open Success State checks on a device, then tick C.2, D.4, and both scope items.
   - Open: this needs a real iPhone. The simulator can't show the lock-screen card or Control Center, simulate a call interruption, or change audio routes. Left unticked.
+  - Answer: move the real-iPhone checks to the Phase 5 UX audit. Done: the **Design system & screen-by-screen UX audit** item in `03-scope.md` now lists them. C.2, D.4, and both Phase 3 scope items are ticked, each with a note that these checks moved. The three Success State boxes in `08-podcast-player-plan.md` stay open and point to the audit.
 
 - [x] 7. **Missed test — `get_timeline` is never asserted to return `media_url`** (`server/test/feed-page.test.ts:78-83`, `server/test/timeline.test.ts`):
   Verification (`08-podcast-player-plan.md:402`) and A.2 step 4 ask that both `get_feed_items` and `get_timeline` return `media_url`. Only `get_feed_items` is tested. `get_timeline` is security definer with its own select list, so it can drift independently.
