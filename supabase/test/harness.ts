@@ -1,4 +1,14 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  openAsBlob,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { after } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
@@ -76,20 +86,52 @@ const open: PGlite[] = [];
 after(() => Promise.all(open.filter((db) => !db.closed).map((db) => db.close())));
 
 export async function createDb(): Promise<PGlite> {
-  const db = new PGlite({ extensions: { pg_trgm } });
+  const scripts = schemaScripts();
+  const name = `${fingerprint(scripts)}.tgz`;
+  const snapshot = new URL(name, SNAPSHOTS);
+  const saved = existsSync(snapshot) ? await openAsBlob(snapshot) : null;
+  const db = new PGlite({ extensions: { pg_trgm }, ...(saved && { loadDataDir: saved }) });
   open.push(db);
-  await db.exec(PRELUDE);
+  if (saved) return db;
+  for (const sql of scripts) await db.exec(sql);
+  await saveSnapshot(db, name);
+  return db;
+}
+
+function schemaScripts(): string[] {
   const files = readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith('.sql'))
     .sort();
-  for (const file of files) {
-    const sql = readFileSync(new URL(file, MIGRATIONS), 'utf8').replace(
+  const migrations = files.map((file) =>
+    readFileSync(new URL(file, MIGRATIONS), 'utf8').replace(
       /create extension (if not exists )?"?(pg_cron|pg_net)"?[^;]*;/gi,
       '',
-    );
-    await db.exec(sql);
+    ),
+  );
+  return [PRELUDE, ...migrations];
+}
+
+// Migrating takes 0.75 s and loading a saved copy 0.25 s, so the first file to build a schema saves it, named by
+// a hash of everything that shapes it. Editing a migration or upgrading PGlite changes the name.
+const SNAPSHOTS = new URL('../../node_modules/.cache/test-db/', import.meta.url);
+
+function fingerprint(scripts: string[]): string {
+  const pglite = readFileSync(new URL('../package.json', import.meta.resolve('@electric-sql/pglite')));
+  const hash = createHash('sha256').update(pglite);
+  for (const sql of scripts) hash.update('\0').update(sql);
+  return hash.digest('hex').slice(0, 16);
+}
+
+async function saveSnapshot(db: PGlite, name: string): Promise<void> {
+  const dump = new Uint8Array(await (await db.dumpDataDir('gzip')).arrayBuffer());
+  mkdirSync(SNAPSHOTS, { recursive: true });
+  // Test files run in parallel, so write under a private name and rename, which is atomic.
+  const temp = new URL(`${process.pid}.tmp`, SNAPSHOTS);
+  writeFileSync(temp, dump);
+  renameSync(temp, new URL(name, SNAPSHOTS));
+  for (const old of readdirSync(SNAPSHOTS)) {
+    if (old.endsWith('.tgz') && old !== name) rmSync(new URL(old, SNAPSHOTS), { force: true });
   }
-  return db;
 }
 
 /** Runs the SQL a migration scheduled under this name. */
