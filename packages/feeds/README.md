@@ -55,8 +55,8 @@ Neither command touches a database. `--save` refuses private feeds and bodies ov
 
 - **Unit tests** sit beside each file as `src/<file>.test.ts` and cover that file's logic.
 - **Real feeds:** `test/real-feeds.test.ts` runs every feed saved in `test/real-feeds/` through parse and normalize and compares the result with its snapshot.
-- **Security:** `test/security.test.ts` checks that only allowlisted files make network calls and that every Edge Function route checks credentials.
 - **Version pins:** `test/deno-versions.test.ts` checks that `deno.json` matches `package.json`.
+- **Security:** `supabase/test/security.test.ts` checks that only allowlisted files in this package and the Edge Functions make network calls, and that every Edge Function route checks credentials. It lives with the Edge Function tests but needs no database, so it runs here.
 
 `pnpm test:db` runs the **integration tests** (`test/*.integration.test.ts`): ingest, refresh and topic assignment against the real schema in an in-memory Postgres (PGlite).
 
