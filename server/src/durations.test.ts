@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type DurationRow, type DurationStore, fetchDurations, fillDurations } from '@better-rss/server/durations.ts';
-import { FetchError, type Fetcher } from '@better-rss/server/safe-fetch.ts';
+import { type DurationRow, type DurationStore, fetchDurations, fillDurations } from './durations.ts';
+import { FetchError, type Fetcher } from './safe-fetch.ts';
 
 const KEY = 'secret-key';
 const rows = [

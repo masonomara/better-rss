@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
-import {
-  type ArticleSource,
-  type ArticleStore,
-  type ExtractionRecord,
-  FAILED_TTL_MS,
-  readArticle,
-} from '@better-rss/server/article.ts';
-import { ACCEPT_HTML, FetchError } from '@better-rss/server/safe-fetch.ts';
-import { fixtureFetcher } from './support.ts';
+import { fixtureFetcher } from '../test/support.ts';
+import { type ArticleSource, type ArticleStore, type ExtractionRecord, FAILED_TTL_MS, readArticle } from './article.ts';
+import { ACCEPT_HTML, FetchError } from './safe-fetch.ts';
 
 const NOW = Date.parse('2026-12-01T12:00:00Z');
 const URL_A = 'https://pub.test/a';

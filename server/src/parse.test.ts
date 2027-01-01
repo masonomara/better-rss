@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { NotAFeedError, parseFeedBody } from '@better-rss/server/parse.ts';
+import { NotAFeedError, parseFeedBody } from './parse.ts';
 
 describe('parseFeedBody', () => {
   it('maps RSS items including content:encoded, enclosures and media', () => {

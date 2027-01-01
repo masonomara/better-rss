@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*.ts": "./src/*.ts"
+    "./*.ts": "./src/*.ts",
+    "./*.test.ts": null
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

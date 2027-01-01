@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
+import { classifyResponse } from '../test/support.ts';
 import {
   acceptTagging,
   asGuardVerdict,
@@ -15,9 +16,8 @@ import {
   TOPIC_MODEL,
   taggingPrompt,
   topicSlug,
-} from '@better-rss/server/classify.ts';
-import type { Json } from '@better-rss/server/database.types.ts';
-import { classifyResponse } from './support.ts';
+} from './classify.ts';
+import type { Json } from './database.types.ts';
 
 const request: ClassifyRequest = {
   existing: ['Space'],

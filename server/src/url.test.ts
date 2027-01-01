@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { absoluteUrl, isPrivateFeedUrl, normalizeUrl } from '@better-rss/server/url.ts';
-import { PRIVATE_URLS, PUBLIC_URLS } from './url-cases.ts';
+import { PRIVATE_URLS, PUBLIC_URLS } from '../test/url-cases.ts';
+import { absoluteUrl, isPrivateFeedUrl, normalizeUrl } from './url.ts';
 
 describe('url security invariants', () => {
   it('rejects non-http(s) URLs and strips credentials in normalizeUrl', () => {

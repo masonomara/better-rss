@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { refreshBatch } from '@better-rss/server/refresh.ts';
-import { FetchError, type Fetcher, type FetchResult } from '@better-rss/server/safe-fetch.ts';
-import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
-import { dueFeed, encode, SAMPLE_RSS, stubFeedStore } from './support.ts';
+import { dueFeed, encode, SAMPLE_RSS, stubFeedStore } from '../test/support.ts';
+import { refreshBatch } from './refresh.ts';
+import { FetchError, type Fetcher, type FetchResult } from './safe-fetch.ts';
+import type { DueFeed, FeedStore } from './store.ts';
 
 const feed = (id: string, url: string) => dueFeed({ id, url });
 

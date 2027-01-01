@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { ATOM_XHTML, DUPE_GUID_RSS, encode, HOSTILE_MESSY_RSS, JSON_FEED, PODCAST_RSS } from '../test/support.ts';
 import {
   assignItemKeys,
   BACKFILL_WINDOW_MS,
@@ -14,11 +15,10 @@ import {
   pickMedia,
   sortAt,
   topCategories,
-} from '@better-rss/server/normalize.ts';
-import { parseFeedBody } from '@better-rss/server/parse.ts';
-import { decodeBody } from '@better-rss/server/safe-fetch.ts';
-import type { FeedRow, ItemRow, RawFeed, RawItem } from '@better-rss/server/types.ts';
-import { ATOM_XHTML, DUPE_GUID_RSS, encode, HOSTILE_MESSY_RSS, JSON_FEED, PODCAST_RSS } from './support.ts';
+} from './normalize.ts';
+import { parseFeedBody } from './parse.ts';
+import { decodeBody } from './safe-fetch.ts';
+import type { FeedRow, ItemRow, RawFeed, RawItem } from './types.ts';
 
 const fetchedAt = new Date('2026-11-20T12:00:00Z');
 const feedUrl = 'https://example.com/feed';

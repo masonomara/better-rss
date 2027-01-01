@@ -18,7 +18,8 @@ function walkTs(dir: string): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) files.push(...walkTs(full));
-    else if (entry.name.endsWith('.ts')) files.push(full);
+    // Tests mock fetch; the scan is about what ships.
+    else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts')) files.push(full);
   }
   return files;
 }

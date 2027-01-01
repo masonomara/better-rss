@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { mapPool } from '@better-rss/server/util.ts';
+import { mapPool } from './util.ts';
 
 describe('mapPool', () => {
   it('never exceeds the concurrency limit and preserves order', async () => {

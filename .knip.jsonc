@@ -9,7 +9,7 @@
       "ignoreBinaries": ["supabase"]
     },
     "server": {
-      "entry": ["test/**/*.test.ts"],
+      "entry": ["src/**/*.test.ts", "test/**/*.test.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"],
       // package.json exports every src file, which would otherwise mark all their exports as public API.
       "includeEntryExports": true,

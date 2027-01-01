@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type ImportOutcome, type ImportStore, type QueuedImport, runImports } from '@better-rss/server/importer.ts';
-import type { FeedStore } from '@better-rss/server/store.ts';
-import { fixtureFetcher, stubFeedStore } from './support.ts';
+import { fixtureFetcher, stubFeedStore } from '../test/support.ts';
+import { type ImportOutcome, type ImportStore, type QueuedImport, runImports } from './importer.ts';
+import type { FeedStore } from './store.ts';
 
 const feeds = stubFeedStore({ save: async () => ({ feedId: 'new-feed', inserted: 1 }) });
 

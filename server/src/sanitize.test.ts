@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { needsExtraction, plainText, sanitizeContent, truncate, wordCount } from '@better-rss/server/sanitize.ts';
+import { needsExtraction, plainText, sanitizeContent, truncate, wordCount } from './sanitize.ts';
 
 const base = 'https://example.com/post/1';
 

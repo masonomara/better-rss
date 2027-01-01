@@ -9,7 +9,7 @@ import {
   MAX_BYTES,
   maxAgeSeconds,
   retryAfterSeconds,
-} from '@better-rss/server/safe-fetch.ts';
+} from './safe-fetch.ts';
 
 type Route = (url: URL, init: RequestInit | undefined) => Response | Promise<Response>;
 
