@@ -2,9 +2,11 @@
 
 The feed engine (`@better-rss/feeds`). It takes a URL and leaves rows in Postgres. It has no entry point; the Edge Functions and three scripts call it. The app imports only its types.
 
+A feed’s path: `ingest` or `refresh` → `safe-fetch` → `parse` → `normalize` → `feed-store`.
+
 `ingest` finds the feed behind a URL: a platform rule, the page's alternate links, or a guessed path. `refresh` skips parsing when the body hasn't changed. `schedule` decides when each feed is fetched next.
 
-Other jobs:
+The other jobs:
 
 - `topics` (worker `/topics`): up to three topics and a safety verdict per feed, from Cloudflare Workers AI.
 - `importer` (worker `/importer`): works through queued OPML imports by way of `ingest`.
