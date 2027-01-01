@@ -85,7 +85,7 @@ describe('truncate', () => {
 
 describe('wordCount', () => {
   it('counts CJK text at two characters per word', () => {
-    assert.strictEqual(wordCount('<p>' + '愛'.repeat(100) + '</p>'), 50);
+    assert.strictEqual(wordCount(`<p>${'愛'.repeat(100)}</p>`), 50);
     assert.strictEqual(wordCount('<p>hello 世界こんにちは world</p>'), 2 + 4);
   });
 });

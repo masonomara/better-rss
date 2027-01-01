@@ -29,7 +29,7 @@ describe('stress', () => {
   });
 
   it('handles very large content:encoded bodies', async () => {
-    const paragraph = '<p>' + 'lorem ipsum dolor sit amet '.repeat(40) + '<a href="/x">link</a></p>';
+    const paragraph = `<p>${'lorem ipsum dolor sit amet '.repeat(40)}<a href="/x">link</a></p>`;
     const body = paragraph.repeat(200);
     const items = Array.from(
       { length: 40 },

@@ -59,11 +59,13 @@ export function registerMutations(queryClient: QueryClient): void {
       queryClient.setQueryData(savedKey(list), context?.previous);
       if (context?.previousCollections) queryClient.setQueryData(collectionsKey, context.previousCollections);
     },
+    // biome-ignore lint/suspicious/noConfusingVoidType: matches setSaved's Promise<void>, which TanStack infers as TData.
     onSuccess: (_data: void, vars: SaveVars) => {
       if (vars.list !== 'bookmarks') return;
       if (vars.on) saveOffline(vars.card.id, vars.card.image_url);
       else removeOffline(vars.card.id);
     },
+    // biome-ignore lint/suspicious/noConfusingVoidType: matches setSaved's Promise<void>, which TanStack infers as TData.
     onSettled: (_data: void, _error: Error | null, { list }: SaveVars) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: savedKey(list) }),

@@ -3,6 +3,7 @@ import { needsAttention } from '../lib/health-line.ts';
 import { displaySection } from '../lib/section.ts';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useRef } from 'react';
+// biome-ignore lint/correctness/useReactNativePlatformComponents: iOS-only until the Android phase (docs/03-scope.md).
 import { ActionSheetIOS, Alert, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText.tsx';
 import { FeedImage } from '../components/FeedImage.tsx';

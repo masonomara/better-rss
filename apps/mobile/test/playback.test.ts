@@ -47,7 +47,10 @@ describe('nextRate', () => {
   it('cycles through every rate and back to 1', () => {
     let rate = 1;
     const seen = [];
-    for (let i = 0; i < RATES.length; i++) seen.push((rate = nextRate(rate)));
+    for (let i = 0; i < RATES.length; i++) {
+      rate = nextRate(rate);
+      seen.push(rate);
+    }
     assert.deepStrictEqual(seen, [1.25, 1.5, 1.75, 2, 0.75, 1]);
     assert.strictEqual(nextRate(3), 1);
   });

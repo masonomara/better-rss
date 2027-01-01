@@ -19,7 +19,7 @@ export const state = {
 
 export function reset(): void {
   calls.length = 0;
-  stores.forEach((store) => store.clear());
+  for (const store of stores.values()) store.clear();
   Object.assign(state, { session: null, sessionError: null, rpc: {}, signInError: null, linkError: null });
 }
 

@@ -30,7 +30,7 @@ function v6Groups(ip: string): number[] | null {
   const tail = text.match(/(\d{1,3}(?:\.\d{1,3}){3})$/)?.[1];
   if (tail) {
     const n = v4Number(tail);
-    text = text.slice(0, -tail.length) + `${(n >>> 16).toString(16)}:${(n & 0xffff).toString(16)}`;
+    text = `${text.slice(0, -tail.length)}${(n >>> 16).toString(16)}:${(n & 0xffff).toString(16)}`;
   }
   const halves = text.split('::');
   if (halves.length > 2) return null;

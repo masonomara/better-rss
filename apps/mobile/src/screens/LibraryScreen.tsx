@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+// biome-ignore lint/correctness/useReactNativePlatformComponents: iOS-only until the Android phase (docs/03-scope.md).
 import { ActionSheetIOS, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, Disclosure } from '../components/AppText.tsx';
 import { Icon, type IconName } from '../components/Icon.tsx';

@@ -27,14 +27,15 @@ let currentUser: User | null = null;
 const listeners = new Set<() => void>();
 
 function startGuest(): void {
-  creatingGuest ??= supabase.auth.signInAnonymously().finally(() => {
+  if (creatingGuest) return;
+  creatingGuest = supabase.auth.signInAnonymously().finally(() => {
     creatingGuest = null;
   });
 }
 
 function setUser(user: User | null): void {
   currentUser = user;
-  listeners.forEach((notify) => notify());
+  for (const notify of listeners) notify();
 }
 
 export function useUser(): User | null {

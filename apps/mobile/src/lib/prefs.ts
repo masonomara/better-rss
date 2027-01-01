@@ -46,7 +46,7 @@ function write(next: Prefs): void {
   storage.set('tag_chips', next.tag_chips);
   storage.set('show_shorts', next.show_shorts);
   current = next;
-  listeners.forEach((notify) => notify());
+  for (const notify of listeners) notify();
 }
 
 async function push(): Promise<void> {
