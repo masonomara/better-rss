@@ -1,4 +1,4 @@
-import { Parser } from 'htmlparser2';
+import { parseHTML } from 'linkedom';
 import type { InputKind } from './api.ts';
 import type { FeedStore } from './feed-store.ts';
 import type { RawFeed } from './feed-types.ts';
@@ -30,42 +30,30 @@ export type HtmlHead = { feeds: string[]; ogImage: string | null; title: string 
 const MAX_HEAD_CHARS = 512_000;
 
 export function readHtmlHead(html: string, baseUrl: string): HtmlHead {
-  const feeds: string[] = [];
-  let ogImage: string | null = null;
-  let twitterImage: string | null = null;
-  let title = '';
-  let inTitle = false;
+  const { document } = parseHTML(html.slice(0, MAX_HEAD_CHARS));
+  const tags = (name: string) => Array.from(document.getElementsByTagName(name), attributesOf);
 
-  const parser = new Parser(
-    {
-      onopentag(name, attribs) {
-        if (
-          name === 'link' &&
-          /\balternate\b/i.test(attribs.rel ?? '') &&
-          FEED_TYPES.has((attribs.type ?? '').toLowerCase())
-        ) {
-          const href = absoluteUrl(attribs.href, baseUrl);
-          if (href && !/\/comments\/feed\/?$/.test(href) && !feeds.includes(href)) feeds.push(href);
-        }
-        if (name === 'meta') {
-          if (!ogImage && attribs.property === 'og:image') ogImage = absoluteUrl(attribs.content, baseUrl);
-          if (!twitterImage && attribs.name === 'twitter:image') twitterImage = absoluteUrl(attribs.content, baseUrl);
-        }
-        if (name === 'title') inTitle = true;
-      },
-      ontext(text) {
-        if (inTitle) title += text;
-      },
-      onclosetag(name) {
-        if (name === 'title') inTitle = false;
-      },
-    },
-    { decodeEntities: true },
-  );
+  const feeds = tags('link')
+    .filter((link) => /\balternate\b/i.test(link.rel ?? '') && FEED_TYPES.has(link.type?.toLowerCase() ?? ''))
+    .map((link) => absoluteUrl(link.href, baseUrl))
+    .filter((href): href is string => href !== null && !/\/comments\/feed\/?$/.test(href));
+  const metas = tags('meta');
+  const image = (key: string, value: string) =>
+    metas
+      .filter((meta) => meta[key] === value)
+      .map((meta) => absoluteUrl(meta.content, baseUrl))
+      .find(Boolean);
+  const title = document.querySelector('title')?.textContent?.trim();
+  return {
+    feeds: [...new Set(feeds)],
+    ogImage: image('property', 'og:image') ?? image('name', 'twitter:image') ?? null,
+    title: title || null,
+  };
+}
 
-  parser.write(html.slice(0, MAX_HEAD_CHARS));
-  parser.end();
-  return { feeds, ogImage: ogImage ?? twitterImage, title: title.trim() || null };
+// linkedom keeps attribute names as written, and old pages use <LINK REL="alternate" ...>.
+function attributesOf(element: Element): Record<string, string | undefined> {
+  return Object.fromEntries(Array.from(element.attributes, (attr) => [attr.name.toLowerCase(), attr.value]));
 }
 
 const YOUTUBE_PLAYLIST_ID = /^[\w-]+$/;

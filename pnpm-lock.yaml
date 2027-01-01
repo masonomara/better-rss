@@ -165,9 +165,6 @@ importers:
       feedsmith:
         specifier: 3.1.0
         version: 3.1.0
-      htmlparser2:
-        specifier: 10.1.0
-        version: 10.1.0
       linkedom:
         specifier: 0.18.15
         version: 0.18.15

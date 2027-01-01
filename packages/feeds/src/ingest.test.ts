@@ -432,6 +432,10 @@ describe('readHtmlHead', () => {
       <link rel="alternate" type="application/json" href="/wp-json/wp/v2/posts">`;
     assert.deepStrictEqual(readHtmlHead(html, base).feeds, ['https://example.com/feed']);
   });
+  it('matches attribute names and values in any case', () => {
+    const html = '<LINK REL="Alternate Home" TYPE="Application/RSS+XML" HREF="/feed">';
+    assert.deepStrictEqual(readHtmlHead(html, base).feeds, ['https://example.com/feed']);
+  });
   it('prefers og:image over twitter:image and falls back to it', () => {
     const both = '<meta name="twitter:image" content="/t.png"><meta property="og:image" content="/o.png">';
     assert.strictEqual(readHtmlHead(both, base).ogImage, 'https://example.com/o.png');
@@ -439,6 +443,8 @@ describe('readHtmlHead', () => {
       readHtmlHead('<meta name="twitter:image" content="/t.png">', base).ogImage,
       'https://example.com/t.png',
     );
+    const unusable = '<meta property="og:image" content=""><meta name="twitter:image" content="/t.png">';
+    assert.strictEqual(readHtmlHead(unusable, base).ogImage, 'https://example.com/t.png');
   });
   it('decodes entities in the title', () => {
     assert.strictEqual(readHtmlHead('<title> Ben &amp; Jerry&#8217;s </title>', base).title, 'Ben & Jerry’s');

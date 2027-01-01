@@ -8,7 +8,6 @@
     "@better-rss/feeds/": "../../packages/feeds/src/",
     "entities": "npm:entities@6.0.1",
     "feedsmith": "npm:feedsmith@3.1.0",
-    "htmlparser2": "npm:htmlparser2@10.1.0",
     "sanitize-html": "npm:sanitize-html@2.18.2",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.119.2",
     "defuddle/": "npm:/defuddle@0.19.6/",
