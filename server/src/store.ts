@@ -1,8 +1,8 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, Json } from './database.types.ts';
+import type { Json } from './database.types.ts';
+import type { Rpc } from './rpc.ts';
 import type { FeedUpdate } from './schedule.ts';
 import type { FeedRow, ItemRow } from './types.ts';
-import { asObject, unwrap } from './util.ts';
+import { asObject } from './util.ts';
 
 export type DueFeed = {
   id: string;
@@ -48,37 +48,26 @@ function toOutcome(value: Json): { feedId: string; inserted: number } | null {
   return typeof feedId === 'string' && typeof inserted === 'number' ? { feedId, inserted } : null;
 }
 
-/** Postgres counts come back as bigint; every store reads followers as a number here. */
-export const toDueFeed = (row: DueFeed): DueFeed => ({ ...row, followers: Number(row.followers) });
-
-export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
+export function feedStore(rpc: Rpc): FeedStore {
   return {
-    async claim(limit) {
-      return unwrap(await db.rpc('claim_due_feeds', { p_limit: limit })).map(toDueFeed);
-    },
+    claim: (limit) => rpc('claim_due_feeds', { p_limit: limit }),
     async find(url, userId) {
-      const row = unwrap(await db.rpc('find_feed', { p_url: url, p_user_id: userId }).maybeSingle());
-      return row ? toDueFeed(row) : null;
+      const [row] = await rpc('find_feed', { p_url: url, p_user_id: userId });
+      return row ?? null;
     },
     async save({ feed, items, aliases, feedId, ownerId }) {
-      const data = unwrap(
-        await db.rpc('ingest_feed', {
-          p_feed: feed,
-          p_items: items,
-          p_aliases: aliases,
-          p_feed_id: feedId,
-          p_owner_id: ownerId ?? undefined,
-        }),
-      );
+      const data = await rpc('ingest_feed', {
+        p_feed: feed,
+        p_items: items,
+        p_aliases: aliases,
+        p_feed_id: feedId,
+        p_owner_id: ownerId ?? undefined,
+      });
       const outcome = toOutcome(data);
       if (!outcome) throw new Error('ingest_feed returned an unexpected payload');
       return outcome;
     },
-    async record(feedId, update) {
-      unwrap(await db.rpc('record_fetch', { p_feed_id: feedId, p_update: update }));
-    },
-    async moveUrl(feedId, url) {
-      return unwrap(await db.rpc('move_feed_url', { p_feed_id: feedId, p_new_url: url }));
-    },
+    record: (feedId, update) => rpc('record_fetch', { p_feed_id: feedId, p_update: update }),
+    moveUrl: (feedId, url) => rpc('move_feed_url', { p_feed_id: feedId, p_new_url: url }),
   };
 }

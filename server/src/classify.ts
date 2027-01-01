@@ -1,7 +1,7 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, Json } from './database.types.ts';
+import type { Json } from './database.types.ts';
+import type { Rpc } from './rpc.ts';
 import type { FeedKind } from './types.ts';
-import { asObject, parseJson, stringsOf, unwrap } from './util.ts';
+import { asObject, parseJson, stringsOf } from './util.ts';
 
 const MAX_TOPICS_PER_FEED = 3;
 
@@ -260,7 +260,7 @@ export function cloudflareClassifier(accountId: string, apiToken: string): Class
   };
 }
 
-export type UntaggedFeed = TaggingInput & { id: string };
+type UntaggedFeed = TaggingInput & { id: string };
 
 export type TaggerStore = {
   claim(limit: number): Promise<UntaggedFeed[]>;
@@ -295,16 +295,10 @@ export async function tagBatch(options: TagOptions): Promise<TagReport> {
   return report;
 }
 
-export function supabaseTaggerStore(db: SupabaseClient<Database>): TaggerStore {
+export function taggerStore(rpc: Rpc): TaggerStore {
   return {
-    async claim(limit) {
-      return unwrap(await db.rpc('claim_untagged_feeds', { p_limit: limit }));
-    },
-    async topics() {
-      return unwrap(await db.rpc('topic_names'));
-    },
-    async record(feedId, result, model) {
-      unwrap(await db.rpc('record_tagging', { p_feed_id: feedId, p_result: { ...result, model } }));
-    },
+    claim: (limit) => rpc('claim_untagged_feeds', { p_limit: limit }),
+    topics: () => rpc('topic_names'),
+    record: (feedId, result, model) => rpc('record_tagging', { p_feed_id: feedId, p_result: { ...result, model } }),
   };
 }

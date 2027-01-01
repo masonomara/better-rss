@@ -1,8 +1,9 @@
-import { cloudflareClassifier, supabaseTaggerStore, tagBatch } from '@better-rss/server/classify.ts';
-import { fillDurations, supabaseDurationStore } from '@better-rss/server/durations.ts';
-import { runImports, supabaseImportStore } from '@better-rss/server/importer.ts';
+import { cloudflareClassifier, tagBatch, taggerStore } from '@better-rss/server/classify.ts';
+import { durationStore, fillDurations } from '@better-rss/server/durations.ts';
+import { importStore, runImports } from '@better-rss/server/importer.ts';
 import { type RefreshReport, refreshBatch } from '@better-rss/server/refresh.ts';
-import { supabaseStore } from '@better-rss/server/store.ts';
+import { supabaseRpc } from '@better-rss/server/rpc.ts';
+import { feedStore } from '@better-rss/server/store.ts';
 import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';
 
 const REFRESH_BATCH = 40;
@@ -25,7 +26,7 @@ async function hasSecret(req: Request, header: string, secret: string | undefine
 
 async function handleRefresh(db: ServiceClient): Promise<Response> {
   const started = Date.now();
-  const { claimed, reports, errors } = await refreshBatch({ store: supabaseStore(db), limit: REFRESH_BATCH });
+  const { claimed, reports, errors } = await refreshBatch({ store: feedStore(supabaseRpc(db)), limit: REFRESH_BATCH });
   for (const failure of errors) console.error(failure.feedId, failure.message);
 
   const count = (kind: RefreshReport['outcome']) => reports.filter((report) => report.outcome === kind).length;
@@ -42,13 +43,15 @@ async function handleRefresh(db: ServiceClient): Promise<Response> {
   await db.rpc('log_worker_run', { p_run: run });
 
   const key = Deno.env.get('YOUTUBE_API_KEY');
-  const durations = key ? await fillDurations({ store: supabaseDurationStore(db), key }) : null;
+  const durations = key ? await fillDurations({ store: durationStore(supabaseRpc(db)), key }) : null;
   if (durations?.error) console.error(durations.error);
   return Response.json({ ...run, durations: durations?.filled ?? null });
 }
 
 async function handleImporter(db: ServiceClient): Promise<Response> {
-  return Response.json(await runImports({ store: supabaseImportStore(db), ingest: { store: supabaseStore(db) } }));
+  return Response.json(
+    await runImports({ store: importStore(supabaseRpc(db)), ingest: { store: feedStore(supabaseRpc(db)) } }),
+  );
 }
 
 async function handleTagger(db: ServiceClient): Promise<Response> {
@@ -58,7 +61,7 @@ async function handleTagger(db: ServiceClient): Promise<Response> {
     return new Response('CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required', { status: 500 });
   }
   const classify = cloudflareClassifier(accountId, apiToken);
-  return Response.json(await tagBatch({ store: supabaseTaggerStore(db), classify, limit: TAG_BATCH }));
+  return Response.json(await tagBatch({ store: taggerStore(supabaseRpc(db)), classify, limit: TAG_BATCH }));
 }
 
 export default {

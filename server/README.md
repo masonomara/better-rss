@@ -19,7 +19,7 @@ A refresh skips parsing when the feed is unchanged, and `schedule` decides when 
 - `worker /tagger` runs `classify`, which gets topics and a safety verdict from Cloudflare Workers AI.
 - `api /article` runs `article`, which picks the Reader's text: the feed's, the extracted page's, or the browser.
 
-Every job takes its store and anything else it talks to (fetcher, clock, classifier) as arguments. Production passes the `supabase…Store` defined at the bottom of each file; tests pass fakes from `test/support.ts` or the PGlite stores in `test/pglite-store.ts`.
+Every job takes its store and anything else it talks to (fetcher, clock, classifier) as arguments. Each store (`feedStore`, `taggerStore`, `importStore`, `durationStore`, `articleStore`) is built on an `Rpc` from `src/rpc.ts`, a typed call to a Postgres function. Production passes `supabaseRpc(db)`; the database tests pass `pgliteRpc(db)` from `supabase/test/pglite-rpc.ts`, which answers the way Supabase does, so they run the same store code. Unit tests pass fakes from `test/support.ts` instead.
 
 ## Try it on a real URL
 

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { ingestUrl } from '@better-rss/server/ingest.ts';
+import { feedStore } from '@better-rss/server/store.ts';
 import type { PGlite } from '@electric-sql/pglite';
 import { createDb } from '../../supabase/test/harness.ts';
-import { pgliteStore } from './pglite-store.ts';
+import { pgliteRpc } from '../../supabase/test/pglite-rpc.ts';
 import { fixtureFetcher, SAMPLE_RSS, SEAM_FEEDS } from './support.ts';
 
 const rss = 'application/rss+xml';
@@ -17,7 +18,7 @@ before(async () => {
 
 describe('ingestUrl against the real schema', () => {
   it('discovers once, then finds with nothing new', async () => {
-    const store = pgliteStore(db);
+    const store = feedStore(pgliteRpc(db));
     const routes = {
       'https://blog.test/': {
         body: '<link rel="alternate" type="application/rss+xml" href="https://blog.test/feed/">',
@@ -51,7 +52,7 @@ describe('ingestUrl against the real schema', () => {
   });
 
   it('stores every seam feed without violating a constraint', async () => {
-    const store = pgliteStore(db);
+    const store = feedStore(pgliteRpc(db));
     for (const [name, body, type] of SEAM_FEEDS) {
       const url = `https://cases.test/${name}`;
       const result = await ingestUrl(url, { store, fetcher: fixtureFetcher({ [url]: { body, type } }), now });

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { type Classify, type ClassifyRequest, tagBatch } from '@better-rss/server/classify.ts';
+import { type Classify, type ClassifyRequest, tagBatch, taggerStore } from '@better-rss/server/classify.ts';
 import type { PGlite } from '@electric-sql/pglite';
 import { createDb, feedId, resetData } from '../../supabase/test/harness.ts';
-import { pgliteTaggerStore } from './pglite-store.ts';
+import { pgliteRpc } from '../../supabase/test/pglite-rpc.ts';
 import { classifyResponse } from './support.ts';
 
 let db: PGlite;
@@ -20,7 +20,7 @@ beforeEach(async () => {
   }
 });
 
-const run = (classify: Classify, limit = 10) => tagBatch({ store: pgliteTaggerStore(db), classify, limit });
+const run = (classify: Classify, limit = 10) => tagBatch({ store: taggerStore(pgliteRpc(db)), classify, limit });
 
 const reviews = async () =>
   (

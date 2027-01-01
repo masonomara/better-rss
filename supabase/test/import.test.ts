@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { type Actor, as, createDb, feedId, rejection, resetData, SERVICE, signedIn, userId } from './harness.ts';
+import { importStore } from '../../server/src/importer.ts';
+import { type Actor, as, createDb, feedId, rejection, resetData, signedIn, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const USER = userId(1);
 const FEED = feedId(1);
@@ -24,15 +26,10 @@ const status = async () =>
     )
   ).rows[0];
 
-const claim = async (limit = 10) =>
-  (
-    await as(db, SERVICE, () =>
-      db.query<{ id: number; url: string; tag: string | null }>('select * from public.claim_imports($1)', [limit]),
-    )
-  ).rows;
-
-const finish = (id: number, outcome: string, feed: string | null) =>
-  as(db, SERVICE, () => db.query('select public.finish_import($1, $2, $3)', [id, outcome, feed]));
+// The worker's own store, so these tests cover its calls too.
+const imports = importStore(pgliteRpc(db));
+const claim = (limit = 10) => imports.claim(limit);
+const finish = imports.finish;
 
 beforeEach(async () => {
   await resetData(db);

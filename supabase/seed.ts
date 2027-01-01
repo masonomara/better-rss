@@ -3,7 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import { parseOpml } from 'feedsmith';
 import type { Database } from '../server/src/database.types.ts';
 import { ingestUrl } from '../server/src/ingest.ts';
-import { supabaseStore } from '../server/src/store.ts';
+import { supabaseRpc } from '../server/src/rpc.ts';
+import { feedStore } from '../server/src/store.ts';
 import { mapPool } from '../server/src/util.ts';
 
 const MAX_OPML_FEEDS = 1000;
@@ -51,7 +52,7 @@ if (!url || !key) {
 
 const feeds = readOpml(readFileSync(file, 'utf8'));
 const db = createClient<Database>(url, key, { auth: { persistSession: false } });
-const store = supabaseStore(db);
+const store = feedStore(supabaseRpc(db));
 
 const results = await mapPool(feeds, 4, async (entry) => ({ entry, outcome: await ingestUrl(entry.url, { store }) }));
 

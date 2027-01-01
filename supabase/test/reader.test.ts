@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
+import { articleStore } from '../../server/src/article.ts';
 import { as, createDb, feedId, rejection, resetData, runCronJob, SERVICE, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const FEED = feedId(1);
 const USER = userId(1);
@@ -15,6 +17,8 @@ type Source = {
 };
 
 const db = await createDb();
+// The api function's own store, so these tests cover its calls too.
+const store = articleStore(pgliteRpc(db));
 let itemId: number;
 
 const source = async (id: number, userId = USER) => {
@@ -89,15 +93,31 @@ describe('record_extraction', () => {
   it('refuses a success without html', async () => {
     assert.strictEqual((await rejection(record(itemId, { ok: true }))).code, '23514');
   });
+
+  it('round-trips through the article store', async () => {
+    const extraction = {
+      ok: true,
+      html: '<p>full</p>',
+      words: 400,
+      link_density: 0.1,
+      score: 0.9,
+      ms: 120,
+      reason: null,
+    };
+    assert.partialDeepStrictEqual(await store.source(itemId, USER), { mode: 'auto', cached: null });
+    await store.record(itemId, extraction);
+    assert.partialDeepStrictEqual(await store.source(itemId, USER), {
+      url: 'https://www.Example.com/a?x=1',
+      kind: 'article',
+      contentHtml: '<p>short</p>',
+      cached: { ok: true, html: '<p>full</p>', words: 400, score: 0.9 },
+    });
+    assert.strictEqual(await store.source(itemId + 99, USER), null);
+  });
 });
 
 describe('allow_article', () => {
-  const allow = async (ip: string | null) => {
-    const result = await as(db, SERVICE, () =>
-      db.query<{ allow_article: boolean }>('select public.allow_article($1, $2::inet)', [USER, ip]),
-    );
-    return result.rows[0]?.allow_article;
-  };
+  const allow = (ip: string | null) => store.allow(USER, ip);
 
   it('allows 120 an hour per user, then refuses', async () => {
     await db.exec(`insert into private.article_log (user_id, at) select '${USER}', now() from generate_series(1, 119)`);

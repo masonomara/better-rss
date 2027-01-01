@@ -1,11 +1,9 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
 import type { ArticleResponse } from './api.ts';
-import type { Database } from './database.types.ts';
+import type { Rpc } from './rpc.ts';
 import { ACCEPT_HTML, decodeBody, FetchError, type Fetcher, safeFetch } from './safe-fetch.ts';
 import { plainText, READER_MIN_WORDS, sanitizeContent, wordCount } from './sanitize.ts';
-import { unwrap } from './util.ts';
 
 const SITE_MODES = ['auto', 'feed', 'browser'] as const;
 type SiteMode = (typeof SITE_MODES)[number];
@@ -200,10 +198,10 @@ export async function readArticle(
   return answer(item.mode, feedHtml, feedWords, extraction);
 }
 
-export function supabaseArticleStore(db: SupabaseClient<Database>): ArticleStore {
+export function articleStore(rpc: Rpc): ArticleStore {
   return {
     async source(itemId, userId) {
-      const data = unwrap(await db.rpc('article_source', { p_item_id: itemId, p_user_id: userId }).maybeSingle());
+      const [data] = await rpc('article_source', { p_item_id: itemId, p_user_id: userId });
       if (!data) return null;
       return {
         url: data.url,
@@ -223,11 +221,8 @@ export function supabaseArticleStore(db: SupabaseClient<Database>): ArticleStore
       };
     },
     async allow(userId, ip) {
-      const data = unwrap(await db.rpc('allow_article', { p_user_id: userId, p_ip: ip ?? undefined }));
-      return data === true;
+      return (await rpc('allow_article', { p_user_id: userId, p_ip: ip })) === true;
     },
-    async record(itemId, result) {
-      unwrap(await db.rpc('record_extraction', { p_item_id: itemId, p_result: result }));
-    },
+    record: (itemId, result) => rpc('record_extraction', { p_item_id: itemId, p_result: result }),
   };
 }

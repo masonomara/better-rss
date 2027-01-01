@@ -20,14 +20,6 @@ export async function sha256Hex(data: string | Uint8Array): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Supabase reports failures in the result instead of throwing; turn them into a thrown Error and return the data.
-export function unwrap<R extends { data: unknown; error: { message: string; code: string } | null }>(
-  result: R,
-): Extract<R, { error: null }>['data'] {
-  if (result.error) throw new Error(`${result.error.message} (${result.error.code})`);
-  return result.data;
-}
-
 export type JsonObject = { [key: string]: Json | undefined };
 
 export function asObject(value: Json | undefined): JsonObject | null {

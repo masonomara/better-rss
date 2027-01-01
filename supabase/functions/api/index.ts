@@ -5,10 +5,11 @@ import type {
   ArticleRequest,
   ArticleResponse,
 } from '@better-rss/server/api.ts';
-import { readArticle, supabaseArticleStore } from '@better-rss/server/article.ts';
+import { articleStore, readArticle } from '@better-rss/server/article.ts';
 import type { Json } from '@better-rss/server/database.types.ts';
 import { type IngestErrorReason, ingestUrl } from '@better-rss/server/ingest.ts';
-import { supabaseStore } from '@better-rss/server/store.ts';
+import { supabaseRpc } from '@better-rss/server/rpc.ts';
+import { feedStore } from '@better-rss/server/store.ts';
 import { isPrivateFeedUrl } from '@better-rss/server/url.ts';
 import { asObject, numberOr } from '@better-rss/server/util.ts';
 import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';
@@ -59,7 +60,7 @@ async function handleAddFeed(req: Request, admin: ServiceClient, jwt: string): P
   const { data: allowed } = await admin.rpc('allow_discover', { p_user_id: userId, p_ip: clientIp(req) });
   if (!allowed) return replyFeed({ result: 'error', reason: 'rate_limited', domain });
 
-  const outcome = await ingestUrl(input, { store: supabaseStore(admin), userId, isPrivate });
+  const outcome = await ingestUrl(input, { store: feedStore(supabaseRpc(admin)), userId, isPrivate });
   switch (outcome.result) {
     case 'no_feed':
       if (!isPrivate && !isPrivateFeedUrl(input)) {
@@ -92,7 +93,7 @@ async function handleArticle(req: Request, admin: ServiceClient, jwt: string): P
   const itemId = numberOr(body?.item_id, 0);
   if (!Number.isInteger(itemId) || itemId <= 0) return replyArticle({ source: 'browser', reason: 'no_content' });
 
-  return replyArticle(await readArticle(itemId, userId, clientIp(req), { store: supabaseArticleStore(admin) }));
+  return replyArticle(await readArticle(itemId, userId, clientIp(req), { store: articleStore(supabaseRpc(admin)) }));
 }
 
 async function handleAppleToken(req: Request, admin: ServiceClient, jwt: string): Promise<Response> {

@@ -1,7 +1,7 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, Json } from './database.types.ts';
+import type { Json } from './database.types.ts';
+import type { Rpc } from './rpc.ts';
 import { FetchError, type Fetcher, safeFetch } from './safe-fetch.ts';
-import { asObject, parseJson, unwrap } from './util.ts';
+import { asObject, parseJson } from './util.ts';
 
 const ISO_DURATION = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/;
 
@@ -77,14 +77,12 @@ export async function fillDurations(options: DurationOptions): Promise<DurationR
   }
 }
 
-export function supabaseDurationStore(db: SupabaseClient<Database>): DurationStore {
+export function durationStore(rpc: Rpc): DurationStore {
   return {
     async missing(limit) {
-      const data = unwrap(await db.rpc('videos_missing_duration', { p_limit: limit }));
-      return data.flatMap((row) => (row.url ? [{ id: row.id, url: row.url }] : []));
+      const rows = await rpc('videos_missing_duration', { p_limit: limit });
+      return rows.flatMap((row) => (row.url ? [{ id: row.id, url: row.url }] : []));
     },
-    async record(rows) {
-      unwrap(await db.rpc('record_durations', { p_rows: rows }));
-    },
+    record: (rows) => rpc('record_durations', { p_rows: rows }),
   };
 }
