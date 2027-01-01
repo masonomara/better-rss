@@ -1,5 +1,6 @@
 import type { Database, Json } from './database.types.ts';
-import { asObject, type FeedRow, type ItemRow } from './types.ts';
+import type { FeedRow, ItemRow } from './types.ts';
+import { asObject } from './util.ts';
 import type { FeedUpdate } from './schedule.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ArticleStore } from './article.ts';
