@@ -5,6 +5,7 @@ import {
   createSafeFetch,
   decodeBody,
   FetchError,
+  isPublicAddress,
   MAX_BYTES,
   maxAgeSeconds,
   retryAfterSeconds,
@@ -12,7 +13,7 @@ import {
 
 type Route = (url: URL, init: RequestInit | undefined) => Response | Promise<Response>;
 
-const harness = (routes: Record<string, Route>, resolve: (host: string) => string[] = () => ['93.184.216.34']) => {
+const stubNetwork = (routes: Record<string, Route>, resolve: (host: string) => string[] = () => ['93.184.216.34']) => {
   const calls: { url: string; headers: Headers }[] = [];
   const fetcher = createSafeFetch({
     resolve: async (host) => resolve(host),
@@ -48,18 +49,18 @@ const reasonOf = async (promise: Promise<unknown>) => {
 
 describe('safeFetch', () => {
   it('blocks a name that resolves to a private address', async () => {
-    const { fetcher, calls } = harness({ 'https://evil.test/': ok() }, () => ['10.0.0.5']);
+    const { fetcher, calls } = stubNetwork({ 'https://evil.test/': ok() }, () => ['10.0.0.5']);
     assert.strictEqual(await reasonOf(fetcher('https://evil.test/')), 'blocked');
     assert.strictEqual(calls.length, 0);
   });
 
   it('blocks when any resolved address is private', async () => {
-    const { fetcher } = harness({ 'https://mixed.test/': ok() }, () => ['93.184.216.34', '127.0.0.1']);
+    const { fetcher } = stubNetwork({ 'https://mixed.test/': ok() }, () => ['93.184.216.34', '127.0.0.1']);
     assert.strictEqual(await reasonOf(fetcher('https://mixed.test/')), 'blocked');
   });
 
   it('blocks a redirect to a private IP on the second hop', async () => {
-    const { fetcher, calls } = harness({
+    const { fetcher, calls } = stubNetwork({
       'https://a.test/': redirect(302, 'http://169.254.169.254/latest/meta-data'),
     });
     assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
@@ -68,13 +69,13 @@ describe('safeFetch', () => {
 
   for (const url of ['https://a.test:8080/', 'ftp://a.test/', 'file:///etc/passwd']) {
     it(`blocks ${url}`, async () => {
-      const { fetcher } = harness({});
+      const { fetcher } = stubNetwork({});
       assert.strictEqual(await reasonOf(fetcher(url)), 'blocked');
     });
   }
 
   it('blocks literal private IPs without resolving', async () => {
-    const { fetcher } = harness({});
+    const { fetcher } = stubNetwork({});
     assert.strictEqual(await reasonOf(fetcher('http://127.0.0.1/')), 'blocked');
     assert.strictEqual(await reasonOf(fetcher('http://[::1]/')), 'blocked');
     assert.strictEqual(await reasonOf(fetcher('http://2130706433/')), 'blocked');
@@ -96,7 +97,7 @@ describe('safeFetch', () => {
     'http://[fec0::1]/',
   ]) {
     it(`blocks the literal spelling ${url} before any request`, async () => {
-      const { fetcher, calls } = harness({});
+      const { fetcher, calls } = stubNetwork({});
       assert.strictEqual(await reasonOf(fetcher(url)), 'blocked');
       assert.strictEqual(calls.length, 0);
     });
@@ -104,7 +105,7 @@ describe('safeFetch', () => {
 
   for (const status of [301, 302, 303, 307, 308]) {
     it(`blocks a ${status} redirect to a private address`, async () => {
-      const { fetcher, calls } = harness({ 'https://a.test/': redirect(status, 'http://127.0.0.1/') });
+      const { fetcher, calls } = stubNetwork({ 'https://a.test/': redirect(status, 'http://127.0.0.1/') });
       assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
       assert.strictEqual(calls.length, 1);
     });
@@ -119,14 +120,14 @@ describe('safeFetch', () => {
     '//127.0.0.1/',
   ]) {
     it(`blocks a redirect to ${target}`, async () => {
-      const { fetcher, calls } = harness({ 'https://a.test/': redirect(302, target) });
+      const { fetcher, calls } = stubNetwork({ 'https://a.test/': redirect(302, target) });
       assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
       assert.strictEqual(calls.length, 1);
     });
   }
 
   it('blocks a redirect to a hostname that resolves to a private address', async () => {
-    const { fetcher, calls } = harness({ 'https://a.test/': redirect(302, 'https://internal.test/') }, (host) =>
+    const { fetcher, calls } = stubNetwork({ 'https://a.test/': redirect(302, 'https://internal.test/') }, (host) =>
       host === 'internal.test' ? ['10.0.0.5'] : ['93.184.216.34'],
     );
     assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
@@ -135,14 +136,14 @@ describe('safeFetch', () => {
 
   it('blocks a name that resolves to a private IPv6 address, mapped or not', async () => {
     for (const address of ['::ffff:10.0.0.1', 'fd00::1', '::1']) {
-      const { fetcher, calls } = harness({ 'https://v6.test/': ok() }, () => [address]);
+      const { fetcher, calls } = stubNetwork({ 'https://v6.test/': ok() }, () => [address]);
       assert.strictEqual(await reasonOf(fetcher('https://v6.test/')), 'blocked');
       assert.strictEqual(calls.length, 0);
     }
   });
 
   it('blocks when a public IPv6 address is mixed with a private one', async () => {
-    const { fetcher } = harness({ 'https://mixed6.test/': ok() }, () => ['2606:4700::1111', 'fd00::1']);
+    const { fetcher } = stubNetwork({ 'https://mixed6.test/': ok() }, () => ['2606:4700::1111', 'fd00::1']);
     assert.strictEqual(await reasonOf(fetcher('https://mixed6.test/')), 'blocked');
   });
 
@@ -157,20 +158,20 @@ describe('safeFetch', () => {
   });
 
   it('fails on unresolvable hosts', async () => {
-    const { fetcher } = harness({}, () => []);
+    const { fetcher } = stubNetwork({}, () => []);
     assert.strictEqual(await reasonOf(fetcher('https://nowhere.test/')), 'network');
   });
 
   it('stops after five redirects', async () => {
     const routes: Record<string, Route> = {};
     for (let i = 0; i < 10; i++) routes[`https://a.test/${i}`] = redirect(302, `https://a.test/${i + 1}`);
-    const { fetcher } = harness(routes);
+    const { fetcher } = stubNetwork(routes);
     assert.strictEqual(await reasonOf(fetcher('https://a.test/0')), 'too_many_redirects');
   });
 
   it('enforces the size cap on content-length and on the streamed body', async () => {
     let cancelled = false;
-    const declared = harness({
+    const declared = stubNetwork({
       'https://a.test/': () =>
         new Response(
           new ReadableStream<Uint8Array>({
@@ -186,7 +187,7 @@ describe('safeFetch', () => {
 
     const chunk = new Uint8Array(1024 * 1024);
     let sent = 0;
-    const streamed = harness({
+    const streamed = stubNetwork({
       'https://b.test/': () =>
         new Response(
           new ReadableStream<Uint8Array>({
@@ -203,14 +204,14 @@ describe('safeFetch', () => {
   });
 
   it('returns empty bytes on 304', async () => {
-    const { fetcher } = harness({ 'https://a.test/': () => new Response(null, { status: 304 }) });
+    const { fetcher } = stubNetwork({ 'https://a.test/': () => new Response(null, { status: 304 }) });
     const result = await fetcher('https://a.test/', { etag: '"x"' });
     assert.strictEqual(result.status, 304);
     assert.strictEqual(result.bytes.byteLength, 0);
   });
 
   it('tracks the permanent canonical URL and every visited hop', async () => {
-    const { fetcher } = harness({
+    const { fetcher } = stubNetwork({
       'https://a.test/1': redirect(301, 'https://a.test/2'),
       'https://a.test/2': redirect(301, 'https://a.test/3'),
       'https://a.test/3': redirect(302, 'https://a.test/4'),
@@ -228,7 +229,7 @@ describe('safeFetch', () => {
   });
 
   it('keeps the original URL canonical when the first redirect is temporary', async () => {
-    const { fetcher } = harness({
+    const { fetcher } = stubNetwork({
       'https://a.test/1': redirect(302, 'https://a.test/2'),
       'https://a.test/2': redirect(301, 'https://a.test/3'),
       'https://a.test/3': ok(),
@@ -237,7 +238,7 @@ describe('safeFetch', () => {
   });
 
   it('sends conditional headers and the bot user agent', async () => {
-    const { fetcher, calls } = harness({ 'https://a.test/': ok() });
+    const { fetcher, calls } = stubNetwork({ 'https://a.test/': ok() });
     await fetcher('https://a.test/', { etag: '"abc"', lastModified: 'Mon, 01 Jan 2024 00:00:00 GMT' });
     const headers = calls[0]?.headers;
     assert.strictEqual(headers?.get('if-none-match'), '"abc"');
@@ -246,13 +247,13 @@ describe('safeFetch', () => {
   });
 
   it('allows callers to override the Accept header', async () => {
-    const { fetcher, calls } = harness({ 'https://a.test/': ok() });
+    const { fetcher, calls } = stubNetwork({ 'https://a.test/': ok() });
     await fetcher('https://a.test/', { accept: ACCEPT_HTML });
     assert.strictEqual(calls[0]?.headers.get('accept'), ACCEPT_HTML);
   });
 
   it('reports HTTP errors with their status', async () => {
-    const { fetcher } = harness({ 'https://a.test/': () => new Response('nope', { status: 404 }) });
+    const { fetcher } = stubNetwork({ 'https://a.test/': () => new Response('nope', { status: 404 }) });
     await assert.rejects(fetcher('https://a.test/'), { reason: 'http', status: 404 });
   });
 
@@ -316,4 +317,134 @@ describe('retryAfterSeconds', () => {
     assert.strictEqual(retryAfterSeconds(null, now), null);
     assert.strictEqual(retryAfterSeconds('', now), null);
   });
+});
+
+describe('isPublicAddress', () => {
+  for (const ip of [
+    '127.0.0.1',
+    '10.1.2.3',
+    '169.254.169.254',
+    '172.16.0.1',
+    '172.31.255.255',
+    '192.168.1.1',
+    '100.64.0.1',
+    '0.0.0.0',
+    '224.0.0.1',
+    '255.255.255.255',
+    '::',
+    '::1',
+    '::ffff:127.0.0.1',
+    '::ffff:7f00:1',
+    '64:ff9b::a00:1',
+    'fd00::1',
+    'fe80::1',
+    'ff02::1',
+    '2001:db8::1',
+    '999.1.1.1',
+    'not-an-ip',
+    '',
+  ]) {
+    it(`blocks ${ip}`, () => {
+      assert.strictEqual(isPublicAddress(ip), false);
+    });
+  }
+
+  for (const ip of [
+    '93.184.216.34',
+    '8.8.8.8',
+    '172.32.0.1',
+    '172.15.255.255',
+    '2606:4700::1111',
+    '2a00:1450:4001:81b::200e',
+  ]) {
+    it(`allows ${ip}`, () => {
+      assert.strictEqual(isPublicAddress(ip), true);
+    });
+  }
+
+  it('allows a mapped public IPv4 address', () => {
+    assert.strictEqual(isPublicAddress('::ffff:8.8.8.8'), true);
+  });
+});
+
+describe('isPublicAddress range edges', () => {
+  // Last blocked address of a range, or the first one past it, so an off-by-one in a prefix length fails here.
+  for (const ip of [
+    '100.127.255.255',
+    '127.255.255.255',
+    '169.254.0.0',
+    '192.0.0.1',
+    '192.0.2.1',
+    '198.18.0.0',
+    '198.19.255.255',
+    '198.51.100.1',
+    '203.0.113.1',
+    '239.255.255.255',
+    '240.0.0.1',
+  ]) {
+    it(`blocks IPv4 edge ${ip}`, () => assert.strictEqual(isPublicAddress(ip), false));
+  }
+
+  for (const ip of [
+    '100.63.255.255',
+    '100.128.0.0',
+    '169.253.255.255',
+    '198.17.255.255',
+    '198.20.0.0',
+    '223.255.255.255',
+  ]) {
+    it(`allows IPv4 just outside a blocked range ${ip}`, () => assert.strictEqual(isPublicAddress(ip), true));
+  }
+});
+
+describe('isPublicAddress IPv6 spellings', () => {
+  for (const ip of [
+    'fc00::1',
+    'fdff:ffff::1',
+    'febf::1',
+    'FE80::1',
+    'fe80::1%eth0',
+    'ff00::',
+    '0:0:0:0:0:0:0:1',
+    '0000:0000:0000:0000:0000:ffff:7f00:0001',
+    '::ffff:10.0.0.1',
+    '::ffff:169.254.169.254',
+    '::ffff:0:0',
+    '64:ff9b::7f00:1',
+    '64:ff9b::127.0.0.1',
+    // Deprecated IPv4-compatible form, even when the embedded address would be public.
+    '::7f00:1',
+    '::127.0.0.1',
+    '::808:808',
+    // 6to4 wrapping a private, loopback or link-local IPv4 address.
+    '2002:7f00:1::',
+    '2002:a00:1::',
+    '2002:a9fe:a9fe::',
+    // Deprecated site-local range.
+    'fec0::1',
+    'feff::1',
+  ]) {
+    it(`blocks ${ip}`, () => assert.strictEqual(isPublicAddress(ip), false));
+  }
+
+  for (const ip of ['fbff::1', '64:ff9b::808:808', '2002:808:808::']) {
+    it(`allows ${ip}`, () => assert.strictEqual(isPublicAddress(ip), true));
+  }
+});
+
+describe('isPublicAddress malformed input fails closed', () => {
+  for (const ip of [
+    '1.2.3',
+    '1.2.3.4.5',
+    '12345::1',
+    ':::',
+    '::g',
+    '1:2:3:4:5:6:7:8:9',
+    '::ffff:999.1.1.1',
+    '1::2::3',
+    '1::2::',
+    '::1::',
+  ]) {
+    it(`rejects ${ip}`, () => assert.strictEqual(isPublicAddress(ip), false));
+  }
 });
