@@ -3,6 +3,21 @@
 /** https:// plus the bundle ID, lowercased: the identity YouTube's Required Minimum Functionality asks embeds to send as Referer. */
 export const EMBED_ORIGIN = 'https://com.masonomara.betterrss';
 
+const EMBED_PAGES = 'https://www.youtube.com/embed/';
+
+/** Whether the player WebView may load this request itself. Subframes are YouTube's business; the top frame may
+ * only be our own page (same parsed origin, so look-alike hosts such as `…betterrss.example.com` don't pass) or an
+ * embed page. Anything else goes to openInApp. */
+export function allowedInPlayer(url: string, isTopFrame: boolean): boolean {
+  if (!isTopFrame) return true;
+  if (url.startsWith(EMBED_PAGES)) return true;
+  try {
+    return new URL(url).origin === EMBED_ORIGIN;
+  } catch {
+    return false;
+  }
+}
+
 /** Player errors that mean this video won't play here: bad ID, HTML5 error, removed or private, embedding blocked, missing identity. */
 export const PLAYER_ERRORS: readonly number[] = [2, 5, 100, 101, 150, 153];
 

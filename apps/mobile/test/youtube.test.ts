@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { EMBED_ORIGIN, parseVideoMessage, videoHtml, youtubeVideoId } from '../src/lib/youtube.ts';
+import { allowedInPlayer, EMBED_ORIGIN, parseVideoMessage, videoHtml, youtubeVideoId } from '../src/lib/youtube.ts';
 
 const ID = 'dQw4w9WgXcQ';
 
@@ -72,4 +72,30 @@ describe('parseVideoMessage', () => {
     assert.strictEqual(msg(42), null);
     assert.strictEqual(msg({ type: 'navigate', url: 'https://evil.test' }), null);
   });
+});
+
+describe('allowedInPlayer', () => {
+  for (const url of [
+    EMBED_ORIGIN,
+    `${EMBED_ORIGIN}/`,
+    `${EMBED_ORIGIN}/index.html`,
+    `https://www.youtube.com/embed/${ID}?autoplay=1`,
+  ]) {
+    it(`allows ${url} as the top frame`, () => assert.strictEqual(allowedInPlayer(url, true), true));
+  }
+
+  for (const url of [
+    `${EMBED_ORIGIN}.example.com/`,
+    `${EMBED_ORIGIN}@example.com/`,
+    `${EMBED_ORIGIN}:8443/`,
+    `http://com.masonomara.betterrss/`,
+    `https://www.youtube.com/watch?v=${ID}`,
+    'https://www.youtube.com/embedded/',
+    'https://example.com/',
+    'not a url',
+  ]) {
+    it(`sends ${url} out of the player`, () => assert.strictEqual(allowedInPlayer(url, true), false));
+  }
+
+  it('allows any subframe', () => assert.strictEqual(allowedInPlayer('https://example.com/', false), true));
 });

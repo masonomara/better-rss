@@ -20,13 +20,19 @@ import { useItemCard } from '../data/saved-card.ts';
 import { track } from '../lib/analytics.ts';
 import { pauseAudio } from '../lib/player.ts';
 import { openInApp } from '../lib/safari.ts';
-import { EMBED_ORIGIN, PLAYER_ERRORS, parseVideoMessage, videoHtml, youtubeVideoId } from '../lib/youtube.ts';
+import {
+  allowedInPlayer,
+  EMBED_ORIGIN,
+  PLAYER_ERRORS,
+  parseVideoMessage,
+  videoHtml,
+  youtubeVideoId,
+} from '../lib/youtube.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 const PAUSE = 'window.pauseVideo && window.pauseVideo(); true;';
-const EMBED_PAGES = 'https://www.youtube.com/embed/';
 
 // Foreground only (YouTube's terms): it pauses whenever the screen loses focus or the app leaves the foreground,
 // and never offers picture-in-picture.
@@ -122,8 +128,7 @@ export function VideoScreen({ route, navigation }: NativeStackScreenProps<RootSt
             scrollEnabled={false}
             style={styles.web}
             onShouldStartLoadWithRequest={(request) => {
-              if (!request.isTopFrame || request.url.startsWith(EMBED_ORIGIN) || request.url.startsWith(EMBED_PAGES))
-                return true;
+              if (allowedInPlayer(request.url, request.isTopFrame)) return true;
               leave(request.url);
               return false;
             }}
