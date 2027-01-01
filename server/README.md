@@ -1,0 +1,70 @@
+# server
+
+The feed engine: everything between a URL and rows in Postgres. It has no entry point of its own. The Edge Functions in `supabase/functions` import it (`api` and `worker`), `supabase/seed.ts` uses it to fill the catalog, and the app imports only its types (`api.ts`, `database.types.ts`).
+
+The same files run under Deno (Edge Functions) and Node (tests, scripts), so npm versions are pinned twice: in `server/package.json` and in `supabase/functions/deno.json`. `test/deno-versions.test.ts` fails if they drift.
+
+## Pipeline
+
+```
+api /add-feed    ─► ingest  ─┐
+                             ├─► safe-fetch ─► parse ─► normalize ─► store
+worker /refresh  ─► refresh ─┘
+```
+
+A refresh skips parsing when the feed is unchanged, and `schedule` decides when each feed is fetched next. The other jobs:
+
+- `worker /refresh` also runs `durations`, which fills in YouTube lengths when `YOUTUBE_API_KEY` is set.
+- `worker /importer` runs `importer`, which feeds the OPML import queue through `ingest`.
+- `worker /tagger` runs `classify`, which gets topics and a safety verdict from Cloudflare Workers AI.
+- `api /article` runs `article`, which picks the Reader's text: the feed's, the extracted page's, or the browser.
+
+Every job takes its store and anything else it talks to (fetcher, clock, classifier) as arguments. Production passes the `supabase…Store` defined at the bottom of each file; tests pass fakes from `test/support.ts` or the PGlite stores in `test/pglite-store.ts`.
+
+## Try it on a real URL
+
+```sh
+pnpm feed <url>                  # what ingest would save for a new feed; --json for every row
+pnpm feed <url> --save           # keep it as a test case in test/real-feeds/
+pnpm article <url>               # the Reader's decision and score for one article
+pnpm article <url> --feed <url>  # decide using that item's own feed text, as the app does; --html prints it
+```
+
+Neither command touches a database. `--save` refuses private feeds and bodies over 256 KB.
+
+## To change X, edit Y
+
+- **What the app sends or gets from `api`:** `src/api.ts`, then fix whatever fails typecheck in the Edge Function and the app.
+- **How a typed URL becomes a feed** (platform URLs, discovery, guessed paths): `src/ingest.ts`.
+- **Which hosts, ports, sizes, redirects and timeouts are allowed:** `src/safe-fetch.ts`.
+- **Reading a feed format** (RSS, Atom, RDF, JSON Feed): `src/parse.ts`.
+- **Titles, item IDs, images, media, feed kind, categories, sort order:** `src/normalize.ts`.
+- **Which HTML survives, plain text, word counts:** `src/sanitize.ts`.
+- **URL cleanup, tracking parameters, private-feed detection:** `src/url.ts`. The app keeps its own copy; `test/url-cases.ts` runs against both.
+- **How often feeds are fetched, backoff, health, redirects that move a feed:** `src/schedule.ts`.
+- **What a refresh does with a fetch result:** `src/refresh.ts`.
+- **When the Reader extracts a page and which text it shows:** `src/article.ts`.
+- **Topic rules, prompts, models:** `src/classify.ts`.
+- **OPML import outcomes:** `src/importer.ts`.
+- **YouTube durations:** `src/durations.ts`.
+- **The SQL behind any store:** `supabase/migrations`, then `pnpm db:types` to regenerate `src/database.types.ts`. Never edit that file by hand.
+
+## Tests
+
+`pnpm test:unit` runs in a couple of seconds, with no network or database:
+
+- **Unit tests** sit beside each file as `src/<file>.test.ts` and cover that file's logic.
+- **Real feeds:** `test/real-feeds.test.ts` runs every feed saved in `test/real-feeds/` through parse and normalize and compares the result with its snapshot.
+- **Security:** `test/security.test.ts` checks that only allowlisted files make network calls and that every Edge Function route checks credentials.
+- **Version pins:** `test/deno-versions.test.ts` checks that `deno.json` matches `package.json`.
+
+`pnpm test:db` runs the **integration tests** (`test/*.integration.test.ts`): ingest, refresh and tagging against the real schema in an in-memory Postgres (PGlite).
+
+`pnpm test` runs both; `pnpm test <file>` runs one file. Shared sample feeds, the fixture fetcher and stub stores are in `test/support.ts`.
+
+When a real-feed snapshot fails after a change you meant to make, accept it and review the diff:
+
+```sh
+pnpm test server/test/real-feeds.test.ts --test-update-snapshots
+git diff server/test/real-feeds
+```
