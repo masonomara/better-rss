@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, rejection, resetData, SERVICE } from './harness.ts';
+import { as, createDb, feedId, rejection, resetData, SERVICE, userId } from './harness.ts';
 
 type IngestResult = { feed_id: string; inserted: number; updated: number };
 
@@ -162,13 +162,13 @@ describe('ingest_feed', () => {
 });
 
 describe('ingest_feed by id', () => {
-  const byId = async (feedId: string, items: object[], overrides: object = {}) => {
+  const byId = async (id: string, items: object[], overrides: object = {}) => {
     const result = await as(db, SERVICE, () =>
       db.query<{ ingest_feed: IngestResult }>('select public.ingest_feed($1, $2, $3, $4) as ingest_feed', [
         JSON.stringify({ ...feed, ...overrides }),
         JSON.stringify(items),
         [],
-        feedId,
+        id,
       ]),
     );
     const row = result.rows[0];
@@ -228,5 +228,47 @@ describe('find_feed', () => {
     await db.exec(`update public.feeds set merged_into = id`);
     const gone = await as(db, SERVICE, () => db.query(`select * from public.find_feed('https://example.com/feed')`));
     assert.strictEqual(gone.rows.length, 0);
+  });
+});
+
+describe('move_feed_url merge', () => {
+  const A = userId(1);
+  const TAG = 'a0000000-0000-0000-0000-00000000000a';
+
+  beforeEach(async () => {
+    await db.exec(`
+      insert into auth.users (id, is_anonymous) values ('${A}', true);
+      insert into public.feeds (id, url, title) values
+        ('${feedId(2)}', 'https://two.test/feed', 'Two'),
+        ('${feedId(3)}', 'https://three.test/feed', 'Three');
+      insert into public.follows (user_id, feed_id) values ('${A}', '${feedId(2)}');
+    `);
+  });
+
+  it('carries a follower’s feed tags onto the feed it merges into', async () => {
+    await db.exec(`
+      insert into public.follows (user_id, feed_id) values ('${A}', '${feedId(3)}');
+      insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
+      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
+    `);
+    await as(db, SERVICE, () =>
+      db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://three.test/feed']),
+    );
+    const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
+    assert.deepStrictEqual(tags.rows, [{ feed_id: feedId(3) }]);
+    const follows = await db.query<{ feed_id: string }>('select feed_id from public.follows order by feed_id');
+    assert.deepStrictEqual(follows.rows, [{ feed_id: feedId(3) }]);
+  });
+
+  it('keeps a feed’s tags in place when it only changes address', async () => {
+    await db.exec(`
+      insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
+      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
+    `);
+    await as(db, SERVICE, () =>
+      db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://new-home.test/feed']),
+    );
+    const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
+    assert.deepStrictEqual(tags.rows, [{ feed_id: feedId(2) }]);
   });
 });

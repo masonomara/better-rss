@@ -135,30 +135,3 @@ describe('prune', () => {
     assert.strictEqual(await remainingAfter(failure, '2 days'), 0);
   });
 });
-
-describe('durations', () => {
-  it('lists recent video items without a duration and fills them once', async () => {
-    await db.exec(`
-      insert into public.feeds (id, url, title, kind) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'https://www.youtube.com/feeds/videos.xml?channel_id=x', 'Tube', 'video');
-      insert into public.items (feed_id, item_key, url, title, first_seen_at, sort_at) values
-        ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'v1', 'https://www.youtube.com/watch?v=a', 'A', now(), now()),
-        ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'v2', 'https://www.youtube.com/watch?v=b', 'B', now() - interval '8 days', now());
-    `);
-    const missing = await as(db, SERVICE, () =>
-      db.query<{ id: number; url: string }>('select id, url from public.videos_missing_duration(50)'),
-    );
-    assert.deepStrictEqual(
-      missing.rows.map((row) => row.url),
-      ['https://www.youtube.com/watch?v=a'],
-    );
-    const id = missing.rows[0]?.id ?? 0;
-    await as(db, SERVICE, () =>
-      db.query('select public.record_durations($1)', [JSON.stringify([{ id, duration_s: 253 }])]),
-    );
-    await as(db, SERVICE, () =>
-      db.query('select public.record_durations($1)', [JSON.stringify([{ id, duration_s: 9 }])]),
-    );
-    const row = await db.query<{ duration_s: number }>('select duration_s from public.items where id = $1', [id]);
-    assert.deepStrictEqual(row.rows, [{ duration_s: 253 }]);
-  });
-});

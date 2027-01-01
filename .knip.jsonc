@@ -4,8 +4,6 @@
     ".": {
       "entry": ["supabase/functions/*/index.ts", "supabase/test/**/*.test.ts"],
       "project": ["supabase/**/*.ts"],
-      // Edge functions resolve npm packages through supabase/functions/deno.json.
-      "ignoreDependencies": ["jose"],
       "ignoreBinaries": ["supabase"]
     },
     "server": {

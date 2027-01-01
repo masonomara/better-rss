@@ -7,9 +7,6 @@ import { describe, it } from 'node:test';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-// Used only by the edge functions, so package.json has nothing to match.
-const DENO_ONLY = new Set(['jose']);
-
 function denoPins(): Map<string, string> {
   const pins = new Map<string, string>();
   const { imports } = JSON.parse(read('../../supabase/functions/deno.json')) as { imports: Record<string, string> };
@@ -44,7 +41,6 @@ describe('deno.json npm versions', () => {
     const node = packagePins();
     assert.ok(deno.size > 0, 'found no npm: specifiers; has deno.json moved?');
     for (const [name, version] of deno) {
-      if (DENO_ONLY.has(name)) continue;
       assert.strictEqual(node.get(name), version, `${name}: deno pins ${version}, package.json pins ${node.get(name)}`);
     }
   });

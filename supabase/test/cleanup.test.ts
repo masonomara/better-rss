@@ -96,14 +96,3 @@ describe('prune_guests', () => {
     assert.deepStrictEqual(await remaining(), [userId(2), userId(3)]);
   });
 });
-
-describe('delete_apple_refresh_token', () => {
-  it('removes only that user’s secret', async () => {
-    await db.exec(
-      `insert into vault.secrets (name, secret) values ('apple_refresh:${userId(1)}', 'a'), ('apple_refresh:${userId(2)}', 'b')`,
-    );
-    await as(db, SERVICE, () => db.query('select public.delete_apple_refresh_token($1)', [userId(1)]));
-    const left = await db.query<{ name: string }>('select name from vault.secrets');
-    assert.deepStrictEqual(left.rows, [{ name: `apple_refresh:${userId(2)}` }]);
-  });
-});

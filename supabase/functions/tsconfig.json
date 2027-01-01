@@ -1,16 +1,8 @@
 {
+  // For tsc and the editor: the server's settings, plus the alias deno.json maps and Deno.env from deno.d.ts.
+  "extends": "../../server/tsconfig.json",
   "compilerOptions": {
-    "target": "ES2023",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
-    "strict": true,
-    "allowImportingTsExtensions": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "paths": {
-      "@better-rss/server/*": ["../../server/src/*"]
-    }
+    "paths": { "@better-rss/server/*": ["../../server/src/*"] }
   },
-  "include": ["./**/*.ts"]
+  "include": ["."]
 }

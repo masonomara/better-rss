@@ -19,7 +19,7 @@ async function hasSecret(req: Request, header: string, secret: string | undefine
   const av = new Uint8Array(a);
   const bv = new Uint8Array(b);
   let diff = 0;
-  for (let i = 0; i < av.length; i++) diff |= av[i] ^ bv[i];
+  for (let i = 0; i < av.length; i++) diff |= av[i]! ^ bv[i]!;
   return diff === 0;
 }
 

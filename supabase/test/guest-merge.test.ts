@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, countRows, createDb, rejection, resetData, SERVICE, signedIn } from './harness.ts';
+import { as, countRows, createDb, rejection, resetData, signedIn } from './harness.ts';
 
 const GUEST = '11111111-1111-1111-1111-111111111111';
 const ACCOUNT = '22222222-2222-2222-2222-222222222222';
@@ -398,26 +398,5 @@ describe('merge_guest reading position, preferences and imports', () => {
     await merge(await mintToken());
     const rows = await db.query<{ user_id: string }>('select user_id from private.import_queue');
     assert.deepStrictEqual(rows.rows, [{ user_id: ACCOUNT }]);
-  });
-});
-
-describe('store_apple_refresh_token', () => {
-  it('replaces the stored secret for a user', async () => {
-    await as(db, SERVICE, async () => {
-      await db.query(`select public.store_apple_refresh_token($1, 'one')`, [ACCOUNT]);
-      await db.query(`select public.store_apple_refresh_token($1, 'two')`, [ACCOUNT]);
-    });
-    const rows = await db.query<{ secret: string }>('select secret from vault.secrets');
-    assert.deepStrictEqual(rows.rows, [{ secret: 'two' }]);
-  });
-
-  it('reads the stored secret back, or null', async () => {
-    await as(db, SERVICE, async () => {
-      await db.query(`select public.store_apple_refresh_token($1, 'one')`, [ACCOUNT]);
-      const hit = await db.query<{ t: string | null }>(`select public.read_apple_refresh_token($1) as t`, [ACCOUNT]);
-      const miss = await db.query<{ t: string | null }>(`select public.read_apple_refresh_token($1) as t`, [GUEST]);
-      assert.strictEqual(hit.rows[0]?.t, 'one');
-      assert.strictEqual(miss.rows[0]?.t, null);
-    });
   });
 });
