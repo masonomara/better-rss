@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Defuddle } from 'defuddle/node';
 import { parseHTML } from 'linkedom';
+import type { ArticleResponse } from './api.ts';
 import type { Database } from './database.types.ts';
 import { ACCEPT_HTML, decodeBody, FetchError, type Fetcher, safeFetch } from './safe-fetch.ts';
 import { plainText, READER_MIN_WORDS, sanitizeContent, wordCount } from './sanitize.ts';
@@ -45,10 +46,6 @@ function pickReaderSource(mode: SiteMode, feedWords: number, extraction: Extract
   }
   return feedWords >= FEED_FALLBACK_WORDS ? 'feed' : 'browser';
 }
-
-export type ArticleResponse =
-  | { source: 'feed' | 'extracted'; html: string; score: number | null }
-  | { source: 'browser'; reason: 'site_rule' | 'no_content' | 'unreachable' | 'rate_limited' };
 
 type Extraction = {
   html: string;

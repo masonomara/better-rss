@@ -71,7 +71,7 @@ for (const { entry, outcome } of results) {
     console.log(`✔ ${entry.url}`);
   } else {
     failed++;
-    console.log(`✘ ${entry.url}  ${outcome.result === 'error' ? outcome.reason : outcome.result}`);
+    console.log(`✘ ${entry.url}  ${outcome.result === 'error' ? (outcome.detail ?? outcome.reason) : outcome.result}`);
   }
 }
 console.log(`${results.length - failed} of ${results.length} seeded`);

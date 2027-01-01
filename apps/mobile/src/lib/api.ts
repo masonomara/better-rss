@@ -1,5 +1,8 @@
 import type { Database, Json } from '@better-rss/server/database.types.ts';
 
+// The Edge Function contract lives in the server package, so a change there fails typecheck here.
+export type { AddFeedResponse, ArticleResponse, InputKind } from '@better-rss/server/api.ts';
+
 export type FeedHealth = Database['public']['Enums']['feed_health'];
 type FeedKind = 'article' | 'video' | 'podcast' | 'social';
 
@@ -81,21 +84,6 @@ export const asFeedPage = (row: Fn['get_feed']['Returns'][number]): FeedPage => 
 export type TagRow = { id: string; name: string; feed_ids: string[] };
 
 export const asTagRows = (rows: Fn['get_tags']['Returns']): TagRow[] => rows;
-
-export type InputKind = 'feed' | 'page' | 'platform';
-
-export type AddFeedResponse =
-  | { result: 'found' | 'discovered'; input_kind: InputKind; feed: FeedCard }
-  | { result: 'no_feed'; input_kind: InputKind; domain: string }
-  | {
-      result: 'error';
-      reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked';
-      domain: string | null;
-    };
-
-export type ArticleResponse =
-  | { source: 'feed' | 'extracted'; html: string; score: number | null }
-  | { source: 'browser'; reason: 'site_rule' | 'no_content' | 'unreachable' | 'rate_limited' };
 
 export type ImportResult = { followed: number; queued: number };
 

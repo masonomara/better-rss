@@ -54,26 +54,3 @@ export type ItemRow = {
   first_seen_at: string;
   sort_at: string;
 };
-
-export type InputKind = 'feed' | 'page' | 'platform';
-
-export type AddFeedResponse =
-  | {
-      result: 'found' | 'discovered';
-      input_kind: InputKind;
-      feed: {
-        id: string;
-        title: string;
-        section: string | null;
-        description: string | null;
-        image_url: string | null;
-        kind: FeedKind;
-        is_private: boolean;
-      };
-    }
-  | { result: 'no_feed'; input_kind: InputKind; domain: string }
-  | {
-      result: 'error';
-      reason: 'invalid_url' | 'rate_limited' | 'unreachable' | 'blocked';
-      domain: string | null;
-    };

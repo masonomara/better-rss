@@ -1,10 +1,18 @@
 import { Parser } from 'htmlparser2';
+import type { InputKind } from './api.ts';
 import { NotAFeedError, parseFeedBody } from './parse.ts';
 import { persistFeed, refreshFeed } from './refresh.ts';
-import { decodeBody, FetchError, type Fetcher, type FetchResult, safeFetch } from './safe-fetch.ts';
+import {
+  decodeBody,
+  FetchError,
+  type FetchErrorReason,
+  type Fetcher,
+  type FetchResult,
+  safeFetch,
+} from './safe-fetch.ts';
 import { NEW_FEED } from './schedule.ts';
 import type { FeedStore } from './store.ts';
-import type { InputKind, RawFeed } from './types.ts';
+import type { RawFeed } from './types.ts';
 import { absoluteUrl, isPrivateFeedUrl, normalizeUrl } from './url.ts';
 
 const FEED_TYPES = new Set([
@@ -153,10 +161,13 @@ export async function discover(url: string, fetcher: Fetcher): Promise<Discovere
 
 export const FRESH_MS = 15 * 60 * 1000;
 
+/** `failed` is anything other than a fetch error, such as a database error; `detail` then carries its message. */
+export type IngestErrorReason = 'invalid_url' | 'private_requires_user' | FetchErrorReason | 'failed';
+
 export type IngestResult =
   | { result: 'found' | 'discovered'; inputKind: InputKind; feedId: string; inserted: number; isPrivate: boolean }
   | { result: 'no_feed'; inputKind: InputKind; domain: string }
-  | { result: 'error'; reason: string };
+  | { result: 'error'; reason: IngestErrorReason; detail?: string };
 
 export type IngestDeps = {
   store: FeedStore;
@@ -223,9 +234,7 @@ export async function ingestUrl(input: string, deps: IngestDeps): Promise<Ingest
 
     return { result: 'discovered', inputKind, feedId: saved.feedId, inserted: saved.inserted, isPrivate };
   } catch (error) {
-    if (error instanceof FetchError) {
-      return { result: 'error', reason: error.status ? `${error.reason} ${error.status}` : error.reason };
-    }
-    return { result: 'error', reason: error instanceof Error ? error.message : String(error) };
+    if (error instanceof FetchError) return { result: 'error', reason: error.reason, detail: error.message };
+    return { result: 'error', reason: 'failed', detail: error instanceof Error ? error.message : String(error) };
   }
 }

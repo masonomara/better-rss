@@ -1,3 +1,4 @@
+import type { ArticleRequest } from '@better-rss/server/api.ts';
 import { createMMKV } from 'react-native-mmkv';
 import type { ArticleResponse } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
@@ -39,7 +40,7 @@ async function dataUrl(url: string): Promise<string | null> {
 
 export async function fetchArticle(itemId: number): Promise<ArticleResponse> {
   const { data, error } = await supabase.functions.invoke<ArticleResponse>('api/article', {
-    body: { item_id: itemId },
+    body: { item_id: itemId } satisfies ArticleRequest,
   });
   if (error || !data) throw error ?? new Error('article failed');
   return data;

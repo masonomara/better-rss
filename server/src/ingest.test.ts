@@ -176,6 +176,16 @@ describe('ingestUrl', () => {
     assert.deepStrictEqual(await ingestUrl('down.test', { store, fetcher, now }), {
       result: 'error',
       reason: 'timeout',
+      detail: 'timeout',
+    });
+  });
+
+  it('keeps the HTTP status in the detail', async () => {
+    const { store } = fakeStore();
+    assert.deepStrictEqual(await ingestUrl('gone.test', { store, fetcher: fixtureFetcher({}), now }), {
+      result: 'error',
+      reason: 'http',
+      detail: 'HTTP 404',
     });
   });
 
@@ -187,7 +197,8 @@ describe('ingestUrl', () => {
     const fetcher = fixtureFetcher({ 'https://blog.test/feed': { body: SAMPLE_RSS, type: rss } });
     assert.deepStrictEqual(await ingestUrl('https://blog.test/feed', { store, fetcher, now }), {
       result: 'error',
-      reason: 'db down',
+      reason: 'failed',
+      detail: 'db down',
     });
   });
 
