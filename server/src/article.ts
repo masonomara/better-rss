@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom';
 import type { Database } from './database.types.ts';
 import { ACCEPT_HTML, decodeBody, FetchError, type Fetcher, safeFetch } from './safe-fetch.ts';
 import { plainText, READER_MIN_WORDS, sanitizeContent, wordCount } from './sanitize.ts';
-import { unwrap } from './store.ts';
+import { unwrap } from './util.ts';
 
 const SITE_MODES = ['auto', 'feed', 'browser'] as const;
 type SiteMode = (typeof SITE_MODES)[number];

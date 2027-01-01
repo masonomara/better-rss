@@ -88,7 +88,7 @@ export type RefreshReport = {
   bytes: number;
 };
 
-function failureOf(error: Error, ms: number, now: Date): FetchOutcome {
+function failureOf(error: unknown, ms: number, now: Date): FetchOutcome {
   if (error instanceof FetchError && (error.status === 429 || error.status === 503)) {
     return { kind: 'throttled', status: error.status, retryAfterS: retryAfterSeconds(error.retryAfter ?? null, now) };
   }
@@ -131,7 +131,7 @@ export async function refreshFeed(feed: DueFeed, deps: RefreshDeps): Promise<Ref
 
     outcome = { kind: 'unchanged', status: res.status, ms, movedTo };
   } catch (error) {
-    outcome = failureOf(error instanceof Error ? error : new Error(String(error)), performance.now() - started, now());
+    outcome = failureOf(error, performance.now() - started, now());
   }
 
   return settle(feed, outcome, bytes, { store, now, random });

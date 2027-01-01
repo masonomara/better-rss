@@ -1,8 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types.ts';
 import { type IngestDeps, ingestUrl } from './ingest.ts';
-import { unwrap } from './store.ts';
-import { mapPool } from './util.ts';
+import { mapPool, unwrap } from './util.ts';
 
 export type QueuedImport = { id: number; user_id: string; url: string; tag: string | null };
 export type ImportOutcome = 'followed' | 'no_feed' | 'error';

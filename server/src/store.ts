@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from './database.types.ts';
 import type { FeedUpdate } from './schedule.ts';
 import type { FeedRow, ItemRow } from './types.ts';
-import { asObject } from './util.ts';
+import { asObject, unwrap } from './util.ts';
 
 export type DueFeed = {
   id: string;
@@ -50,14 +50,6 @@ function toOutcome(value: Json): { feedId: string; inserted: number } | null {
 
 /** Postgres counts come back as bigint; every store reads followers as a number here. */
 export const toDueFeed = (row: DueFeed): DueFeed => ({ ...row, followers: Number(row.followers) });
-
-// Supabase reports failures in the result instead of throwing; turn them into a thrown Error and return the data.
-export function unwrap<R extends { data: unknown; error: { message: string; code: string } | null }>(
-  result: R,
-): Extract<R, { error: null }>['data'] {
-  if (result.error) throw new Error(`${result.error.message} (${result.error.code})`);
-  return result.data;
-}
 
 export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
   return {

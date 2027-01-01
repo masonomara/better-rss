@@ -211,9 +211,6 @@ describe('parseDate', () => {
     assert.strictEqual(parseDate('2024-01-15T12:00:00Z')?.toISOString(), '2024-01-15T12:00:00.000Z');
     assert.strictEqual(parseDate('2024-01-15T12:00:00+02:00')?.toISOString(), '2024-01-15T10:00:00.000Z');
   });
-  it('accepts Date input', () => {
-    assert.strictEqual(parseDate(new Date('2024-01-15T12:00:00Z'))?.toISOString(), '2024-01-15T12:00:00.000Z');
-  });
   it('returns null for garbage and placeholder dates', () => {
     assert.strictEqual(parseDate('Tuesday'), null);
     assert.strictEqual(parseDate('Thu, 01 Jan 1970 00:00:00 GMT'), null);

@@ -1,8 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from './database.types.ts';
-import { unwrap } from './store.ts';
 import type { FeedKind } from './types.ts';
-import { asObject, parseJson, stringsOf } from './util.ts';
+import { asObject, parseJson, stringsOf, unwrap } from './util.ts';
 
 const MAX_TOPICS_PER_FEED = 3;
 

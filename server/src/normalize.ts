@@ -5,9 +5,9 @@ import { sha256Hex } from './util.ts';
 
 export const BACKFILL_WINDOW_MS = 48 * 60 * 60 * 1000;
 
-export function parseDate(raw: string | Date | undefined | null): Date | null {
+export function parseDate(raw: string | undefined): Date | null {
   if (!raw) return null;
-  const time = raw instanceof Date ? raw.getTime() : Date.parse(String(raw).trim());
+  const time = Date.parse(raw.trim());
   if (Number.isNaN(time)) return null;
   const date = new Date(time);
   return date.getUTCFullYear() < 1995 ? null : date;

@@ -9,11 +9,10 @@ const MAX_INTERVAL_S = 24 * 60 * 60;
 const THROTTLE_WAIT_S = 15 * 60;
 const JITTER = 0.1;
 const SLOW_MS = 10_000;
-const FAILING_AFTER = 3;
-export const GONE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
-const REDIRECT_HITS_TO_MOVE = 3;
-
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const FAILING_AFTER = 3;
+export const GONE_AFTER_MS = WEEK_MS;
+const REDIRECT_HITS_TO_MOVE = 3;
 const MS_WEIGHT = 0.3;
 
 export type ScheduleState = {
