@@ -15,6 +15,8 @@
     "test:db": "sh -c 'exec node --test --test-timeout=120000 \"$@\" \"supabase/test/**/*.test.ts\" \"server/test/*.integration.test.ts\"' --",
     "db:types": "supabase gen types --lang typescript --local > server/src/database.types.ts.tmp && mv server/src/database.types.ts.tmp server/src/database.types.ts && deno fmt server/src/database.types.ts",
     "catalog:seed": "node supabase/seed.ts",
+    "feed": "node server/scripts/feed.ts",
+    "article": "node server/scripts/article.ts",
     "knip": "knip"
   },
   "devDependencies": {
