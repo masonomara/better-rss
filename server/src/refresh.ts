@@ -48,8 +48,8 @@ export async function persistFeed(
     firstIngest: input.firstIngest,
     site: input.site,
   });
-  const saved = await store.save(
-    {
+  const saved = await store.save({
+    feed: {
       ...feed,
       etag: input.res.headers.get('etag'),
       last_modified: input.res.headers.get('last-modified'),
@@ -57,10 +57,10 @@ export async function persistFeed(
       last_status: input.res.status,
     },
     items,
-    input.aliases ?? [],
-    input.feedId,
-    input.ownerId,
-  );
+    aliases: input.aliases ?? [],
+    feedId: input.feedId,
+    ownerId: input.ownerId,
+  });
   const update = nextUpdate(
     input.state,
     {
@@ -159,7 +159,7 @@ function deferFeed(feed: DueFeed, deps: RefreshDeps): Promise<RefreshReport> {
   return settle(feed, { kind: 'throttled', status: null, retryAfterS: null }, 0, { store, now, random });
 }
 
-export type BatchOptions = RefreshDeps & { hostsAtOnce?: number; budgetMs?: number; clock?: () => number };
+export type BatchOptions = RefreshDeps & { feeds: DueFeed[]; hostsAtOnce?: number; budgetMs?: number };
 
 export type BatchResult = { reports: RefreshReport[]; errors: { feedId: string; message: string }[] };
 
@@ -174,16 +174,17 @@ function groupByHost(feeds: DueFeed[]): DueFeed[][] {
   return [...groups.values()];
 }
 
-export async function refreshBatch(feeds: DueFeed[], options: BatchOptions): Promise<BatchResult> {
-  const { hostsAtOnce = 8, budgetMs = 100_000, clock = Date.now, ...deps } = options;
-  const started = clock();
+export async function refreshBatch(options: BatchOptions): Promise<BatchResult> {
+  const { feeds, hostsAtOnce = 8, budgetMs = 100_000, ...deps } = options;
+  const now = deps.now ?? (() => new Date());
+  const started = now().getTime();
   const reports: RefreshReport[] = [];
   const errors: BatchResult['errors'] = [];
 
   await mapPool(groupByHost(feeds), hostsAtOnce, async (group) => {
     let paused = false;
     for (const feed of group) {
-      if (clock() - started > budgetMs) return;
+      if (now().getTime() - started > budgetMs) return;
       try {
         const report: RefreshReport = paused ? await deferFeed(feed, deps) : await refreshFeed(feed, deps);
         reports.push(report);

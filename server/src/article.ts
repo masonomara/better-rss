@@ -106,13 +106,13 @@ export type ArticleStore = {
   record(itemId: number, result: ExtractionRecord): Promise<void>;
 };
 
-export type ArticleDeps = { store: ArticleStore; fetcher?: Fetcher; now?: () => number };
+export type ArticleDeps = { store: ArticleStore; fetcher?: Fetcher; now?: () => Date };
 
 type Extracted = ExtractionSummary & { html: string | null };
 
-function fresh(cached: ArticleSource['cached'], now: number): Extracted | null {
+function fresh(cached: ArticleSource['cached'], now: Date): Extracted | null {
   if (!cached) return null;
-  if (!cached.ok && now - Date.parse(cached.at) >= FAILED_TTL_MS) return null;
+  if (!cached.ok && now.getTime() - Date.parse(cached.at) >= FAILED_TTL_MS) return null;
   return cached;
 }
 
@@ -164,7 +164,7 @@ export async function readArticle(
   ip: string | null,
   deps: ArticleDeps,
 ): Promise<ArticleResponse> {
-  const { store, fetcher = safeFetch, now = Date.now } = deps;
+  const { store, fetcher = safeFetch, now = () => new Date() } = deps;
   const item = await store.source(itemId, userId);
   if (!item?.url || item.kind !== 'article') return { source: 'browser', reason: 'no_content' };
   const feedHtml = item.contentHtml ?? '';

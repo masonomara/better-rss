@@ -40,7 +40,10 @@ describe('runImports', () => {
       },
       'https://nofeed.test/': { body: '<html><head><title>x</title></head><body>hi</body></html>' },
     });
-    const run = await runImports(store, { store: feeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') });
+    const run = await runImports({
+      store,
+      ingest: { store: feeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') },
+    });
     assert.deepStrictEqual(run, { claimed: 3, followed: 1, no_feed: 1, errors: 1 });
     assert.deepStrictEqual(
       finished.sort((a, b) => a.id - b.id),
@@ -57,7 +60,7 @@ describe('runImports', () => {
     const aliasesSeen: string[][] = [];
     const trackingFeeds: FeedStore = {
       ...feeds,
-      save: async (_feed, _items, aliases, _feedId, ownerId) => {
+      save: async ({ aliases, ownerId }) => {
         owners.push(ownerId);
         aliasesSeen.push(aliases);
         return { feedId: 'private-feed', inserted: 1 };
@@ -75,7 +78,10 @@ describe('runImports', () => {
         type: 'application/feed+json',
       },
     });
-    const run = await runImports(store, { store: trackingFeeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') });
+    const run = await runImports({
+      store,
+      ingest: { store: trackingFeeds, fetcher, now: () => new Date('2026-12-01T00:00:00Z') },
+    });
     assert.deepStrictEqual(run, { claimed: 1, followed: 1, no_feed: 0, errors: 0 });
     assert.deepStrictEqual(finished, [{ id: 1, status: 'followed', feedId: 'private-feed' }]);
     assert.deepStrictEqual(owners, ['u-42']);

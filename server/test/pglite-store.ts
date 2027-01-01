@@ -15,7 +15,7 @@ export function pgliteStore(db: PGlite): FeedStore {
       const row = result.rows[0];
       return row ? { ...row, followers: Number(row.followers) } : null;
     },
-    async save(feed, items, aliases, feedId, ownerId) {
+    async save({ feed, items, aliases, feedId, ownerId }) {
       const result = await service(() =>
         db.query<{ ingest_feed: Outcome }>('select public.ingest_feed($1, $2, $3, $4, $5) as ingest_feed', [
           JSON.stringify(feed),

@@ -30,13 +30,13 @@ export type SavedFeed = FeedRow & {
 
 export type FeedStore = {
   find(url: string, userId?: string): Promise<DueFeed | null>;
-  save(
-    feed: SavedFeed,
-    items: ItemRow[],
-    aliases: string[],
-    feedId?: string,
-    ownerId?: string | null,
-  ): Promise<{ feedId: string; inserted: number }>;
+  save(input: {
+    feed: SavedFeed;
+    items: ItemRow[];
+    aliases: string[];
+    feedId?: string;
+    ownerId?: string | null;
+  }): Promise<{ feedId: string; inserted: number }>;
   record(feedId: string, update: FeedUpdate): Promise<void>;
   moveUrl(feedId: string, url: string): Promise<string>;
 };
@@ -63,7 +63,7 @@ export function supabaseStore(db: SupabaseClient<Database>): FeedStore {
     async find(url, userId) {
       return unwrap(await db.rpc('find_feed', { p_url: url, p_user_id: userId }).maybeSingle());
     },
-    async save(feed, items, aliases, feedId, ownerId) {
+    async save({ feed, items, aliases, feedId, ownerId }) {
       const data = unwrap(
         await db.rpc('ingest_feed', {
           p_feed: feed,

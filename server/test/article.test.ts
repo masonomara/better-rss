@@ -35,7 +35,7 @@ function fakeStore(source: Partial<ArticleSource> | null, allowed = true) {
 }
 
 const read = (store: ArticleStore, routes: Parameters<typeof fixtureFetcher>[0] = {}) =>
-  readArticle(1, 'user', null, { store, fetcher: fixtureFetcher(routes), now: () => NOW });
+  readArticle(1, 'user', null, { store, fetcher: fixtureFetcher(routes), now: () => new Date(NOW) });
 
 describe('readArticle', () => {
   it('extracts a short-feed article and records it', async () => {
@@ -83,7 +83,7 @@ describe('readArticle', () => {
     try {
       const { store } = fakeStore({});
       const fetcher = fixtureFetcher({ [URL_A]: { body: withMedia } });
-      const result = await readArticle(1, 'user', null, { store, fetcher, now: () => NOW });
+      const result = await readArticle(1, 'user', null, { store, fetcher, now: () => new Date(NOW) });
       assert.strictEqual(result.source, 'extracted');
       assert.deepStrictEqual(fetcher.calls, [URL_A]);
       assert.strictEqual(global.mock.callCount(), 0);
@@ -97,7 +97,7 @@ describe('readArticle', () => {
       cached: { ok: true, html: '<p>cached</p>', words: 800, score: 0.9, at: new Date(NOW).toISOString() },
     });
     const fetcher = fixtureFetcher({});
-    const result = await readArticle(1, 'user', null, { store, fetcher, now: () => NOW });
+    const result = await readArticle(1, 'user', null, { store, fetcher, now: () => new Date(NOW) });
     assert.deepStrictEqual(result, { source: 'extracted', html: '<p>cached</p>', score: 0.9 });
     assert.deepStrictEqual(fetcher.calls, []);
     assert.deepStrictEqual(records, []);
@@ -146,7 +146,7 @@ describe('readArticle', () => {
     const html = `<p>${words(60)}</p>`;
     const fetcher = fixtureFetcher({ [URL_A]: { body: page } });
     const limited = (source: Partial<ArticleSource>) =>
-      readArticle(1, 'user', null, { store: fakeStore(source, false).store, fetcher, now: () => NOW });
+      readArticle(1, 'user', null, { store: fakeStore(source, false).store, fetcher, now: () => new Date(NOW) });
     assert.deepStrictEqual(await limited({ contentHtml: html }), { source: 'feed', html, score: null });
     assert.deepStrictEqual(await limited({}), { source: 'browser', reason: 'rate_limited' });
     assert.deepStrictEqual(fetcher.calls, []);
@@ -160,7 +160,7 @@ describe('readArticle', () => {
   it('requests HTML pages with ACCEPT_HTML', async () => {
     const { store } = fakeStore({});
     const fetcher = fixtureFetcher({ [URL_A]: { body: page } });
-    await readArticle(1, 'user', null, { store, fetcher, now: () => NOW });
+    await readArticle(1, 'user', null, { store, fetcher, now: () => new Date(NOW) });
     assert.deepStrictEqual(fetcher.validators, [{ accept: ACCEPT_HTML }]);
   });
 
@@ -212,7 +212,7 @@ describe('readArticle', () => {
 
   it('forwards userId to store.source for private-feed authorization', async () => {
     const { store, sourceCalls } = fakeStore({ contentHtml: `<p>${words(200)}</p>` });
-    await readArticle(42, 'caller-user-id', null, { store, fetcher: fixtureFetcher({}), now: () => NOW });
+    await readArticle(42, 'caller-user-id', null, { store, fetcher: fixtureFetcher({}), now: () => new Date(NOW) });
     assert.deepStrictEqual(sourceCalls, [{ itemId: 42, userId: 'caller-user-id' }]);
   });
 });

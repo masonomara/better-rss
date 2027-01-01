@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from './database.types.ts';
-import { FetchError, type Fetcher } from './safe-fetch.ts';
+import { FetchError, type Fetcher, safeFetch } from './safe-fetch.ts';
 import { unwrap } from './store.ts';
 import { asObject, parseJson } from './util.ts';
 
@@ -71,7 +71,10 @@ export async function fetchDurations(rows: readonly VideoRow[], key: string, fet
 
 export type DurationRun = { filled: number; error: string | null };
 
-export async function fillDurations(store: DurationStore, key: string, fetcher: Fetcher): Promise<DurationRun> {
+export type DurationOptions = { store: DurationStore; key: string; fetcher?: Fetcher };
+
+export async function fillDurations(options: DurationOptions): Promise<DurationRun> {
+  const { store, key, fetcher = safeFetch } = options;
   const rows = await store.missing(VIDEOS_PER_CALL);
   if (rows.length === 0) return { filled: 0, error: null };
   try {

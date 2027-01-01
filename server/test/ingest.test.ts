@@ -47,7 +47,7 @@ function fakeStore(known: DueFeed | null = null) {
       finds.push({ url, userId });
       return known;
     },
-    save: async (feed, items, aliases, feedId, ownerId) => {
+    save: async ({ feed, items, aliases, feedId, ownerId }) => {
       saves.push({ feed, items, aliases, feedId, ownerId });
       return { feedId: feedId ?? 'feed-1', inserted: items.length };
     },

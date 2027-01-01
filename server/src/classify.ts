@@ -271,7 +271,10 @@ export type TaggerStore = {
 
 export type TagReport = { claimed: number; tagged: number; flagged: number; failed: number };
 
-export async function tagBatch(store: TaggerStore, classify: Classify, limit: number): Promise<TagReport> {
+export type TagOptions = { store: TaggerStore; classify: Classify; limit: number };
+
+export async function tagBatch(options: TagOptions): Promise<TagReport> {
+  const { store, classify, limit } = options;
   const feeds = await store.claim(limit);
   let existing = await store.topics();
   const report: TagReport = { claimed: feeds.length, tagged: 0, flagged: 0, failed: 0 };

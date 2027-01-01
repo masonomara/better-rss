@@ -31,7 +31,7 @@ const answer = (
   ...over,
 });
 
-const run = (classify: Classify, limit = 10) => tagBatch(pgliteTaggerStore(db), classify, limit);
+const run = (classify: Classify, limit = 10) => tagBatch({ store: pgliteTaggerStore(db), classify, limit });
 
 const reviews = async () =>
   (

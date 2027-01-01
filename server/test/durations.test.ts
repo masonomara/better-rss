@@ -62,7 +62,10 @@ describe('fillDurations', () => {
   it('records the batch', async () => {
     const recorded: DurationRow[][] = [];
     const body = JSON.stringify({ items: [{ id: 'bbb', contentDetails: { duration: 'PT1M' } }] });
-    assert.deepStrictEqual(await fillDurations(store(recorded), KEY, apiFetcher(body)), { filled: 1, error: null });
+    assert.deepStrictEqual(await fillDurations({ store: store(recorded), key: KEY, fetcher: apiFetcher(body) }), {
+      filled: 1,
+      error: null,
+    });
     assert.strictEqual(recorded.length, 1);
   });
 
@@ -71,7 +74,7 @@ describe('fillDurations', () => {
     const failing: Fetcher = async (url) => {
       throw new FetchError('network', `error sending request for url (${url})`);
     };
-    const run = await fillDurations(store(recorded), KEY, failing);
+    const run = await fillDurations({ store: store(recorded), key: KEY, fetcher: failing });
     assert.deepStrictEqual(run, { filled: 0, error: 'youtube network' });
     assert.ok(!JSON.stringify(run).includes(KEY));
     assert.deepStrictEqual(recorded, []);

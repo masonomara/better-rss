@@ -51,7 +51,7 @@ function harness(options: { throttleHosts?: string[]; failStoreFor?: string } = 
 
   const store: FeedStore = {
     find: async () => null,
-    save: async (_feed, items, _aliases, feedId) => {
+    save: async ({ items, feedId }) => {
       if (feedId === options.failStoreFor) throw new Error('db down');
       return { feedId: feedId ?? 'x', inserted: items.length };
     },
@@ -74,7 +74,7 @@ describe('refreshBatch', () => {
       feed('b1', 'https://b.test/1'),
       feed('b2', 'https://b.test/2'),
     ];
-    const { reports } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5 });
+    const { reports } = await refreshBatch({ store, feeds, fetcher, now, random: () => 0.5 });
     assert.strictEqual(reports.length, 5);
     assert.strictEqual(peak.get('a.test'), 1);
     assert.strictEqual(peak.get('b.test'), 1);
@@ -83,7 +83,7 @@ describe('refreshBatch', () => {
   it('pauses a host after a 429 and defers its remaining feeds without fetching', async () => {
     const { fetcher, store, fetched, recorded } = harness({ throttleHosts: ['a.test'] });
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('b1', 'https://b.test/1')];
-    const { reports } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5 });
+    const { reports } = await refreshBatch({ store, feeds, fetcher, now, random: () => 0.5 });
     assert.deepStrictEqual(fetched.sort(), ['https://a.test/1', 'https://b.test/1']);
     assert.deepStrictEqual(
       reports
@@ -105,7 +105,7 @@ describe('refreshBatch', () => {
   it('counts an exception and keeps going with the rest of the batch', async () => {
     const { fetcher, store } = harness({ failStoreFor: 'a1' });
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('b1', 'https://b.test/1')];
-    const { reports, errors } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5 });
+    const { reports, errors } = await refreshBatch({ store, feeds, fetcher, now, random: () => 0.5 });
     assert.deepStrictEqual(errors, [{ feedId: 'a1', message: 'db down' }]);
     assert.deepStrictEqual(reports.map((report) => report.feedId).sort(), ['a2', 'b1']);
   });
@@ -113,9 +113,16 @@ describe('refreshBatch', () => {
   it('stops starting fetches once the budget is spent', async () => {
     const { fetcher, store, fetched } = harness();
     let tick = 0;
-    const clock = () => tick++ * 60_000;
+    const ticking = () => new Date(now().getTime() + tick++ * 60_000);
     const feeds = [feed('a1', 'https://a.test/1'), feed('a2', 'https://a.test/2'), feed('a3', 'https://a.test/3')];
-    const { reports } = await refreshBatch(feeds, { store, fetcher, now, random: () => 0.5, budgetMs: 100_000, clock });
+    const { reports } = await refreshBatch({
+      store,
+      feeds,
+      fetcher,
+      now: ticking,
+      random: () => 0.5,
+      budgetMs: 100_000,
+    });
     assert.ok(reports.length < 3);
     assert.strictEqual(fetched.length, reports.length);
   });

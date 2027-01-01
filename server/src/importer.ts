@@ -29,16 +29,14 @@ async function importOne(
   return { status: 'error', feedId: null };
 }
 
-export async function runImports(
-  store: ImportStore,
-  deps: IngestDeps,
-  limit = 10,
-  concurrency = 2,
-): Promise<ImportRun> {
+export type ImportOptions = { store: ImportStore; ingest: IngestDeps; limit?: number; concurrency?: number };
+
+export async function runImports(options: ImportOptions): Promise<ImportRun> {
+  const { store, ingest, limit = 10, concurrency = 2 } = options;
   const queued = await store.claim(limit);
   const run: ImportRun = { claimed: queued.length, followed: 0, no_feed: 0, errors: 0 };
   await mapPool(queued, concurrency, async (row) => {
-    const { status, feedId } = await importOne(row, deps);
+    const { status, feedId } = await importOne(row, ingest);
     await store.finish(row.id, status, feedId);
     if (status === 'followed') run.followed++;
     else if (status === 'no_feed') run.no_feed++;
