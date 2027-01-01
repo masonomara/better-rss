@@ -32,10 +32,12 @@ function v6Groups(ip: string): number[] | null {
     const n = v4Number(tail);
     text = text.slice(0, -tail.length) + `${(n >>> 16).toString(16)}:${(n & 0xffff).toString(16)}`;
   }
-  const [head = '', rest] = text.split('::');
+  const halves = text.split('::');
+  if (halves.length > 2) return null;
+  const [head = '', rest] = halves;
   const headGroups = head ? head.split(':') : [];
   const tailGroups = rest ? rest.split(':') : [];
-  const fill = text.includes('::') ? 8 - headGroups.length - tailGroups.length : 0;
+  const fill = halves.length === 2 ? 8 - headGroups.length - tailGroups.length : 0;
   const groups = [...headGroups, ...Array<string>(Math.max(fill, 0)).fill('0'), ...tailGroups].map((g) =>
     /^[0-9a-f]{1,4}$/.test(g) ? parseInt(g, 16) : Number.NaN,
   );
@@ -48,17 +50,19 @@ export function isPublicAddress(ip: string): boolean {
   const groups = v6Groups(ip);
   if (!groups) return false;
   const [a = 0, b = 0] = groups;
-  if (groups.every((g) => g === 0)) return false;
-  if (groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1) return false;
-  if ((a & 0xfe00) === 0xfc00 || (a & 0xffc0) === 0xfe80) return false;
+  // ::/96 covers the unspecified address, loopback and the deprecated IPv4-compatible range; none is a public host.
+  if (groups.slice(0, 6).every((g) => g === 0)) return false;
+  if ((a & 0xfe00) === 0xfc00 || (a & 0xffc0) === 0xfe80 || (a & 0xffc0) === 0xfec0) return false;
   if ((a & 0xff00) === 0xff00) return false;
   if (a === 0x2001 && b === 0x0db8) return false;
 
+  // Mapped, NAT64 and 6to4 addresses carry an IPv4 address; judge that address instead.
   const mapped = groups.slice(0, 5).every((g) => g === 0) && groups[5] === 0xffff;
   const nat64 = a === 0x64 && b === 0xff9b && groups.slice(2, 6).every((g) => g === 0);
-  if (mapped || nat64) {
-    const high = groups[6] ?? 0;
-    const low = groups[7] ?? 0;
+  const embedded = mapped || nat64 ? 6 : a === 0x2002 ? 1 : -1;
+  if (embedded >= 0) {
+    const high = groups[embedded] ?? 0;
+    const low = groups[embedded + 1] ?? 0;
     return isPublicAddress(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`);
   }
   return true;

@@ -66,6 +66,76 @@ describe('safeFetch', () => {
     assert.strictEqual(await reasonOf(fetcher('http://2130706433/')), 'blocked');
   });
 
+  // The URL parser rewrites these to a canonical literal, so each one must still be caught before any request is made.
+  for (const url of [
+    'http://0x7f.0.0.1/',
+    'http://0177.0.0.1/',
+    'http://127.1/',
+    'http://0/',
+    'http://127.0.0.1./',
+    'http://user:pw@127.0.0.1/',
+    'http://[::ffff:127.0.0.1]/',
+    'http://[::ffff:a9fe:a9fe]/',
+    'http://[0:0:0:0:0:0:0:1]/',
+    'http://[::127.0.0.1]/',
+    'http://[2002:7f00:1::]/',
+    'http://[fec0::1]/',
+  ]) {
+    it(`blocks the literal spelling ${url} before any request`, async () => {
+      const { fetcher, calls } = harness({});
+      assert.strictEqual(await reasonOf(fetcher(url)), 'blocked');
+      assert.strictEqual(calls.length, 0);
+    });
+  }
+
+  for (const status of [301, 302, 303, 307, 308]) {
+    it(`blocks a ${status} redirect to a private address`, async () => {
+      const { fetcher, calls } = harness({ 'https://a.test/': redirect(status, 'http://127.0.0.1/') });
+      assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
+      assert.strictEqual(calls.length, 1);
+    });
+  }
+
+  for (const target of ['http://[::1]/', 'http://[::ffff:10.0.0.1]/', 'file:///etc/passwd', 'ftp://a.test/', 'https://a.test:8080/', '//127.0.0.1/']) {
+    it(`blocks a redirect to ${target}`, async () => {
+      const { fetcher, calls } = harness({ 'https://a.test/': redirect(302, target) });
+      assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
+      assert.strictEqual(calls.length, 1);
+    });
+  }
+
+  it('blocks a redirect to a hostname that resolves to a private address', async () => {
+    const { fetcher, calls } = harness(
+      { 'https://a.test/': redirect(302, 'https://internal.test/') },
+      (host) => (host === 'internal.test' ? ['10.0.0.5'] : ['93.184.216.34']),
+    );
+    assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'blocked');
+    assert.strictEqual(calls.length, 1);
+  });
+
+  it('blocks a name that resolves to a private IPv6 address, mapped or not', async () => {
+    for (const address of ['::ffff:10.0.0.1', 'fd00::1', '::1']) {
+      const { fetcher, calls } = harness({ 'https://v6.test/': ok() }, () => [address]);
+      assert.strictEqual(await reasonOf(fetcher('https://v6.test/')), 'blocked');
+      assert.strictEqual(calls.length, 0);
+    }
+  });
+
+  it('blocks when a public IPv6 address is mixed with a private one', async () => {
+    const { fetcher } = harness({ 'https://mixed6.test/': ok() }, () => ['2606:4700::1111', 'fd00::1']);
+    assert.strictEqual(await reasonOf(fetcher('https://mixed6.test/')), 'blocked');
+  });
+
+  it('treats a resolver that throws as a network failure, never as allowed', async () => {
+    const fetcher = createSafeFetch({
+      resolve: async () => {
+        throw new Error('SERVFAIL');
+      },
+      fetch: async () => new Response('should not be reached'),
+    });
+    assert.strictEqual(await reasonOf(fetcher('https://a.test/')), 'network');
+  });
+
   it('fails on unresolvable hosts', async () => {
     const { fetcher } = harness({}, () => []);
     assert.strictEqual(await reasonOf(fetcher('https://nowhere.test/')), 'network');
