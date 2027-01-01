@@ -45,7 +45,9 @@ describe('allow_discover', () => {
     const rows = await db.query<{ n: number }>('select count(*)::int as n from private.discover_log');
     assert.strictEqual(rows.rows[0]?.n, 1);
   });
+});
 
+describe('note_requested_domain', () => {
   it('counts a domain request and lowercases it', async () => {
     await as(db, SERVICE, async () => {
       await db.query(`select public.note_requested_domain('Example.COM')`);
