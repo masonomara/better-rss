@@ -39,12 +39,13 @@ Every task card (A.1–B.4) is done:
    - Check: the plan's deploy line names the function redeploy. After deploy, a `worker/refresh` call returns a `claimed` count and a non-null `durations`.
    - Done: the plan's deploy line now reads `db push`, then `supabase functions deploy api worker`, then the app build, with the post-deploy check. "Changes Made While Building" lists the refactor commits that reach the functions. The post-deploy check still runs at deploy time.
 
-3. [ ] **Outside plan (behavior change): the duplicate-figcaption stripper was dropped** (`dc41f01`, `server/src/article.ts:76-81`):
+3. [x] **Outside plan (behavior change): the duplicate-figcaption stripper was dropped** (`dc41f01`, `server/src/article.ts:76-81`):
    Reader extraction no longer removes a long `<figcaption>` that repeats the body text. The commit says the one known site already has a feed site rule. Any other Ghost-style site will again show the article text twice in the Reader. This is Reader behavior from an earlier phase, not part of Phase 4.
    - Files: `server/src/article.ts`, `server/test/article.test.ts` (only if it comes back)
    - Check: a decision. If it comes back, revert `dc41f01`'s `article.ts` hunk and run `pnpm test server/test/article.test.ts`.
    - **Question:** Was dropping it intended for this branch, or should it wait for a Reader-focused change?
-   - Status: recorded in the plan's "Changes Made While Building"; not reverted until answered.
+   - Decision: bring it back. Showing the text twice is a visible Reader bug on any Ghost-style site without a site rule, and the check is conservative (only captions over 80 words that mostly repeat the body) and small.
+   - Done: `stripDuplicateFigcaptions` is back in `extract`. Its test now goes through `readArticle`, because `extract` is no longer exported; it failed before the restore and passes after. `dc41f01`'s fetch-boundary test stays. The plan no longer lists it as a change.
 
 4. [x] **Outside plan (behavior change): a failed `claim_due_feeds` now throws out of the worker** (`54abd29`, `server/src/refresh.ts:170`, `supabase/functions/worker/index.ts:44`):
    The worker used to answer `500` with the Postgres message. Now the error escapes the `fetch` handler, and the Edge Runtime answers with its own generic 500. The message only appears in the function logs. Nothing is logged to `log_worker_run` in either case. This matches the other three jobs, as the commit says, but it changes what the cron caller sees.

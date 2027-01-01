@@ -59,6 +59,27 @@ type Extraction = {
   ms: number;
 };
 
+const DUPLICATE_FIGCAPTION_MIN_WORDS = 80;
+const DUPLICATE_SHINGLE_WORDS = 8;
+
+/** Some Ghost themes put the article's opening text in the hero image's figcaption too, so the Reader showed it
+ * twice. Drops a figcaption over 80 words when at least half of its 8-word runs also appear in the rest of the page. */
+function stripDuplicateFigcaptions(html: string): string {
+  return html.replace(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi, (full, inner: string) => {
+    if (wordCount(inner) <= DUPLICATE_FIGCAPTION_MIN_WORDS) return full;
+    const captionWords = plainText(inner).toLowerCase().split(/\s+/).filter(Boolean);
+    const restText = plainText(html.replace(full, '')).toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!restText) return full;
+    const slices: string[] = [];
+    for (let i = 0; i + DUPLICATE_SHINGLE_WORDS <= captionWords.length; i += DUPLICATE_SHINGLE_WORDS) {
+      slices.push(captionWords.slice(i, i + DUPLICATE_SHINGLE_WORDS).join(' '));
+    }
+    if (slices.length === 0) return full;
+    const hits = slices.filter((slice) => restText.includes(slice)).length;
+    return hits * 2 >= slices.length ? '' : full;
+  });
+}
+
 function linkDensityOf(html: string): number {
   const text = plainText(html);
   if (!text) return 1;
@@ -73,11 +94,11 @@ async function extract(html: string, url: string): Promise<Extraction> {
     useAsync: false,
     fetch: () => Promise.reject(new Error('Defuddle outbound fetch disabled')),
   });
-  const clean = sanitizeContent(result.content ?? '', url);
-  const words = wordCount(clean.html);
-  const linkDensity = linkDensityOf(clean.html);
+  const content = stripDuplicateFigcaptions(sanitizeContent(result.content ?? '', url).html);
+  const words = wordCount(content);
+  const linkDensity = linkDensityOf(content);
   const score = Math.min(1, words / FULL_ARTICLE_WORDS) * (1 - linkDensity);
-  return { html: clean.html, title: result.title ?? '', words, linkDensity, score, ms: performance.now() - started };
+  return { html: content, title: result.title ?? '', words, linkDensity, score, ms: performance.now() - started };
 }
 
 export const FAILED_TTL_MS = 24 * 60 * 60 * 1000;

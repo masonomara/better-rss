@@ -378,7 +378,6 @@ Refactor commits after the video work, outside the plan. They change server code
 
 - **`safeFetch` blocks more addresses** (`4d04cdb`). `isPublicAddress` also rejects `::/96`, `fec0::/10`, 6to4 addresses that wrap a non-public IPv4 address, and IPv6 text with two `::`. Covered by `net.test.ts` and `safe-fetch.test.ts`.
 - **`refreshBatch` claims its own feeds** (`54abd29`). The worker response gains a `claimed` count. A failed `claim_due_feeds` now throws, like the other three jobs; the worker's `fetch` catches any job's error, logs it, and answers `500` with the message, so the cron caller still sees the Postgres error. `refresh.ts` and `durations.ts` use `Map.groupBy`.
-- **The duplicate-figcaption stripper is gone** (`dc41f01`). Reader extraction no longer removes a long `<figcaption>` that repeats the body text; the one known site has a feed site rule instead.
 - **Job signatures and helper modules** were reshuffled (`479f316`, `71543b5`, `40f4523`, `f9a89ac`) with no behavior change.
 
 ---

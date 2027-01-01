@@ -210,6 +210,27 @@ describe('readArticle', () => {
     assert.deepStrictEqual(records, []);
   });
 
+  it('strips a long figcaption that repeats the body, and keeps a long caption of its own', async () => {
+    const read = async (body: string) => {
+      const { store } = fakeStore({});
+      const fetcher = fixtureFetcher({ [URL_A]: { body } });
+      const result = await readArticle(1, 'user', null, { store, fetcher, now: () => new Date(NOW) });
+      assert.strictEqual(result.source, 'extracted');
+      return result.html;
+    };
+    const page = (
+      caption: string,
+      body: string,
+    ) => `<!doctype html><html><head><title>Ghost</title></head><body><article>
+      <figure><img src="https://pub.test/hero.jpg"><figcaption>${caption}</figcaption></figure>
+      <p>${body}</p><p>${words(200).replaceAll('word', 'more')}</p>
+    </article></body></html>`;
+
+    const duplicated = words(100);
+    assert.doesNotMatch(await read(page(duplicated, duplicated)), /<figcaption/i);
+    assert.match(await read(page(words(90).replaceAll('word', 'caption'), words(120))), /<figcaption/i);
+  });
+
   it('forwards userId to store.source for private-feed authorization', async () => {
     const { store, sourceCalls } = fakeStore({ contentHtml: `<p>${words(200)}</p>` });
     await readArticle(42, 'caller-user-id', null, { store, fetcher: fixtureFetcher({}), now: () => new Date(NOW) });
