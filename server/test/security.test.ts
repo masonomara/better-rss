@@ -257,4 +257,33 @@ describe('security invariants', () => {
       }
     });
   });
+
+  it('answers an authenticated worker call whose job fails with a 500 that names the cause', async () => {
+    await withEdgeRuntime(async ({ worker }) => {
+      await withMockFetch(
+        (target) => {
+          if (target.startsWith('https://auth.test/rest/v1/rpc/claim_due_feeds')) {
+            return new Response(
+              JSON.stringify({ message: 'canceling statement due to statement timeout', code: '57014' }),
+              {
+                status: 500,
+                headers: { 'content-type': 'application/json' },
+              },
+            );
+          }
+          throw new Error(`unexpected outbound request to ${target}`);
+        },
+        async () => {
+          const response = await worker.default.fetch(
+            new Request('https://edge.test/functions/v1/worker/refresh', {
+              method: 'POST',
+              headers: { 'x-worker-key': 'secret-worker-key' },
+            }),
+          );
+          assert.strictEqual(response.status, 500);
+          assert.match(await response.text(), /statement timeout \(57014\)/);
+        },
+      );
+    });
+  });
 });

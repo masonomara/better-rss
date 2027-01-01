@@ -85,17 +85,26 @@ export default {
     }
 
     const db = serviceClient();
+    const route = routeOf(req);
 
-    switch (routeOf(req)) {
-      case '/':
-      case '/refresh':
-        return handleRefresh(db);
-      case '/importer':
-        return handleImporter(db);
-      case '/tagger':
-        return handleTagger(db);
-      default:
-        return new Response('not found', { status: 404 });
+    // A job that throws (e.g. a failed claim RPC) answers 500 with its message, so the cron caller sees the cause
+    // and not the runtime's generic error. The caller already proved it holds WORKER_KEY.
+    try {
+      switch (route) {
+        case '/':
+        case '/refresh':
+          return await handleRefresh(db);
+        case '/importer':
+          return await handleImporter(db);
+        case '/tagger':
+          return await handleTagger(db);
+        default:
+          return new Response('not found', { status: 404 });
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(route, message);
+      return new Response(message, { status: 500 });
     }
   },
 };

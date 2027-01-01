@@ -46,12 +46,12 @@ Every task card (A.1–B.4) is done:
    - **Question:** Was dropping it intended for this branch, or should it wait for a Reader-focused change?
    - Status: recorded in the plan's "Changes Made While Building"; not reverted until answered.
 
-4. [ ] **Outside plan (behavior change): a failed `claim_due_feeds` now throws out of the worker** (`54abd29`, `server/src/refresh.ts:170`, `supabase/functions/worker/index.ts:44`):
+4. [x] **Outside plan (behavior change): a failed `claim_due_feeds` now throws out of the worker** (`54abd29`, `server/src/refresh.ts:170`, `supabase/functions/worker/index.ts:44`):
    The worker used to answer `500` with the Postgres message. Now the error escapes the `fetch` handler, and the Edge Runtime answers with its own generic 500. The message only appears in the function logs. Nothing is logged to `log_worker_run` in either case. This matches the other three jobs, as the commit says, but it changes what the cron caller sees.
    - Files: none unless the old response is wanted.
    - Check: a decision. This is probably fine as it is.
-   - Status: recorded in the plan's "Changes Made While Building"; code left as it is.
-   - **Question:** Keep the throw (consistent with the other jobs), or restore the `500` with the Postgres message for the cron caller?
+   - Decision: keep the throw in `refreshBatch`, and catch once in the worker's `fetch`: any job that throws is logged and answered with `500` and its message. All four jobs behave the same, and the caller (cron, a developer, or an agent with `curl`) sees the cause. The route is behind `x-worker-key`, so the message isn't exposed to the public.
+   - Done: `security.test.ts` has a test where `claim_due_feeds` fails; it failed before the change (the error escaped) and passes after. The plan's note is updated.
 
 5. [x] **Outside plan: the safeFetch address blocklist was widened** (`4d04cdb`, `server/src/safe-fetch.ts`, `server/src/pool.ts`):
    `isPublicAddress` now also rejects `::/96`, `fec0::/10`, 6to4 addresses that wrap a non-public IPv4 address, and IPv6 text with two `::`. It's covered by new `net.test.ts` and `safe-fetch.test.ts` cases. It's low risk and a security improvement, but it isn't in the plan. It reaches production only through the redeploy in finding 2.
