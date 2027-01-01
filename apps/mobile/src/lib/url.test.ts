@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { NORMALIZED_URLS, PRIVATE_URLS, PUBLIC_URLS } from '../../../../server/test/url-cases.ts';
+import { NORMALIZED_URLS, PRIVATE_URLS, PUBLIC_URLS } from '../../../../packages/feeds/test/url-cases.ts';
 import { isPrivateFeedUrl, looksLikeUrl, normalizeUrl } from './url.ts';
 
-// The app has its own copies of the server's URL checks. These fail if the two stop agreeing on a listed URL.
+// The app has its own copies of @better-rss/feeds' URL checks. These fail if the two stop agreeing on a listed URL.
 describe('mobile normalizeUrl matches the server cases', () => {
   for (const [input, expected] of NORMALIZED_URLS) {
     it(`${JSON.stringify(input)} -> ${expected}`, () => assert.strictEqual(normalizeUrl(input), expected));

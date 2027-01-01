@@ -1,5 +1,5 @@
 {
-  "name": "@better-rss/server",
+  "name": "@better-rss/feeds",
   "private": true,
   "type": "module",
   "exports": {

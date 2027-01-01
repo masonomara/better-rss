@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { normalizeSaved, readManifest, snapshotPath } from './real-feeds.ts';
 
 // Add a feed with `pnpm feed <url> --save`. After an intended change, accept the new output with
-// `pnpm test server/test/real-feeds.test.ts --test-update-snapshots` and review the diff.
+// `pnpm test packages/feeds/test/real-feeds.test.ts --test-update-snapshots` and review the diff.
 describe('real feeds', () => {
   for (const [name, entry] of Object.entries(readManifest())) {
     it(name, async (t) => {

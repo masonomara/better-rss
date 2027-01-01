@@ -9,14 +9,14 @@
   "scripts": {
     "check": "biome check . && pnpm typecheck && pnpm knip",
     "fix": "biome check --write .",
-    "typecheck": "tsc -p server && tsc -p supabase/test && tsc -p supabase/functions && pnpm --filter @better-rss/mobile exec tsc -p tsconfig.app.json --noEmit && pnpm --filter @better-rss/mobile exec tsc -p tsconfig.test.json && deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
+    "typecheck": "tsc -p packages/feeds && tsc -p supabase/test && tsc -p supabase/functions && pnpm --filter @better-rss/mobile exec tsc -p tsconfig.app.json --noEmit && pnpm --filter @better-rss/mobile exec tsc -p tsconfig.test.json && deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
     "test": "sh -c 'if [ $# -eq 0 ]; then pnpm test:unit && pnpm test:db; else exec node --test --test-timeout=120000 \"$@\"; fi' --",
-    "test:unit": "sh -c 'exec node --test \"$@\" \"server/src/**/*.test.ts\" \"server/test/!(*.integration).test.ts\" \"apps/mobile/src/**/*.test.ts\"' --",
-    "test:db": "sh -c 'exec node --test --test-timeout=120000 \"$@\" \"supabase/test/**/*.test.ts\" \"server/test/*.integration.test.ts\"' --",
-    "db:types": "supabase gen types --lang typescript --local > server/src/database.types.ts.tmp && mv server/src/database.types.ts.tmp server/src/database.types.ts && deno fmt server/src/database.types.ts",
+    "test:unit": "sh -c 'exec node --test \"$@\" \"packages/feeds/src/**/*.test.ts\" \"packages/feeds/test/!(*.integration).test.ts\" \"apps/mobile/src/**/*.test.ts\"' --",
+    "test:db": "sh -c 'exec node --test --test-timeout=120000 \"$@\" \"supabase/test/**/*.test.ts\" \"packages/feeds/test/*.integration.test.ts\"' --",
+    "db:types": "supabase gen types --lang typescript --local > packages/feeds/src/database.types.ts.tmp && mv packages/feeds/src/database.types.ts.tmp packages/feeds/src/database.types.ts && deno fmt packages/feeds/src/database.types.ts",
     "catalog:seed": "node supabase/seed.ts",
-    "feed": "node server/scripts/feed.ts",
-    "article": "node server/scripts/article.ts",
+    "feed": "node packages/feeds/scripts/feed.ts",
+    "article": "node packages/feeds/scripts/article.ts",
     "knip": "knip"
   },
   "devDependencies": {

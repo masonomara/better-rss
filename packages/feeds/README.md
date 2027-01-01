@@ -1,8 +1,8 @@
-# server
+# @better-rss/feeds
 
 The feed engine: everything between a URL and rows in Postgres. It has no entry point of its own. The Edge Functions in `supabase/functions` import it (`api` and `worker`), `supabase/seed.ts` uses it to fill the catalog, and the app imports only its types (`api.ts`, `database.types.ts`).
 
-The same files run under Deno (Edge Functions) and Node (tests, scripts), so npm versions are pinned twice: in `server/package.json` and in `supabase/functions/deno.json`. `test/deno-versions.test.ts` fails if they drift.
+The same files run under Deno (Edge Functions) and Node (tests, scripts), so npm versions are pinned twice: in `packages/feeds/package.json` and in `supabase/functions/deno.json`. `test/deno-versions.test.ts` fails if they drift.
 
 ## Pipeline
 
@@ -65,6 +65,6 @@ Neither command touches a database. `--save` refuses private feeds and bodies ov
 When a real-feed snapshot fails after a change you meant to make, accept it and review the diff:
 
 ```sh
-pnpm test server/test/real-feeds.test.ts --test-update-snapshots
-git diff server/test/real-feeds
+pnpm test packages/feeds/test/real-feeds.test.ts --test-update-snapshots
+git diff packages/feeds/test/real-feeds
 ```

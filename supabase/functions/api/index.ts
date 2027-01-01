@@ -4,14 +4,14 @@ import type {
   AddFeedResponse,
   ArticleRequest,
   ArticleResponse,
-} from '@better-rss/server/api.ts';
-import { articleStore, readArticle } from '@better-rss/server/article.ts';
-import type { Json } from '@better-rss/server/database.types.ts';
-import { type IngestErrorReason, ingestUrl } from '@better-rss/server/ingest.ts';
-import { supabaseRpc } from '@better-rss/server/rpc.ts';
-import { feedStore } from '@better-rss/server/store.ts';
-import { isPrivateFeedUrl } from '@better-rss/server/url.ts';
-import { asObject, numberOr } from '@better-rss/server/util.ts';
+} from '@better-rss/feeds/api.ts';
+import { articleStore, readArticle } from '@better-rss/feeds/article.ts';
+import type { Json } from '@better-rss/feeds/database.types.ts';
+import { type IngestErrorReason, ingestUrl } from '@better-rss/feeds/ingest.ts';
+import { supabaseRpc } from '@better-rss/feeds/rpc.ts';
+import { feedStore } from '@better-rss/feeds/store.ts';
+import { isPrivateFeedUrl } from '@better-rss/feeds/url.ts';
+import { asObject, numberOr } from '@better-rss/feeds/util.ts';
 import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';
 import { exchangeAuthorizationCode, revokeRefreshToken } from './apple.ts';
 

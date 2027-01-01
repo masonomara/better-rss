@@ -5,11 +5,11 @@ import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 
 const FETCH_ALLOWLIST = [
-  'server/src/classify.ts',
-  'server/src/safe-fetch.ts',
+  'packages/feeds/src/classify.ts',
+  'packages/feeds/src/safe-fetch.ts',
   'supabase/functions/api/apple.ts',
 ].sort();
 
@@ -63,8 +63,8 @@ async function withEdgeRuntime<T>(run: (imports: { api: EdgeHandler; worker: Edg
           shortCircuit: true,
         };
       }
-      if (specifier.startsWith('@better-rss/server/')) {
-        const target = join(ROOT, 'server/src', specifier.slice('@better-rss/server/'.length));
+      if (specifier.startsWith('@better-rss/feeds/')) {
+        const target = join(ROOT, 'packages/feeds/src', specifier.slice('@better-rss/feeds/'.length));
         return { url: pathToFileURL(target).href, shortCircuit: true };
       }
       return nextResolve(specifier, context);
@@ -104,7 +104,7 @@ async function withMockFetch(
 
 describe('security invariants', () => {
   it('only performs network access from the exact allowlist', () => {
-    const dirs = ['server/src', 'supabase/functions'];
+    const dirs = ['packages/feeds/src', 'supabase/functions'];
     const matched: string[] = [];
 
     for (const dir of dirs) {

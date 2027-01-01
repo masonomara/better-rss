@@ -1,4 +1,4 @@
-import type { Json } from '@better-rss/server/database.types.ts';
+import type { Json } from '@better-rss/feeds/database.types.ts';
 import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { type AuthError, isAuthApiError, type User } from '@supabase/supabase-js';

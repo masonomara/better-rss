@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { type Classify, type ClassifyRequest, tagBatch, taggerStore } from '@better-rss/server/classify.ts';
+import { type Classify, type ClassifyRequest, tagBatch, taggerStore } from '@better-rss/feeds/classify.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { createDb, feedId, resetData } from '../../supabase/test/harness.ts';
-import { pgliteRpc } from '../../supabase/test/pglite-rpc.ts';
+import { createDb, feedId, resetData } from '../../../supabase/test/harness.ts';
+import { pgliteRpc } from '../../../supabase/test/pglite-rpc.ts';
 import { classifyResponse } from './support.ts';
 
 let db: PGlite;

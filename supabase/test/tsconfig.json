@@ -1,5 +1,5 @@
 {
   // The PGlite tests and the catalog seed script run under Node, unlike the Deno code in ../functions.
-  "extends": "../../server/tsconfig.json",
+  "extends": "../../packages/feeds/tsconfig.json",
   "include": [".", "../seed.ts"]
 }

@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-// The edge functions run server/src under Deno, which takes npm versions from deno.json (and a @ts-types comment),
+// The edge functions run packages/feeds/src under Deno, which takes npm versions from deno.json (and a @ts-types comment),
 // while Node and the tests take them from package.json. This fails when the two pins drift apart.
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 function denoPins(): Map<string, string> {
   const pins = new Map<string, string>();
-  const { imports } = JSON.parse(read('../../supabase/functions/deno.json')) as { imports: Record<string, string> };
+  const { imports } = JSON.parse(read('../../../supabase/functions/deno.json')) as { imports: Record<string, string> };
   for (const specifier of Object.values(imports)) {
     if (!specifier.startsWith('npm:')) continue;
     const [, name, version] = specifier.match(/^npm:\/?(@?[^@]+)@([^/]+)\/?$/) ?? [];
@@ -24,7 +24,7 @@ function denoPins(): Map<string, string> {
 
 function packagePins(): Map<string, string> {
   const pins = new Map<string, string>();
-  for (const path of ['../../package.json', '../package.json']) {
+  for (const path of ['../../../package.json', '../package.json']) {
     const pkg = JSON.parse(read(path)) as Record<string, Record<string, string> | undefined>;
     for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
       const seen = pins.get(name);

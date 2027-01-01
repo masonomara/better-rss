@@ -1,4 +1,4 @@
-// Run against both isPrivateFeedUrl copies: the server's and the mobile app's.
+// Run against both isPrivateFeedUrl copies: this package's and the mobile app's.
 export const PRIVATE_URLS = [
   'https://news.substack.com/feed/private/abcdef123456',
   'https://www.patreon.com/rss/creator?auth=xyz123',

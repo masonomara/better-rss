@@ -3,10 +3,10 @@
 // normalize) and prints what would be saved. Nothing touches a database.
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { directFeedUrl, discover } from '@better-rss/server/ingest.ts';
-import { normalizeFeed } from '@better-rss/server/normalize.ts';
-import { safeFetch } from '@better-rss/server/safe-fetch.ts';
-import { isPrivateFeedUrl, normalizeUrl } from '@better-rss/server/url.ts';
+import { directFeedUrl, discover } from '@better-rss/feeds/ingest.ts';
+import { normalizeFeed } from '@better-rss/feeds/normalize.ts';
+import { safeFetch } from '@better-rss/feeds/safe-fetch.ts';
+import { isPrivateFeedUrl, normalizeUrl } from '@better-rss/feeds/url.ts';
 import { normalizeSaved, REAL_FEEDS_DIR, readManifest, snapshotPath, writeManifest } from '../test/real-feeds.ts';
 
 const MAX_SAVED_BYTES = 256 * 1024;
@@ -96,5 +96,7 @@ if (values.save) {
   // Same output and format as the snapshot test writes, so the new feed passes until the pipeline changes.
   writeFileSync(snapshotPath(name), JSON.stringify(await normalizeSaved(manifest[name]), null, 2));
 
-  console.log(`\n${replacing ? 'Replaced' : 'Saved'} ${name}: server/test/real-feeds/${file} and its snapshot.`);
+  console.log(
+    `\n${replacing ? 'Replaced' : 'Saved'} ${name}: packages/feeds/test/real-feeds/${file} and its snapshot.`,
+  );
 }

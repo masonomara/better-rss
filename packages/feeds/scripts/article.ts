@@ -2,12 +2,12 @@
 // Runs the Reader's decision for one article: feed text, the extracted page, or the browser. Without --feed it
 // decides as if the feed carried no text; with it, the item's own feed text is used, as in the app.
 import { parseArgs } from 'node:util';
-import { type ExtractionRecord, readArticle } from '@better-rss/server/article.ts';
-import { discover } from '@better-rss/server/ingest.ts';
-import { normalizeFeed } from '@better-rss/server/normalize.ts';
-import { safeFetch } from '@better-rss/server/safe-fetch.ts';
-import { wordCount } from '@better-rss/server/sanitize.ts';
-import { normalizeUrl } from '@better-rss/server/url.ts';
+import { type ExtractionRecord, readArticle } from '@better-rss/feeds/article.ts';
+import { discover } from '@better-rss/feeds/ingest.ts';
+import { normalizeFeed } from '@better-rss/feeds/normalize.ts';
+import { safeFetch } from '@better-rss/feeds/safe-fetch.ts';
+import { wordCount } from '@better-rss/feeds/sanitize.ts';
+import { normalizeUrl } from '@better-rss/feeds/url.ts';
 
 const USAGE = 'usage: pnpm article <url> [--feed <feed url>] [--html]';
 

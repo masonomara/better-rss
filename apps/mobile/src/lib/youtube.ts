@@ -24,7 +24,7 @@ export const PLAYER_ERRORS: readonly number[] = [2, 5, 100, 101, 150, 153];
 const VIDEO_ID = /^[\w-]{11}$/;
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com']);
 
-/** The video's ID from a watch, Shorts, or youtu.be link. Same hosts as server/src/durations.ts, plus an ID check,
+/** The video's ID from a watch, Shorts, or youtu.be link. Same hosts as packages/feeds/src/durations.ts, plus an ID check,
  * so only a safe 11-character ID is ever placed in videoHtml. */
 export function youtubeVideoId(url: string | null): string | null {
   if (!url) return null;

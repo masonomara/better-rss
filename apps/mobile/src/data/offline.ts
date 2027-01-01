@@ -1,4 +1,4 @@
-import type { ArticleRequest } from '@better-rss/server/api.ts';
+import type { ArticleRequest } from '@better-rss/feeds/api.ts';
 import { createMMKV } from 'react-native-mmkv';
 import type { ArticleResponse } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';

@@ -1,8 +1,8 @@
 {
-  // For tsc and the editor: the server's settings, plus the alias deno.json maps and Deno.env from deno.d.ts.
-  "extends": "../../server/tsconfig.json",
+  // For tsc and the editor: @better-rss/feeds' settings, plus the alias deno.json maps and Deno.env from deno.d.ts.
+  "extends": "../../packages/feeds/tsconfig.json",
   "compilerOptions": {
-    "paths": { "@better-rss/server/*": ["../../server/src/*"] }
+    "paths": { "@better-rss/feeds/*": ["../../packages/feeds/src/*"] }
   },
   "include": ["."]
 }

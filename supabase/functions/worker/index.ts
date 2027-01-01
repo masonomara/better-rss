@@ -1,9 +1,9 @@
-import { cloudflareClassifier, tagBatch, taggerStore } from '@better-rss/server/classify.ts';
-import { durationStore, fillDurations } from '@better-rss/server/durations.ts';
-import { importStore, runImports } from '@better-rss/server/importer.ts';
-import { type RefreshReport, refreshBatch } from '@better-rss/server/refresh.ts';
-import { supabaseRpc } from '@better-rss/server/rpc.ts';
-import { feedStore } from '@better-rss/server/store.ts';
+import { cloudflareClassifier, tagBatch, taggerStore } from '@better-rss/feeds/classify.ts';
+import { durationStore, fillDurations } from '@better-rss/feeds/durations.ts';
+import { importStore, runImports } from '@better-rss/feeds/importer.ts';
+import { type RefreshReport, refreshBatch } from '@better-rss/feeds/refresh.ts';
+import { supabaseRpc } from '@better-rss/feeds/rpc.ts';
+import { feedStore } from '@better-rss/feeds/store.ts';
 import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';
 
 const REFRESH_BATCH = 40;

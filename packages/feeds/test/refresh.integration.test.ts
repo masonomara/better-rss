@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, it } from 'node:test';
-import { ingestUrl } from '@better-rss/server/ingest.ts';
-import { refreshBatch, refreshFeed } from '@better-rss/server/refresh.ts';
-import { FetchError } from '@better-rss/server/safe-fetch.ts';
-import { GONE_AFTER_MS } from '@better-rss/server/schedule.ts';
-import { type DueFeed, feedStore } from '@better-rss/server/store.ts';
+import { ingestUrl } from '@better-rss/feeds/ingest.ts';
+import { refreshBatch, refreshFeed } from '@better-rss/feeds/refresh.ts';
+import { FetchError } from '@better-rss/feeds/safe-fetch.ts';
+import { GONE_AFTER_MS } from '@better-rss/feeds/schedule.ts';
+import { type DueFeed, feedStore } from '@better-rss/feeds/store.ts';
 import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, resetData, signedIn } from '../../supabase/test/harness.ts';
-import { pgliteRpc } from '../../supabase/test/pglite-rpc.ts';
+import { as, createDb, resetData, signedIn } from '../../../supabase/test/harness.ts';
+import { pgliteRpc } from '../../../supabase/test/pglite-rpc.ts';
 import { DUPE_GUID_RSS, fixtureFetcher, SAMPLE_RSS } from './support.ts';
 
 const rss = 'application/rss+xml';

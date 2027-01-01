@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { NEW_FEED, nextUpdate } from '../../server/src/schedule.ts';
+import { NEW_FEED, nextUpdate } from '../../packages/feeds/src/schedule.ts';
 import { type Actor, as, createDb, feedId, resetData, SERVICE, signedIn, userId } from './harness.ts';
 
 const A = userId(1);

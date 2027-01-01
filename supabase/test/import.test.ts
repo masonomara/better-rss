@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { importStore } from '../../server/src/importer.ts';
+import { importStore } from '../../packages/feeds/src/importer.ts';
 import { type Actor, as, createDb, feedId, rejection, resetData, signedIn, userId } from './harness.ts';
 import { pgliteRpc } from './pglite-rpc.ts';
 

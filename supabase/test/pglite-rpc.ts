@@ -1,5 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite';
-import type { Rpc } from '../../server/src/rpc.ts';
+import type { Rpc } from '../../packages/feeds/src/rpc.ts';
 import { as, SERVICE } from './harness.ts';
 
 type Signature = { returnsSet: boolean; returnsVoid: boolean; jsonArgs: Set<string> };

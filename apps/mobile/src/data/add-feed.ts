@@ -1,4 +1,4 @@
-import type { AddFeedRequest } from '@better-rss/server/api.ts';
+import type { AddFeedRequest } from '@better-rss/feeds/api.ts';
 import { useQuery } from '@tanstack/react-query';
 import { track } from '../lib/analytics.ts';
 import type { AddFeedResponse } from '../lib/api.ts';

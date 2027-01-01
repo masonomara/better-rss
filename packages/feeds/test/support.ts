@@ -1,6 +1,6 @@
-import type { ClassifyResponse } from '@better-rss/server/classify.ts';
-import { FetchError, type Fetcher, type FetchResult, type Validators } from '@better-rss/server/safe-fetch.ts';
-import type { DueFeed, FeedStore } from '@better-rss/server/store.ts';
+import type { ClassifyResponse } from '@better-rss/feeds/classify.ts';
+import { FetchError, type Fetcher, type FetchResult, type Validators } from '@better-rss/feeds/safe-fetch.ts';
+import type { DueFeed, FeedStore } from '@better-rss/feeds/store.ts';
 
 export type Route = {
   body?: string | Uint8Array;

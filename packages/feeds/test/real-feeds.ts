@@ -1,9 +1,9 @@
 // Real feeds saved by `pnpm feed <url> --save`, and what the pipeline makes of them. real-feeds.test.ts compares that
 // output against each feed's snapshot, so a change to parsing or cleanup shows up as a diff across real feeds.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { normalizeFeed } from '@better-rss/server/normalize.ts';
-import { parseFeedBody } from '@better-rss/server/parse.ts';
-import { decodeBody } from '@better-rss/server/safe-fetch.ts';
+import { normalizeFeed } from '@better-rss/feeds/normalize.ts';
+import { parseFeedBody } from '@better-rss/feeds/parse.ts';
+import { decodeBody } from '@better-rss/feeds/safe-fetch.ts';
 
 export const REAL_FEEDS_DIR = new URL('./real-feeds/', import.meta.url);
 const MANIFEST = new URL('feeds.json', REAL_FEEDS_DIR);
