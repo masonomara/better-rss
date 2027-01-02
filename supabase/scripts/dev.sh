@@ -7,7 +7,9 @@ cd "$(dirname "$0")/../.."
 # Cron calls the worker with the local worker_key from supabase/seed.sql; the worker checks it against WORKER_KEY.
 env_file=supabase/functions/.env
 if [ ! -f "$env_file" ]; then
-  echo 'WORKER_KEY=local-worker-key' >"$env_file"
+  # TOPICS=off skips topic tagging, which needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN; set those and
+  # delete the line to tag feeds locally.
+  printf 'WORKER_KEY=local-worker-key\nTOPICS=off\n' >"$env_file"
   echo "Created $env_file"
   # The functions read it at startup, so a stack that is already running has to restart. Data is kept.
   if supabase status >/dev/null 2>&1; then supabase stop; fi

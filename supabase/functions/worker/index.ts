@@ -55,6 +55,9 @@ async function handleImporter(db: ServiceClient): Promise<Response> {
 }
 
 async function handleTopics(db: ServiceClient): Promise<Response> {
+  // Local stacks without Cloudflare keys set TOPICS=off (pnpm dev writes it), so the cron job stays quiet there.
+  // Production never sets it, so missing keys there still fail loudly below.
+  if (Deno.env.get('TOPICS') === 'off') return Response.json({ skipped: 'TOPICS=off' });
   const accountId = Deno.env.get('CLOUDFLARE_ACCOUNT_ID');
   const apiToken = Deno.env.get('CLOUDFLARE_API_TOKEN');
   if (!accountId || !apiToken) {
