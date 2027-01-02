@@ -53,10 +53,13 @@ if (actual !== expected) {
 }
 console.log('✔ Production matches its migrations.');
 
-// The schema check can't see what pg_cron actually runs: compare each job's latest run with its definition.
+// The schema check can't see what pg_cron actually runs: compare each job's latest run with its definition. Only
+// runs since the scheduler started count, so a daily job's run from before a restart isn't blamed on the new one.
 const stale = staleCronJobs(
   remote<CronJob>(
     `select j.jobname, j.command, (select d.command from cron.job_run_details d where d.jobid = j.jobid
+       and d.start_time >= coalesce((select min(backend_start) from pg_stat_activity
+         where application_name = 'pg_cron scheduler'), '-infinity')
        order by d.start_time desc limit 1) as last_run from cron.job j order by j.jobname`,
   ),
 );
