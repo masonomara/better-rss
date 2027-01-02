@@ -23,7 +23,9 @@
         "@react-native/babel-preset",
         // Required at runtime by @invertase/react-native-apple-authentication, which doesn't declare it.
         "prop-types"
-      ]
+      ],
+      // macOS clipboard, used by scripts/sign-in-code.mts.
+      "ignoreBinaries": ["pbcopy"]
     }
   }
 }

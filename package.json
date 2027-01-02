@@ -12,6 +12,7 @@
     "typecheck": "tsc -p packages/feeds && tsc -p supabase/test && tsc -p supabase/functions && pnpm --filter @better-rss/mobile exec tsc -p tsconfig.app.json --noEmit && pnpm --filter @better-rss/mobile exec tsc -p tsconfig.test.json && deno check --config supabase/functions/deno.json supabase/functions/*/index.ts",
     "test": "sh -c 'if [ $# -eq 0 ]; then pnpm test:unit && pnpm test:db; else exec node --test --test-timeout=120000 \"$@\"; fi' --",
     "test:unit": "sh -c 'exec node --test \"$@\" \"packages/feeds/src/**/*.test.ts\" \"packages/feeds/test/!(*.integration).test.ts\" \"apps/mobile/src/**/*.test.ts\" \"supabase/test/security.test.ts\"' --",
+    "test:watch": "pnpm test:unit --watch",
     "test:db": "sh -c 'exec node --test --test-timeout=120000 \"$@\" \"supabase/test/**/!(security).test.ts\" \"packages/feeds/test/*.integration.test.ts\"' --",
     "dev": "sh supabase/scripts/dev.sh",
     "db:reset": "supabase db reset && sh supabase/scripts/dev.sh",
@@ -19,6 +20,7 @@
     "db:schema": "WRITE_SCHEMA=1 node --test supabase/test/generated.test.ts",
     "db:types": "supabase gen types --lang typescript --local > packages/feeds/src/database.types.ts.tmp && mv packages/feeds/src/database.types.ts.tmp packages/feeds/src/database.types.ts && deno fmt packages/feeds/src/database.types.ts",
     "catalog:seed": "node packages/feeds/scripts/seed-catalog.ts",
+    "dev:code": "node apps/mobile/scripts/sign-in-code.mts",
     "feed": "node packages/feeds/scripts/feed.ts",
     "article": "node packages/feeds/scripts/article.ts",
     "knip": "knip"
