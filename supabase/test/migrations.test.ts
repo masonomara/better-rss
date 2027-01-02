@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { createDb, migrations } from './harness.ts';
+import { createDb } from './harness.ts';
+import { migrations } from './migrate.ts';
 import { dumpSchema, firstDifference } from './schema-dump.ts';
 
 // Conventions for supabase/migrations (kept here, since the CLI warns about any non-migration file in that folder):

@@ -1670,6 +1670,7 @@ create policy "own tags" on public.tags as permissive for all to authenticated
 
 grant usage on schema public to anon;
 grant usage on schema public to authenticated;
+grant usage on schema public to postgres;
 grant usage on schema public to public;
 grant usage on schema public to service_role;
 grant delete, insert, select, update (collection_id, created_at, item_id) on table public.bookmarks to authenticated;

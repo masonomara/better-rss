@@ -1,5 +1,5 @@
 {
-  // The PGlite tests run under Node, unlike the Deno code in ../functions.
+  // The PGlite tests and the Node scripts in ../scripts, unlike the Deno code in ../functions.
   "extends": "../../packages/feeds/tsconfig.json",
-  "include": ["."]
+  "include": [".", "../scripts"]
 }

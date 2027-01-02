@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["supabase/functions/*/index.ts", "supabase/test/**/*.test.ts"],
+      "entry": ["supabase/functions/*/index.ts", "supabase/test/**/*.test.ts", "supabase/scripts/*.ts"],
       "project": ["supabase/**/*.ts"],
       "ignoreBinaries": ["supabase"]
     },
