@@ -39,20 +39,14 @@ describe('allowKnownDrift', () => {
     assert.deepStrictEqual(allowKnownDrift('a\nb', [drift]), { schema: 'a\nb', present: [false] });
   });
 
-  it('turns production’s known form of schema.sql back into schema.sql', () => {
+  it('has a migration that gives what production has for every known drift', () => {
     const schema = readFileSync(new URL('../schema.sql', import.meta.url), 'utf8');
-    let production = schema;
     for (const known of KNOWN_DRIFT) {
       assert.ok(
-        schema.includes(known.migrations.join('\n')),
-        `KNOWN_DRIFT is stale: schema.sql no longer has what "${known.why}" expects from the migrations`,
+        schema.includes(known.production.join('\n')),
+        `schema.sql lacks production's form of "${known.why}": write a migration that matches it`,
       );
-      production = production.replace(known.migrations.join('\n'), known.production.join('\n'));
     }
-    assert.deepStrictEqual(allowKnownDrift(production, KNOWN_DRIFT), {
-      schema,
-      present: KNOWN_DRIFT.map(() => true),
-    });
   });
 });
 

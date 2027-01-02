@@ -1709,9 +1709,7 @@ grant delete, insert, maintain, references, select, trigger, truncate, update on
 grant delete, insert, select, update (name) on table public.tags to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on table public.tags to service_role;
 grant delete, insert, maintain, references, select, trigger, truncate, update on table public.topics to service_role;
-grant select, update, usage on sequence public.items_id_seq to anon;
-grant select, update, usage on sequence public.items_id_seq to authenticated;
-grant select, update, usage on sequence public.items_id_seq to service_role;
+grant select, usage on sequence public.items_id_seq to service_role;
 grant execute on function public.allow_article(p_user_id uuid, p_ip inet) to service_role;
 grant execute on function public.allow_discover(p_user_id uuid, p_ip inet) to service_role;
 grant execute on function public.article_source(p_item_id bigint, p_user_id uuid) to service_role;

@@ -5,12 +5,13 @@ import { databaseFacts } from '../test/types-drift.ts';
 export type Drift = { why: string; production: string[]; migrations: string[] };
 
 /**
- * Differences production is known to have from its migrations, each harmless and explained: the schema line(s)
- * production shows, and what the migrations give instead.
+ * Differences production is known to have from the migrations it has applied, each harmless and explained: the
+ * schema line(s) production shows, and what those migrations give instead. Fix one with a new migration that makes
+ * the migrations match production, keep the entry until that migration is pushed, then delete it (db:ship says when).
  */
 export const KNOWN_DRIFT: Drift[] = [
   {
-    why: 'items_id_seq: production grants less than the baselines (no anon or authenticated), since before Phase 4',
+    why: 'items_id_seq: production grants less than the baselines; 20270101000002_items_id_seq_grants.sql matches them',
     production: ['grant select, usage on sequence public.items_id_seq to service_role;'],
     migrations: [
       'grant select, update, usage on sequence public.items_id_seq to anon;',
