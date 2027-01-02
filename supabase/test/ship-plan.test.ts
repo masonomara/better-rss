@@ -32,11 +32,21 @@ describe('allowKnownDrift', () => {
   const drift = { why: 'x', production: ['p1;'], migrations: ['m1;', 'm2;'] };
 
   it('swaps a present drift for what the migrations give', () => {
-    assert.deepStrictEqual(allowKnownDrift('a\np1;\nb', [drift]), { schema: 'a\nm1;\nm2;\nb', present: [true] });
+    assert.deepStrictEqual(allowKnownDrift('a\np1;\nb', 'a\nm1;\nm2;\nb', [drift]), {
+      schema: 'a\nm1;\nm2;\nb',
+      present: [true],
+    });
   });
 
-  it('reports a drift that has gone', () => {
-    assert.deepStrictEqual(allowKnownDrift('a\nb', [drift]), { schema: 'a\nb', present: [false] });
+  it('reports a drift that has gone from production', () => {
+    assert.deepStrictEqual(allowKnownDrift('a\nb', 'a\nm1;\nm2;\nb', [drift]), { schema: 'a\nb', present: [false] });
+  });
+
+  it('reports a drift a shipped migration has fixed, and leaves production as it is', () => {
+    assert.deepStrictEqual(allowKnownDrift('a\np1;\nb', 'a\np1;\nb', [drift]), {
+      schema: 'a\np1;\nb',
+      present: [false],
+    });
   });
 
   it('has a migration that gives what production has for every known drift', () => {

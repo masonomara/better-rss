@@ -32,7 +32,11 @@ section(`Production has applied ${shipped.length} migrations, all in supabase/mi
 const expectedDb = await createDbFrom(shipped);
 const expected = formatSchema((await expectedDb.query<Sections>(schemaQuery())).rows[0]!);
 await expectedDb.close();
-const { schema: actual, present } = allowKnownDrift(formatSchema(remote<Sections>(schemaQuery())[0]!), KNOWN_DRIFT);
+const { schema: actual, present } = allowKnownDrift(
+  formatSchema(remote<Sections>(schemaQuery())[0]!),
+  expected,
+  KNOWN_DRIFT,
+);
 KNOWN_DRIFT.forEach((drift, i) => {
   console.log(`  known drift ${present[i] ? '(present)' : '(gone: delete it from KNOWN_DRIFT)'}: ${drift.why}`);
 });

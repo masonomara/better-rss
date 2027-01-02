@@ -9,17 +9,7 @@ export type Drift = { why: string; production: string[]; migrations: string[] };
  * schema line(s) production shows, and what those migrations give instead. Fix one with a new migration that makes
  * the migrations match production, keep the entry until that migration is pushed, then delete it (db:ship says when).
  */
-export const KNOWN_DRIFT: Drift[] = [
-  {
-    why: 'items_id_seq: production grants less than the baselines; 20270101000002_items_id_seq_grants.sql matches them',
-    production: ['grant select, usage on sequence public.items_id_seq to service_role;'],
-    migrations: [
-      'grant select, update, usage on sequence public.items_id_seq to anon;',
-      'grant select, update, usage on sequence public.items_id_seq to authenticated;',
-      'grant select, update, usage on sequence public.items_id_seq to service_role;',
-    ],
-  },
-];
+export const KNOWN_DRIFT: Drift[] = [];
 
 const version = (name: string) => name.split('_')[0] ?? name;
 
@@ -32,11 +22,19 @@ export function splitMigrations<M extends { name: string }>(applied: string[], l
   };
 }
 
-/** Production's schema with each known drift swapped for what the migrations give, and which drifts were there. */
-export function allowKnownDrift(production: string, drifts: Drift[]): { schema: string; present: boolean[] } {
+/**
+ * Production's schema with each known drift swapped for what the migrations give, and which drifts were there. A drift
+ * is there only while production shows its form and the migrations still give theirs: once a fix migration has
+ * shipped, both show production's form, nothing is swapped, and the entry can go.
+ */
+export function allowKnownDrift(
+  production: string,
+  expected: string,
+  drifts: Drift[],
+): { schema: string; present: boolean[] } {
   let schema = production;
   const present = drifts.map((drift) => {
-    const seen = schema.includes(drift.production.join('\n'));
+    const seen = schema.includes(drift.production.join('\n')) && expected.includes(drift.migrations.join('\n'));
     if (seen) schema = schema.replace(drift.production.join('\n'), drift.migrations.join('\n'));
     return seen;
   });
