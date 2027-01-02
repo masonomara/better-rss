@@ -1,12 +1,13 @@
-import type { FeedCard } from '../lib/api.ts';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { useExploreRow, useTopics, type FeedListKind } from '../data/explore.ts';
+import { type ExploreListKind, useExploreRow, useTopics } from '../data/explore.ts';
 import { followsKey } from '../data/follows.ts';
 import type { FollowSource } from '../lib/analytics.ts';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import type { FeedCard } from '../lib/api.ts';
+import { usePullRefresh } from '../lib/use-pull-refresh.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { FeedTile } from './FeedTile.tsx';
@@ -19,7 +20,7 @@ function Section({ title, onSeeAll, children }: { title: string; onSeeAll: () =>
         <AppText role="title2" emphasized tone="high" accessibilityRole="header">
           {title}
         </AppText>
-        <Pressable accessibilityRole="button" onPress={onSeeAll} style={({ pressed }) => [styles.seeAll, pressed ? { opacity: pressedOpacity } : null]}>
+        <Pressable accessibilityRole="button" onPress={onSeeAll} style={dimWhenPressed(styles.seeAll)}>
           <AppText role="subheadline" tone="medium">
             See all
           </AppText>
@@ -44,21 +45,23 @@ export function ExploreHome() {
   const theme = useTheme();
   const navigation = useNavigation();
   const queryClient = useQueryClient();
-  const [refreshing, setRefreshing] = useState(false);
+  const pull = usePullRefresh(() =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['explore'] }),
+      queryClient.invalidateQueries({ queryKey: followsKey }),
+    ]),
+  );
   const topics = useTopics().data ?? [];
   const popular = useExploreRow('popular').data ?? [];
   const random = useExploreRow('random').data ?? [];
 
-  const refresh = async () => {
-    setRefreshing(true);
-    await Promise.all([queryClient.invalidateQueries({ queryKey: ['explore'] }), queryClient.invalidateQueries({ queryKey: followsKey })]);
-    setRefreshing(false);
-  };
-
-  const list = (kind: FeedListKind) => () => navigation.navigate('FeedList', { list: kind });
+  const list = (kind: ExploreListKind) => () => navigation.navigate('ExploreList', { list: kind });
 
   return (
-    <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />} contentContainerStyle={styles.content}>
+    <ScrollView
+      refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
+      contentContainerStyle={styles.content}
+    >
       {topics.length > 0 ? (
         <Section title="Categories" onSeeAll={() => navigation.navigate('Topics')}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
@@ -67,7 +70,7 @@ export function ExploreHome() {
                 key={topic.id}
                 accessibilityRole="button"
                 onPress={() => navigation.navigate('Topic', { topicId: topic.id })}
-                style={({ pressed }) => [styles.chip, { backgroundColor: theme.surfaceOne }, pressed ? { opacity: pressedOpacity } : null]}
+                style={dimWhenPressed(styles.chip, { backgroundColor: theme.surfaceOne })}
               >
                 <AppText role="subheadline" emphasized tone="high">
                   {topic.name}

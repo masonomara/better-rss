@@ -11,4 +11,4 @@ export interface Spec extends TurboModule {
   shareFile(name: string, text: string): Promise<boolean>;
 }
 
-export default TurboModuleRegistry.getEnforcing<Spec>('NativeDevice');
+export default TurboModuleRegistry.get<Spec>('NativeDevice');

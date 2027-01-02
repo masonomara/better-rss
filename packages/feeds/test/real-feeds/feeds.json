@@ -1,0 +1,36 @@
+{
+  "daringfireball.net": {
+    "file": "daringfireball.net.xml",
+    "url": "https://daringfireball.net/feeds/main",
+    "contentType": "text/xml; charset=utf-8",
+    "fetchedAt": "2027-01-01T22:52:11.048Z",
+    "site": {
+      "url": "https://daringfireball.net/",
+      "title": "Daring Fireball",
+      "ogImage": "https://daringfireball.net/graphics/df-wide-card.png"
+    }
+  },
+  "jsonfeed.org-feed": {
+    "file": "jsonfeed.org-feed.json",
+    "url": "https://www.jsonfeed.org/feed.json",
+    "contentType": "application/json",
+    "fetchedAt": "2027-01-01T22:56:54.049Z"
+  },
+  "simonwillison.net-atom-everything": {
+    "file": "simonwillison.net-atom-everything.xml",
+    "url": "https://simonwillison.net/atom/everything/",
+    "contentType": "application/xml; charset=utf-8",
+    "fetchedAt": "2027-01-01T22:52:13.223Z"
+  },
+  "youtube.com-veritasium": {
+    "file": "youtube.com-veritasium.xml",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA",
+    "contentType": "text/xml; charset=UTF-8",
+    "fetchedAt": "2027-01-01T22:52:12.748Z",
+    "site": {
+      "url": "https://www.youtube.com/@veritasium",
+      "title": null,
+      "ogImage": null
+    }
+  }
+}

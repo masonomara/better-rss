@@ -45,19 +45,19 @@ Delivers: A simpler, account-minimal iOS 1.0 build with no dead topic code, priv
 ## Phase 3: In-App Podcast Player
 Delivers: Users can open a podcast's episode list and listen in the background with lock-screen controls and synced resume position.
 
-- [ ] **Podcast media catalog & durations**: Persist audio/video enclosure URLs and MIME types on items (backfilling existing episodes on refresh) and parse `itunes:duration` into item durations.
+- [x] **Podcast media catalog & durations**: Persist audio/video enclosure URLs and MIME types on items (backfilling existing episodes on refresh) and parse `itunes:duration` into item durations.
   - Depends on: none
   - Size: M
   - First release: yes
-- [ ] **Synced podcast playback state**: Store per-user episode playback positions that can move forward or backward for re-listening, synced across devices, merged on guest sign-up, and deleted with the account.
+- [x] **Synced podcast playback state**: Store per-user episode playback positions that can move forward or backward for re-listening, synced across devices, merged on guest sign-up, and deleted with the account.
   - Depends on: Podcast media catalog & durations
   - Size: S
   - First release: yes
-- [ ] **Background iOS audio playback**: Stream podcast audio in the background with play/pause, scrubbing, seek, playback speed, lock-screen Now Playing metadata, remote commands, and interruption/route-change handling.
+- [x] **Background iOS audio playback**: Stream podcast audio in the background with play/pause, scrubbing, seek, playback speed, lock-screen Now Playing metadata, remote commands, and interruption/route-change handling. The checks that need a real iPhone moved to the Phase 5 UX audit.
   - Depends on: Podcast media catalog & durations, Synced podcast playback state
   - Size: L
   - First release: yes
-- [ ] **Podcast view & player controls**: Show a podcast's episodes with durations and play buttons inside the feed screen, alongside persistent in-app playback controls.
+- [x] **Podcast view & player controls**: Show a podcast's episodes with durations and play buttons inside the feed screen, alongside persistent in-app playback controls. The checks that need a real iPhone moved to the Phase 5 UX audit.
   - Depends on: Background iOS audio playback
   - Size: M
   - First release: yes
@@ -65,11 +65,11 @@ Delivers: Users can open a podcast's episode list and listen in the background w
 ## Phase 4: In-App Video Player & Shorts Filter
 Delivers: Users can watch YouTube items inside the app in the foreground with Shorts hidden by default, instead of leaving to the browser.
 
-- [ ] **YouTube Shorts filter**: Exclude YouTube Shorts from timelines by default using worker-fetched video durations, with a user preference to show them.
+- [x] **YouTube Shorts filter**: Exclude YouTube Shorts from timelines by default using worker-fetched video durations, with a user preference to show them.
   - Depends on: none (independent)
   - Size: S
   - First release: yes
-- [ ] **Foreground in-app video player**: Open YouTube items on tap in a foreground in-app player that pauses on blur and app background to comply with YouTube policies.
+- [x] **Foreground in-app video player**: Open YouTube items on tap in a foreground in-app player that pauses on blur and app background to comply with YouTube policies.
   - Depends on: none
   - Size: M
   - First release: yes
@@ -77,7 +77,7 @@ Delivers: Users can watch YouTube items inside the app in the foreground with Sh
 ## Phase 5: UX Audit, Design System Overhaul & 1.0 Release Readiness
 Delivers: A cohesive, Figma-backed design system implemented screen by screen while preserving Apple Books-style reading controls, verified and archived for App Store submission.
 
-- [ ] **Design system & screen-by-screen UX audit**: Audit the existing design system, tokens, and every 1.0 screen (including podcast and video views) against the [01-goal.md](01-goal.md) polish bar, producing structured findings to guide the Figma redesign.
+- [ ] **Design system & screen-by-screen UX audit**: Audit the existing design system, tokens, and every 1.0 screen (including podcast and video views) against the [01-goal.md](01-goal.md) polish bar, producing structured findings to guide the Figma redesign. Run the podcast player's on-device checks from [08-podcast-player-plan.md](08-podcast-player-plan.md) (Success State) on a real iPhone: the lock-screen Now Playing card and its controls, Control Center, pausing when AirPods are removed, pausing for an incoming call and resuming after it, and the speed shown on the lock screen. Then tick the three open player boxes there.
   - Depends on: Simplify profiles to private preferred name & photo, Private feeds, Podcast view & player controls, Foreground in-app video player
   - Size: M
   - First release: yes

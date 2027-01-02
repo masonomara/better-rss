@@ -1,14 +1,11 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { authMessage, startEmail } from '../auth/account.ts';
-import { AuthHeader, Banner, Divider, Field, PrimaryButton, ProviderButtons, useBanner } from '../components/AuthParts.tsx';
+import { AuthHeader, AuthPage, Divider, ProviderButtons, useBanner } from '../components/AuthParts.tsx';
+import { Field, PrimaryButton } from '../components/FormControls.tsx';
+import { authMessage, startEmail } from '../lib/session.ts';
 import type { AuthParams } from '../navigation.tsx';
-import { space } from '../theme/tokens.ts';
-import { useTheme } from '../theme/useTheme.ts';
 
 export function AuthScreen({ navigation }: NativeStackScreenProps<AuthParams, 'Continue'>) {
-  const theme = useTheme();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const banner = useBanner();
@@ -28,32 +25,21 @@ export function AuthScreen({ navigation }: NativeStackScreenProps<AuthParams, 'C
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <Banner message={banner.message} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <AuthHeader title="Keep your feeds" line="Sign up or log in. Your follows, likes and bookmarks come with you." />
-        <ProviderButtons
-          onDone={() => navigation.getParent()?.goBack()}
-          onError={banner.show}
-        />
-        <Divider />
-        <Field
-          value={email}
-          onChangeText={setEmail}
-          placeholder="Email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          autoComplete="email"
-          returnKeyType="go"
-          onSubmitEditing={submit}
-        />
-        <PrimaryButton label="Continue" busy={busy} onPress={submit} />
-      </ScrollView>
-    </View>
+    <AuthPage message={banner.message}>
+      <AuthHeader title="Keep your feeds" line="Sign up or log in. Your follows, likes and bookmarks come with you." />
+      <ProviderButtons onDone={() => navigation.getParent()?.goBack()} onError={banner.show} />
+      <Divider />
+      <Field
+        value={email}
+        onChangeText={setEmail}
+        placeholder="Email"
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        autoComplete="email"
+        returnKeyType="go"
+        onSubmitEditing={submit}
+      />
+      <PrimaryButton label="Continue" busy={busy} onPress={submit} />
+    </AuthPage>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: { padding: space.l },
-});

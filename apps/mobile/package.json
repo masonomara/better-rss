@@ -38,6 +38,7 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@babel/runtime": "^7.25.0",
+    "@better-rss/feeds": "workspace:*",
     "@react-native-community/cli": "20.2.0",
     "@react-native-community/cli-platform-android": "20.2.0",
     "@react-native-community/cli-platform-ios": "20.2.0",
@@ -59,7 +60,8 @@
     },
     "ios": {
       "modulesProvider": {
-        "NativeDevice": "RCTNativeDevice"
+        "NativeDevice": "RCTNativeDevice",
+        "NativeAudio": "RCTNativeAudio"
       }
     }
   }

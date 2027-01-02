@@ -40,7 +40,9 @@ export function readerHtml(doc: ReaderDoc, style: ReaderStyle): string {
     ? `<a class="source" href="${escapeUTF8(doc.url)}">${byline}</a>`
     : `<span class="source">${byline}</span>`;
   const lead =
-    doc.image && !doc.html.includes(doc.image.original) ? `<img class="lead" alt="" src="${escapeUTF8(doc.image.src)}">\n` : '';
+    doc.image && !doc.html.includes(doc.image.original)
+      ? `<img class="lead" alt="" src="${escapeUTF8(doc.image.src)}">\n`
+      : '';
   const letterSpacing = style.letterSpacingEm !== 0 ? ` letter-spacing: ${style.letterSpacingEm}em;` : '';
   const wordSpacing = style.wordSpacingEm !== 0 ? ` word-spacing: ${style.wordSpacingEm}em;` : '';
   return `<!doctype html><html><head><meta charset="utf-8">
@@ -75,7 +77,11 @@ ${lead}<article>${doc.html}</article>
 
 const HOUR_MS = 60 * 60 * 1000;
 
-export function readerDate(publishedAt: Date | null, firstSeenAt: Date | null, format: (date: Date) => string): string | null {
+export function readerDate(
+  publishedAt: Date | null,
+  firstSeenAt: Date | null,
+  format: (date: Date) => string,
+): string | null {
   if (!publishedAt) return null;
   const updated = firstSeenAt !== null && publishedAt.getTime() > firstSeenAt.getTime() + HOUR_MS;
   return `${updated ? 'Updated ' : ''}${format(publishedAt)}`;

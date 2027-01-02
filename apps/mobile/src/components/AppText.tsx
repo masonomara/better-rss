@@ -1,14 +1,7 @@
 import { Text, type TextProps } from 'react-native';
 import { accent, danger, onAccent } from '../theme/tokens.ts';
-import {
-  MAX_CHROME_FONT_SCALE,
-  dynamicTypeRamp,
-  typeStyle,
-  typography,
-  typographyEmphasized,
-  type Leading,
-  type TextRole,
-} from '../theme/typography.ts';
+import { typeStyle, typography, typographyEmphasized } from '../theme/typography.ts';
+import { MAX_CHROME_FONT_SCALE, type TextRole } from '../theme/typography-spec.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export type TextTone = 'high' | 'medium' | 'low' | 'accent' | 'onAccent' | 'danger';
@@ -16,7 +9,6 @@ export type TextTone = 'high' | 'medium' | 'low' | 'accent' | 'onAccent' | 'dang
 export type AppTextProps = Omit<TextProps, 'role'> & {
   role?: TextRole;
   emphasized?: boolean;
-  leading?: Leading;
   tabular?: boolean;
   /** Cap Dynamic Type scaling on fixed-height chrome (nav bar title, tab bar, badges). */
   chrome?: boolean;
@@ -26,7 +18,6 @@ export type AppTextProps = Omit<TextProps, 'role'> & {
 export function AppText({
   role = 'body',
   emphasized = false,
-  leading = 'standard',
   tabular = false,
   chrome = false,
   tone,
@@ -35,41 +26,26 @@ export function AppText({
   ...props
 }: AppTextProps) {
   const theme = useTheme();
-  const baseStyle =
-    leading === 'standard' && !tabular
-      ? (emphasized ? typographyEmphasized : typography)[role]
-      : typeStyle(role, { emphasized, leading, tabular });
+  const baseStyle = tabular
+    ? typeStyle(role, { emphasized, tabular })
+    : (emphasized ? typographyEmphasized : typography)[role];
 
-  const color =
-    tone === 'high'
-      ? theme.textHigh
-      : tone === 'medium'
-        ? theme.textMedium
-        : tone === 'low'
-          ? theme.textLow
-          : tone === 'accent'
-            ? accent
-            : tone === 'onAccent'
-              ? onAccent
-              : tone === 'danger'
-                ? danger
-                : undefined;
+  const toneColor: Record<TextTone, string> = {
+    high: theme.textHigh,
+    medium: theme.textMedium,
+    low: theme.textLow,
+    accent,
+    onAccent,
+    danger,
+  };
+  const color = tone ? toneColor[tone] : undefined;
 
   return (
     <Text
-      dynamicTypeRamp={dynamicTypeRamp(role)}
+      dynamicTypeRamp={role}
       maxFontSizeMultiplier={maxFontSizeMultiplier ?? (chrome ? MAX_CHROME_FONT_SCALE : undefined)}
       {...props}
       style={[baseStyle, color ? { color } : null, style]}
     />
-  );
-}
-
-/** Standard iOS list-row disclosure chevron, hidden from VoiceOver to avoid redundant announcements. */
-export function Disclosure() {
-  return (
-    <AppText role="headline" tone="low" chrome accessibilityElementsHidden importantForAccessibility="no">
-      ›
-    </AppText>
   );
 }

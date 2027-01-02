@@ -1,62 +1,10 @@
-import { appleAuth, AppleButton } from '@invertase/react-native-apple-authentication';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { appleCredential, googleCredential } from '../auth/credentials.ts';
-import { authMessage, isCancelled, continueWithProvider, type Outcome } from '../auth/account.ts';
-import { accent, danger, onAccent, pressedOpacity, radii, space, tapTarget } from '../theme/tokens.ts';
-import { typography } from '../theme/typography.ts';
+import { AppleButton, appleAuth } from '@invertase/react-native-apple-authentication';
+import { type ReactNode, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { authMessage, continueWith } from '../lib/session.ts';
+import { danger, dimWhenPressed, radii, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
-
-export function Field({ error, ...props }: TextInputProps & { error?: string | null }) {
-  const theme = useTheme();
-  return (
-    <View style={styles.field}>
-      <TextInput
-        placeholderTextColor={theme.textLow}
-        autoCapitalize="none"
-        autoCorrect={false}
-        spellCheck={false}
-        {...props}
-        style={[styles.input, { backgroundColor: theme.surfaceOne, color: theme.textHigh }, props.style]}
-      />
-      {error ? (
-        <AppText role="footnote" tone="danger" style={styles.error}>
-          {error}
-        </AppText>
-      ) : null}
-    </View>
-  );
-}
-
-export function PrimaryButton({ label, busy, onPress }: { label: string; busy?: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={busy}
-      onPress={onPress}
-      style={({ pressed }) => [styles.primary, pressed ? { opacity: pressedOpacity } : null]}
-    >
-      {busy ? (
-        <ActivityIndicator color={onAccent} />
-      ) : (
-        <AppText role="headline" tone="onAccent">
-          {label}
-        </AppText>
-      )}
-    </Pressable>
-  );
-}
-
-export function LinkButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.link, pressed ? { opacity: pressedOpacity } : null]}>
-      <AppText role="subheadline" tone="medium">
-        {label}
-      </AppText>
-    </Pressable>
-  );
-}
 
 export function AuthHeader({ title, line }: { title: string; line: string }) {
   return (
@@ -84,7 +32,7 @@ export function Divider() {
   );
 }
 
-export function Banner({ message }: { message: string | null }) {
+function Banner({ message }: { message: string | null }) {
   return message ? (
     <View accessibilityRole="alert" style={styles.banner}>
       <AppText role="subheadline" emphasized tone="onAccent" style={styles.bannerLabel}>
@@ -92,6 +40,19 @@ export function Banner({ message }: { message: string | null }) {
       </AppText>
     </View>
   ) : null;
+}
+
+/** A sign-in screen: an error banner pinned over a scrolling form. */
+export function AuthPage({ message, children }: { message: string | null; children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <Banner message={message} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    </View>
+  );
 }
 
 const BANNER_MS = 5000;
@@ -108,17 +69,19 @@ export function useBanner() {
   };
 }
 
-export function ProviderButtons({ onDone, onError }: { onDone: (outcome: Outcome) => void; onError?: (message: string) => void }) {
+export function ProviderButtons({ onDone, onError }: { onDone: () => void; onError?: (message: string) => void }) {
   const theme = useTheme();
   const [busy, setBusy] = useState(false);
 
-  const run = async (get: typeof appleCredential) => {
+  const run = async (provider: 'apple' | 'google') => {
     setBusy(true);
     try {
-      const credential = await get();
-      onDone(await continueWithProvider(credential));
+      await continueWith(provider);
+      onDone();
     } catch (error) {
-      if (error instanceof Error && !isCancelled(error)) (onError ?? ((message) => Alert.alert('Could not continue', message)))(authMessage(error));
+      if (error instanceof Error && !/cancel/i.test(error.message)) {
+        (onError ?? ((message) => Alert.alert('Could not continue', message)))(authMessage(error));
+      }
     } finally {
       setBusy(false);
     }
@@ -131,13 +94,13 @@ export function ProviderButtons({ onDone, onError }: { onDone: (outcome: Outcome
           buttonStyle={AppleButton.Style.BLACK}
           buttonType={AppleButton.Type.CONTINUE}
           style={styles.apple}
-          onPress={() => run(appleCredential)}
+          onPress={() => run('apple')}
         />
       ) : null}
       <Pressable
         accessibilityRole="button"
-        onPress={() => run(googleCredential)}
-        style={({ pressed }) => [styles.google, { backgroundColor: theme.surfaceOne }, pressed ? { opacity: pressedOpacity } : null]}
+        onPress={() => run('google')}
+        style={dimWhenPressed(styles.google, { backgroundColor: theme.surfaceOne })}
       >
         <AppText role="headline" tone="high">
           Continue with Google
@@ -148,12 +111,18 @@ export function ProviderButtons({ onDone, onError }: { onDone: (outcome: Outcome
 }
 
 const styles = StyleSheet.create({
-  field: { marginBottom: space.m },
-  input: { ...typography.body, minHeight: tapTarget, borderRadius: radii.card, paddingHorizontal: space.l },
-  error: { marginTop: space.xs, marginLeft: space.s },
-  primary: { minHeight: tapTarget, borderRadius: radii.card, backgroundColor: accent, alignItems: 'center', justifyContent: 'center', marginTop: space.s },
-  link: { minHeight: tapTarget, alignItems: 'center', justifyContent: 'center' },
-  banner: { position: 'absolute', top: space.s, left: space.l, right: space.l, padding: space.m, borderRadius: radii.card, backgroundColor: danger, zIndex: 1 },
+  screen: { flex: 1 },
+  content: { padding: space.l },
+  banner: {
+    position: 'absolute',
+    top: space.s,
+    left: space.l,
+    right: space.l,
+    padding: space.m,
+    borderRadius: radii.card,
+    backgroundColor: danger,
+    zIndex: 1,
+  },
   bannerLabel: { textAlign: 'center' },
   heading: { marginBottom: space.xl },
   headingLine: { marginTop: space.s },

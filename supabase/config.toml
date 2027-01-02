@@ -15,7 +15,7 @@ major_version = 17
 enabled = true
 
 [db.seed]
-enabled = false
+enabled = true
 
 [auth]
 enabled = true
@@ -61,6 +61,3 @@ import_map = "./functions/deno.json"
 [functions.worker]
 verify_jwt = false
 import_map = "./functions/deno.json"
-
-[experimental.webhooks]
-enabled = true

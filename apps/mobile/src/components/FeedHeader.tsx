@@ -1,14 +1,14 @@
-import type { FeedPage } from '../lib/api.ts';
-import { healthLine } from '../lib/health-line.ts';
-import { displaySection } from '../lib/section.ts';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useFollowToggle, useIsFollowing } from '../data/follows.ts';
-import { openInApp } from '../lib/safari.ts';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import type { FeedPage } from '../lib/api.ts';
+import { openInApp } from '../lib/device.ts';
+import { displaySection, healthLine } from '../lib/feed-labels.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { AppText } from './AppText.tsx';
 import { FeedImage } from './FeedImage.tsx';
 import { FollowButton } from './FollowButton.tsx';
+import { PrivateBadge } from './PrivateBadge.tsx';
 
 const siteLabel = (url: string) => url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
@@ -25,13 +25,7 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
         <AppText role="title2" emphasized tone="high" accessibilityRole="header" style={styles.title}>
           {feed.title}
         </AppText>
-        {feed.is_private ? (
-          <View style={[styles.badge, { borderColor: theme.border }]}>
-            <AppText role="caption1" emphasized tone="medium" chrome>
-              Private
-            </AppText>
-          </View>
-        ) : null}
+        {feed.is_private ? <PrivateBadge /> : null}
       </View>
       {section ? (
         <AppText role="subheadline" tone="medium" style={styles.section}>
@@ -48,7 +42,7 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
           accessibilityRole="link"
           accessibilityHint="Opens the website"
           onPress={() => feed.site_url && openInApp(feed.site_url)}
-          style={({ pressed }) => [styles.site, pressed ? { opacity: pressedOpacity } : null]}
+          style={dimWhenPressed(styles.site)}
         >
           <AppText role="subheadline" emphasized tone="accent" numberOfLines={1}>
             {siteLabel(feed.site_url)} ›
@@ -66,7 +60,7 @@ export function FeedHeader({ feed }: { feed: FeedPage }) {
               accessibilityLabel={`Unfollow ${feed.title}`}
               hitSlop={8}
               onPress={() => toggle(false)}
-              style={({ pressed }) => [styles.unfollow, pressed ? { opacity: pressedOpacity } : null]}
+              style={dimWhenPressed(styles.unfollow)}
             >
               <AppText role="subheadline" emphasized tone="accent">
                 Unfollow
@@ -93,9 +87,14 @@ const styles = StyleSheet.create({
   header: { padding: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.m, flexWrap: 'wrap' },
   title: { flexShrink: 1 },
-  badge: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: space.s, paddingVertical: 2 },
   section: { marginTop: space.xs },
-  health: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget, marginTop: space.s },
+  health: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: tapTarget,
+    marginTop: space.s,
+  },
   healthText: { flex: 1 },
   unfollow: { minHeight: tapTarget, justifyContent: 'center', paddingLeft: space.m },
   description: { marginTop: space.m },

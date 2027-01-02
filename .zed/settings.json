@@ -1,0 +1,9 @@
+// Project settings for Zed. Needs the Biome extension (zed: extensions → "Biome").
+{
+  "format_on_save": "on",
+  "formatter": { "language_server": { "name": "biome" } },
+  "code_actions_on_format": {
+    "source.fixAll.biome": true,
+    "source.organizeImports.biome": true
+  }
+}

@@ -1,10 +1,10 @@
-import type { ItemCard } from '../lib/api.ts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { CheckRow } from '../components/CheckRow.tsx';
+import { CheckRow } from '../components/ListRow.tsx';
+import { useItemCard } from '../data/item-card.ts';
 import { useBookmarkAction, useBookmarkPlace, useCollections, useIsSaved, useLikeToggle } from '../data/library.ts';
-import { useItemCard } from '../data/saved-card.ts';
-import { newId } from '../lib/ids.ts';
+import type { ItemCard } from '../lib/api.ts';
+import { newId } from '../lib/random.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -18,7 +18,9 @@ export function SaveToScreen({ navigation, route }: NativeStackScreenProps<RootS
   const collections = useCollections().data ?? [];
 
   if (!card) return <View style={[styles.sheet, { backgroundColor: theme.background }]} />;
-  return <SaveToRows card={card} place={place} liked={liked} collections={collections} close={() => navigation.goBack()} />;
+  return (
+    <SaveToRows card={card} place={place} liked={liked} collections={collections} close={() => navigation.goBack()} />
+  );
 }
 
 function SaveToRows({

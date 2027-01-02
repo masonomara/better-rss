@@ -1,0 +1,20 @@
+{
+  "name": "@better-rss/feeds",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*.ts": "./src/*.ts",
+    "./*.test.ts": null
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
+    "defuddle": "0.19.6",
+    "entities": "6.0.1",
+    "feedsmith": "3.1.0",
+    "linkedom": "0.18.15",
+    "sanitize-html": "2.18.2"
+  },
+  "devDependencies": {
+    "@types/sanitize-html": "2.16.0"
+  }
+}

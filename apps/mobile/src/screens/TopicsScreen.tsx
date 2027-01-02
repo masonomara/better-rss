@@ -1,10 +1,9 @@
-import { FlashList } from '@shopify/flash-list';
 import { useNavigation } from '@react-navigation/native';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { AppText, Disclosure } from '../components/AppText.tsx';
+import { FlashList } from '@shopify/flash-list';
+import { View } from 'react-native';
 import { HelpRow } from '../components/HelpRow.tsx';
+import { DisclosureRow } from '../components/ListRow.tsx';
 import { useTopics } from '../data/explore.ts';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function TopicsScreen() {
@@ -17,23 +16,10 @@ export function TopicsScreen() {
         data={topics}
         keyExtractor={(topic) => topic.id}
         renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigation.navigate('Topic', { topicId: item.id })}
-            style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed ? { opacity: pressedOpacity } : null]}
-          >
-            <AppText role="body" tone="high">
-              {item.name}
-            </AppText>
-            <Disclosure />
-          </Pressable>
+          <DisclosureRow label={item.name} onPress={() => navigation.navigate('Topic', { topicId: item.id })} />
         )}
         ListFooterComponent={<HelpRow />}
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: tapTarget + space.s, paddingHorizontal: space.l, borderBottomWidth: StyleSheet.hairlineWidth },
-});

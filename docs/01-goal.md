@@ -4,7 +4,7 @@
 
 **The bar**: as polished as Linear's website or Apple Notes. That means a simple purpose, simple design, simple architecture and simple implementation. Every decision should make things better for the user (UX), the developer (DX) and coding agents (AX) together, without breaking anything. When a choice helps one and costs another, pick something simpler.
 
-Better RSS is a mobile RSS reader with a shared feed catalog and a discovery tab. The app is React Native and the bundle is `BetterRSS` at version 1.0.0 (code). It ships on iOS (the app uses `ActionSheetIOS`, `Alert.prompt` and native Safari and Device modules, and the README says "iOS first"). iOS comes first. Android and a web app are the same lower priority, and nobody works on them until iOS is up and running. Supabase is the backend (code).
+Better RSS is a mobile RSS reader with a shared feed catalog and a discovery tab. The app is React Native and the bundle is `BetterRSS` at version 1.0.0 (code). It ships on iOS (the app uses `ActionSheetIOS`, `Alert.prompt` and native Safari and Device modules). iOS comes first. Android and a web app are the same lower priority, and nobody works on them until iOS is up and running. Supabase is the backend (code).
 
 People use it to:
 
@@ -24,16 +24,16 @@ How data moves (code):
 3. **Timeline.** `get_timeline` pages through items from the user's follows, optionally filtered by one of their tags, using a `(sort_at, id)` cursor with 50 items per page. A user with no follows sees the feeds marked `starter`. The top item the user has seen is saved to `reading_state` per timeline, and a "left off" marker shows on the next visit.
 4. **Read.** Tapping an article opens the Reader. The `article` function chooses a source: the feed's own HTML if it has at least 150 words, otherwise a Defuddle extraction of the page cached in `private.extractions`, otherwise the browser. A per-host `site_rules` entry can force `feed` or `browser`. Video, podcast and social items open in the in-app browser.
 5. **Topics.** Every 10 minutes the `tagger` function sends untagged feeds to a Cloudflare Worker. The Worker runs Llama Guard for safety and Llama 3.1 8B for up to 3 topics. Explore shows only feeds rated `ok` that have at least 2 followers, unless an operator overrides that.
-6. **OPML import.** `import_opml` follows the feeds already in the catalog right away and queues the rest. The `importer` function, run every minute, discovers queued feeds and follows them. The Follows screen polls for progress and lists sites where no feed was found.
+6. **OPML import.** `import_opml` follows the feeds already in the catalog right away and queues the rest. The `importer` function, run every minute, discovers queued feeds and follows them. The Following screen polls for progress and lists sites where no feed was found.
 
 ## Non-Goals (core)
 
 - No social features and no public identity. Users don't get public usernames (see Planned Changes: public usernames are cut, leaving only an optional private preferred name and profile photo in Settings).
 - No user-run feed fetching on the device. All fetching happens on the server (code).
-- No in-app admin UI. Operator work is `pnpm catalog:seed` (`supabase/seed.ts`) and ad-hoc SQL in Supabase Studio (code).
+- No in-app admin UI. Operator work is `pnpm catalog:seed` (`packages/feeds/scripts/seed-catalog.ts`) and ad-hoc SQL in Supabase Studio (code).
 - No push notifications (inferred: there's no notification library or code).
 - No paid tier, payments or per-user plans in 1.0. The app is free. The existing rate limits keep costs in check.
-- No Android or web app until iOS is up and running.
+- No Android or web app until iOS is up and running. The one exception: the app launches on Android without the iOS-only native modules (episodes show as plain cards), so it doesn't crash there. That is not Android work.
 - No in-app view for `social` items. They keep opening in the in-app browser.
 
 ## User Roles (core)
@@ -77,12 +77,12 @@ Failure: no readable source, or extraction rate-limited (120 per user or 600 per
 Failure: the article can only be read in the browser, so the item is marked "Online only" in the saved list (code).
 
 **Organize follows**
-1. Profile → Feeds → View all opens Follows, grouped by tag. Feeds that need attention show a warning dot (code).
+1. Profile → Feeds → View all opens Following (titled "Feeds"), grouped by tag. Feeds that need attention show a warning dot (code).
 2. Row "…" menu: View feed, Tags…, Unfollow (code).
 3. Tags… opens a sheet of the user's tags with a "New tag…" option (code).
 
 **Import and export OPML**
-1. Follows → Import OPML picks a file. Opening an `.opml` file into the app does the same (code).
+1. Following → Import OPML picks a file. Opening an `.opml` file into the app does the same (code).
 2. The alert reads "Following N", plus "Adding M more in the background." when feeds were queued (code).
 3. Progress shows "Adding N feeds…" and is polled every 10 s (code).
 4. When the queue finishes, sites with no feed are listed once in an alert (code).
@@ -116,7 +116,7 @@ Navigation is three bottom tabs plus a root stack (code). There are no web route
 - **CollectionEdit** (sheet) `{ id }`: name (1–60 characters, unique per user, case-insensitive), 8 icons, 6 colours (code).
 - **Appearance** (sheet): text size 14–24; theme (original, quiet, paper, bold, calm, focus); appearance (light, dark, system); 8 fonts; Bold Text; and under "Accessibility & Layout Options", line, character and word spacing, margins (steps 0–4) and Justify Text (code).
 - **Profile**: the account's profile photo, preferred name, and email, with Settings to edit preferred name and photo (planned; today shows Avatar, nickname, and `@username` in code), or the guest "Keep your feeds" card; first 6 follows plus "View all"; Tag chips switch; What is RSS? / Privacy / Terms (open betterrss.app); Log out and Delete account for accounts (code).
-- **Follows**: Import/Export OPML, import progress, follows grouped by tag (code).
+- **Following** (titled "Feeds"): Import/Export OPML, import progress, follows grouped by tag (code).
 - **Auth modal**: Continue (Apple, Google, email) → Code (6 digits) (code).
 - **Podcast view** (planned for 1.0, see Planned Changes): a podcast's episodes with durations and play controls, played in the in-app background audio player.
 - **Video player** (planned for 1.0, see Planned Changes): foreground in-app YouTube player opened on tap, paused on blur and app background.
@@ -125,7 +125,7 @@ Field constraints (code):
 - Tag name: 1–40 characters trimmed, unique per user, case-insensitive
 - Collection name: 1–60 characters trimmed, unique per user, case-insensitive
 
-**Website** (`apps/web`, Next.js): landing page, `/rss` (what RSS is), `/privacy`, `/terms`, `/contact` (bot contact page, which the fetcher's User-Agent links to), `/delete` (how to delete your account) (code).
+**Website** (`apps/web`, static HTML pages): landing page, `/rss` (what RSS is), `/privacy`, `/terms`, `/contact` (bot contact page, which the fetcher's User-Agent links to), `/delete` (how to delete your account) (code).
 
 ## Key Mutations (core)
 
@@ -175,7 +175,7 @@ Every flow above is in the code, and the marketing version is 1.0.0 (code). Only
 
 - **Monorepo**: pnpm workspaces, Node ≥ 24, TypeScript 5.9 (code).
 - **`packages/core`**: pure functions (parsing, normalization, dedupe, dates, OPML, scheduling, reader source choice, topic rules). A script enforces no I/O (code).
-- **`server`**: fetch, discovery, ingest, refresh, extraction (Defuddle + linkedom), import, tagging, all behind store interfaces. It runs as a Node CLI and inside Deno Edge Functions (code).
+- **`packages/feeds`** (`@better-rss/feeds`): fetch, discovery, ingest, refresh, extraction (Defuddle + linkedom), import, topic assignment, all behind store interfaces. It runs as a Node CLI and inside Deno Edge Functions (code).
 - **Database**: Supabase Postgres, defined by the SQL migrations in `supabase/migrations/`. User tables are RLS-scoped to `auth.uid()`; the catalog (`feeds`, `items`) is readable by everyone; reads and multi-table writes go through `SECURITY DEFINER` functions called over RPC; internal tables live in the `private` schema (code).
 - **Jobs**: pg_cron + pg_net call Edge Functions with a shared `x-worker-key`. The cron jobs are worker (every minute), importer (every minute), tagger (every 10 min) and cleanup jobs (code).
 - **Classification**: Workers AI, today through a Cloudflare Worker called with `x-classify-key` (code). This moves to the REST API, called straight from the `tagger` Edge Function (see Planned Changes).
@@ -213,7 +213,7 @@ All from code:
 
 ## Algorithm (bonus)
 
-- **Reader source** (`core/reader-source.ts`, code): if the site mode is `browser` → browser. Else if feed words ≥ 150 → feed. Else if the mode is `auto`, the extraction succeeded with score ≥ 0.5, and it has more words than the feed → extracted. Else feed if feed words ≥ 40, otherwise browser. The extraction score is `min(1, words/300) × (1 − link density)`.
+- **Reader source** (`packages/feeds/src/article.ts`, code): if the site mode is `browser` → browser. Else if feed words ≥ 150 → feed. Else if the mode is `auto`, the extraction succeeded with score ≥ 0.5, and it has more words than the feed → extracted. Else feed if feed words ≥ 40, otherwise browser. The extraction score is `min(1, words/300) × (1 − link density)`.
 - **Fetch interval** (`core/schedule.ts`, code): `clamp(604800 / posts_last_7_days, floor, 86400)`, where floor is 300 s, or 900 s when the feed has under 3 followers. No recent posts → 86400 s.
 - **Inline suggestions** (code): while the user follows fewer than 3 feeds, take the most-followed eligible feed per visible topic (weight ≥ 0.5) that the user doesn't follow, and keep the top 3 by followers.
 

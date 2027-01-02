@@ -1,0 +1,29 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["supabase/functions/*/index.ts", "supabase/test/**/*.test.ts", "supabase/scripts/*.ts"],
+      "project": ["supabase/**/*.ts"],
+      "ignoreBinaries": ["supabase"]
+    },
+    "packages/feeds": {
+      "entry": ["src/**/*.test.ts", "test/**/*.test.ts", "scripts/*.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts", "scripts/*.ts"],
+      // package.json exports every src file, which would otherwise mark all their exports as public API.
+      "includeEntryExports": true
+    },
+    "apps/mobile": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.{ts,tsx}", "test/**/*.ts"],
+      "ignoreDependencies": [
+        // Metro loads these implicitly; there is no babel.config.js.
+        "@babel/core",
+        "@react-native/babel-preset",
+        // Required at runtime by @invertase/react-native-apple-authentication, which doesn't declare it.
+        "prop-types"
+      ],
+      // macOS clipboard, used by scripts/sign-in-code.mts.
+      "ignoreBinaries": ["pbcopy"]
+    }
+  }
+}

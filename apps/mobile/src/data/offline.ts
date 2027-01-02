@@ -1,5 +1,6 @@
-import type { ArticleResponse } from '../lib/api.ts';
+import type { ArticleRequest } from '@better-rss/feeds/api.ts';
 import { createMMKV } from 'react-native-mmkv';
+import type { ArticleResponse } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
 
 const storage = createMMKV({ id: 'offline' });
@@ -7,7 +8,11 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const FILL_PER_LAUNCH = 5;
 let epoch = 0;
 
-export type OfflineArticle = { source: 'feed' | 'extracted'; html: string; image: { src: string; original: string } | null };
+export type OfflineArticle = {
+  source: 'feed' | 'extracted';
+  html: string;
+  image: { src: string; original: string } | null;
+};
 
 const PARTS = ['source', 'html', 'image', 'image_url', 'online'] as const;
 const key = (id: number, part: (typeof PARTS)[number]) => `${id}:${part}`;
@@ -34,7 +39,9 @@ async function dataUrl(url: string): Promise<string | null> {
 }
 
 export async function fetchArticle(itemId: number): Promise<ArticleResponse> {
-  const { data, error } = await supabase.functions.invoke<ArticleResponse>('api/article', { body: { item_id: itemId } });
+  const { data, error } = await supabase.functions.invoke<ArticleResponse>('api/article', {
+    body: { item_id: itemId } satisfies ArticleRequest,
+  });
   if (error || !data) throw error ?? new Error('article failed');
   return data;
 }
@@ -48,7 +55,7 @@ export function readOffline(id: number): OfflineArticle | null {
   return { source, html, image: src && original ? { src, original } : null };
 }
 
-export const hasOffline = (id: number): boolean => storage.contains(key(id, 'source'));
+const hasOffline = (id: number): boolean => storage.contains(key(id, 'source'));
 
 export async function saveOffline(id: number, imageUrl: string | null): Promise<boolean> {
   if (hasOffline(id)) return true;
@@ -76,7 +83,7 @@ export function removeOffline(id: number): void {
   for (const part of PARTS) storage.remove(key(id, part));
 }
 
-export const offlineIds = (): number[] =>
+const offlineIds = (): number[] =>
   storage
     .getAllKeys()
     .filter((name) => name.endsWith(':source') || name.endsWith(':online'))

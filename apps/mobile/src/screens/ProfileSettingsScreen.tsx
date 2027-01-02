@@ -1,13 +1,13 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import NativeDevice from '../../specs/NativeDevice.ts';
 import { AppText } from '../components/AppText.tsx';
 import { Avatar } from '../components/Avatar.tsx';
-import { Field, PrimaryButton } from '../components/AuthParts.tsx';
+import { Field, PrimaryButton } from '../components/FormControls.tsx';
 import { useProfile, useSaveProfile } from '../data/profile.ts';
+import { device } from '../lib/device.ts';
 import type { RootStackParams } from '../navigation.tsx';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 
 export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<RootStackParams, 'ProfileSettings'>) {
@@ -27,7 +27,7 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
 
   const pickPhoto = async () => {
     try {
-      const picked = await NativeDevice.pickAvatar();
+      const picked = await device.pickAvatar();
       if (picked !== null) {
         avatarDirty.current = true;
         setAvatarData(picked);
@@ -60,7 +60,7 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
           accessibilityRole="button"
           accessibilityLabel="Change photo"
           onPress={pickPhoto}
-          style={({ pressed }) => (pressed ? { opacity: pressedOpacity } : null)}
+          style={dimWhenPressed()}
         >
           <Avatar size={96} avatarData={avatarData} name={name} />
         </Pressable>
@@ -71,7 +71,7 @@ export function ProfileSettingsScreen({ navigation }: NativeStackScreenProps<Roo
               avatarDirty.current = true;
               setAvatarData(null);
             }}
-            style={({ pressed }) => [styles.remove, pressed ? { opacity: pressedOpacity } : null]}
+            style={dimWhenPressed(styles.remove)}
           >
             <AppText role="subheadline" tone="medium">
               Remove

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Local only: the catalog `pnpm dev` loads. "starter" feeds show to everyone, so the worker keeps them fresh. -->
+<opml version="2.0">
+  <head><title>BetterRSS local feeds</title></head>
+  <body>
+    <outline text="starter">
+      <outline type="rss" text="Daring Fireball" xmlUrl="https://daringfireball.net/feeds/main"/>
+      <outline type="rss" text="Planet Money" xmlUrl="https://feeds.npr.org/510289/podcast.xml"/>
+      <outline type="rss" text="Veritasium" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA"/>
+    </outline>
+  </body>
+</opml>

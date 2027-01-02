@@ -1,7 +1,7 @@
-import type { ItemCard } from '../lib/api.ts';
 import { MenuView } from '@react-native-menu/menu';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { pressedOpacity, space, tapTarget } from '../theme/tokens.ts';
+import type { ItemCard } from '../lib/api.ts';
+import { dimWhenPressed, space, tapTarget } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { useCardMenu, useSaveActions } from './CardMenu.tsx';
 import { Icon } from './Icon.tsx';
@@ -21,7 +21,7 @@ export function CardControls({ card }: { card: ItemCard }) {
           accessibilityRole="button"
           accessibilityLabel="More"
           hitSlop={8}
-          style={({ pressed }) => [styles.button, pressed ? { opacity: pressedOpacity } : null]}
+          style={dimWhenPressed(styles.button)}
         >
           <Icon name="more" filled={false} color={theme.textLow} />
         </Pressable>

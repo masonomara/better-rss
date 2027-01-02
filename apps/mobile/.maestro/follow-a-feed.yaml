@@ -1,0 +1,19 @@
+# pnpm e2e: needs `pnpm dev` running and a debug build on a booted simulator.
+# Adds a feed by link, which works whatever the local catalog holds (search only finds Explore's feeds).
+appId: com.masonomara.betterrss
+---
+- launchApp:
+    clearState: true
+- assertVisible: "LOCAL" # never run this against production
+- tapOn: "Explore"
+- tapOn: "Search or paste a link"
+- inputText: "xkcd.com"
+- tapOn: "Add link"
+- tapOn: "Add" # the confirmation dialog's button
+- extendedWaitUntil:
+    visible: "Follow xkcd.*" # FollowButton's accessibility label: "Follow <feed title>"
+    timeout: 20000
+- tapOn: "Follow xkcd.*"
+- assertVisible: "Unfollow xkcd.*" # the button reads "Following"; its label says what tapping does
+- tapOn: "Feed"
+- assertVisible: "xkcd.*"

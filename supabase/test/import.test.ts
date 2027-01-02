@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+import type { Json } from '../../packages/feeds/src/database.types.ts';
+import { importStore } from '../../packages/feeds/src/importer.ts';
+import { type Actor, createDb, feedId, maker, rejection, resetData, signedIn, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
+
+const USER = userId(1);
+const FEED = feedId(1);
+const user = signedIn(USER);
+
+const db = await createDb();
+const make = maker(db);
+const asUser = pgliteRpc(db, user);
+
+const importFeeds = (feeds: Json[]) => asUser('import_opml', { p_feeds: feeds });
+
+const statusOf = async (actor: Actor) => (await pgliteRpc(db, actor)('get_import_status'))[0];
+const status = () => statusOf(user);
+
+// The worker's own store, so these tests cover its calls too.
+const imports = importStore(pgliteRpc(db));
+const claim = (limit = 10) => imports.claim(limit);
+const finish = imports.finish;
+
+beforeEach(async () => {
+  await resetData(db);
+  await make.user({ id: USER });
+  await make.feed({ id: FEED, url: 'https://known.test/feed', title: 'Known' });
+});
+
+describe('import_opml', () => {
+  it('follows and tags a known feed and queues an unknown one', async () => {
+    const result = await importFeeds([
+      { url: 'https://known.test/feed', title: 'Known', tag: 'Tech' },
+      { url: 'https://new.test/', title: 'New', tag: 'Tech' },
+      { url: 'feed://bad.test/', title: 'Bad', tag: null },
+    ]);
+    assert.deepStrictEqual(result, { followed: 1, queued: 1 });
+    const follows = await db.query('select 1 from public.follows where user_id = $1', [USER]);
+    assert.strictEqual(follows.rows.length, 1);
+    const tags = await db.query<{ name: string }>(
+      'select t.name from public.feed_tags ft join public.tags t on t.id = ft.tag_id',
+    );
+    assert.deepStrictEqual(tags.rows, [{ name: 'Tech' }]);
+    assert.partialDeepStrictEqual(await status(), { queued: 1, followed: 0 });
+  });
+
+  it('rejects more than 1,000 feeds', async () => {
+    const feeds = Array.from({ length: 1001 }, (_, i) => ({ url: `https://x${i}.test/` }));
+    assert.strictEqual((await rejection(importFeeds(feeds))).code, '22023');
+  });
+});
+
+describe('the importer queue', () => {
+  it('follows and tags on success', async () => {
+    await importFeeds([{ url: 'https://new.test/', title: 'New', tag: 'News' }]);
+    const [row] = await claim();
+    assert.partialDeepStrictEqual(row, { url: 'https://new.test/', tag: 'News' });
+    await finish(row?.id ?? 0, 'followed', FEED);
+    assert.partialDeepStrictEqual(await status(), { queued: 0, followed: 1 });
+    const tags = await db.query<{ name: string }>(
+      'select t.name from public.feed_tags ft join public.tags t on t.id = ft.tag_id',
+    );
+    assert.deepStrictEqual(tags.rows, [{ name: 'News' }]);
+  });
+
+  it('does not hand a claimed row out twice', async () => {
+    await importFeeds([{ url: 'https://new.test/' }]);
+    assert.strictEqual((await claim()).length, 1);
+    assert.strictEqual((await claim()).length, 0);
+  });
+
+  it('retries an error, then gives up after three attempts', async () => {
+    await importFeeds([{ url: 'https://new.test/' }]);
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const [row] = await claim();
+      assert.notStrictEqual(row, undefined);
+      await finish(row?.id ?? 0, 'error', null);
+    }
+    assert.strictEqual((await claim()).length, 0);
+    assert.partialDeepStrictEqual(await status(), { failed: 1, unresolved: ['https://new.test/'] });
+  });
+
+  it('records no_feed at once and clears the report when dismissed', async () => {
+    await importFeeds([{ url: 'https://new.test/' }]);
+    const [row] = await claim();
+    await finish(row?.id ?? 0, 'no_feed', null);
+    assert.partialDeepStrictEqual(await status(), { no_feed: 1 });
+    await asUser('dismiss_import_report');
+    assert.partialDeepStrictEqual(await status(), { no_feed: 0, unresolved: [] });
+  });
+
+  it('isolates import status and dismissal per user', async () => {
+    const OTHER = userId(2);
+    const other: Actor = signedIn(OTHER);
+    await make.user({ id: OTHER });
+    await db.exec(`
+      insert into private.import_queue (user_id, url, status) values
+        ('${USER}', 'https://u-failed.test/', 'failed'),
+        ('${OTHER}', 'https://o-failed.test/', 'no_feed');
+    `);
+    assert.partialDeepStrictEqual(await status(), { failed: 1, no_feed: 0, unresolved: ['https://u-failed.test/'] });
+    assert.partialDeepStrictEqual(await statusOf(other), {
+      no_feed: 1,
+      failed: 0,
+      unresolved: ['https://o-failed.test/'],
+    });
+
+    await asUser('dismiss_import_report');
+    assert.partialDeepStrictEqual(await status(), { failed: 0, unresolved: [] });
+    assert.partialDeepStrictEqual(await statusOf(other), { no_feed: 1, unresolved: ['https://o-failed.test/'] });
+  });
+});

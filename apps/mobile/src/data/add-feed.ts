@@ -1,28 +1,29 @@
-import type { AddFeedResponse } from '../lib/api.ts';
-import { normalizeUrl } from '../lib/url.ts';
+import type { AddFeedRequest } from '@better-rss/feeds/api.ts';
 import { useQuery } from '@tanstack/react-query';
 import { track } from '../lib/analytics.ts';
+import type { AddFeedResponse } from '../lib/api.ts';
 import { whenSignedIn } from '../lib/session.ts';
 import { supabase } from '../lib/supabase.ts';
+import { normalizeUrl } from '../lib/url.ts';
 
 const FRESH_MS = 15 * 60 * 1000;
 
 async function addFeed(url: string, isPrivate: boolean): Promise<AddFeedResponse> {
   const { data, error } = await supabase.functions.invoke<AddFeedResponse>('api/add-feed', {
-    body: { url, private: isPrivate },
+    body: { url, private: isPrivate } satisfies AddFeedRequest,
   });
   if (error || !data) throw error ?? new Error('add-feed returned nothing');
   return data;
 }
 
-export type DiscoverRequest = { url: string; isPrivate: boolean };
+export type AddFeedInput = { url: string; isPrivate: boolean };
 
-export function useDiscover(request: DiscoverRequest | null) {
+export function useAddFeed(request: AddFeedInput | null) {
   const input = request?.url ?? '';
   const isPrivate = request?.isPrivate ?? false;
   const url = input ? normalizeUrl(input) : null;
   return useQuery({
-    queryKey: ['discover', url, isPrivate],
+    queryKey: ['add-feed', url, isPrivate],
     enabled: request !== null && url !== null,
     networkMode: 'online',
     retry: false,

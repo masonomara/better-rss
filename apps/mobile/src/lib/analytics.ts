@@ -1,6 +1,7 @@
-import type { InputKind } from './api.ts';
 import PostHog from 'posthog-react-native';
 import { createMMKV } from 'react-native-mmkv';
+import type { InputKind } from './api.ts';
+import { backend } from './backend.ts';
 import { POSTHOG_HOST, POSTHOG_KEY } from './config.ts';
 
 const storage = createMMKV({ id: 'posthog' });
@@ -14,12 +15,25 @@ const posthog = new PostHog(POSTHOG_KEY, {
   },
   captureAppLifecycleEvents: true,
   enableSessionReplay: false,
+  disabled: backend === 'local',
 });
 
-export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'category' | 'feed_page' | 'inline';
-export type AaSetting = 'size' | 'theme' | 'font' | 'bold' | 'customize' | 'line' | 'letters' | 'words' | 'margins' | 'justify' | 'appearance' | 'reset';
+export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'topic' | 'feed_page' | 'inline';
+export type AaSetting =
+  | 'size'
+  | 'theme'
+  | 'font'
+  | 'bold'
+  | 'customize'
+  | 'line'
+  | 'letters'
+  | 'words'
+  | 'margins'
+  | 'justify'
+  | 'appearance'
+  | 'reset';
 export type NewCount = '0' | '1-10' | '11-50' | '51-200' | '200+';
-export type AuthMethod = 'apple' | 'google' | 'email';
+type AuthMethod = 'apple' | 'google' | 'email';
 
 type Events = {
   guest_start: Record<string, never>;
@@ -28,7 +42,11 @@ type Events = {
   follow: { source: FollowSource };
   unfollow: { source: FollowSource | 'follows' };
   save: { list: 'bookmarks' | 'likes'; on: boolean };
-  article_open: { mode: 'reader' | 'browser'; source: 'feed' | 'extracted' | 'browser' | 'offline'; extract_score: number | null };
+  article_open: {
+    mode: 'reader' | 'browser';
+    source: 'feed' | 'extracted' | 'browser' | 'offline';
+    extract_score: number | null;
+  };
   aa_change: { setting: AaSetting };
   position_restore: { new_count: NewCount };
   tag_chip: Record<string, never>;
@@ -45,6 +63,11 @@ type Events = {
   login: { method: AuthMethod; merged: boolean };
   logout: Record<string, never>;
   account_delete: Record<string, never>;
+  episode_play: { source: 'row' | 'bar' | 'player'; resumed: boolean };
+  player_open: Record<string, never>;
+  // No URL or video ID, like the podcast events.
+  video_play: Record<string, never>;
+  video_error: { code: number | null };
 };
 
 export function track<E extends keyof Events>(event: E, properties: Events[E]): void {

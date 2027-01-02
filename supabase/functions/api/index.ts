@@ -1,34 +1,28 @@
-import type { Database, Json } from '@better-rss/server/database.types.ts';
-import { asObject, numberOr } from '@better-rss/server/json.ts';
-import { readArticle } from '@better-rss/server/article.ts';
-import { ingestUrl } from '@better-rss/server/ingest.ts';
-import { supabaseArticleStore, supabaseStore } from '@better-rss/server/store.ts';
-import type { AddFeedResponse } from '@better-rss/server/types.ts';
-import { isPrivateFeedUrl } from '@better-rss/server/url.ts';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type {
+  AddFeedError,
+  AddFeedRequest,
+  AddFeedResponse,
+  ArticleRequest,
+  ArticleResponse,
+} from '@better-rss/feeds/api.ts';
+import { articleStore, readArticle } from '@better-rss/feeds/article.ts';
+import type { Json } from '@better-rss/feeds/database.types.ts';
+import { feedStore } from '@better-rss/feeds/feed-store.ts';
+import { type IngestErrorReason, ingestUrl } from '@better-rss/feeds/ingest.ts';
+import { supabaseRpc } from '@better-rss/feeds/rpc.ts';
+import { isPrivateFeedUrl } from '@better-rss/feeds/url.ts';
+import { asObject, numberOr } from '@better-rss/feeds/util.ts';
+import { routeOf, type ServiceClient, serviceClient } from '../_shared/service.ts';
 import { exchangeAuthorizationCode, revokeRefreshToken } from './apple.ts';
-
-type ServiceClient = SupabaseClient<Database>;
-
-function serviceClient(): ServiceClient {
-  return createClient<Database>(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-    { auth: { persistSession: false } },
-  );
-}
-
-function routeOf(req: Request): string {
-  const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (path.endsWith('/api')) return '/';
-  const idx = path.indexOf('/api/');
-  return idx === -1 ? path || '/' : path.slice(idx + '/api'.length);
-}
 
 const unauthorized = () => new Response('unauthorized', { status: 401 });
 const replyFeed = (body: AddFeedResponse) => Response.json(body);
+const replyArticle = (body: ArticleResponse) => Response.json(body);
 const domainOf = (input: string) => URL.parse(input.includes('://') ? input : `https://${input}`)?.hostname ?? null;
 const clientIp = (req: Request) => req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
+
+/** A request body read against request type `T`: its field names are checked, its values are not. */
+type Body<T> = { [K in keyof T]?: Json } | null;
 
 async function readBody(req: Request) {
   const body: Json = await req.json().catch(() => null);
@@ -40,17 +34,24 @@ async function claimsUserId(admin: ServiceClient, jwt: string): Promise<string |
   return data?.claims.sub ?? null;
 }
 
-function addFeedErrorReason(reason: string): 'invalid_url' | 'blocked' | 'unreachable' {
-  if (reason === 'invalid_url') return 'invalid_url';
-  if (reason.startsWith('blocked')) return 'blocked';
-  return 'unreachable';
-}
+/** What the app is told for each way ingest can fail. Adding a reason to ingest fails typecheck until it's mapped here. */
+const ADD_FEED_ERROR: Record<IngestErrorReason, AddFeedError> = {
+  invalid_url: 'invalid_url',
+  blocked: 'blocked',
+  private_requires_user: 'unreachable',
+  too_large: 'unreachable',
+  too_many_redirects: 'unreachable',
+  timeout: 'unreachable',
+  network: 'unreachable',
+  http: 'unreachable',
+  failed: 'unreachable',
+};
 
 async function handleAddFeed(req: Request, admin: ServiceClient, jwt: string): Promise<Response> {
   const userId = await claimsUserId(admin, jwt);
   if (!userId) return unauthorized();
 
-  const body = await readBody(req);
+  const body: Body<AddFeedRequest> = await readBody(req);
   const input = body?.url;
   const isPrivate = body?.private === true;
   if (typeof input !== 'string') return replyFeed({ result: 'error', reason: 'invalid_url', domain: null });
@@ -59,7 +60,7 @@ async function handleAddFeed(req: Request, admin: ServiceClient, jwt: string): P
   const { data: allowed } = await admin.rpc('allow_discover', { p_user_id: userId, p_ip: clientIp(req) });
   if (!allowed) return replyFeed({ result: 'error', reason: 'rate_limited', domain });
 
-  const outcome = await ingestUrl(input, { store: supabaseStore(admin), userId, isPrivate });
+  const outcome = await ingestUrl(input, { store: feedStore(supabaseRpc(admin)), userId, isPrivate });
   switch (outcome.result) {
     case 'no_feed':
       if (!isPrivate && !isPrivateFeedUrl(input)) {
@@ -67,7 +68,7 @@ async function handleAddFeed(req: Request, admin: ServiceClient, jwt: string): P
       }
       return replyFeed({ result: 'no_feed', input_kind: outcome.inputKind, domain: outcome.domain });
     case 'error':
-      return replyFeed({ result: 'error', reason: addFeedErrorReason(outcome.reason), domain });
+      return replyFeed({ result: 'error', reason: ADD_FEED_ERROR[outcome.reason], domain });
     default: {
       const { data: feed, error } = await admin
         .from('feeds_public')
@@ -88,10 +89,11 @@ async function handleArticle(req: Request, admin: ServiceClient, jwt: string): P
   const userId = await claimsUserId(admin, jwt);
   if (!userId) return unauthorized();
 
-  const itemId = numberOr((await readBody(req))?.item_id, 0);
-  if (!Number.isInteger(itemId) || itemId <= 0) return Response.json({ source: 'browser', reason: 'no_content' });
+  const body: Body<ArticleRequest> = await readBody(req);
+  const itemId = numberOr(body?.item_id, 0);
+  if (!Number.isInteger(itemId) || itemId <= 0) return replyArticle({ source: 'browser', reason: 'no_content' });
 
-  return Response.json(await readArticle(itemId, userId, clientIp(req), { store: supabaseArticleStore(admin) }));
+  return replyArticle(await readArticle(itemId, userId, clientIp(req), { store: articleStore(supabaseRpc(admin)) }));
 }
 
 async function handleAppleToken(req: Request, admin: ServiceClient, jwt: string): Promise<Response> {
@@ -141,7 +143,7 @@ export default {
 
     const admin = serviceClient();
 
-    switch (routeOf(req)) {
+    switch (routeOf(req, 'api')) {
       case '/add-feed':
         return handleAddFeed(req, admin, jwt);
       case '/article':

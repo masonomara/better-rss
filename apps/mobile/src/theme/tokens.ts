@@ -1,8 +1,23 @@
-import type { ThemeName } from '../lib/prefs-model.ts';
+import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
+import type { ThemeName } from '../lib/prefs-rules.ts';
 
-export type Theme = { background: string; surfaceOne: string; textHigh: string; textMedium: string; textLow: string; border: string };
+export type Theme = {
+  background: string;
+  surfaceOne: string;
+  textHigh: string;
+  textMedium: string;
+  textLow: string;
+  border: string;
+};
 
-const palette = (background: string, surfaceOne: string, textHigh: string, textMedium: string, textLow: string, border: string): Theme => ({
+const palette = (
+  background: string,
+  surfaceOne: string,
+  textHigh: string,
+  textMedium: string,
+  textLow: string,
+  border: string,
+): Theme => ({
   background,
   surfaceOne,
   textHigh,
@@ -51,7 +66,15 @@ export const radii = { card: 18, sheet: 20 } as const;
 
 export const tapTarget = 44;
 
-export const pressedOpacity = 0.5;
+const pressedOpacity = 0.5;
+
+/** A Pressable style callback: the given styles, faded to pressedOpacity while held. */
+export const dimWhenPressed =
+  (...styles: StyleProp<ViewStyle>[]) =>
+  ({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> => [
+    ...styles,
+    pressed ? { opacity: pressedOpacity } : null,
+  ];
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 

@@ -1,14 +1,14 @@
-import { asFeedCards, asTopics, type FeedCard } from '../lib/api.ts';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { asFeedCards, asTopics, type FeedCard } from '../lib/api.ts';
 import { supabase } from '../lib/supabase.ts';
 
 const ROW_SIZE = 10;
 const PAGE = 30;
 const RANDOM_PAGE = 50;
 
-export type FeedListKind = 'popular' | 'random';
+export type ExploreListKind = 'popular' | 'random';
 
-export function useExploreRow(kind: FeedListKind) {
+export function useExploreRow(kind: ExploreListKind) {
   return useQuery({
     queryKey: ['explore', kind, 'row'],
     queryFn: async () => {
@@ -33,8 +33,8 @@ export function useTopics() {
   });
 }
 
-export function useFeedList(kind: FeedListKind) {
-  return useInfiniteQuery<FeedCard[], Error, FeedCard[], ['explore', FeedListKind, 'list'], number>({
+export function useExploreList(kind: ExploreListKind) {
+  return useInfiniteQuery<FeedCard[], Error, FeedCard[], ['explore', ExploreListKind, 'list'], number>({
     queryKey: ['explore', kind, 'list'],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
@@ -55,7 +55,11 @@ export function useTopicFeeds(topicId: string) {
     queryKey: ['explore', 'topic', topicId],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
-      const { data, error } = await supabase.rpc('topic_feeds', { p_topic_id: topicId, p_limit: PAGE, p_offset: pageParam });
+      const { data, error } = await supabase.rpc('topic_feeds', {
+        p_topic_id: topicId,
+        p_limit: PAGE,
+        p_offset: pageParam,
+      });
       if (error) throw error;
       return asFeedCards(data);
     },

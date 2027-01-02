@@ -1,10 +1,10 @@
-import type { FeedCard } from '../lib/api.ts';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { track } from '../lib/analytics.ts';
+import type { FeedCard } from '../lib/api.ts';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
-import { FeedListRow } from './FeedListRow.tsx';
+import { FeedListRow } from './FeedList.tsx';
 
 export function SuggestionRow({ feed, slot }: { feed: FeedCard; slot: number }) {
   const theme = useTheme();

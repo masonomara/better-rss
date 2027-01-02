@@ -1,8 +1,8 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
-import { CheckRow } from '../components/CheckRow.tsx';
+import { CheckRow } from '../components/ListRow.tsx';
 import { useFeedTagToggle, useTags } from '../data/tags.ts';
-import { newId } from '../lib/ids.ts';
+import { newId } from '../lib/random.ts';
 import type { RootStackParams } from '../navigation.tsx';
 import { space } from '../theme/tokens.ts';
 import { useTheme } from '../theme/useTheme.ts';
@@ -26,7 +26,14 @@ export function FeedTagsScreen({ route }: NativeStackScreenProps<RootStackParams
     <ScrollView style={[styles.sheet, { backgroundColor: theme.background }]} contentContainerStyle={styles.content}>
       {tags.map((tag) => {
         const checked = tag.feed_ids.includes(feedId);
-        return <CheckRow key={tag.id} label={tag.name} checked={checked} onPress={() => toggle({ id: tag.id, name: tag.name, isNew: false }, !checked)} />;
+        return (
+          <CheckRow
+            key={tag.id}
+            label={tag.name}
+            checked={checked}
+            onPress={() => toggle({ id: tag.id, name: tag.name, isNew: false }, !checked)}
+          />
+        );
       })}
       <CheckRow label="New tag…" onPress={createTag} />
     </ScrollView>

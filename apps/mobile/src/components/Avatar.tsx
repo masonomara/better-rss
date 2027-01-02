@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useProfile } from '../data/profile.ts';
 import { useUser } from '../lib/session.ts';
-import { clampLegibleSize } from '../theme/typography.ts';
+import { clampLegibleSize } from '../theme/typography-spec.ts';
 import { useTheme } from '../theme/useTheme.ts';
 import { Icon } from './Icon.tsx';
 
@@ -25,23 +25,15 @@ function initialsOf(name: string | null | undefined): string | null {
   return letters.toUpperCase();
 }
 
-export function Avatar({
-  size,
-  avatarData,
-  name,
-}: {
-  size: number;
-  avatarData?: string | null;
-  name?: string | null;
-}) {
+export function Avatar({ size, avatarData, name }: { size: number; avatarData?: string | null; name?: string | null }) {
   const theme = useTheme();
   const user = useUser();
   const profile = useProfile().data;
   const account = user !== null && !user.is_anonymous;
-  const customPicture = avatarData !== undefined ? avatarData : profile?.avatar_data ?? null;
-  const displayName = name !== undefined ? name : profile?.preferred_name ?? null;
-  const picture = account ? customPicture ?? providerPicture(user) : null;
-  const initials = account ? initialsOf(displayName) ?? initialsOf(user.email) : null;
+  const customPicture = avatarData !== undefined ? avatarData : (profile?.avatar_data ?? null);
+  const displayName = name !== undefined ? name : (profile?.preferred_name ?? null);
+  const picture = account ? (customPicture ?? providerPicture(user)) : null;
+  const initials = account ? (initialsOf(displayName) ?? initialsOf(user.email)) : null;
   const box = { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.surfaceOne };
   const fontSize = clampLegibleSize(size * 0.4);
 
@@ -49,7 +41,10 @@ export function Avatar({
   return (
     <View style={[styles.center, box]}>
       {initials ? (
-        <Text allowFontScaling={false} style={[styles.initials, { color: theme.textMedium, fontSize, lineHeight: Math.round(fontSize * 1.15) }]}>
+        <Text
+          allowFontScaling={false}
+          style={[styles.initials, { color: theme.textMedium, fontSize, lineHeight: Math.round(fontSize * 1.15) }]}
+        >
           {initials}
         </Text>
       ) : (
