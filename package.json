@@ -14,6 +14,7 @@
     "test:unit": "sh -c 'exec node --test \"$@\" \"packages/feeds/src/**/*.test.ts\" \"packages/feeds/test/!(*.integration).test.ts\" \"apps/mobile/src/**/*.test.ts\" \"supabase/test/security.test.ts\"' --",
     "test:watch": "pnpm test:unit --watch",
     "test:db": "sh -c 'exec node --test --test-timeout=120000 \"$@\" \"supabase/test/**/!(security).test.ts\" \"packages/feeds/test/*.integration.test.ts\"' --",
+    "e2e": "maestro test apps/mobile/.maestro",
     "dev": "sh supabase/scripts/dev.sh",
     "db:reset": "supabase db reset && sh supabase/scripts/dev.sh",
     "db:ship": "node supabase/scripts/ship.ts",

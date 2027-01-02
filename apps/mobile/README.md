@@ -32,3 +32,5 @@ The server's request and response types come from `@better-rss/feeds/api.ts`. Ch
 ## Tests
 
 Tests sit beside their files as `*.test.ts` and run with `pnpm test` from the repo root. They cover logic, not rendering.
+
+End-to-end flows live in `.maestro/` and run with `pnpm e2e` from the repo root, against a debug build on a booted simulator with `pnpm dev` running. Each starts from a fresh install, so it signs in as a new guest. Save a flow here whenever you script one to check a change.
