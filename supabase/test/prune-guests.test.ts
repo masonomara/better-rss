@@ -1,54 +1,51 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { as, createDb, feedId, resetData, SERVICE, userId } from './harness.ts';
+import { createDb, feedId, maker, resetData, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const FEED = feedId(1);
 
 const db = await createDb();
+const make = maker(db);
+let ITEM = 0;
 
-const addUser = (n: number, anonymous: boolean, age: string) =>
-  db.exec(
-    `insert into auth.users (id, is_anonymous, created_at) values ('${userId(n)}', ${anonymous}, now() - interval '${age}')`,
-  );
+const addUser = (n: number, anonymous: boolean, days: number) =>
+  make.user({
+    id: userId(n),
+    is_anonymous: anonymous,
+    created_at: new Date(Date.now() - days * 86_400_000).toISOString(),
+  });
 
-const prune = () =>
-  as(db, SERVICE, () => db.query<{ prune_guests: number }>('select public.prune_guests()')).then(
-    (result) => result.rows[0]?.prune_guests,
-  );
+const prune = () => pgliteRpc(db)('prune_guests');
 const remaining = async () =>
   (await db.query<{ id: string }>('select id from auth.users order by id')).rows.map((row) => row.id);
 
 beforeEach(async () => {
   await resetData(db);
-  await db.exec(`
-    insert into public.feeds (id, url, title) values ('${FEED}', 'https://a.test/feed', 'A');
-    insert into public.items (id, feed_id, item_key, first_seen_at, sort_at) overriding system value
-      values (1, '${FEED}', 'k', now(), now());
-  `);
+  await make.feed({ id: FEED, title: 'A' });
+  ITEM = await make.item({ feed_id: FEED, item_key: 'k' });
 });
 
 describe('prune_guests', () => {
   it('deletes an old guest with nothing in the library and no recent session', async () => {
-    await addUser(1, true, '400 days');
+    await addUser(1, true, 400);
     assert.strictEqual(await prune(), 1);
     assert.deepStrictEqual(await remaining(), []);
   });
 
   it('keeps a guest with a follow, a bookmark or a like', async () => {
-    await addUser(1, true, '400 days');
-    await addUser(2, true, '400 days');
-    await addUser(3, true, '400 days');
-    await db.exec(`
-      insert into public.follows (user_id, feed_id) values ('${userId(1)}', '${FEED}');
-      insert into public.bookmarks (user_id, item_id) values ('${userId(2)}', 1);
-      insert into public.likes (user_id, item_id) values ('${userId(3)}', 1);
-    `);
+    await addUser(1, true, 400);
+    await addUser(2, true, 400);
+    await addUser(3, true, 400);
+    await make.follow(userId(1), FEED);
+    await make.row('bookmarks', { user_id: userId(2), item_id: ITEM });
+    await make.row('likes', { user_id: userId(3), item_id: ITEM });
     assert.strictEqual(await prune(), 0);
     assert.deepStrictEqual(await remaining(), [userId(1), userId(2), userId(3)]);
   });
 
   it('keeps a guest who used the app in the last year', async () => {
-    await addUser(1, true, '400 days');
+    await addUser(1, true, 400);
     await db.exec(
       `insert into auth.sessions (user_id, updated_at) values ('${userId(1)}', now() - interval '30 days')`,
     );
@@ -56,7 +53,7 @@ describe('prune_guests', () => {
   });
 
   it('keeps a guest whose only activity is a refresh', async () => {
-    await addUser(1, true, '400 days');
+    await addUser(1, true, 400);
     await db.exec(
       `insert into auth.sessions (user_id, refreshed_at) values ('${userId(1)}', now() - interval '2 days')`,
     );
@@ -64,7 +61,7 @@ describe('prune_guests', () => {
   });
 
   it('deletes a guest whose sessions are all older than a year', async () => {
-    await addUser(1, true, '800 days');
+    await addUser(1, true, 800);
     await db.exec(
       `insert into auth.sessions (user_id, updated_at) values ('${userId(1)}', now() - interval '500 days')`,
     );
@@ -72,21 +69,21 @@ describe('prune_guests', () => {
   });
 
   it('keeps a guest younger than a year', async () => {
-    await addUser(1, true, '300 days');
+    await addUser(1, true, 300);
     assert.strictEqual(await prune(), 0);
   });
 
   it('never deletes an account', async () => {
-    await addUser(1, false, '900 days');
+    await addUser(1, false, 900);
     assert.strictEqual(await prune(), 0);
     assert.deepStrictEqual(await remaining(), [userId(1)]);
   });
 
   it('removes only the idle guests when several exist', async () => {
-    await addUser(1, true, '400 days');
-    await addUser(2, true, '400 days');
-    await addUser(3, false, '400 days');
-    await db.exec(`insert into public.follows (user_id, feed_id) values ('${userId(2)}', '${FEED}')`);
+    await addUser(1, true, 400);
+    await addUser(2, true, 400);
+    await addUser(3, false, 400);
+    await make.follow(userId(2), FEED);
     assert.strictEqual(await prune(), 1);
     assert.deepStrictEqual(await remaining(), [userId(2), userId(3)]);
   });

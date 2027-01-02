@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { type Actor, as, createDb, feedId, rejection, resetData, signedIn, userId } from './harness.ts';
+import { type Actor, as, createDb, feedId, maker, rejection, resetData, signedIn, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const A = userId(1);
 const B = userId(2);
@@ -10,19 +11,20 @@ const a = signedIn(A);
 const b = signedIn(B);
 
 const db = await createDb();
+const make = maker(db);
 let itemIds: number[];
 
 beforeEach(async () => {
   await resetData(db);
-  await db.exec(`
-    insert into auth.users (id, is_anonymous) values ('${A}', true), ('${B}', true);
-    insert into public.feeds (id, url, title) values ('${FEED}', 'https://a.test/feed', 'A');
-    insert into public.items (feed_id, item_key, title, first_seen_at, sort_at) values
-      ('${FEED}', 'one', 'One', now(), now() - interval '3 hours'),
-      ('${FEED}', 'two', 'Two', now(), now() - interval '2 hours'),
-      ('${FEED}', 'three', 'Three', now(), now() - interval '1 hour');
-  `);
-  itemIds = (await db.query<{ id: number }>('select id from public.items order by id')).rows.map((row) => row.id);
+  await make.user({ id: A });
+  await make.user({ id: B });
+  await make.feed({ id: FEED });
+  const hoursAgo = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString();
+  itemIds = [
+    await make.item({ feed_id: FEED, title: 'One', sort_at: hoursAgo(3) }),
+    await make.item({ feed_id: FEED, title: 'Two', sort_at: hoursAgo(2) }),
+    await make.item({ feed_id: FEED, title: 'Three', sort_at: hoursAgo(1) }),
+  ];
 });
 
 const save = (actor: Actor, table: 'bookmarks' | 'likes', item: number | undefined, at = 'now()') =>
@@ -30,15 +32,14 @@ const save = (actor: Actor, table: 'bookmarks' | 'likes', item: number | undefin
     db.query(`insert into public.${table} (item_id, created_at) values ($1, ${at}) on conflict do nothing`, [item]),
   );
 
-const saved = (actor: Actor, list: 'bookmarks' | 'likes') =>
-  as(db, actor, () => db.query<{ title: string }>('select title from public.get_saved($1)', [list]));
+const saved = (actor: Actor, list: 'bookmarks' | 'likes') => pgliteRpc(db, actor)('get_saved', { p_list: list });
 
 for (const table of ['bookmarks', 'likes'] as const) {
   describe(`${table}`, () => {
     it('isolates users', async () => {
       await save(a, table, itemIds[0]);
-      assert.strictEqual((await saved(a, table)).rows.length, 1);
-      assert.strictEqual((await saved(b, table)).rows.length, 0);
+      assert.strictEqual((await saved(a, table)).length, 1);
+      assert.strictEqual((await saved(b, table)).length, 0);
       const peek = await as(db, b, () => db.query(`select * from public.${table}`));
       assert.strictEqual(peek.rows.length, 0);
     });
@@ -46,7 +47,7 @@ for (const table of ['bookmarks', 'likes'] as const) {
     it('ignores a duplicate save', async () => {
       await save(a, table, itemIds[0]);
       await save(a, table, itemIds[0]);
-      assert.strictEqual((await saved(a, table)).rows.length, 1);
+      assert.strictEqual((await saved(a, table)).length, 1);
     });
 
     it('rejects a created_at far in the future', async () => {
@@ -56,7 +57,7 @@ for (const table of ['bookmarks', 'likes'] as const) {
 
     it('accepts a created_at in the past (an offline save replayed later)', async () => {
       await save(a, table, itemIds[0], `now() - interval '5 hours'`);
-      assert.strictEqual((await saved(a, table)).rows.length, 1);
+      assert.strictEqual((await saved(a, table)).length, 1);
     });
 
     it('lists newest saved first', async () => {
@@ -64,7 +65,7 @@ for (const table of ['bookmarks', 'likes'] as const) {
       await save(a, table, itemIds[2], `now() - interval '1 hour'`);
       await save(a, table, itemIds[1], `now() - interval '2 hours'`);
       assert.deepStrictEqual(
-        (await saved(a, table)).rows.map((row) => row.title),
+        (await saved(a, table)).map((row) => row.title),
         ['Three', 'Two', 'One'],
       );
     });
@@ -85,9 +86,9 @@ for (const table of ['bookmarks', 'likes'] as const) {
     it('lets a user remove their own save but not another user’s', async () => {
       await save(a, table, itemIds[0]);
       await as(db, b, () => db.exec(`delete from public.${table}`));
-      assert.strictEqual((await saved(a, table)).rows.length, 1);
+      assert.strictEqual((await saved(a, table)).length, 1);
       await as(db, a, () => db.exec(`delete from public.${table}`));
-      assert.strictEqual((await saved(a, table)).rows.length, 0);
+      assert.strictEqual((await saved(a, table)).length, 0);
     });
   });
 }
@@ -97,11 +98,11 @@ describe('get_saved', () => {
     await save(a, 'bookmarks', itemIds[0]);
     await save(a, 'likes', itemIds[1]);
     assert.deepStrictEqual(
-      (await saved(a, 'bookmarks')).rows.map((row) => row.title),
+      (await saved(a, 'bookmarks')).map((row) => row.title),
       ['One'],
     );
     assert.deepStrictEqual(
-      (await saved(a, 'likes')).rows.map((row) => row.title),
+      (await saved(a, 'likes')).map((row) => row.title),
       ['Two'],
     );
   });
@@ -196,13 +197,11 @@ const TAG_C = 'c0000000-0000-0000-0000-00000000000c';
 
 describe('feed tags', () => {
   beforeEach(async () => {
-    await db.exec(`insert into public.follows (user_id, feed_id) values ('${A}', '${FEED}')`);
+    await make.follow(A, FEED);
   });
 
   const ensureTag = (actor: Actor, id: string, name: string) =>
-    as(db, actor, () => db.query<{ ensure_tag: string }>('select public.ensure_tag($1, $2)', [id, name])).then(
-      (result) => result.rows[0]?.ensure_tag,
-    );
+    pgliteRpc(db, actor)('ensure_tag', { p_id: id, p_name: name });
 
   const tagFeed = (actor: Actor, tag: string) =>
     as(db, actor, () => db.query('insert into public.feed_tags (feed_id, tag_id) values ($1, $2)', [FEED, tag]));
@@ -227,13 +226,14 @@ describe('feed tags', () => {
     await ensureTag(a, TAG_A, 'News');
     await ensureTag(a, TAG_B, 'Art');
     await tagFeed(a, TAG_A);
-    const tags = await as(db, a, () =>
-      db.query<{ name: string; feed_ids: string[] }>('select name, feed_ids from public.get_tags()'),
+    const tags = await pgliteRpc(db, a)('get_tags');
+    assert.deepStrictEqual(
+      tags.map(({ name, feed_ids }) => ({ name, feed_ids })),
+      [
+        { name: 'Art', feed_ids: [] },
+        { name: 'News', feed_ids: [FEED] },
+      ],
     );
-    assert.deepStrictEqual(tags.rows, [
-      { name: 'Art', feed_ids: [] },
-      { name: 'News', feed_ids: [FEED] },
-    ]);
   });
 
   it('refuses a feed the user does not follow', async () => {
@@ -243,7 +243,7 @@ describe('feed tags', () => {
   });
 
   it('refuses another user’s tag even on a feed both follow', async () => {
-    await db.exec(`insert into public.follows (user_id, feed_id) values ('${B}', '${FEED}')`);
+    await make.follow(B, FEED);
     await ensureTag(b, TAG_B, 'News');
     const failure = await rejection(tagFeed(a, TAG_B));
     assert.strictEqual(failure.code, '23503');
@@ -268,7 +268,7 @@ describe('feed tags', () => {
     await ensureTag(a, TAG_A, 'News');
     await ensureTag(a, TAG_C, 'Art');
     assert.strictEqual((await as(db, b, () => db.query('select * from public.tags'))).rows.length, 0);
-    assert.strictEqual((await as(db, b, () => db.query('select * from public.get_tags()'))).rows.length, 0);
+    assert.deepStrictEqual(await pgliteRpc(db, b)('get_tags'), []);
   });
 });
 
@@ -277,9 +277,7 @@ const COLLECTION_B = 'cb000000-0000-0000-0000-00000000000b';
 
 describe('collections and bookmark places', () => {
   const ensureCollection = (actor: Actor, id: string, name: string) =>
-    as(db, actor, () =>
-      db.query<{ ensure_collection: string }>('select public.ensure_collection($1, $2)', [id, name]),
-    ).then((result) => result.rows[0]?.ensure_collection);
+    pgliteRpc(db, actor)('ensure_collection', { p_id: id, p_name: name });
 
   const place = (actor: Actor, item: number | undefined, collection: string | null) =>
     as(db, actor, () =>
@@ -290,12 +288,10 @@ describe('collections and bookmark places', () => {
       ),
     );
 
-  const placed = (actor: Actor) =>
-    as(db, actor, () =>
-      db.query<{ title: string; collection_id: string | null }>(
-        `select title, collection_id from public.get_saved('bookmarks') order by title`,
-      ),
-    ).then((result) => result.rows);
+  const placed = async (actor: Actor) =>
+    (await saved(actor, 'bookmarks'))
+      .map(({ title, collection_id }) => ({ title, collection_id }))
+      .sort((x, y) => x.title.localeCompare(y.title));
 
   it('creates a collection once however many times the same name arrives', async () => {
     assert.strictEqual(await ensureCollection(a, COLLECTION_A, 'Recipes'), COLLECTION_A);
@@ -343,34 +339,34 @@ describe('collections and bookmark places', () => {
 
   it('lists likes with no place', async () => {
     await save(a, 'likes', itemIds[0]);
-    const likes = await as(db, a, () =>
-      db.query<{ collection_id: string | null }>(`select collection_id from public.get_saved('likes')`),
+    const likes = await saved(a, 'likes');
+    assert.deepStrictEqual(
+      likes.map((row) => row.collection_id),
+      [null],
     );
-    assert.deepStrictEqual(likes.rows, [{ collection_id: null }]);
   });
 
   it('still answers the Phase 1 call shape', async () => {
     await save(a, 'bookmarks', itemIds[0]);
-    const rows = await as(db, a, () =>
-      db.query<{ title: string; saved_at: string }>(`select title, saved_at from public.get_saved('bookmarks')`),
-    );
+    const rows = await saved(a, 'bookmarks');
     assert.deepStrictEqual(
-      rows.rows.map((row) => row.title),
+      rows.map((row) => row.title),
       ['One'],
     );
+    assert.ok(rows[0]?.saved_at);
   });
 });
 
 describe('writes for another user', () => {
   it('blocks user B from inserting as user A or reading user A rows across library tables', async () => {
-    await db.exec(`
-      insert into public.follows (user_id, feed_id) values ('${A}', '${FEED}'), ('${B}', '${FEED}');
-      insert into public.tags (id, user_id, name) values ('${TAG_A}', '${A}', 'News');
-      insert into public.collections (id, user_id, name) values ('${COLLECTION_A}', '${A}', 'Recipes');
-      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${FEED}', '${TAG_A}');
-      insert into public.bookmarks (user_id, item_id, collection_id) values ('${A}', ${itemIds[0]}, '${COLLECTION_A}');
-      insert into public.likes (user_id, item_id) values ('${A}', ${itemIds[0]});
-    `);
+    const [item] = itemIds as [number];
+    await make.follow(A, FEED);
+    await make.follow(B, FEED);
+    await make.row('tags', { id: TAG_A, user_id: A, name: 'News' });
+    await make.row('collections', { id: COLLECTION_A, user_id: A, name: 'Recipes' });
+    await make.row('feed_tags', { user_id: A, feed_id: FEED, tag_id: TAG_A });
+    await make.row('bookmarks', { user_id: A, item_id: item, collection_id: COLLECTION_A });
+    await make.row('likes', { user_id: A, item_id: item });
 
     const cases: { table: string; sql: string; params: unknown[] }[] = [
       {

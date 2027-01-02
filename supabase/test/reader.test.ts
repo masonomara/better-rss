@@ -1,48 +1,35 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { articleStore } from '../../packages/feeds/src/article.ts';
-import { as, createDb, feedId, rejection, resetData, runCronJob, SERVICE, userId } from './harness.ts';
+import type { Json } from '../../packages/feeds/src/database.types.ts';
+import { createDb, feedId, maker, rejection, resetData, runCronJob, userId } from './harness.ts';
 import { pgliteRpc } from './pglite-rpc.ts';
 
 const FEED = feedId(1);
 const USER = userId(1);
 
-type Source = {
-  url: string;
-  kind: string;
-  mode: string;
-  cached_ok: boolean | null;
-  cached_html: string | null;
-  cached_words: number | null;
-};
-
 const db = await createDb();
+const make = maker(db);
+const rpc = pgliteRpc(db);
 // The api function's own store, so these tests cover its calls too.
-const store = articleStore(pgliteRpc(db));
+const store = articleStore(rpc);
 let itemId: number;
 
-const source = async (id: number, userId = USER) => {
-  const result = await as(db, SERVICE, () =>
-    db.query<Source>(
-      'select url, kind, mode, cached_ok, cached_html, cached_words from public.article_source($1, $2)',
-      [id, userId],
-    ),
-  );
-  return result.rows[0];
-};
+const source = async (id: number, user = USER) => (await rpc('article_source', { p_item_id: id, p_user_id: user }))[0];
 
-const record = (id: number, result: object) =>
-  as(db, SERVICE, () => db.query('select public.record_extraction($1, $2)', [id, JSON.stringify(result)]));
+const record = (id: number, result: Json) => rpc('record_extraction', { p_item_id: id, p_result: result });
 
 beforeEach(async () => {
   await resetData(db);
-  await db.exec(`
-    insert into auth.users (id, is_anonymous) values ('${USER}', true);
-    insert into public.feeds (id, url, title) values ('${FEED}', 'https://www.example.com/feed', 'Example');
-    insert into public.items (feed_id, item_key, url, title, content_html, first_seen_at, sort_at)
-    values ('${FEED}', 'one', 'https://www.Example.com/a?x=1', 'One', '<p>short</p>', now(), now());
-  `);
-  itemId = (await db.query<{ id: number }>('select id from public.items')).rows[0]?.id ?? 0;
+  await make.user({ id: USER });
+  await make.feed({ id: FEED, url: 'https://www.example.com/feed', title: 'Example' });
+  itemId = await make.item({
+    feed_id: FEED,
+    item_key: 'one',
+    url: 'https://www.Example.com/a?x=1',
+    title: 'One',
+    content_html: '<p>short</p>',
+  });
 });
 
 describe('site_rules', () => {
@@ -135,7 +122,7 @@ describe('allow_article', () => {
 
 describe('prune', () => {
   it('drops successes after 30 days and failures after a day', async () => {
-    const remainingAfter = async (result: object, age: string) => {
+    const remainingAfter = async (result: Json, age: string) => {
       await record(itemId, result);
       await db.exec(`update private.extractions set extracted_at = now() - interval '${age}'`);
       await runCronJob(db, 'prune-extractions');

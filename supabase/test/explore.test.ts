@@ -1,24 +1,20 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { type Actor, as, createDb, feedId, resetData, signedIn, userId } from './harness.ts';
+import { type Actor, createDb, feedId, maker, resetData, signedIn, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const viewer = (n: number, anonymous = false) => signedIn(userId(n), anonymous);
 
 const db = await createDb();
+const make = maker(db);
 
 const addUsers = async (count: number, from = 1) => {
-  for (let n = from; n < from + count; n++) {
-    await db.query('insert into auth.users (id, is_anonymous) values ($1, false)', [userId(n)]);
-  }
+  for (let n = from; n < from + count; n++) await make.user({ id: userId(n), is_anonymous: false });
 };
 
-const addFeed = (n: number, title = `Feed ${n}`, extra = '') =>
-  db.exec(
-    `insert into public.feeds (id, url, title) values ('${feedId(n)}', 'https://f${n}.test/feed', '${title}')${extra}`,
-  );
+const addFeed = (n: number, title = `Feed ${n}`) => make.feed({ id: feedId(n), title });
 
-const follow = (user: number, feed: number) =>
-  db.exec(`insert into public.follows (user_id, feed_id) values ('${userId(user)}', '${feedId(feed)}')`);
+const follow = (user: number, feed: number) => make.follow(userId(user), feedId(feed));
 
 const review = (feed: number, safety: string) =>
   db.exec(`insert into private.feed_reviews (feed_id, safety, model) values ('${feedId(feed)}', '${safety}', 'test')`);
@@ -28,10 +24,8 @@ const gated = async () => {
   return result.rows.map((row) => row.id);
 };
 
-const popular = (actor: Actor, limit = 20, offset = 0) =>
-  as(db, actor, () => db.query<{ id: string }>('select id from public.explore_popular($1, $2)', [limit, offset])).then(
-    (result) => result.rows.map((row) => row.id),
-  );
+const popular = async (actor: Actor, limit = 20, offset = 0) =>
+  (await pgliteRpc(db, actor)('explore_popular', { p_limit: limit, p_offset: offset })).map((row) => row.id);
 
 beforeEach(async () => {
   await resetData(db);
@@ -97,10 +91,8 @@ describe('the explore gate', () => {
 });
 
 describe('who counts as a follower', () => {
-  const addGuest = (n: number, age: string) =>
-    db.exec(
-      `insert into auth.users (id, is_anonymous, created_at) values ('${userId(n)}', true, now() - interval '${age}')`,
-    );
+  const addGuest = (n: number, days: number) =>
+    make.user({ id: userId(n), created_at: new Date(Date.now() - days * 86_400_000).toISOString() });
 
   const followers = async () => {
     const result = await db.query<{ followers: number }>(
@@ -119,8 +111,8 @@ describe('who counts as a follower', () => {
   });
 
   it('ignores a guest younger than two days and counts one older', async () => {
-    await addGuest(20, '1 day');
-    await addGuest(21, '3 days');
+    await addGuest(20, 1);
+    await addGuest(21, 3);
     await follow(20, 1);
     assert.strictEqual(await followers(), 0);
     await follow(21, 1);
@@ -128,7 +120,7 @@ describe('who counts as a follower', () => {
   });
 
   it('lets old guests carry a feed through the gate with an account', async () => {
-    await addGuest(21, '3 days');
+    await addGuest(21, 3);
     await review(1, 'ok');
     await follow(1, 1);
     await follow(21, 1);
@@ -170,10 +162,8 @@ describe('explore_popular', () => {
 });
 
 describe('explore_random', () => {
-  const random = (actor: Actor, limit = 20) =>
-    as(db, actor, () => db.query<{ id: string }>('select id from public.explore_random($1)', [limit])).then((result) =>
-      result.rows.map((row) => row.id),
-    );
+  const random = async (actor: Actor, limit = 20) =>
+    (await pgliteRpc(db, actor)('explore_random', { p_limit: limit })).map((row) => row.id);
 
   beforeEach(async () => {
     for (let n = 1; n <= 12; n++) await addFeed(n);

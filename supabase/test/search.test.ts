@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, it } from 'node:test';
-import { as, createDb, feedId, resetData, signedIn, userId } from './harness.ts';
+import { createDb, feedId, maker, resetData, signedIn, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const USER = userId(1);
 const reader = signedIn(USER);
@@ -8,35 +10,31 @@ const reader = signedIn(USER);
 type Seed = { title: string; url?: string; siteUrl?: string; section?: string; description?: string; pinned?: boolean };
 
 const db = await createDb();
+const make = maker(db);
+const rpc = pgliteRpc(db, reader);
 let next = 1;
 
 beforeEach(async () => {
   await resetData(db);
-  await db.exec(`insert into auth.users (id, is_anonymous) values ('${USER}', true)`);
+  await make.user({ id: USER });
   next = 1;
 });
 
 const seed = async ({ title, url, siteUrl, section, description, pinned = true }: Seed) => {
   const n = next++;
-  await db.query(
-    `insert into public.feeds (id, url, site_url, title, section, description, explore_override) values ($1, $2, $3, $4, $5, $6, $7)`,
-    [
-      feedId(n),
-      url ?? `https://f${n}.test/feed`,
-      siteUrl ?? null,
-      title,
-      section ?? null,
-      description ?? null,
-      pinned ? true : null,
-    ],
-  );
-  return feedId(n);
+  return make.feed({
+    id: feedId(n),
+    url: url ?? `https://f${n}.test/feed`,
+    site_url: siteUrl ?? null,
+    title,
+    section: section ?? null,
+    description: description ?? null,
+    explore_override: pinned ? true : null,
+  });
 };
 
-const search = (query: string, limit = 20) =>
-  as(db, reader, () =>
-    db.query<{ id: string; title: string }>('select id, title from public.search_feeds($1, $2)', [query, limit]),
-  ).then((result) => result.rows.map((row) => row.title));
+const search = async (query: string, limit = 20) =>
+  (await rpc('search_feeds', { p_query: query, p_limit: limit })).map((row) => row.title);
 
 describe('search_feeds', () => {
   it('matches the title, section and description', async () => {
@@ -79,10 +77,8 @@ describe('search_feeds', () => {
   it('breaks ties with follower counts', async () => {
     await seed({ title: 'Space Alpha' });
     await seed({ title: 'Space Beta' });
-    await db.exec(`
-      insert into auth.users (id, is_anonymous) values ('${userId(2)}', false);
-      insert into public.follows (user_id, feed_id) values ('${userId(2)}', '${feedId(2)}');
-    `);
+    await make.user({ id: userId(2), is_anonymous: false });
+    await make.follow(userId(2), feedId(2));
     assert.deepStrictEqual(await search('space'), ['Space Beta', 'Space Alpha']);
   });
 
@@ -111,7 +107,7 @@ describe('search_feeds', () => {
   it('hides feeds the gate keeps out unless the caller follows them', async () => {
     const id = await seed({ title: 'Hidden Gem', pinned: false });
     assert.deepStrictEqual(await search('hidden'), []);
-    await db.exec(`insert into public.follows (user_id, feed_id) values ('${USER}', '${id}')`);
+    await make.follow(USER, id);
     assert.deepStrictEqual(await search('hidden'), ['Hidden Gem']);
   });
 
@@ -124,9 +120,9 @@ describe('search_feeds', () => {
 
   it('finds feeds through a topic name', async () => {
     const id = await seed({ title: 'Cosmos Weekly' });
-    await db.exec(`insert into public.topics (slug, name, created_by) values ('astronomy', 'Astronomy', 'ai')`);
-    await db.exec(`insert into public.feed_topics (feed_id, topic_id, source, weight)
-      select '${id}', id, 'ai', 0.8 from public.topics where slug = 'astronomy'`);
+    const topic = randomUUID();
+    await make.row('topics', { id: topic, slug: 'astronomy', name: 'Astronomy', created_by: 'ai' });
+    await make.row('feed_topics', { feed_id: id, topic_id: topic, source: 'ai', weight: 0.8 });
     assert.deepStrictEqual(await search('astronomy'), ['Cosmos Weekly']);
   });
 
@@ -138,21 +134,13 @@ describe('search_feeds', () => {
 
 describe('search_topics', () => {
   const addTopic = async (slug: string, name: string) => {
-    await db.query(`insert into public.topics (slug, name, status, created_by) values ($1, $2, 'active', 'admin')`, [
-      slug,
-      name,
-    ]);
+    const topic = randomUUID();
+    await make.row('topics', { id: topic, slug, name, status: 'active', created_by: 'admin' });
     const id = await seed({ title: `${name} feed` });
-    await db.query(
-      `insert into public.feed_topics (feed_id, topic_id, source, weight) select $1, id, 'admin', 1 from public.topics where slug = $2`,
-      [id, slug],
-    );
+    await make.row('feed_topics', { feed_id: id, topic_id: topic, source: 'admin', weight: 1 });
   };
 
-  const topics = (query: string) =>
-    as(db, reader, () => db.query<{ name: string }>('select name from public.search_topics($1)', [query])).then(
-      (result) => result.rows.map((row) => row.name),
-    );
+  const topics = async (query: string) => (await rpc('search_topics', { p_query: query })).map((row) => row.name);
 
   it('matches a name by substring or near match', async () => {
     await addTopic('web-development', 'Web Development');

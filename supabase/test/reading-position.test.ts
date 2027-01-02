@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { type Actor, as, createDb, rejection, resetData, signedIn, userId } from './harness.ts';
+import { type Actor, as, createDb, maker, rejection, resetData, signedIn, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const A = userId(1);
 const B = userId(2);
@@ -8,9 +9,10 @@ const a = signedIn(A);
 const b = signedIn(B);
 
 const db = await createDb();
+const make = maker(db);
 
 const setPosition = (actor: Actor, timeline: string, at: string, id: number) =>
-  as(db, actor, () => db.query('select public.set_reading_position($1, $2, $3)', [timeline, at, id]));
+  pgliteRpc(db, actor)('set_reading_position', { p_timeline: timeline, p_sort_at: at, p_item_id: id });
 
 const positions = (actor: Actor) =>
   as(db, actor, () =>
@@ -21,7 +23,8 @@ const positions = (actor: Actor) =>
 
 beforeEach(async () => {
   await resetData(db);
-  await db.exec(`insert into auth.users (id, is_anonymous) values ('${A}', true), ('${B}', true)`);
+  await make.user({ id: A });
+  await make.user({ id: B });
 });
 
 describe('set_reading_position', () => {

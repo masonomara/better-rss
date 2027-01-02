@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
+import type { Json } from '../../packages/feeds/src/database.types.ts';
 import { importStore } from '../../packages/feeds/src/importer.ts';
-import { type Actor, as, createDb, feedId, rejection, resetData, signedIn, userId } from './harness.ts';
+import { type Actor, createDb, feedId, maker, rejection, resetData, signedIn, userId } from './harness.ts';
 import { pgliteRpc } from './pglite-rpc.ts';
 
 const USER = userId(1);
@@ -9,22 +10,13 @@ const FEED = feedId(1);
 const user = signedIn(USER);
 
 const db = await createDb();
+const make = maker(db);
+const asUser = pgliteRpc(db, user);
 
-const importFeeds = (feeds: object[]) =>
-  as(db, user, () =>
-    db.query<{ import_opml: { followed: number; queued: number } }>('select public.import_opml($1)', [
-      JSON.stringify(feeds),
-    ]),
-  );
+const importFeeds = (feeds: Json[]) => asUser('import_opml', { p_feeds: feeds });
 
-const status = async () =>
-  (
-    await as(db, user, () =>
-      db.query<{ queued: number; followed: number; no_feed: number; failed: number; unresolved: string[] }>(
-        'select * from public.get_import_status()',
-      ),
-    )
-  ).rows[0];
+const statusOf = async (actor: Actor) => (await pgliteRpc(db, actor)('get_import_status'))[0];
+const status = () => statusOf(user);
 
 // The worker's own store, so these tests cover its calls too.
 const imports = importStore(pgliteRpc(db));
@@ -33,10 +25,8 @@ const finish = imports.finish;
 
 beforeEach(async () => {
   await resetData(db);
-  await db.exec(`
-    insert into auth.users (id, is_anonymous) values ('${USER}', true);
-    insert into public.feeds (id, url, title) values ('${FEED}', 'https://known.test/feed', 'Known');
-  `);
+  await make.user({ id: USER });
+  await make.feed({ id: FEED, url: 'https://known.test/feed', title: 'Known' });
 });
 
 describe('import_opml', () => {
@@ -46,7 +36,7 @@ describe('import_opml', () => {
       { url: 'https://new.test/', title: 'New', tag: 'Tech' },
       { url: 'feed://bad.test/', title: 'Bad', tag: null },
     ]);
-    assert.deepStrictEqual(result.rows[0]?.import_opml, { followed: 1, queued: 1 });
+    assert.deepStrictEqual(result, { followed: 1, queued: 1 });
     const follows = await db.query('select 1 from public.follows where user_id = $1', [USER]);
     assert.strictEqual(follows.rows.length, 1);
     const tags = await db.query<{ name: string }>(
@@ -97,38 +87,28 @@ describe('the importer queue', () => {
     const [row] = await claim();
     await finish(row?.id ?? 0, 'no_feed', null);
     assert.partialDeepStrictEqual(await status(), { no_feed: 1 });
-    await as(db, user, () => db.query('select public.dismiss_import_report()'));
+    await asUser('dismiss_import_report');
     assert.partialDeepStrictEqual(await status(), { no_feed: 0, unresolved: [] });
   });
 
   it('isolates import status and dismissal per user', async () => {
     const OTHER = userId(2);
     const other: Actor = signedIn(OTHER);
+    await make.user({ id: OTHER });
     await db.exec(`
-      insert into auth.users (id, is_anonymous) values ('${OTHER}', true);
       insert into private.import_queue (user_id, url, status) values
         ('${USER}', 'https://u-failed.test/', 'failed'),
         ('${OTHER}', 'https://o-failed.test/', 'no_feed');
     `);
     assert.partialDeepStrictEqual(await status(), { failed: 1, no_feed: 0, unresolved: ['https://u-failed.test/'] });
-    const otherStatus = (
-      await as(db, other, () =>
-        db.query<{ no_feed: number; failed: number; unresolved: string[] }>(
-          'select no_feed, failed, unresolved from public.get_import_status()',
-        ),
-      )
-    ).rows[0];
-    assert.deepStrictEqual(otherStatus, { no_feed: 1, failed: 0, unresolved: ['https://o-failed.test/'] });
+    assert.partialDeepStrictEqual(await statusOf(other), {
+      no_feed: 1,
+      failed: 0,
+      unresolved: ['https://o-failed.test/'],
+    });
 
-    await as(db, user, () => db.query('select public.dismiss_import_report()'));
+    await asUser('dismiss_import_report');
     assert.partialDeepStrictEqual(await status(), { failed: 0, unresolved: [] });
-    const otherAfter = (
-      await as(db, other, () =>
-        db.query<{ no_feed: number; unresolved: string[] }>(
-          'select no_feed, unresolved from public.get_import_status()',
-        ),
-      )
-    ).rows[0];
-    assert.deepStrictEqual(otherAfter, { no_feed: 1, unresolved: ['https://o-failed.test/'] });
+    assert.partialDeepStrictEqual(await statusOf(other), { no_feed: 1, unresolved: ['https://o-failed.test/'] });
   });
 });

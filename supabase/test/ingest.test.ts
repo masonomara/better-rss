@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { as, createDb, feedId, rejection, resetData, SERVICE, userId } from './harness.ts';
+import type { Json } from '../../packages/feeds/src/database.types.ts';
+import { createDb, feedId, maker, rejection, resetData, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 type IngestResult = { feed_id: string; inserted: number; updated: number };
 
@@ -26,19 +28,16 @@ const item = (key: string, fields: Record<string, string | number | null> = {}) 
 });
 
 const db = await createDb();
+const make = maker(db);
+const rpc = pgliteRpc(db);
 
-const ingest = async (items: object[], aliases: string[] = [], overrides: object = {}) => {
-  const result = await as(db, SERVICE, () =>
-    db.query<{ ingest_feed: IngestResult }>('select public.ingest_feed($1, $2, $3) as ingest_feed', [
-      JSON.stringify({ ...feed, ...overrides }),
-      JSON.stringify(items),
-      aliases,
-    ]),
-  );
-  const row = result.rows[0];
-  if (!row) throw new Error('no result');
-  return row.ingest_feed;
-};
+const ingest = async (items: Json[], aliases: string[] = [], overrides: object = {}, id?: string) =>
+  (await rpc('ingest_feed', {
+    p_feed: { ...feed, ...overrides },
+    p_items: items,
+    p_aliases: aliases,
+    p_feed_id: id,
+  })) as IngestResult;
 
 beforeEach(async () => {
   await resetData(db);
@@ -58,18 +57,9 @@ describe('ingest_feed', () => {
       (await db.query<{ categories: string[] }>(`select categories from public.feeds where id = $1`, [created.feed_id]))
         .rows[0]?.categories;
     assert.deepStrictEqual(await read(), ['Space', 'Film']);
-    await as(db, SERVICE, () =>
-      db.query('select public.ingest_feed($1, $2, $3, $4)', [
-        JSON.stringify({ ...feed, categories: ['Music'] }),
-        '[]',
-        [],
-        created.feed_id,
-      ]),
-    );
+    await ingest([], [], { categories: ['Music'] }, created.feed_id);
     assert.deepStrictEqual(await read(), ['Music']);
-    await as(db, SERVICE, () =>
-      db.query('select public.ingest_feed($1, $2, $3, $4)', [JSON.stringify(feed), '[]', [], created.feed_id]),
-    );
+    await ingest([], [], {}, created.feed_id);
     assert.deepStrictEqual(await read(), []);
   });
 
@@ -100,12 +90,9 @@ describe('ingest_feed', () => {
 
   it('resolves a feed by its alias with find_feed', async () => {
     const { feed_id } = await ingest([item('a')], ['https://alias.test/x']);
-    const byAlias = await as(db, SERVICE, () =>
-      db.query<{ id: string }>(`select * from public.find_feed('https://alias.test/x')`),
-    );
-    assert.strictEqual(byAlias.rows[0]?.id, feed_id);
-    const missing = await as(db, SERVICE, () => db.query(`select * from public.find_feed('https://nope.test')`));
-    assert.strictEqual(missing.rows.length, 0);
+    const byAlias = await rpc('find_feed', { p_url: 'https://alias.test/x' });
+    assert.strictEqual(byAlias[0]?.id, feed_id);
+    assert.deepStrictEqual(await rpc('find_feed', { p_url: 'https://nope.test' }), []);
   });
 
   it('assigns higher ids to newer items within a batch', async () => {
@@ -157,19 +144,7 @@ describe('ingest_feed', () => {
 });
 
 describe('ingest_feed by id', () => {
-  const byId = async (id: string, items: object[], overrides: object = {}) => {
-    const result = await as(db, SERVICE, () =>
-      db.query<{ ingest_feed: IngestResult }>('select public.ingest_feed($1, $2, $3, $4) as ingest_feed', [
-        JSON.stringify({ ...feed, ...overrides }),
-        JSON.stringify(items),
-        [],
-        id,
-      ]),
-    );
-    const row = result.rows[0];
-    if (!row) throw new Error('no result');
-    return row.ingest_feed;
-  };
+  const byId = (id: string, items: Json[], overrides: object = {}) => ingest(items, [], overrides, id);
 
   it('updates the claimed feed even when the url in the payload differs', async () => {
     const { feed_id } = await ingest([item('a')]);
@@ -214,41 +189,32 @@ describe('ingest_feed by id', () => {
 describe('find_feed', () => {
   it('skips merged feeds and returns follower counts', async () => {
     const { feed_id } = await ingest([item('a')]);
-    const found = await as(db, SERVICE, () =>
-      db.query<{ id: string; followers: number }>(
-        `select id, followers::int as followers from public.find_feed('https://example.com/feed')`,
-      ),
-    );
-    assert.partialDeepStrictEqual(found.rows[0], { id: feed_id, followers: 0 });
+    const found = await rpc('find_feed', { p_url: 'https://example.com/feed' });
+    assert.partialDeepStrictEqual(found[0], { id: feed_id, followers: 0 });
     await db.exec(`update public.feeds set merged_into = id`);
-    const gone = await as(db, SERVICE, () => db.query(`select * from public.find_feed('https://example.com/feed')`));
-    assert.strictEqual(gone.rows.length, 0);
+    assert.deepStrictEqual(await rpc('find_feed', { p_url: 'https://example.com/feed' }), []);
   });
 });
 
 describe('move_feed_url merge', () => {
   const A = userId(1);
   const TAG = 'a0000000-0000-0000-0000-00000000000a';
+  const tagged = async () => {
+    await make.row('tags', { id: TAG, user_id: A, name: 'News' });
+    await make.row('feed_tags', { user_id: A, feed_id: feedId(2), tag_id: TAG });
+  };
 
   beforeEach(async () => {
-    await db.exec(`
-      insert into auth.users (id, is_anonymous) values ('${A}', true);
-      insert into public.feeds (id, url, title) values
-        ('${feedId(2)}', 'https://two.test/feed', 'Two'),
-        ('${feedId(3)}', 'https://three.test/feed', 'Three');
-      insert into public.follows (user_id, feed_id) values ('${A}', '${feedId(2)}');
-    `);
+    await make.user({ id: A });
+    await make.feed({ id: feedId(2), url: 'https://two.test/feed' });
+    await make.feed({ id: feedId(3), url: 'https://three.test/feed' });
+    await make.follow(A, feedId(2));
   });
 
   it('carries a follower’s feed tags onto the feed it merges into', async () => {
-    await db.exec(`
-      insert into public.follows (user_id, feed_id) values ('${A}', '${feedId(3)}');
-      insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
-      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
-    `);
-    await as(db, SERVICE, () =>
-      db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://three.test/feed']),
-    );
+    await make.follow(A, feedId(3));
+    await tagged();
+    await rpc('move_feed_url', { p_feed_id: feedId(2), p_new_url: 'https://three.test/feed' });
     const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
     assert.deepStrictEqual(tags.rows, [{ feed_id: feedId(3) }]);
     const follows = await db.query<{ feed_id: string }>('select feed_id from public.follows order by feed_id');
@@ -256,13 +222,8 @@ describe('move_feed_url merge', () => {
   });
 
   it('keeps a feed’s tags in place when it only changes address', async () => {
-    await db.exec(`
-      insert into public.tags (id, user_id, name) values ('${TAG}', '${A}', 'News');
-      insert into public.feed_tags (user_id, feed_id, tag_id) values ('${A}', '${feedId(2)}', '${TAG}');
-    `);
-    await as(db, SERVICE, () =>
-      db.query('select public.move_feed_url($1, $2)', [feedId(2), 'https://new-home.test/feed']),
-    );
+    await tagged();
+    await rpc('move_feed_url', { p_feed_id: feedId(2), p_new_url: 'https://new-home.test/feed' });
     const tags = await db.query<{ feed_id: string }>('select feed_id from public.feed_tags');
     assert.deepStrictEqual(tags.rows, [{ feed_id: feedId(2) }]);
   });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { type Actor, as, createDb, rejection, resetData, signedIn, userId } from './harness.ts';
+import { type Actor, as, createDb, maker, rejection, resetData, signedIn, userId } from './harness.ts';
 
 const A = userId(1);
 const B = userId(2);
@@ -8,6 +8,7 @@ const a = signedIn(A);
 const b = signedIn(B);
 
 const db = await createDb();
+const make = maker(db);
 
 const upsert = (actor: Actor, values: string) =>
   as(db, actor, () =>
@@ -17,7 +18,8 @@ const upsert = (actor: Actor, values: string) =>
 
 beforeEach(async () => {
   await resetData(db);
-  await db.exec(`insert into auth.users (id, is_anonymous) values ('${A}', true), ('${B}', true)`);
+  await make.user({ id: A });
+  await make.user({ id: B });
 });
 
 describe('preferences', () => {

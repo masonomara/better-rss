@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { as, createDb, feedId, resetData, SERVICE, signedIn, userId } from './harness.ts';
+import { createDb, feedId, maker, resetData, signedIn, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const reader = signedIn(userId(1));
 
@@ -12,24 +13,32 @@ type Review = {
 };
 
 const db = await createDb();
+const make = maker(db);
+const rpc = pgliteRpc(db);
 
 beforeEach(async () => {
   await resetData(db);
   for (let n = 1; n <= 5; n++) {
-    await db.exec(`insert into public.feeds (id, url, title, last_success_at, created_at)
-      values ('${feedId(n)}', 'https://f${n}.test/feed', 'Feed ${n}', now(), now() + interval '${n} seconds')`);
+    await make.feed({
+      id: feedId(n),
+      url: `https://f${n}.test/feed`,
+      last_success_at: new Date().toISOString(),
+      created_at: new Date(Date.now() + n * 1000).toISOString(),
+    });
   }
 });
 
-const record = (feed: number, result: Review) =>
-  as(db, SERVICE, () => db.query('select public.record_tagging($1, $2)', [feedId(feed), JSON.stringify(result)]));
+const record = (feed: number, result: Review) => rpc('record_tagging', { p_feed_id: feedId(feed), p_result: result });
 
 const space = { slug: 'space', name: 'Space', weight: 0.9 };
 const reviewOf = (...topics: Review['topics']): Review => ({ safety: 'ok', model: 'test-model', topics });
 
 const pin = (n: number) => db.exec(`update public.feeds set explore_override = true where id = '${feedId(n)}'`);
-const topicId = async (slug: string) =>
-  (await db.query<{ id: string }>('select id from public.topics where slug = $1', [slug])).rows[0]?.id;
+const topicId = async (slug: string) => {
+  const [topic] = (await db.query<{ id: string }>('select id from public.topics where slug = $1', [slug])).rows;
+  assert.ok(topic, `no topic ${slug}`);
+  return topic.id;
+};
 const visible = async () =>
   (await db.query<{ slug: string }>('select slug from private.visible_topics order by slug')).rows.map(
     (row) => row.slug,
@@ -95,18 +104,12 @@ describe('record_tagging', () => {
 });
 
 describe('claim_untagged_feeds', () => {
-  const claim = (limit = 10) =>
-    as(db, SERVICE, () =>
-      db.query<{ id: string; item_titles: string[]; site_host: string | null }>(
-        'select id, item_titles, site_host from public.claim_untagged_feeds($1)',
-        [limit],
-      ),
-    );
+  const claim = (limit = 10) => rpc('claim_untagged_feeds', { p_limit: limit });
 
   it('claims untagged feeds with a successful fetch, oldest first', async () => {
     await db.exec(`update public.feeds set last_success_at = null where id = '${feedId(5)}'`);
     assert.deepStrictEqual(
-      (await claim()).rows.map((row) => row.id),
+      (await claim()).map((row) => row.id),
       [feedId(1), feedId(2), feedId(3), feedId(4)],
     );
   });
@@ -114,17 +117,17 @@ describe('claim_untagged_feeds', () => {
   it('puts pinned feeds first', async () => {
     await pin(4);
     assert.deepStrictEqual(
-      (await claim(2)).rows.map((row) => row.id),
+      (await claim(2)).map((row) => row.id),
       [feedId(4), feedId(1)],
     );
   });
 
   it('skips a claimed feed for fifteen minutes', async () => {
-    assert.strictEqual((await claim()).rows.length, 5);
-    assert.strictEqual((await claim()).rows.length, 0);
+    assert.strictEqual((await claim()).length, 5);
+    assert.strictEqual((await claim()).length, 0);
     await db.exec(`update public.feeds set tag_claimed_at = now() - interval '16 minutes' where id = '${feedId(2)}'`);
     assert.deepStrictEqual(
-      (await claim()).rows.map((row) => row.id),
+      (await claim()).map((row) => row.id),
       [feedId(2)],
     );
   });
@@ -133,17 +136,20 @@ describe('claim_untagged_feeds', () => {
     await record(1, reviewOf(space));
     await db.exec(`update public.feeds set merged_into = '${feedId(1)}' where id = '${feedId(2)}'`);
     assert.deepStrictEqual(
-      (await claim()).rows.map((row) => row.id),
+      (await claim()).map((row) => row.id),
       [feedId(3), feedId(4), feedId(5)],
     );
   });
 
   it('returns the ten newest item titles and the site host', async () => {
     for (let i = 0; i < 12; i++) {
-      await db.exec(`insert into public.items (feed_id, item_key, title, first_seen_at, sort_at)
-        values ('${feedId(1)}', 'k${i}', 'Title ${i}', now(), now() - interval '${i} hours')`);
+      await make.item({
+        feed_id: feedId(1),
+        title: `Title ${i}`,
+        sort_at: new Date(Date.now() - i * 3_600_000).toISOString(),
+      });
     }
-    const first = (await claim(1)).rows[0];
+    const first = (await claim(1))[0];
     assert.strictEqual(first?.item_titles.length, 10);
     assert.strictEqual(first?.item_titles[0], 'Title 0');
     assert.strictEqual(first?.site_host, 'f1.test');
@@ -218,30 +224,30 @@ describe('explore_topics and topic_feeds', () => {
   });
 
   it('lists visible topics for a reader', async () => {
-    const topics = await as(db, reader, () => db.query<{ slug: string }>('select slug from public.explore_topics()'));
+    const topics = await pgliteRpc(db, reader)('explore_topics');
     assert.deepStrictEqual(
-      topics.rows.map((row) => row.slug),
+      topics.map((row) => row.slug),
       ['space'],
     );
   });
 
   it('lists a topic’s gated feeds by weight above 0.3', async () => {
     const id = await topicId('space');
-    const feeds = await as(db, reader, () => db.query<{ id: string }>('select id from public.topic_feeds($1)', [id]));
-    assert.deepStrictEqual(feeds.rows.map((row) => row.id).sort(), [feedId(1), feedId(2), feedId(3)]);
+    const feeds = await pgliteRpc(db, reader)('topic_feeds', { p_topic_id: id });
+    assert.deepStrictEqual(feeds.map((row) => row.id).sort(), [feedId(1), feedId(2), feedId(3)]);
   });
 
   it('leaves out low-weight assignments and ungated feeds', async () => {
     const id = await topicId('film');
-    const feeds = await as(db, reader, () => db.query<{ id: string }>('select id from public.topic_feeds($1)', [id]));
-    assert.deepStrictEqual(feeds.rows, []);
+    const feeds = await pgliteRpc(db, reader)('topic_feeds', { p_topic_id: id });
+    assert.deepStrictEqual(feeds, []);
   });
 
   it('lists active and proposed topic names for topic assignment, not rejected ones', async () => {
     await db.exec(`update public.topics set status = 'rejected' where slug = 'film'`);
-    const names = await as(db, SERVICE, () => db.query<{ slug: string }>('select slug from public.topic_names()'));
+    const names = await rpc('topic_names');
     assert.deepStrictEqual(
-      names.rows.map((row) => row.slug),
+      names.map((row) => row.slug),
       ['space'],
     );
   });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
-import { as, createDb, feedId, rejection, signedIn, userId } from './harness.ts';
+import { as, createDb, feedId, maker, rejection, signedIn, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const GUEST = userId(1);
 const ACCOUNT = userId(2);
@@ -8,23 +9,24 @@ const FEED_A = feedId(1);
 const FEED_B = feedId(2);
 
 const db = await createDb();
+const make = maker(db);
+const guest = pgliteRpc(db, signedIn(GUEST));
+const anon = pgliteRpc(db, { role: 'anon' });
+let ITEM: number;
 const count = async (table: string) => {
   const result = await db.query<{ n: number }>(`select count(*)::int as n from ${table}`);
   return result.rows[0]?.n;
 };
 
 before(async () => {
-  await db.exec(`
-    insert into auth.users (id, email, is_anonymous) values
-      ('${GUEST}', null, true), ('${ACCOUNT}', 'b@test.dev', false);
-    insert into public.feeds (id, url, title) values
-      ('${FEED_A}', 'https://example.com/feed', 'Example'),
-      ('${FEED_B}', 'https://other.test/feed', 'Other');
-    insert into public.items (feed_id, item_key, first_seen_at, sort_at)
-      values ('${FEED_A}', 'g:1', now(), now());
-    insert into public.feed_aliases (url, feed_id) values ('https://alias.test', '${FEED_A}');
-    insert into public.follows (user_id, feed_id) values ('${GUEST}', '${FEED_A}'), ('${ACCOUNT}', '${FEED_B}');
-  `);
+  await make.user({ id: GUEST });
+  await make.user({ id: ACCOUNT, email: 'b@test.dev' });
+  await make.feed({ id: FEED_A, url: 'https://example.com/feed', title: 'Example' });
+  await make.feed({ id: FEED_B, url: 'https://other.test/feed', title: 'Other' });
+  ITEM = await make.item({ feed_id: FEED_A });
+  await make.row('feed_aliases', { url: 'https://alias.test', feed_id: FEED_A });
+  await make.follow(GUEST, FEED_A);
+  await make.follow(ACCOUNT, FEED_B);
 });
 
 describe('catalog access', () => {
@@ -63,31 +65,32 @@ describe('library isolation', () => {
 
 describe('what anon and guests can run', () => {
   it('lets anon read the timeline and the reader', async () => {
+    await anon('get_timeline');
+    await anon('get_reader', { p_item_id: ITEM });
     await as(db, { role: 'anon' }, async () => {
-      await db.exec('select * from public.get_timeline()');
-      await db.exec('select * from public.get_reader(1)');
       await db.exec('select * from public.feeds_public');
       await db.exec('select * from public.item_cards');
     });
   });
 
-  const userRpcs = [
-    'select * from public.explore_popular()',
-    'select * from public.explore_random()',
-    'select * from public.explore_topics()',
-    `select * from public.topic_feeds('${FEED_A}')`,
-    `select * from public.search_feeds('example')`,
-    `select * from public.search_topics('space')`,
-    `select * from public.get_feed('${FEED_A}')`,
-    `select * from public.get_feed_items('${FEED_A}')`,
-    'select * from public.get_tags()',
-    `select public.ensure_tag('a0000000-0000-0000-0000-00000000000a', 'News')`,
-    `select public.ensure_collection('ca000000-0000-0000-0000-00000000000a', 'Recipes')`,
-  ];
+  const guestCalls: Record<string, () => Promise<unknown>> = {
+    explore_popular: () => guest('explore_popular'),
+    explore_random: () => guest('explore_random'),
+    explore_topics: () => guest('explore_topics'),
+    topic_feeds: () => guest('topic_feeds', { p_topic_id: FEED_A }),
+    search_feeds: () => guest('search_feeds', { p_query: 'example' }),
+    search_topics: () => guest('search_topics', { p_query: 'space' }),
+    get_feed: () => guest('get_feed', { p_feed_id: FEED_A }),
+    get_feed_items: () => guest('get_feed_items', { p_feed_id: FEED_A }),
+    get_tags: () => guest('get_tags'),
+    ensure_tag: () => guest('ensure_tag', { p_id: 'a0000000-0000-0000-0000-00000000000a', p_name: 'News' }),
+    ensure_collection: () =>
+      guest('ensure_collection', { p_id: 'ca000000-0000-0000-0000-00000000000a', p_name: 'Recipes' }),
+  };
 
-  for (const sql of userRpcs) {
-    it(`opens ${sql} to a guest`, async () => {
-      await as(db, signedIn(GUEST), () => db.exec(sql));
+  for (const [name, call] of Object.entries(guestCalls)) {
+    it(`opens ${name} to a guest`, async () => {
+      await call();
     });
   }
 
@@ -383,9 +386,7 @@ describe('default-deny surface', () => {
     }
 
     const privateFeed = feedId(3);
-    await db.exec(
-      `insert into public.feeds (id, url, title, owner_id) values ('${privateFeed}', 'https://secret.test/feed?token=abc', 'Secret', '${ACCOUNT}')`,
-    );
+    await make.feed({ id: privateFeed, url: 'https://secret.test/feed?token=abc', owner_id: ACCOUNT });
     try {
       await as(db, { role: 'anon' }, async () => {
         const res = await db.query(`select id from public.feeds where id = '${privateFeed}'`);

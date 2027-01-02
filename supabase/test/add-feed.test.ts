@@ -1,21 +1,18 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { as, createDb, resetData, SERVICE, userId } from './harness.ts';
+import { createDb, resetData, userId } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const USER = userId(1);
 
 const db = await createDb();
+const rpc = pgliteRpc(db);
 
 beforeEach(async () => {
   await resetData(db);
 });
 
-const allow = async (who: string, ip: string | null) => {
-  const result = await as(db, SERVICE, () =>
-    db.query<{ ok: boolean }>('select public.allow_discover($1, $2) as ok', [who, ip]),
-  );
-  return result.rows[0]?.ok;
-};
+const allow = (who: string, ip: string | null) => rpc('allow_discover', { p_user_id: who, p_ip: ip });
 
 describe('allow_discover', () => {
   it('allows 30 an hour per user and refuses the 31st', async () => {
@@ -43,10 +40,8 @@ describe('allow_discover', () => {
 
 describe('note_requested_domain', () => {
   it('counts a domain request and lowercases it', async () => {
-    await as(db, SERVICE, async () => {
-      await db.query(`select public.note_requested_domain('Example.COM')`);
-      await db.query(`select public.note_requested_domain('example.com')`);
-    });
+    await rpc('note_requested_domain', { p_domain: 'Example.COM' });
+    await rpc('note_requested_domain', { p_domain: 'example.com' });
     const rows = await db.query<{ domain: string; requests: number }>(
       'select domain, requests from public.requested_domains',
     );

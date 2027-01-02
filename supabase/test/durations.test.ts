@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { durationStore } from '../../packages/feeds/src/durations.ts';
-import { createDb, feedId, resetData } from './harness.ts';
+import { createDb, feedId, maker, resetData } from './harness.ts';
 import { pgliteRpc } from './pglite-rpc.ts';
 
 const db = await createDb();
+const make = maker(db);
 // The worker's own store, so this test covers its calls too.
 const store = durationStore(pgliteRpc(db));
 
@@ -14,15 +15,21 @@ beforeEach(async () => {
 
 describe('videos_missing_duration and record_durations', () => {
   it('lists recent video items without a duration and fills them once', async () => {
-    await db.exec(`
-      insert into public.feeds (id, url, title, kind) values
-        ('${feedId(1)}', 'https://www.youtube.com/feeds/videos.xml?channel_id=x', 'Tube', 'video'),
-        ('${feedId(2)}', 'https://www.example.com/feed', 'Example', 'article');
-      insert into public.items (feed_id, item_key, url, title, first_seen_at, sort_at) values
-        ('${feedId(1)}', 'v1', 'https://www.youtube.com/watch?v=a', 'A', now(), now()),
-        ('${feedId(1)}', 'v2', 'https://www.youtube.com/watch?v=b', 'B', now() - interval '8 days', now()),
-        ('${feedId(2)}', 'a1', 'https://www.example.com/a', 'Article', now(), now());
-    `);
+    const video = await make.feed({ id: feedId(1), title: 'Tube', kind: 'video' });
+    const article = await make.feed({ id: feedId(2), title: 'Example', kind: 'article' });
+    const now = new Date();
+    const eightDaysAgo = new Date(now.getTime() - 8 * 86_400_000).toISOString();
+    await make.item({ feed_id: video, item_key: 'v1', url: 'https://www.youtube.com/watch?v=a', title: 'A' });
+    await make.item({
+      feed_id: video,
+      item_key: 'v2',
+      url: 'https://www.youtube.com/watch?v=b',
+      title: 'B',
+      first_seen_at: eightDaysAgo,
+      sort_at: now.toISOString(),
+    });
+    // An article, which has no duration to find.
+    await make.item({ feed_id: article, item_key: 'a1', url: 'https://www.example.com/a', title: 'Article' });
     const missing = await store.missing(50);
     assert.deepStrictEqual(
       missing.map((row) => row.url),

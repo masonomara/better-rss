@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
+import type { Json } from '../../packages/feeds/src/database.types.ts';
 import {
+  type Actor,
   as,
   countRows,
   createDb,
   feedId,
+  maker,
   rejection,
   resetData,
   runCronJob,
-  SERVICE,
   signedIn,
   userId,
 } from './harness.ts';
+import { pgliteRpc } from './pglite-rpc.ts';
 
 const OWNER = userId(1);
 const OTHER = userId(2);
@@ -24,13 +27,15 @@ const other = signedIn(OTHER, false);
 const guest = signedIn(GUEST);
 
 const db = await createDb();
+const make = maker(db);
+const service = pgliteRpc(db);
 
-const sampleFeed = (url: string, title = 'Secret Newsletter') => ({
+const sampleFeed = (url: string) => ({
   url,
   site_url: 'https://news.substack.com',
   kind: 'article',
-  title_raw: title,
-  title,
+  title_raw: 'Secret Newsletter',
+  title: 'Secret Newsletter',
   section: null,
   description: 'Paid subscribers only',
   image_url: null,
@@ -54,20 +59,14 @@ const sampleItem = (key: string, title: string, sortAt = '2026-12-01T10:00:00Z')
   reader_ready: true,
 });
 
-async function ingestPrivate(
-  ownerId: string,
-  url: string,
-  items: object[],
-  aliases: string[] = [],
-  title = 'Secret Newsletter',
-) {
-  const res = await as(db, SERVICE, () =>
-    db.query<{ ingest_feed: { feed_id: string; inserted: number } }>(
-      'select public.ingest_feed($1, $2, $3, $4, $5) as ingest_feed',
-      [JSON.stringify(sampleFeed(url, title)), JSON.stringify(items), aliases, null, ownerId],
-    ),
-  );
-  return res.rows[0]!.ingest_feed.feed_id;
+async function ingestPrivate(ownerId: string, url: string, items: Json[], aliases: string[] = []) {
+  const result = await service('ingest_feed', {
+    p_feed: sampleFeed(url),
+    p_items: items,
+    p_aliases: aliases,
+    p_owner_id: ownerId,
+  });
+  return (result as { feed_id: string }).feed_id;
 }
 
 const itemIdOf = async (feed: string, key: string) =>
@@ -76,16 +75,17 @@ const itemIdOf = async (feed: string, key: string) =>
 
 beforeEach(async () => {
   await resetData(db);
-  await db.exec(`
-    insert into auth.users (id, email, is_anonymous) values
-      ('${OWNER}', 'owner@test.dev', false),
-      ('${OTHER}', 'other@test.dev', false),
-      ('${GUEST}', null, true);
-    insert into public.feeds (id, url, title, starter, explore_override, last_success_at)
-      values ('${PUB_FEED}', 'https://public.test/feed', 'Public Feed', true, true, now());
-    insert into public.items (feed_id, item_key, url, title, first_seen_at, sort_at)
-      values ('${PUB_FEED}', 'pub-1', 'https://public.test/1', 'Public Item', now(), now());
-  `);
+  await make.user({ id: OWNER, email: 'owner@test.dev' });
+  await make.user({ id: OTHER, email: 'other@test.dev' });
+  await make.user({ id: GUEST });
+  await make.feed({
+    id: PUB_FEED,
+    url: 'https://public.test/feed',
+    starter: true,
+    explore_override: true,
+    last_success_at: new Date().toISOString(),
+  });
+  await make.item({ feed_id: PUB_FEED, url: 'https://public.test/1', title: 'Public Item' });
 });
 
 describe('private feed isolation', () => {
@@ -97,9 +97,23 @@ describe('private feed isolation', () => {
       ['https://alias.secret.test/'],
     );
     const itemId = await itemIdOf(privId, 'k1');
-    await db.exec(`insert into public.follows (user_id, feed_id) values ('${OWNER}', '${privId}')`);
+    await make.follow(OWNER, privId);
 
-    // Owner sees is_private = true across feeds_public, get_feed, get_follows, get_timeline, search_feeds, article_source
+    // What a signed-in user reaches through the RPCs the app calls
+    const reach = async (actor: Actor) => {
+      const call = pgliteRpc(db, actor);
+      return {
+        feed: (await call('get_feed', { p_feed_id: privId })).map((row) => row.is_private),
+        items: (await call('get_feed_items', { p_feed_id: privId })).length,
+        reader: (await call('get_reader', { p_item_id: itemId })).length,
+        timeline: (await call('get_timeline')).filter((row) => row.id === itemId).length,
+        search: (await call('search_feeds', { p_query: 'Secret' })).length,
+      };
+    };
+    const source = async (user: string) =>
+      (await service('article_source', { p_item_id: itemId, p_user_id: user })).length;
+
+    // Owner sees is_private = true across feeds_public, get_feed, get_follows, and reaches everything
     await as(db, owner, async () => {
       assert.strictEqual(await countRows(db, `select 1 from public.feeds where id = '${privId}'`), 1);
       assert.strictEqual(await countRows(db, `select 1 from public.items where id = ${itemId}`), 1);
@@ -108,24 +122,13 @@ describe('private feed isolation', () => {
           .rows,
         [{ is_private: true }],
       );
-      assert.deepStrictEqual(
-        (await db.query<{ is_private: boolean }>(`select is_private from public.get_feed('${privId}')`)).rows,
-        [{ is_private: true }],
-      );
-      assert.deepStrictEqual(
-        (await db.query<{ is_private: boolean }>(`select is_private from public.get_follows()`)).rows,
-        [{ is_private: true }],
-      );
-      assert.strictEqual(await countRows(db, `select 1 from public.get_feed_items('${privId}')`), 1);
-      assert.strictEqual(await countRows(db, `select 1 from public.get_reader(${itemId})`), 1);
-      assert.strictEqual(await countRows(db, `select 1 from public.get_timeline() where id = ${itemId}`), 1);
-      assert.strictEqual(await countRows(db, `select 1 from public.search_feeds('Secret')`), 1);
     });
-
-    const ownerSource = await as(db, SERVICE, () =>
-      db.query(`select 1 from public.article_source(${itemId}, '${OWNER}')`),
+    assert.deepStrictEqual(await reach(owner), { feed: [true], items: 1, reader: 1, timeline: 1, search: 1 });
+    assert.deepStrictEqual(
+      (await pgliteRpc(db, owner)('get_follows')).map((row) => row.is_private),
+      [true],
     );
-    assert.strictEqual(ownerSource.rows.length, 1);
+    assert.strictEqual(await source(OWNER), 1);
 
     // Second user sees nothing anywhere
     await as(db, other, async () => {
@@ -133,17 +136,9 @@ describe('private feed isolation', () => {
       assert.strictEqual(await countRows(db, `select 1 from public.items where id = ${itemId}`), 0);
       assert.strictEqual(await countRows(db, `select 1 from public.feeds_public where id = '${privId}'`), 0);
       assert.strictEqual(await countRows(db, `select 1 from public.item_cards where id = ${itemId}`), 0);
-      assert.strictEqual(await countRows(db, `select 1 from public.get_feed('${privId}')`), 0);
-      assert.strictEqual(await countRows(db, `select 1 from public.get_feed_items('${privId}')`), 0);
-      assert.strictEqual(await countRows(db, `select 1 from public.get_reader(${itemId})`), 0);
-      assert.strictEqual(await countRows(db, `select 1 from public.get_timeline() where id = ${itemId}`), 0);
-      assert.strictEqual(await countRows(db, `select 1 from public.search_feeds('Secret')`), 0);
     });
-
-    const otherSource = await as(db, SERVICE, () =>
-      db.query(`select 1 from public.article_source(${itemId}, '${OTHER}')`),
-    );
-    assert.strictEqual(otherSource.rows.length, 0);
+    assert.deepStrictEqual(await reach(other), { feed: [], items: 0, reader: 0, timeline: 0, search: 0 });
+    assert.strictEqual(await source(OTHER), 0);
 
     // Anon sees nothing anywhere
     await as(db, { role: 'anon' }, async () => {
@@ -151,9 +146,10 @@ describe('private feed isolation', () => {
       assert.strictEqual(await countRows(db, `select 1 from public.items where id = ${itemId}`), 0);
       assert.strictEqual(await countRows(db, `select 1 from public.feeds_public where id = '${privId}'`), 0);
       assert.strictEqual(await countRows(db, `select 1 from public.item_cards where id = ${itemId}`), 0);
-      assert.strictEqual(await countRows(db, `select 1 from public.get_reader(${itemId})`), 0);
-      assert.strictEqual(await countRows(db, `select 1 from public.get_timeline() where id = ${itemId}`), 0);
     });
+    const anon = pgliteRpc(db, { role: 'anon' });
+    assert.deepStrictEqual(await anon('get_reader', { p_item_id: itemId }), []);
+    assert.ok(!(await anon('get_timeline')).some((row) => row.id === itemId));
 
     // Cross-user follow, bookmark, and like fail with 42501
     await as(db, other, async () => {
@@ -180,70 +176,42 @@ describe('private feed isolation', () => {
     const idB = await ingestPrivate(OTHER, PRIV_URL, [sampleItem('k1', 'Copy B')]);
     assert.notStrictEqual(idA, idB);
 
-    const findA = await as(db, SERVICE, () =>
-      db.query<{ id: string }>('select id from public.find_feed($1, $2)', [PRIV_URL, OWNER]),
-    );
-    const findB = await as(db, SERVICE, () =>
-      db.query<{ id: string }>('select id from public.find_feed($1, $2)', [PRIV_URL, OTHER]),
-    );
-    const findPublic = await as(db, SERVICE, () =>
-      db.query<{ id: string }>('select id from public.find_feed($1, $2)', [PRIV_URL, null]),
-    );
-
-    assert.deepStrictEqual(findA.rows, [{ id: idA }]);
-    assert.deepStrictEqual(findB.rows, [{ id: idB }]);
-    assert.deepStrictEqual(findPublic.rows, []);
+    const find = async (user?: string) =>
+      (await service('find_feed', { p_url: PRIV_URL, p_user_id: user })).map((row) => row.id);
+    assert.deepStrictEqual(await find(OWNER), [idA]);
+    assert.deepStrictEqual(await find(OTHER), [idB]);
+    assert.deepStrictEqual(await find(), []);
   });
 
   it('excludes private feeds from Explore, topics, suggestions, starter timeline, and topic assignment claims', async () => {
     const privId = await ingestPrivate(OWNER, PRIV_URL, [sampleItem('k1', 'Hidden Post')]);
-    await db.exec(`
-      update public.feeds set explore_override = true, starter = true, last_success_at = now() where id = '${privId}';
-      insert into public.topics (id, slug, name, status, created_by) values ('10000000-0000-0000-0000-000000000001', 'paid', 'Paid', 'active', 'admin');
-      insert into public.feed_topics (feed_id, topic_id, source, weight) values ('${privId}', '10000000-0000-0000-0000-000000000001', 'admin', 1);
-      insert into public.follows (user_id, feed_id) values ('${OWNER}', '${privId}');
-    `);
-
-    assert.ok(
-      !(await db.query<{ id: string }>('select id from private.explore_feeds')).rows.some((r) => r.id === privId),
+    await db.exec(
+      `update public.feeds set explore_override = true, starter = true, last_success_at = now() where id = '${privId}'`,
     );
-    assert.ok(
-      !(
-        await as(db, SERVICE, () => db.query<{ id: string }>('select id from public.claim_untagged_feeds(20)'))
-      ).rows.some((r) => r.id === privId),
-    );
+    const TOPIC = '10000000-0000-0000-0000-000000000001';
+    await make.row('topics', { id: TOPIC, slug: 'paid', name: 'Paid', status: 'active', created_by: 'admin' });
+    await make.row('feed_topics', { feed_id: privId, topic_id: TOPIC, source: 'admin', weight: 1 });
+    await make.follow(OWNER, privId);
 
-    await as(db, other, async () => {
-      assert.ok(
-        !(await db.query<{ id: string }>('select id from public.explore_popular()')).rows.some((r) => r.id === privId),
-      );
-      assert.ok(
-        !(await db.query<{ id: string }>('select id from public.explore_random()')).rows.some((r) => r.id === privId),
-      );
-      assert.strictEqual(await countRows(db, `select 1 from public.explore_topics()`), 0);
-      assert.ok(
-        !(await db.query<{ id: string }>('select id from public.inline_suggestions(3)')).rows.some(
-          (r) => r.id === privId,
-        ),
-      );
-      assert.ok(
-        !(await db.query<{ id: string }>('select id from public.get_timeline()')).rows.some((r) => r.id === privId),
-      );
-      assert.strictEqual(await countRows(db, `select 1 from public.search_feeds('Secret')`), 0);
-    });
+    const hasPrivate = (rows: { id: string }[]) => rows.some((row) => row.id === privId);
+    assert.ok(!hasPrivate((await db.query<{ id: string }>('select id from private.explore_feeds')).rows));
+    assert.ok(!hasPrivate(await service('claim_untagged_feeds', { p_limit: 20 })));
+
+    const call = pgliteRpc(db, other);
+    assert.ok(!hasPrivate(await call('explore_popular')));
+    assert.ok(!hasPrivate(await call('explore_random')));
+    assert.deepStrictEqual(await call('explore_topics'), []);
+    assert.ok(!hasPrivate(await call('inline_suggestions', { p_limit: 3 })));
+    assert.ok(!(await call('get_timeline')).some((row) => row.feed_id === privId));
+    assert.deepStrictEqual(await call('search_feeds', { p_query: 'Secret' }), []);
   });
 
   it('keeps move_feed_url isolated per owner and skips feed_aliases for private feeds', async () => {
     const idA = await ingestPrivate(OWNER, 'https://priv.test/old?token=a', [sampleItem('k1', 'A')]);
     const idB = await ingestPrivate(OTHER, 'https://priv.test/new?token=a', [sampleItem('k1', 'B')]);
 
-    const moved = await as(db, SERVICE, () =>
-      db.query<{ move_feed_url: string }>(`select public.move_feed_url($1, $2)`, [
-        idA,
-        'https://priv.test/new?token=a',
-      ]),
-    );
-    assert.strictEqual(moved.rows[0]?.move_feed_url, idA);
+    const moved = await service('move_feed_url', { p_feed_id: idA, p_new_url: 'https://priv.test/new?token=a' });
+    assert.strictEqual(moved, idA);
     assert.strictEqual(
       await countRows(db, `select 1 from public.feeds where id = '${idB}' and merged_into is null`),
       1,
@@ -253,9 +221,10 @@ describe('private feed isolation', () => {
 });
 
 describe('private feeds merge_guest', () => {
-  const mintToken = async () =>
-    (await as(db, guest, () => db.query<{ create_merge_token: string }>('select public.create_merge_token()'))).rows[0]!
-      .create_merge_token;
+  const merge = async () => {
+    const token = await pgliteRpc(db, guest)('create_merge_token');
+    await pgliteRpc(db, owner)('merge_guest', { p_token: token });
+  };
 
   it('transfers unique private feeds and remaps overlapping private URLs including older saved items', async () => {
     const uniqueUrl = 'https://unique.test/feed?token=g1';
@@ -273,28 +242,34 @@ describe('private feeds merge_guest', () => {
     const gOlderSaved = await itemIdOf(guestDup, 'older-saved');
     const aSharedItem = await itemIdOf(ownerDup, 'shared');
 
-    await db.exec(`
-      insert into public.follows (user_id, feed_id) values ('${GUEST}', '${guestUnique}'), ('${GUEST}', '${guestDup}');
-      insert into public.tags (id, user_id, name) values
-        ('a1000000-0000-0000-0000-000000000001', '${GUEST}', 'Paid'),
-        ('a2000000-0000-0000-0000-000000000002', '${OWNER}', 'paid');
-      insert into public.feed_tags (user_id, feed_id, tag_id) values
-        ('${GUEST}', '${guestDup}', 'a1000000-0000-0000-0000-000000000001');
-      insert into public.collections (id, user_id, name) values
-        ('c1000000-0000-0000-0000-000000000001', '${GUEST}', 'Read Later'),
-        ('c2000000-0000-0000-0000-000000000002', '${OWNER}', 'read later');
-      insert into public.bookmarks (user_id, item_id, collection_id) values
-        ('${GUEST}', ${gSharedItem}, 'c1000000-0000-0000-0000-000000000001'),
-        ('${GUEST}', ${gOlderSaved}, 'c1000000-0000-0000-0000-000000000001');
-      insert into public.likes (user_id, item_id) values
-        ('${GUEST}', ${gSharedItem}),
-        ('${GUEST}', ${gOlderSaved});
-      insert into public.reading_state (user_id, timeline, top_sort_at, top_item_id) values
-        ('${GUEST}', 'page:${guestDup}', '2026-12-05T10:00:00Z', ${gSharedItem});
-    `);
+    const GUEST_TAG = 'a1000000-0000-0000-0000-000000000001';
+    const GUEST_COLLECTION = 'c1000000-0000-0000-0000-000000000001';
+    await make.follow(GUEST, guestUnique, guestDup);
+    await make.row(
+      'tags',
+      { id: GUEST_TAG, user_id: GUEST, name: 'Paid' },
+      { id: 'a2000000-0000-0000-0000-000000000002', user_id: OWNER, name: 'paid' },
+    );
+    await make.row('feed_tags', { user_id: GUEST, feed_id: guestDup, tag_id: GUEST_TAG });
+    await make.row(
+      'collections',
+      { id: GUEST_COLLECTION, user_id: GUEST, name: 'Read Later' },
+      { id: 'c2000000-0000-0000-0000-000000000002', user_id: OWNER, name: 'read later' },
+    );
+    await make.row(
+      'bookmarks',
+      { user_id: GUEST, item_id: gSharedItem, collection_id: GUEST_COLLECTION },
+      { user_id: GUEST, item_id: gOlderSaved, collection_id: GUEST_COLLECTION },
+    );
+    await make.row('likes', { user_id: GUEST, item_id: gSharedItem }, { user_id: GUEST, item_id: gOlderSaved });
+    await make.row('reading_state', {
+      user_id: GUEST,
+      timeline: `page:${guestDup}`,
+      top_sort_at: '2026-12-05T10:00:00Z',
+      top_item_id: gSharedItem,
+    });
 
-    const token = await mintToken();
-    await as(db, owner, () => db.query('select public.merge_guest($1)', [token]));
+    await merge();
 
     // Unique private feed transferred ownership
     assert.deepStrictEqual(
@@ -357,21 +332,15 @@ describe('private feeds merge_guest', () => {
     const ownerNew = await ingestPrivate(OWNER, newUrl, [sampleItem('n1', 'New Post')]);
 
     // Merge ownerOld into ownerNew so ownerOld keeps oldUrl with merged_into = ownerNew.
-    const moved = await as(db, SERVICE, () =>
-      db.query<{ move_feed_url: string }>('select public.move_feed_url($1, $2)', [ownerOld, newUrl]),
-    );
-    assert.strictEqual(moved.rows[0]?.move_feed_url, ownerNew);
+    assert.strictEqual(await service('move_feed_url', { p_feed_id: ownerOld, p_new_url: newUrl }), ownerNew);
 
     const guestOld = await ingestPrivate(GUEST, oldUrl, [sampleItem('g1', 'Guest Saved Post')]);
     const gItem = await itemIdOf(guestOld, 'g1');
-    await db.exec(`
-      insert into public.follows (user_id, feed_id) values ('${GUEST}', '${guestOld}');
-      insert into public.bookmarks (user_id, item_id) values ('${GUEST}', ${gItem});
-      insert into public.likes (user_id, item_id) values ('${GUEST}', ${gItem});
-    `);
+    await make.follow(GUEST, guestOld);
+    await make.row('bookmarks', { user_id: GUEST, item_id: gItem });
+    await make.row('likes', { user_id: GUEST, item_id: gItem });
 
-    const token = await mintToken();
-    await as(db, owner, () => db.query('select public.merge_guest($1)', [token]));
+    await merge();
 
     assert.strictEqual(await countRows(db, `select 1 from public.feeds where id = '${guestOld}'`), 0);
     assert.deepStrictEqual(
@@ -398,11 +367,9 @@ describe('private feeds account deletion and pruning', () => {
   it('allows DELETE FROM auth.users and prune_guests when user saved items from their own private feed, while blocking direct item delete', async () => {
     const privId = await ingestPrivate(OWNER, PRIV_URL, [sampleItem('k1', 'Saved Private Post')]);
     const itemId = await itemIdOf(privId, 'k1');
-    await db.exec(`
-      insert into public.follows (user_id, feed_id) values ('${OWNER}', '${privId}');
-      insert into public.bookmarks (user_id, item_id) values ('${OWNER}', ${itemId});
-      insert into public.likes (user_id, item_id) values ('${OWNER}', ${itemId});
-    `);
+    await make.follow(OWNER, privId);
+    await make.row('bookmarks', { user_id: OWNER, item_id: itemId });
+    await make.row('likes', { user_id: OWNER, item_id: itemId });
 
     // Direct item delete is still blocked (NO ACTION -> 23503)
     assert.strictEqual((await rejection(db.exec(`delete from public.items where id = ${itemId}`))).code, '23503');
@@ -418,8 +385,7 @@ describe('private feeds account deletion and pruning', () => {
       sampleItem('g1', 'Guest Private'),
     ]);
     await db.exec(`update auth.users set created_at = now() - interval '400 days' where id = '${GUEST}'`);
-    const pruned = await as(db, SERVICE, () => db.query<{ prune_guests: number }>('select public.prune_guests()'));
-    assert.strictEqual(pruned.rows[0]?.prune_guests, 1);
+    assert.strictEqual(await service('prune_guests'), 1);
     assert.strictEqual(await countRows(db, `select 1 from public.feeds where id = '${guestPriv}'`), 0);
   });
 
@@ -433,9 +399,9 @@ describe('private feeds account deletion and pruning', () => {
     await db.exec(`
       update public.feeds set last_fetched_at = now() - interval '40 days' where id in ('${stale}', '${followed}', '${saved}', '${PUB_FEED}');
       update public.feeds set last_fetched_at = now() - interval '5 days' where id = '${recent}';
-      insert into public.follows (user_id, feed_id) values ('${OWNER}', '${followed}');
-      insert into public.bookmarks (user_id, item_id) values ('${OWNER}', ${savedItem});
     `);
+    await make.follow(OWNER, followed);
+    await make.row('bookmarks', { user_id: OWNER, item_id: savedItem });
 
     await runCronJob(db, 'prune-private-feeds');
 
