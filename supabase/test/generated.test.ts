@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { it } from 'node:test';
 import { createDb } from './harness.ts';
-import { dumpSchema } from './schema-dump.ts';
+import { dumpSchema, firstDifference } from './schema-dump.ts';
 import { databaseFacts, typeFacts } from './types-drift.ts';
 
 // Both files are generated from the migrations, so a migration change without a rerun fails here.
@@ -15,16 +15,11 @@ it('supabase/schema.sql matches the migrations', async () => {
   if (process.env.WRITE_SCHEMA) return writeFileSync(SCHEMA_FILE, schema);
 
   const saved = existsSync(SCHEMA_FILE) ? readFileSync(SCHEMA_FILE, 'utf8') : '';
-  const want = schema.split('\n');
-  const have = saved.split('\n');
-  const line = want.findIndex((text, i) => text !== have[i]);
   assert.ok(
     saved === schema,
     [
       'supabase/schema.sql is stale: run `pnpm db:schema` and commit it.',
-      `  first difference, line ${line + 1}:`,
-      `    file:       ${have[line] ?? '(end of file)'}`,
-      `    migrations: ${want[line] ?? '(end of file)'}`,
+      firstDifference(saved, schema, ['file', 'migrations']),
     ].join('\n'),
   );
 });

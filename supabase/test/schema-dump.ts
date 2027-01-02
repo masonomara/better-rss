@@ -43,6 +43,19 @@ export async function dumpSchema(db: PGlite): Promise<string> {
   }
 }
 
+/** Where two dumps first differ, for a failure message: the line number and both versions of that line. */
+export function firstDifference(expected: string, actual: string, labels: [string, string]): string {
+  const want = expected.split('\n');
+  const have = actual.split('\n');
+  const line = want.findIndex((text, i) => text !== have[i]);
+  const width = Math.max(...labels.map((label) => label.length)) + 1;
+  return [
+    `  first difference, line ${line + 1}:`,
+    `    ${`${labels[0]}:`.padEnd(width)} ${want[line] ?? '(end of file)'}`,
+    `    ${`${labels[1]}:`.padEnd(width)} ${have[line] ?? '(end of file)'}`,
+  ].join('\n');
+}
+
 const TYPES = `
   select format('create type %I.%I as enum (%s);', n.nspname, t.typname,
            string_agg(quote_literal(e.enumlabel), ', ' order by e.enumsortorder)) as line

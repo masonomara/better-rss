@@ -1,14 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import {
-  existsSync,
-  mkdirSync,
-  openAsBlob,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { after } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
@@ -91,7 +82,8 @@ export async function createDb(): Promise<PGlite> {
   const scripts = schemaScripts();
   const name = `${fingerprint(scripts)}.tgz`;
   const snapshot = new URL(name, SNAPSHOTS);
-  const saved = existsSync(snapshot) ? await openAsBlob(snapshot) : null;
+  // Read it whole now: a lazy `openAsBlob` fails if another test file renames a fresh snapshot over it meanwhile.
+  const saved = existsSync(snapshot) ? new Blob([readFileSync(snapshot)]) : null;
   const db = new PGlite({ extensions: { pg_trgm }, ...(saved && { loadDataDir: saved }) });
   open.push(db);
   if (saved) return db;
@@ -101,16 +93,21 @@ export async function createDb(): Promise<PGlite> {
 }
 
 function schemaScripts(): string[] {
+  return [PRELUDE, ...migrations().map((migration) => migration.sql)];
+}
+
+/** Every migration in order, minus the `create extension` lines for pg_cron and pg_net, which the prelude fakes. */
+export function migrations(): { name: string; sql: string }[] {
   const files = readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith('.sql'))
     .sort();
-  const migrations = files.map((file) =>
-    readFileSync(new URL(file, MIGRATIONS), 'utf8').replace(
+  return files.map((name) => ({
+    name,
+    sql: readFileSync(new URL(name, MIGRATIONS), 'utf8').replace(
       /create extension (if not exists )?"?(pg_cron|pg_net)"?[^;]*;/gi,
       '',
     ),
-  );
-  return [PRELUDE, ...migrations];
+  }));
 }
 
 // Migrating takes 0.75 s and loading a saved copy 0.25 s, so the first file to build a schema saves it, named by
