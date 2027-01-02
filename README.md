@@ -19,6 +19,9 @@ pnpm check          # lint, typecheck, unused code; CI runs this
 pnpm fix            # apply lint fixes
 pnpm test           # unit tests, then database tests
 pnpm test <file>    # one file
+pnpm test:watch     # unit tests, rerun on save
+pnpm e2e            # Maestro flows in apps/mobile/.maestro, on a simulator
+pnpm dev:code       # newest local sign-in code, also copied
 pnpm feed <url>     # what the engine would save for a URL
 pnpm article <url>  # what the Reader would show
 ```
