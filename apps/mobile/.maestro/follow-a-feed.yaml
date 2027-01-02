@@ -1,5 +1,5 @@
 # pnpm e2e: needs `pnpm dev` running and a debug build on a booted simulator.
-# Adds a feed by link, since search only finds feeds listed in Explore and the local seed lists none.
+# Adds a feed by link, which works whatever the local catalog holds (search only finds Explore's feeds).
 appId: com.masonomara.betterrss
 ---
 - launchApp:

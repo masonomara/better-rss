@@ -22,8 +22,9 @@ fi
 supabase status >/dev/null 2>&1 || supabase start
 
 eval "$(supabase status -o env 2>/dev/null)"
+# --explore lists the seed feeds in Explore, so search finds them; a fresh stack has no followers to earn that.
 SUPABASE_URL=$API_URL SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY \
-  node packages/feeds/scripts/seed-catalog.ts supabase/seed-feeds.opml
+  node packages/feeds/scripts/seed-catalog.ts supabase/seed-feeds.opml --explore
 
 cat <<DONE
 
