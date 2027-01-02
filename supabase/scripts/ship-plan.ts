@@ -41,6 +41,17 @@ export function allowKnownDrift(
   return { schema, present };
 }
 
+export type CronJob = { jobname: string; command: string; last_run: string | null };
+
+/**
+ * The cron jobs whose latest run executed something other than their definition. pg_cron's scheduler keeps its own
+ * copy of cron.job; once that copy is stale, jobs run old commands, cron changes in migrations never take effect, and
+ * only a database restart reloads it. Jobs that have not run yet are skipped.
+ */
+export function staleCronJobs(jobs: CronJob[]): string[] {
+  return jobs.filter((job) => job.last_run !== null && job.last_run !== job.command).map((job) => job.jobname);
+}
+
 /** Non-blank lines of `a` that `b` lacks, counting repeats, so a line `b` has once answers for one line of `a`. */
 export function linesOnlyIn(a: string, b: string): string[] {
   const counts = new Map<string, number>();

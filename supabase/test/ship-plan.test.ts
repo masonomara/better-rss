@@ -9,6 +9,7 @@ import {
   nextSteps,
   rpcNames,
   splitMigrations,
+  staleCronJobs,
 } from '../scripts/ship-plan.ts';
 import { migrations } from './migrate.ts';
 
@@ -57,6 +58,19 @@ describe('allowKnownDrift', () => {
         `schema.sql lacks production's form of "${known.why}": write a migration that matches it`,
       );
     }
+  });
+});
+
+describe('staleCronJobs', () => {
+  it('names jobs whose latest run differs from their definition, skipping jobs that have not run', () => {
+    assert.deepStrictEqual(
+      staleCronJobs([
+        { jobname: 'fresh', command: 'select 1', last_run: 'select 1' },
+        { jobname: 'stale', command: 'select 2', last_run: 'select old' },
+        { jobname: 'new', command: 'select 3', last_run: null },
+      ]),
+      ['stale'],
+    );
   });
 });
 

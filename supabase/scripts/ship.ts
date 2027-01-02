@@ -7,12 +7,14 @@ import { createDbFrom, migrations } from '../test/migrate.ts';
 import { formatSchema, type Sections, schemaQuery } from '../test/schema-dump.ts';
 import {
   allowKnownDrift,
+  type CronJob,
   changedFunctions,
   KNOWN_DRIFT,
   linesOnlyIn,
   nextSteps,
   rpcNames,
   splitMigrations,
+  staleCronJobs,
 } from './ship-plan.ts';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -50,6 +52,22 @@ if (actual !== expected) {
   fail('Find out why before pushing anything: someone changed production by hand, or a migration was edited.');
 }
 console.log('✔ Production matches its migrations.');
+
+// The schema check can't see what pg_cron actually runs: compare each job's latest run with its definition.
+const stale = staleCronJobs(
+  remote<CronJob>(
+    `select j.jobname, j.command, (select d.command from cron.job_run_details d where d.jobid = j.jobid
+       order by d.start_time desc limit 1) as last_run from cron.job j order by j.jobname`,
+  ),
+);
+if (stale.length > 0) {
+  console.log(`! pg_cron last ran something other than the definition of ${stale.join(', ')}.`);
+  console.log(
+    '  Its scheduler works from a stale copy of cron.job: restart the database from the dashboard, then rerun.',
+  );
+} else {
+  console.log('✔ Every cron job last ran its current definition.');
+}
 
 // 3. What a push would apply, as the CLI reports it.
 section(
