@@ -6,9 +6,11 @@ import { AppText } from './AppText.tsx';
 /** Debug builds only: which Supabase this app is talking to. Red means production. */
 export function BackendBadge() {
   const { top } = useSafeAreaInsets();
+  // Tall status bars (notch, Dynamic Island) have an empty strip under their icons. Short ones don't, so there the
+  // badge sits just below, centred above the screen title. Either way it stays clear of the header's buttons.
+  const place = top > TALL_STATUS_BAR ? { top: top - 14, right: 8 } : { top, alignSelf: 'center' as const };
   return (
-    // In the status bar's empty lower edge, clear of the header's buttons.
-    <View style={[styles.badge, { top: Math.max(0, top - 14) }, backend === 'production' && styles.production]}>
+    <View style={[styles.badge, place, backend === 'production' && styles.production]}>
       <AppText role="caption2" emphasized style={styles.text}>
         {backend === 'local' ? 'LOCAL' : 'PROD'}
       </AppText>
@@ -16,10 +18,11 @@ export function BackendBadge() {
   );
 }
 
+const TALL_STATUS_BAR = 30;
+
 const styles = StyleSheet.create({
   badge: {
     position: 'absolute',
-    right: 8,
     paddingHorizontal: 6,
     borderRadius: 4,
     backgroundColor: '#636366',
