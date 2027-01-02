@@ -5,8 +5,7 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
-    "start": "react-native start",
-    "start:local": "BETTERRSS_LOCAL=1 react-native start"
+    "start": "react-native start"
   },
   "dependencies": {
     "@invertase/react-native-apple-authentication": "2.5.1",

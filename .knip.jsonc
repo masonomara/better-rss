@@ -15,7 +15,7 @@
       "ignore": ["src/database.types.ts"]
     },
     "apps/mobile": {
-      "entry": ["src/**/*.test.ts", "src/lib/config.local.ts"],
+      "entry": ["src/**/*.test.ts"],
       "project": ["src/**/*.{ts,tsx}", "test/**/*.ts"],
       "ignoreDependencies": [
         // Metro loads these implicitly; there is no babel.config.js.

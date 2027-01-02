@@ -5,12 +5,11 @@ The app. React Native, iOS first.
 ## Run it
 
 ```sh
-pnpm start          # Metro, against production
-pnpm start:local    # Metro, against a local Supabase (supabase start)
+pnpm start          # Metro
 pnpm ios            # build and open in the simulator
 ```
 
-`start:local` swaps `src/lib/config.ts` for `config.local.ts`. Metro reads the switch only when it starts, so restart it with `--reset-cache` to change sides.
+Debug builds talk to a local Supabase (`supabase start`) and show a grey LOCAL badge. The dev menu (Cmd+D) switches to production, shown by a red PROD badge, and back. Switching signs out and clears cached data. After `supabase db reset`, use "Reset local app data" from the same menu. Release builds always use production. The switch lives in `src/lib/backend.ts`.
 
 ## How it works
 

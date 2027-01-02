@@ -3,12 +3,12 @@ import 'react-native-url-polyfill/auto';
 import type { Database } from '@better-rss/feeds/database.types.ts';
 import { createClient } from '@supabase/supabase-js';
 import { createMMKV } from 'react-native-mmkv';
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config.ts';
+import { SUPABASE } from './backend.ts';
 
 const storage = createMMKV({ id: 'auth' });
 
-const AUTH_PREFIX = `${SUPABASE_URL}/auth/v1/`;
-const KEY_AS_BEARER = `Bearer ${SUPABASE_ANON_KEY}`;
+const AUTH_PREFIX = `${SUPABASE.url}/auth/v1/`;
+const KEY_AS_BEARER = `Bearer ${SUPABASE.key}`;
 
 const userOnlyFetch: typeof fetch = (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -19,7 +19,7 @@ const userOnlyFetch: typeof fetch = (input, init) => {
   return fetch(input, init);
 };
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
+export const supabase = createClient<Database>(SUPABASE.url, SUPABASE.key, {
   global: { fetch: userOnlyFetch },
   auth: {
     storage: {

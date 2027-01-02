@@ -1,6 +1,7 @@
 import PostHog from 'posthog-react-native';
 import { createMMKV } from 'react-native-mmkv';
 import type { InputKind } from './api.ts';
+import { backend } from './backend.ts';
 import { POSTHOG_HOST, POSTHOG_KEY } from './config.ts';
 
 const storage = createMMKV({ id: 'posthog' });
@@ -14,6 +15,7 @@ const posthog = new PostHog(POSTHOG_KEY, {
   },
   captureAppLifecycleEvents: true,
   enableSessionReplay: false,
+  disabled: backend === 'local',
 });
 
 export type FollowSource = 'url' | 'search' | 'explore_popular' | 'random' | 'topic' | 'feed_page' | 'inline';
