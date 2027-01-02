@@ -29,5 +29,5 @@ Local stack ready. The worker refreshes the starter feeds every minute.
   Studio   $STUDIO_URL
   Mailpit  $MAILPIT_URL  (email sign-in codes)
   API      $API_URL
-Run the app against it:  pnpm --filter @better-rss/mobile start:local
+Debug builds of the app use this stack:  pnpm --filter @better-rss/mobile start, then ios
 DONE
