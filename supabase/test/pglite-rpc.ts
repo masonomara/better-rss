@@ -1,19 +1,28 @@
 import type { PGlite } from '@electric-sql/pglite';
+import type { Database } from '../../packages/feeds/src/database.types.ts';
 import type { Rpc } from '../../packages/feeds/src/rpc.ts';
-import { as, SERVICE } from './harness.ts';
+import { type Actor, as, SERVICE } from './harness.ts';
+
+/** The arguments `fn` takes, e.g. to pass a varying set of them through a test helper. */
+export type RpcArgs<F extends keyof Database['public']['Functions']> = Database['public']['Functions'][F]['Args'];
 
 type Signature = { returnsSet: boolean; returnsVoid: boolean; jsonArgs: Set<string> };
+
+// Read each function's signature once per database, however many `Rpc`s are made on it.
+const signatures = new WeakMap<PGlite, Map<string, Promise<Signature>>>();
 
 /**
  * An `Rpc` on PGlite that answers as PostgREST does, so stores built on it run unchanged. Arguments go by name, JSON
  * arguments as JSON text, and results come back through `to_jsonb`, the same conversion PostgREST relies on, so
- * bigints arrive as numbers and timestamps as strings. Calls run as the service role, as the Edge Functions do.
+ * bigints arrive as numbers and timestamps as strings. Calls run as `actor`: the service role by default, as the
+ * Edge Functions do, or `signedIn(...)` / `{ role: 'anon' }` to call as the app would.
  */
-export function pgliteRpc(db: PGlite): Rpc {
-  const signatures = new Map<string, Promise<Signature>>();
+export function pgliteRpc(db: PGlite, actor: Actor = SERVICE): Rpc {
+  if (!signatures.has(db)) signatures.set(db, new Map());
+  const cache = signatures.get(db)!;
   const signature = (fn: string) => {
-    if (!signatures.has(fn)) signatures.set(fn, readSignature(db, fn));
-    return signatures.get(fn)!;
+    if (!cache.has(fn)) cache.set(fn, readSignature(db, fn));
+    return cache.get(fn)!;
   };
 
   return (async (fn: string, args: Record<string, unknown> = {}) => {
@@ -27,7 +36,7 @@ export function pgliteRpc(db: PGlite): Rpc {
       : returnsVoid
         ? `select ${call}, null as v`
         : `select to_jsonb(${call}) as v`;
-    const { rows } = await as(db, SERVICE, () => db.query<{ v: unknown }>(sql, params));
+    const { rows } = await as(db, actor, () => db.query<{ v: unknown }>(sql, params));
     return returnsSet ? rows.map((row) => row.v) : (rows[0]?.v ?? null);
   }) as Rpc;
 }

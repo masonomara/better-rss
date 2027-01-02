@@ -10,7 +10,12 @@ type Functions = Database['public']['Functions'];
  */
 export type Rpc = <F extends keyof Functions>(
   fn: F,
-  ...args: Functions[F]['Args'] extends Record<PropertyKey, never> ? [] : [args: Functions[F]['Args']]
+  ...args: Functions[F]['Args'] extends Record<PropertyKey, never>
+    ? []
+    : // Optional when every parameter has a default, as with `supabase.rpc`.
+      Partial<Functions[F]['Args']> extends Functions[F]['Args']
+      ? [args?: Functions[F]['Args']]
+      : [args: Functions[F]['Args']]
 ) => Promise<Functions[F]['Returns']>;
 
 export function supabaseRpc(db: SupabaseClient<Database>): Rpc {

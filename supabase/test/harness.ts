@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -12,6 +12,7 @@ import {
 import { after } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
+import type { Database } from '../../packages/feeds/src/database.types.ts';
 
 const MIGRATIONS = new URL('../migrations/', import.meta.url);
 
@@ -165,6 +166,65 @@ export async function as<T>(db: PGlite, actor: Actor, run: () => Promise<T>): Pr
     await db.exec('reset role');
     await db.query(`select set_config('request.jwt.claims', '', false)`);
   }
+}
+
+type PublicTables = Database['public']['Tables'];
+type Insert<T extends keyof PublicTables> = PublicTables[T]['Insert'];
+
+/**
+ * Inserts test rows, typed by `database.types.ts` so a renamed column fails typecheck. Runs as whichever role is
+ * current, the owner outside `as()`, so RLS doesn't apply. `feed`, `item` and `user` fill the columns a test
+ * rarely cares about and return the new id.
+ */
+export function maker(db: PGlite) {
+  const insert = async (table: string, rows: Record<string, unknown>[], returning = 'null'): Promise<unknown[]> => {
+    const cols = [...new Set(rows.flatMap((row) => Object.keys(row).filter((key) => row[key] !== undefined)))];
+    const params: unknown[] = [];
+    const values = rows.map(
+      (row) =>
+        `(${cols.map((col) => (col in row && row[col] !== undefined ? `$${params.push(row[col])}` : 'default')).join(', ')})`,
+    );
+    const sql = `insert into ${table} (${cols.join(', ')}) values ${values.join(', ')} returning ${returning} as v`;
+    return (await db.query<{ v: unknown }>(sql, params)).rows.map((row) => row.v);
+  };
+
+  return {
+    /** Any rows into any public table. */
+    row: async <T extends keyof PublicTables>(table: T, ...rows: Insert<T>[]): Promise<void> => {
+      await insert(`public.${table}`, rows);
+    },
+
+    feed: async (feed: Partial<Insert<'feeds'>> = {}): Promise<string> => {
+      const id = feed.id ?? randomUUID();
+      await insert('public.feeds', [{ url: `https://${id}.test/feed`, title: 'Feed', ...feed, id }]);
+      return id;
+    },
+
+    /** An item, seen and sorted now unless given either time. */
+    item: async (item: Pick<Insert<'items'>, 'feed_id'> & Partial<Insert<'items'>>): Promise<number> => {
+      const at = item.sort_at ?? item.first_seen_at ?? new Date().toISOString();
+      const [id] = await insert(
+        'public.items',
+        [{ item_key: randomUUID(), first_seen_at: at, sort_at: at, ...item }],
+        'id',
+      );
+      return id as number;
+    },
+
+    /** A guest unless given an email or `is_anonymous: false`. */
+    user: async (user: { id?: string; email?: string; is_anonymous?: boolean; created_at?: string } = {}) => {
+      const id = user.id ?? randomUUID();
+      await insert('auth.users', [{ is_anonymous: user.email === undefined, ...user, id }]);
+      return id;
+    },
+
+    follow: async (userId: string, ...feedIds: string[]): Promise<void> => {
+      await insert(
+        'public.follows',
+        feedIds.map((feed_id) => ({ user_id: userId, feed_id })),
+      );
+    },
+  };
 }
 
 /** How many rows a query returns, as whichever role is current. */
