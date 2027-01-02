@@ -39,6 +39,8 @@ pnpm test <file>    # one file
 pnpm test:watch     # unit tests, rerun on save
 pnpm e2e            # Maestro flows in apps/mobile/.maestro, on a simulator
 pnpm dev:code       # newest local sign-in code, also copied
+pnpm db:schema      # rewrite supabase/schema.sql after a migration
+pnpm db:ship        # before deploying: checks production, prints what to run
 pnpm feed <url>     # what the engine would save for a URL
 pnpm article <url>  # what the Reader would show
 ```
