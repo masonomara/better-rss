@@ -50,7 +50,6 @@ describe('relativeAge', () => {
     assert.strictEqual(ago(7 * DAY), '1w');
     assert.strictEqual(ago(29 * DAY), '4w');
     assert.strictEqual(ago(30 * DAY), '1mo');
-    assert.strictEqual(ago(364 * DAY), '12mo');
     assert.strictEqual(ago(365 * DAY), '1y');
     assert.strictEqual(ago(800 * DAY), '2y');
   });

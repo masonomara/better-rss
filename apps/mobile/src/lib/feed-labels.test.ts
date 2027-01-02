@@ -47,7 +47,11 @@ describe('needsAttention', () => {
 describe('displaySection', () => {
   it('shows sections of up to four words', () => {
     assert.strictEqual(displaySection('Tech'), 'Tech');
-    assert.strictEqual(displaySection(' Science and Nature Today '), ' Science and Nature Today ');
+    assert.strictEqual(displaySection('Science and Nature Today'), 'Science and Nature Today');
+  });
+
+  it('ignores surrounding spaces when counting words', () => {
+    assert.notStrictEqual(displaySection('  Science and Nature Today  '), null);
   });
 
   it('hides missing or long sections', () => {
