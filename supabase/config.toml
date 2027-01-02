@@ -15,7 +15,7 @@ major_version = 17
 enabled = true
 
 [db.seed]
-enabled = false
+enabled = true
 
 [auth]
 enabled = true
