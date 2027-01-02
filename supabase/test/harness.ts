@@ -52,9 +52,10 @@ returns uuid language sql as
   $$ insert into vault.secrets (name, secret) values (name, secret) returning id $$;
 
 create schema cron;
-create table cron.job (jobname text primary key, command text not null);
+create table cron.job (jobname text primary key, schedule text not null, command text not null);
 create function cron.schedule(job_name text, schedule text, command text) returns bigint language sql as
-  $$ insert into cron.job values (job_name, command) on conflict (jobname) do update set command = excluded.command; select 1::bigint $$;
+  $$ insert into cron.job values (job_name, schedule, command)
+     on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command; select 1::bigint $$;
 create function cron.schedule_in_database(job_name text, schedule text, command text, database text, username text default null, active boolean default true)
 returns bigint language sql as $$ select 1::bigint $$;
 create schema net;
