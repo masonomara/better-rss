@@ -7,7 +7,8 @@ import { AppText } from './AppText.tsx';
 export function BackendBadge() {
   const { top } = useSafeAreaInsets();
   return (
-    <View style={[styles.badge, { top }, backend === 'production' && styles.production]}>
+    // In the status bar's empty lower edge, clear of the header's buttons.
+    <View style={[styles.badge, { top: Math.max(0, top - 14) }, backend === 'production' && styles.production]}>
       <AppText role="caption2" emphasized style={styles.text}>
         {backend === 'local' ? 'LOCAL' : 'PROD'}
       </AppText>

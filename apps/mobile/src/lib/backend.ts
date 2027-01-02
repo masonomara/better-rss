@@ -22,8 +22,9 @@ export const backend: Backend = settings
   ? ((settings.getString('backend') as Backend | undefined) ?? 'local')
   : 'production';
 
+// `__DEV__ &&` lets release builds drop the local values entirely.
 export const SUPABASE =
-  backend === 'local' ? { url: LOCAL_URL, key: LOCAL_KEY } : { url: SUPABASE_URL, key: SUPABASE_ANON_KEY };
+  __DEV__ && backend === 'local' ? { url: LOCAL_URL, key: LOCAL_KEY } : { url: SUPABASE_URL, key: SUPABASE_ANON_KEY };
 
 // Stores are cleared on the launch after a switch, before anything reads them. Clearing them before the
 // reload would race the query cache writing itself back.
