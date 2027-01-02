@@ -1,22 +1,25 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
+import { beforeEach, describe, it } from 'node:test';
 import { assignTopics, type Classify, type ClassifyRequest, topicStore } from '@better-rss/feeds/topics.ts';
-import type { PGlite } from '@electric-sql/pglite';
-import { createDb, feedId, resetData } from '../../../supabase/test/harness.ts';
+import { createDb, feedId, maker, resetData } from '../../../supabase/test/harness.ts';
 import { pgliteRpc } from '../../../supabase/test/pglite-rpc.ts';
 import { classifyResponse } from './support.ts';
 
-let db: PGlite;
-
-before(async () => {
-  db = await createDb();
-});
+const db = await createDb();
+const make = maker(db);
 
 beforeEach(async () => {
   await resetData(db);
   for (let n = 1; n <= 3; n++) {
-    await db.exec(`insert into public.feeds (id, url, title, last_success_at, created_at)
-      values ('${feedId(n)}', 'https://f${n}.test/feed', 'Feed ${n}', now(), now() + interval '${n} seconds')`);
+    // Created a second apart, so feeds are claimed in order.
+    const now = Date.now();
+    await make.feed({
+      id: feedId(n),
+      url: `https://f${n}.test/feed`,
+      title: `Feed ${n}`,
+      last_success_at: new Date(now).toISOString(),
+      created_at: new Date(now + n * 1000).toISOString(),
+    });
   }
 });
 
@@ -76,9 +79,7 @@ describe('assignTopics', () => {
 
   it('claims at most the limit and passes the claimed feed’s details', async () => {
     const requests: ClassifyRequest[] = [];
-    await db.exec(
-      `insert into public.items (feed_id, item_key, title, first_seen_at, sort_at) values ('${feedId(1)}', 'k', 'Hello', now(), now())`,
-    );
+    await make.item({ feed_id: feedId(1), item_key: 'k', title: 'Hello' });
     await db.exec(`update public.feeds set categories = array['Science'] where id = '${feedId(1)}'`);
     const report = await run(async (request) => {
       requests.push(request);

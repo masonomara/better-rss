@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { before, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 import { feedStore } from '@better-rss/feeds/feed-store.ts';
 import { ingestUrl } from '@better-rss/feeds/ingest.ts';
-import type { PGlite } from '@electric-sql/pglite';
 import { createDb } from '../../../supabase/test/harness.ts';
 import { pgliteRpc } from '../../../supabase/test/pglite-rpc.ts';
 import { fixtureFetcher, SAMPLE_RSS, SEAM_FEEDS } from './support.ts';
@@ -10,11 +9,7 @@ import { fixtureFetcher, SAMPLE_RSS, SEAM_FEEDS } from './support.ts';
 const rss = 'application/rss+xml';
 const now = () => new Date('2026-11-20T12:00:00Z');
 
-let db: PGlite;
-
-before(async () => {
-  db = await createDb();
-});
+const db = await createDb();
 
 describe('ingestUrl against the real schema', () => {
   it('discovers once, then finds with nothing new', async () => {

@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import { before, beforeEach, describe, it } from 'node:test';
+import { beforeEach, describe, it } from 'node:test';
 import { type DueFeed, feedStore } from '@better-rss/feeds/feed-store.ts';
 import { ingestUrl } from '@better-rss/feeds/ingest.ts';
 import { refreshBatch, refreshFeed } from '@better-rss/feeds/refresh.ts';
 import { FetchError } from '@better-rss/feeds/safe-fetch.ts';
 import { GONE_AFTER_MS } from '@better-rss/feeds/schedule.ts';
-import type { PGlite } from '@electric-sql/pglite';
-import { as, createDb, resetData, signedIn } from '../../../supabase/test/harness.ts';
+import { as, createDb, maker, resetData, signedIn, userId } from '../../../supabase/test/harness.ts';
 import { pgliteRpc } from '../../../supabase/test/pglite-rpc.ts';
 import { DUPE_GUID_RSS, fixtureFetcher, SAMPLE_RSS } from './support.ts';
 
@@ -14,11 +13,10 @@ const rss = 'application/rss+xml';
 const FEED = 'https://blog.test/feed';
 const t0 = new Date('2026-11-20T12:00:00Z');
 
-let db: PGlite;
+const USER = userId(1);
 
-before(async () => {
-  db = await createDb();
-});
+const db = await createDb();
+const make = maker(db);
 
 beforeEach(async () => {
   await resetData(db);
@@ -59,11 +57,10 @@ const row = async () => {
   return result.rows;
 };
 
-const addFollower = async (feedId: string, userId = '11111111-1111-1111-1111-111111111111') => {
-  await db.exec(`insert into auth.users (id, is_anonymous) values ('${userId}', true) on conflict do nothing`);
-  await db.exec(
-    `insert into public.follows (user_id, feed_id) values ('${userId}', '${feedId}') on conflict do nothing`,
-  );
+// Safe to call twice for the same user or feed.
+const addFollower = async (feedId: string, user = USER) => {
+  await db.exec(`insert into auth.users (id, is_anonymous) values ('${user}', true) on conflict do nothing`);
+  await db.exec(`insert into public.follows (user_id, feed_id) values ('${user}', '${feedId}') on conflict do nothing`);
 };
 
 describe('refreshFeed: content', () => {
@@ -224,7 +221,7 @@ describe('refreshFeed: moves', () => {
     if (target.result !== 'discovered') throw new Error(target.result);
     await addFollower(feed.id);
     await db.exec(
-      `insert into public.bookmarks (user_id, item_id) select '11111111-1111-1111-1111-111111111111', id from public.items where feed_id = '${feed.id}' limit 1`,
+      `insert into public.bookmarks (user_id, item_id) select '${USER}', id from public.items where feed_id = '${feed.id}' limit 1`,
     );
 
     const hits = { ...feed, redirect_url: NEW, redirect_hits: 2 };
@@ -239,9 +236,7 @@ describe('refreshFeed: moves', () => {
     const follows = await db.query<{ feed_id: string }>('select feed_id from public.follows');
     assert.deepStrictEqual(follows.rows, [{ feed_id: target.feedId }]);
     assert.strictEqual((await store().find(FEED))?.id, target.feedId);
-    const saved = await as(db, signedIn('11111111-1111-1111-1111-111111111111'), () =>
-      db.query("select * from public.get_saved('bookmarks')"),
-    );
+    const saved = await as(db, signedIn(USER), () => db.query("select * from public.get_saved('bookmarks')"));
     assert.strictEqual(saved.rows.length, 1);
   });
 
@@ -261,17 +256,17 @@ describe('refreshFeed: moves', () => {
   });
 
   it('moves a private feed without creating public aliases', async () => {
-    await db.exec(`insert into auth.users (id, is_anonymous) values ('11111111-1111-1111-1111-111111111111', false)`);
+    await make.user({ id: USER, is_anonymous: false });
     const privateUrl = 'https://secret.test/feed?token=old';
     const nextPrivateUrl = 'https://secret.test/feed?token=new';
     const outcome = await ingestUrl(privateUrl, {
       store: store(),
       fetcher: fixtureFetcher({ [privateUrl]: { body: SAMPLE_RSS, type: rss } }),
       now: clock(t0),
-      userId: '11111111-1111-1111-1111-111111111111',
+      userId: USER,
     });
     if (outcome.result !== 'discovered') throw new Error(outcome.result);
-    const feed = await store().find(privateUrl, '11111111-1111-1111-1111-111111111111');
+    const feed = await store().find(privateUrl, USER);
     if (!feed) throw new Error('missing private feed');
     await refreshFeed(
       { ...feed, redirect_url: nextPrivateUrl, redirect_hits: 2 },
